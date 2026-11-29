@@ -6,8 +6,8 @@ A sidebar for an application with more pages than fit in a header row. At the to
 [dropdown menu](../components/dropdown-menu.md) opened from a large sidebar menu button, with each team a link and the
 current one checked, so it works without JavaScript. Then the platform's sections, two of them with
 [sub-menus](../components/sidebar.md), the projects, and at the bottom the [user menu](../components/user-menu.md).
-The page is a card beside the sidebar (`Variant.INSET`), with a [breadcrumb](../components/app-shell.md) and its title
-above its content.
+The page is a card beside the sidebar (`Variant.INSET`), with its title above its content. The top bar holds the
+sidebar trigger, a separator and a [breadcrumb](../components/app-shell.md), as in shadcn/ui's sidebar-07 block.
 
 On a desktop the trigger (or Ctrl/⌘+B) collapses the sidebar to a strip of icons (`Collapsible.ICON`), with a tooltip
 on every entry, and a cookie remembers the choice. On a phone the trigger opens the same navigation as a panel.
@@ -21,8 +21,13 @@ The layout passes the team switcher as the sidebar's header and the user menu as
 layout is one Java class and one markup file. `sidebarGroupsOpen()` keeps the Platform and Projects groups open; leave
 it out and only the group of the current page opens.
 
-A page passes its title and the levels above it (`title()`, `breadcrumb()`); the layout renders the breadcrumb and the
-heading, then the page's markup.
+A page passes its title and the levels above it (`title()`, `breadcrumb()`). The layout returns the breadcrumb from
+`newTopNavStart`, in a fragment because a breadcrumb needs a `<nav>`, so it takes the app name's place at the start of
+the top bar; `SwAppLayout` adds the separator after the trigger. The trail starts at the team, so the dashboard has
+one too: a breadcrumb without levels above the current page renders nothing. Then come the heading and the page's markup.
+
+> **New in 0.3.0, not yet released.** `newTopNavStart` isn't in 0.2.0; there this recipe shows the breadcrumb above the
+> page's title.
 
 <!-- snippet: shadwick-examples/src/main/java/dev/jbaby/shadwick/examples/IconRailLayout.java -->
 ```java
@@ -49,11 +54,13 @@ import org.apache.wicket.model.Model;
 import org.apache.wicket.request.mapper.parameter.PageParameters;
 import org.apache.wicket.request.resource.CssResourceReference;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Layout recipe "Collapses to icons": a team switcher, sections with sub-menus and projects beside the page, which is
- * a card. On a desktop the sidebar collapses to a strip of icons; on a phone it opens as a panel.
+ * a card with a breadcrumb in its top bar. On a desktop the sidebar collapses to a strip of icons; on a phone it
+ * opens as a panel.
  */
 public abstract class IconRailLayout extends SwAppLayout {
 
@@ -147,12 +154,25 @@ public abstract class IconRailLayout extends SwAppLayout {
         return user;
     }
 
+    /**
+     * The breadcrumb, in the top bar after the sidebar trigger, as in shadcn/ui's sidebar-07 block. It starts at the
+     * team, whose name it shows in place of the app name, so every page has a trail.
+     */
+    @Override
+    protected Component newTopNavStart(String id) {
+        List<MenuItem> levels = new ArrayList<>();
+        levels.add(page(currentTeam(), "dashboard"));
+        levels.addAll(breadcrumb());
+        Fragment start = new Fragment(id, "breadcrumbStart", this);
+        start.add(SwBreadcrumb.of("breadcrumb", Model.ofList(levels), (item, level) -> item.add(
+                new BookmarkablePageLink<>("link", level.pageClass(), level.parameters())
+                        .add(new Label("label", level.label())))).setCurrent(title()));
+        return start;
+    }
+
     @Override
     protected void onInitialize() {
         super.onInitialize();
-        add(SwBreadcrumb.of("breadcrumb", Model.ofList(breadcrumb()), (item, level) -> item.add(
-                new BookmarkablePageLink<>("link", level.pageClass(), level.parameters())
-                        .add(new Label("label", level.label())))).setCurrent(title()));
         add(new Label("title", title()));
     }
 
@@ -173,10 +193,11 @@ public abstract class IconRailLayout extends SwAppLayout {
 ```html
 <wicket:extend xmlns:wicket="http://wicket.apache.org">
 <div class="app-page-header">
-  <nav wicket:id="breadcrumb"></nav>
   <h1 wicket:id="title" class="app-page-title"></h1>
 </div>
 <div class="app-page"><wicket:child/></div>
+
+<wicket:fragment wicket:id="breadcrumbStart"><nav wicket:id="breadcrumb"></nav></wicket:fragment>
 
 <wicket:fragment wicket:id="teamSwitcher">
   <button wicket:id="trigger" type="button" data-size="lg">

@@ -881,6 +881,7 @@ METHOD protected org.apache.wicket.Component dev.jbaby.shadwick.components.SwApp
 METHOD protected org.apache.wicket.Component dev.jbaby.shadwick.components.SwAppLayout.newSidebarFooter(java.lang.String)
 METHOD protected org.apache.wicket.Component dev.jbaby.shadwick.components.SwAppLayout.newSidebarHeader(java.lang.String)
 METHOD protected org.apache.wicket.Component dev.jbaby.shadwick.components.SwAppLayout.newTopNavExtra(java.lang.String)
+METHOD protected org.apache.wicket.Component dev.jbaby.shadwick.components.SwAppLayout.newTopNavStart(java.lang.String)
 METHOD protected org.apache.wicket.Component dev.jbaby.shadwick.components.SwFormErrors.newMessageDisplayComponent(java.lang.String,org.apache.wicket.feedback.FeedbackMessage)
 METHOD protected org.apache.wicket.Component dev.jbaby.shadwick.components.SwMasterDetail.newEmptyState(java.lang.String)
 METHOD protected org.apache.wicket.Component dev.jbaby.shadwick.components.SwMonthView.newDayContent(java.lang.String,org.apache.wicket.model.IModel<dev.jbaby.shadwick.components.SwMonthView$Day>)

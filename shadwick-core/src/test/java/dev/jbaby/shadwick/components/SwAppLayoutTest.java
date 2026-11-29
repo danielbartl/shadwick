@@ -77,6 +77,56 @@ class SwAppLayoutTest {
         @Override protected SidebarBehavior.Placement sidebarPlacement() { return SidebarBehavior.Placement.HEADER; }
     }
 
+    public static class StartPage extends LayoutPage {
+        public StartPage(PageParameters parameters) { super(parameters); }
+        @Override protected Component newTopNavStart(String id) { return new Label(id, "Projects / Board"); }
+    }
+    public static class HeaderStartPage extends StartPage {
+        public HeaderStartPage(PageParameters parameters) { super(parameters); }
+        @Override protected SidebarBehavior.Placement sidebarPlacement() { return SidebarBehavior.Placement.HEADER; }
+    }
+    public static class WrongStartPage extends LayoutPage {
+        public WrongStartPage(PageParameters parameters) { super(parameters); }
+        @Override protected Component newTopNavStart(String id) { return new Label("breadcrumb", "Projects"); }
+    }
+
+    @Test void withoutAStartTheTopBarShowsTheAppNameAsIn020() {
+        tester.startPage(LayoutPage.class);
+        String header = tester.getTagByWicketId("topNav").getValue();
+        assertThat(header).doesNotContain("sw-separator", "sw-app-layout-start", "topNavStart", "topNavSeparator");
+        assertThat(tester.getTagByWicketId("appName").getAttribute("class")).isEqualTo("sw-app-name");
+        assertThat(header.indexOf("wicket:id=\"trigger\"")).isLessThan(header.indexOf("wicket:id=\"appName\""));
+        tester.startPage(HeaderPage.class, new PageParameters());
+        assertThat(tester.getTagByWicketId("topNav").getValue()).doesNotContain("sw-separator", "sw-app-layout-start");
+    }
+
+    @Test void aStartReplacesTheAppNameAfterADecorativeSeparatorInBothPlacements() {
+        for (Class<? extends LayoutPage> page : List.of(StartPage.class, HeaderStartPage.class)) {
+            tester.startPage(page, new PageParameters());
+            String header = tester.getTagByWicketId("topNav").getValue();
+            assertThat(tags("wicket:id", "appName")).isEmpty();
+            TagTester separator = tester.getTagByWicketId("topNavSeparator");
+            assertThat(separator.getAttribute("class")).contains("sw-separator");
+            assertThat(separator.getAttribute("data-orientation")).isEqualTo("vertical");
+            assertThat(separator.getAttribute("role")).isEqualTo("none");
+            TagTester start = tester.getTagByWicketId("topNavStart");
+            assertThat(start.getAttribute("class")).isEqualTo("sw-app-layout-start");
+            assertThat(start.getValue()).isEqualTo("Projects / Board");
+            assertThat(header.indexOf("wicket:id=\"trigger\""))
+                    .isLessThan(header.indexOf("wicket:id=\"topNavSeparator\""));
+            assertThat(header.indexOf("wicket:id=\"topNavSeparator\""))
+                    .isLessThan(header.indexOf("wicket:id=\"topNavStart\""));
+            assertThat(header.indexOf("wicket:id=\"topNavStart\""))
+                    .isLessThan(header.indexOf("sw-site-header-end"));
+        }
+        assertThat(tester.getTagByWicketId("headerNavigation").getAttribute("data-placement")).isEqualTo("header");
+    }
+
+    @Test void aStartWithTheWrongIdFailsClearly() {
+        assertThatIllegalArgumentException().isThrownBy(() -> tester.startPage(WrongStartPage.class, new PageParameters()))
+                .withMessageContaining("newTopNavStart").withMessageContaining("\"topNavStart\"").withMessageContaining("breadcrumb");
+    }
+
     @Test void inheritedContentAndShellLandmarksRenderWithLocaleAndEarlyTheme() {
         tester.getSession().setLocale(Locale.GERMANY);
         LayoutPage page = tester.startPage(LayoutPage.class);

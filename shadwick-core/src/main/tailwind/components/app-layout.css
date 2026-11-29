@@ -2,5 +2,7 @@
 @layer components {
   .sw-app-layout { @apply box-border; }
   .sw-app-name { @apply min-w-0 shrink-0 truncate; max-inline-size: 40vw; }
+  /* SwAppLayout.newTopNavStart: a breadcrumb wraps inside it rather than pushing the end of the bar away. */
+  .sw-app-layout-start { @apply flex min-w-0 shrink items-center; }
   .sw-app-layout main { @apply min-w-0; }
 }

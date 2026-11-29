@@ -15,7 +15,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | ID | Item | Need | Size | Depends on | Status |
 | --- | --- | --- | --- | --- | --- |
 | N1 | Icon registry for applications | Needed | S | — | Done |
-| N2 | `SwAppLayout`: a start slot in the top bar (breadcrumbs) | Needed | S | — | Todo |
+| N2 | `SwAppLayout`: a start slot in the top bar (breadcrumbs) | Needed | S | — | Done |
 | O1 | Small native select | Optional | XS | — | Todo |
 | O2 | `SwUserMenu`: sign out to a URL | Optional | S | — | Todo |
 | O3 | Attribute-level parity audit against Shadleaf | Optional | M | — | Todo |
@@ -102,24 +102,30 @@ trigger, a vertical separator, a breadcrumb trail, then actions at the end. Ther
 area. A breadcrumb can only go into `topNavExtra`, which is end-aligned, or the application has to compose
 `SwSidebar` and `SwSiteHeader` by hand.
 
+Re-checked against HEAD on 2026-11-29: all of the above holds. The "Collapses to icons" recipe showed its breadcrumb
+in the page header above the title, not in the top bar.
+
 Scope:
 
-- [ ] A hook such as `protected Component newTopNavStart(String id)` (name to decide). Its default is the
-      current app-name label, so existing applications render unchanged.
-- [ ] Decide whether the vertical `SwSeparator` between trigger and start content belongs to the hook's
-      default or to the recipe.
-- [ ] Decide how a page supplies its breadcrumbs: the page overrides the hook, or `SwAppLayout` asks the page
-      for a breadcrumb model. Prefer the smaller API.
-- [ ] Define what the slot does in header placement (`SidebarBehavior.Placement.HEADER`).
-- [ ] A layout recipe "Inset sidebar with breadcrumbs" in `docs/layouts/` with its examples route under
-      `/recipes/…`, as `docs/CONTRIBUTING.md` describes (printed files, `LayoutRecipeBrowserTest`).
+- [x] `protected Component newTopNavStart(String id)`. Decided: its default is `null`, which keeps the app-name
+      label exactly as in 0.2.0; a returned component replaces the app name in a `sw-app-layout-start` slot.
+- [x] Decided: the vertical `SwSeparator` belongs to `SwAppLayout`, rendered only when the hook returns content,
+      and hidden by CSS whenever the trigger is hidden.
+- [x] Decided: the layout overrides the hook (one hook, no breadcrumb model API) and returns a fragment holding a
+      `<nav>` for `SwBreadcrumb`, fed by the page's own methods.
+- [x] Decided: the slot is the same in header placement, before the navigation row; the separator hides there on a
+      desktop with the trigger.
+- [x] Decided: no seventh recipe. "Collapses to icons" (shadcn's sidebar-07 shape) moves its breadcrumb into the
+      top bar; `docs/layouts/collapses-to-icons.md` prints the changed files.
 
 Done when:
 
-- [ ] A rendering test shows that the output without an override matches 0.2.0.
-- [ ] The recipe passes the browser tests in all skins, on mobile (sheet) and on desktop with the sidebar
-      collapsed to icons.
-- [ ] `docs/components/app-layout.md`, the recipe docs, API baseline and `CHANGELOG.md` are updated.
+- [x] A rendering test shows that the output without an override matches 0.2.0 (`SwAppLayoutTest`; the whole page
+      was also compared with HEAD before the change: identical apart from CSP nonces and whitespace).
+- [x] The recipe passes the browser tests in all skins, on mobile (sheet) and on desktop with the sidebar
+      collapsed to icons (`LayoutRecipeBrowserTest`).
+- [x] `docs/components/app-layout.md`, the recipe docs, API baseline (one protected method) and `CHANGELOG.md` are
+      updated.
 
 ## O1 — Small native select
 

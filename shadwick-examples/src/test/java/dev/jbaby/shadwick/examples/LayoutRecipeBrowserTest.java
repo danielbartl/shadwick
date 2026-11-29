@@ -80,6 +80,7 @@ class LayoutRecipeBrowserTest {
             assertThat(p.locator("a.sw-skip-link")).hasAttribute("href", "#" + p.locator("main").getAttribute("id"));
             settle(p);
             audit(p);
+            topBar(p, recipe, width);
 
             if (width >= 1000) {
                 assertThat(nav).isVisible();
@@ -91,8 +92,12 @@ class LayoutRecipeBrowserTest {
                 } else {
                     trigger.click();
                     assertThat(p.locator(".sw-sidebar-provider")).hasAttribute("data-state", "collapsed");
-                    if (recipe.equals("collapses-to-icons"))
+                    if (recipe.equals("collapses-to-icons")) {
                         p.waitForFunction("() => document.querySelector('nav.sw-sidebar').getBoundingClientRect().width < 80");
+                        // Collapsing the sidebar leaves the top bar's separator and breadcrumb in place
+                        assertThat(p.locator(".sw-site-header > .sw-separator")).isVisible();
+                        assertThat(p.locator(".sw-site-header .sw-app-layout-start nav")).isVisible();
+                    }
                     trigger.click();
                     assertThat(p.locator(".sw-sidebar-provider")).hasAttribute("data-state", "expanded");
                 }
@@ -121,6 +126,29 @@ class LayoutRecipeBrowserTest {
         }
     }
 
+    // newTopNavStart: the breadcrumb recipe has trigger, separator and breadcrumb in its top bar; the others the app name
+    private void topBar(Page p, String recipe, int width) {
+        Locator separator = p.locator(".sw-site-header > .sw-separator"), start = p.locator(".sw-site-header > .sw-app-layout-start");
+        if (recipe.equals("collapses-to-icons")) {
+            assertThat(separator).isVisible();
+            assertThat(start.locator("nav")).hasAttribute("aria-label", "Breadcrumb");
+            assertThat(start.locator("[aria-current=page]")).hasText("Dashboard");
+            assertThat(p.locator(".sw-site-header > .sw-app-name")).hasCount(0);
+            assertThat(p.evaluate("() => { const t = document.querySelector('.sw-sidebar-trigger').getBoundingClientRect(),"
+                    + " s = document.querySelector('.sw-site-header > .sw-separator').getBoundingClientRect(),"
+                    + " b = document.querySelector('.sw-app-layout-start').getBoundingClientRect(),"
+                    + " h = document.querySelector('.sw-site-header').getBoundingClientRect();"
+                    + " const rtl = getComputedStyle(document.documentElement).direction === 'rtl';"
+                    + " return (rtl ? t.left >= s.right && s.left >= b.right : t.right <= s.left && s.right <= b.left)"
+                    + " && b.left >= h.left && b.right <= h.right && s.height > 0; }")).isEqualTo(true);
+        } else {
+            assertThat(separator).hasCount(0);
+            assertThat(start).hasCount(0);
+        }
+        assertThat(p.evaluate("() => document.documentElement.scrollWidth <= document.documentElement.clientWidth"))
+                .as("no sideways scrolling at " + width + "px").isEqualTo(true);
+    }
+
     private void openMenu(Page p, Locator trigger, String item) {
         trigger.click();
         Locator entry = p.getByRole(AriaRole.MENUITEMRADIO, new Page.GetByRoleOptions().setName(item));
@@ -136,6 +164,12 @@ class LayoutRecipeBrowserTest {
         try (var context = chromium.newContext(new Browser.NewContextOptions().setJavaScriptEnabled(false).setViewportSize(1280, 900));
              var p = context.newPage()) {
             p.navigate(url("recipes/" + recipe));
+            if (recipe.equals("collapses-to-icons")) {
+                // Nothing can collapse the sidebar without JavaScript: no trigger, so no separator after it either
+                assertThat(p.locator(".sw-sidebar-trigger")).isHidden();
+                assertThat(p.locator(".sw-site-header > .sw-separator")).isHidden();
+                assertThat(p.locator(".sw-app-layout-start [aria-current=page]")).isVisible();
+            }
             Locator links = p.locator("nav.sw-sidebar .sw-sidebar-content a[href]");
             assertThat(links.first()).isVisible();
             if (recipe.equals("table-of-contents")) {

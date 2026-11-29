@@ -18,6 +18,9 @@ Development continues on `0.3.0-SNAPSHOT`.
 - Icons for one application: `ShadwickSettings.registerIcons(URL)` reads a file of `name=<shapes>` lines and fails
   with the line number on a malformed one, `registerIcon(name, shapes)` adds one, and `getIcons()` lists them.
   `SwIcon` looks in the application's icons first, then in `SwIcon.register`'s JVM-wide ones, then in the bundled ones.
+- `SwAppLayout.newTopNavStart(id)`: content such as a breadcrumb at the start of the top bar, in the app name's place,
+  after a vertical separator that hides along with the sidebar trigger. Without an override the top bar is unchanged.
+  The "Collapses to icons" layout recipe now shows its breadcrumb there, as shadcn/ui's sidebar-07 block does.
 
 ## 0.2.0 — 2026-11-17
 

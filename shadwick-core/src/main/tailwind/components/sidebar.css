@@ -296,8 +296,9 @@
       }
     }
 
-    /* None: nothing to collapse, so no trigger on a desktop. */
-    .sw-sidebar-provider:has(> .sw-sidebar[data-collapsible='none']) .sw-sidebar-trigger {
+    /* None: nothing to collapse, so no trigger on a desktop (nor the separator after it). */
+    .sw-sidebar-provider:has(> .sw-sidebar[data-collapsible='none']) .sw-sidebar-trigger,
+    .sw-sidebar-provider:has(> .sw-sidebar[data-collapsible='none']) .sw-sidebar-trigger + .sw-separator {
       display: none;
     }
   }
@@ -407,7 +408,8 @@
       @apply w-auto whitespace-nowrap;
     }
 
-    .sw-sidebar-provider:has(.sw-sidebar[data-placement='header']) .sw-sidebar-trigger {
+    .sw-sidebar-provider:has(.sw-sidebar[data-placement='header']) .sw-sidebar-trigger,
+    .sw-sidebar-provider:has(.sw-sidebar[data-placement='header']) .sw-sidebar-trigger + .sw-separator {
       display: none;
     }
 
@@ -457,7 +459,8 @@
 
   /* Without JavaScript nothing can collapse the sidebar on a desktop; the panel still opens on a phone. */
   @media (scripting: none) and (width >= 48rem) {
-    .sw-sidebar-trigger {
+    .sw-sidebar-trigger,
+    .sw-sidebar-trigger + .sw-separator {
       display: none;
     }
   }

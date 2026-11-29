@@ -1,9 +1,10 @@
 <wicket:extend xmlns:wicket="http://wicket.apache.org">
 <div class="app-page-header">
-  <nav wicket:id="breadcrumb"></nav>
   <h1 wicket:id="title" class="app-page-title"></h1>
 </div>
 <div class="app-page"><wicket:child/></div>
+
+<wicket:fragment wicket:id="breadcrumbStart"><nav wicket:id="breadcrumb"></nav></wicket:fragment>
 
 <wicket:fragment wicket:id="teamSwitcher">
   <button wicket:id="trigger" type="button" data-size="lg">

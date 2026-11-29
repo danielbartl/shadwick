@@ -33,6 +33,42 @@ Override `appTitleModel()` for the document title (`SwAppLayout.title` by defaul
 header `SwUserMenu`. `newSidebarHeader(id)` supplies branding, and `newSidebarFooter(id)` supplies a footer such as
 `SwUserMenu`; use the supplied IDs. In header placement, sidebar header/footer slots are mobile-only.
 
+## Content at the start of the top bar
+
+> **New in 0.3.0, not yet released.** `newTopNavStart(id)` isn't in 0.2.0; there the top bar always shows the app
+> name after the trigger.
+
+The top bar shows the sidebar trigger, the app name, the header navigation (in header placement) and the
+`newTopNavExtra` actions at the end. `newTopNavStart(id)` puts other content in the app name's place, typically a
+breadcrumb, as shadcn/ui's inset sidebar blocks do. It is called once, from `onInitialize`; the default, `null`, keeps
+the app name, and the page renders exactly as in 0.2.0. A returned component, with the supplied ID, goes into a
+`<div class="sw-app-layout-start">` after a decorative vertical separator. The separator is hidden whenever the
+trigger is: on a desktop in header placement, with `Collapsible.NONE`, and on a desktop without JavaScript. The slot is
+the same in both placements; in header placement it comes before the navigation row.
+
+A breadcrumb needs a `<nav>`, so return a fragment from the layout's markup:
+
+```java
+@Override
+protected Component newTopNavStart(String id) {
+    Fragment start = new Fragment(id, "breadcrumbStart", this);
+    start.add(SwBreadcrumb.of("breadcrumb", Model.ofList(breadcrumb()), (item, level) -> item.add(
+            new BookmarkablePageLink<>("link", level.pageClass(), level.parameters())
+                    .add(new Label("label", level.label())))).setCurrent(title()));
+    return start;
+}
+```
+
+```html
+<wicket:fragment wicket:id="breadcrumbStart"><nav wicket:id="breadcrumb"></nav></wicket:fragment>
+```
+
+Here `breadcrumb()` and `title()` are the layout's own methods that each page implements. A breadcrumb without levels
+above the current page renders nothing, which would leave the separator next to an empty slot on a top-level page;
+start the trail at a root level, such as the application or team, so every page has one. The
+[Collapses to icons](../layouts/collapses-to-icons.md) recipe shows the whole layout. A long trail wraps inside the slot
+instead of pushing the end actions away; on narrow screens, `setMaxItems` collapses middle levels into a menu.
+
 `sidebarVariant()` and `sidebarCollapsible()` select the appearance; `newSidebarProviderBehavior()` configures the
 cookie, initial state or disabled persistence. `newThemeBehavior()` configures appearance or returns null for
 application-owned appearance; also replace the default theme control if the app supplies another. `newSidebar(id)`

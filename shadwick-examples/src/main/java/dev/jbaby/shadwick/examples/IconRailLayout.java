@@ -21,11 +21,13 @@ import org.apache.wicket.model.Model;
 import org.apache.wicket.request.mapper.parameter.PageParameters;
 import org.apache.wicket.request.resource.CssResourceReference;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Layout recipe "Collapses to icons": a team switcher, sections with sub-menus and projects beside the page, which is
- * a card. On a desktop the sidebar collapses to a strip of icons; on a phone it opens as a panel.
+ * a card with a breadcrumb in its top bar. On a desktop the sidebar collapses to a strip of icons; on a phone it
+ * opens as a panel.
  */
 public abstract class IconRailLayout extends SwAppLayout {
 
@@ -119,12 +121,25 @@ public abstract class IconRailLayout extends SwAppLayout {
         return user;
     }
 
+    /**
+     * The breadcrumb, in the top bar after the sidebar trigger, as in shadcn/ui's sidebar-07 block. It starts at the
+     * team, whose name it shows in place of the app name, so every page has a trail.
+     */
+    @Override
+    protected Component newTopNavStart(String id) {
+        List<MenuItem> levels = new ArrayList<>();
+        levels.add(page(currentTeam(), "dashboard"));
+        levels.addAll(breadcrumb());
+        Fragment start = new Fragment(id, "breadcrumbStart", this);
+        start.add(SwBreadcrumb.of("breadcrumb", Model.ofList(levels), (item, level) -> item.add(
+                new BookmarkablePageLink<>("link", level.pageClass(), level.parameters())
+                        .add(new Label("label", level.label())))).setCurrent(title()));
+        return start;
+    }
+
     @Override
     protected void onInitialize() {
         super.onInitialize();
-        add(SwBreadcrumb.of("breadcrumb", Model.ofList(breadcrumb()), (item, level) -> item.add(
-                new BookmarkablePageLink<>("link", level.pageClass(), level.parameters())
-                        .add(new Label("label", level.label())))).setCurrent(title()));
         add(new Label("title", title()));
     }
 

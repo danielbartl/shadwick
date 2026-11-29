@@ -1,9 +1,11 @@
 package dev.jbaby.shadwick.components;
 
 import dev.jbaby.shadwick.behaviors.SidebarBehavior;
+import dev.jbaby.shadwick.behaviors.SeparatorBehavior;
 import dev.jbaby.shadwick.behaviors.SidebarProviderBehavior;
 import dev.jbaby.shadwick.behaviors.StyledBehavior;
 import dev.jbaby.shadwick.behaviors.ThemeBehavior;
+import dev.jbaby.shadwick.util.ComponentIds;
 
 import org.apache.wicket.AttributeModifier;
 import org.apache.wicket.Component;
@@ -85,7 +87,22 @@ public abstract class SwAppLayout extends WebPage {
                 new SwSiteHeader("topNav")
                         .setInset(sidebarVariant() == SidebarBehavior.Variant.INSET);
         workspace.add(topNav);
-        topNav.add(new Label("appName", appNameModel()), newTopNavExtra("topNavExtra"));
+        addTopNavStart();
+        topNav.add(newTopNavExtra("topNavExtra"));
+    }
+
+    // The app name, or the layout's own start content after a separator
+    private void addTopNavStart() {
+        Component start = newTopNavStart("topNavStart");
+        boolean custom = start != null;
+        if (custom) {
+            ComponentIds.fromFactory(start, "topNavStart", "The top bar's start (newTopNavStart)");
+            topNav.add(new SwSeparator("topNavSeparator").setOrientation(SeparatorBehavior.Orientation.VERTICAL), start);
+        } else {
+            topNav.add(new WebMarkupContainer("topNavSeparator").setVisible(false),
+                    new WebMarkupContainer("topNavStart").setVisible(false));
+        }
+        topNav.add(new Label("appName", appNameModel()).setVisible(!custom));
     }
 
     private void addSidebar(boolean header) {
@@ -147,6 +164,24 @@ public abstract class SwAppLayout extends WebPage {
     /** Return null to keep application-owned server appearance instead of browser preferences. */
     protected ThemeBehavior newThemeBehavior() {
         return new ThemeBehavior();
+    }
+
+    /**
+     * Content at the start of the top bar, after the sidebar trigger, in place of the app name: for example a
+     * breadcrumb. Called once, from {@link #onInitialize()}; the default, {@code null}, keeps the app name. A returned
+     * component goes into a {@code <div class="sw-app-layout-start">} after a vertical separator, which is hidden
+     * whenever the trigger is (a header row on a desktop, or a sidebar that can't collapse). As a
+     * {@link SwBreadcrumb} needs a {@code <nav>}, return a fragment that holds one:
+     * <pre>{@code
+     * protected Component newTopNavStart(String id) {
+     *     Fragment start = new Fragment(id, "breadcrumbStart", this);
+     *     start.add(SwBreadcrumb.of("breadcrumb", levels(), (item, level) -> ...).setCurrent(title()));
+     *     return start;
+     * }
+     * }</pre>
+     */
+    protected Component newTopNavStart(String id) {
+        return null;
     }
 
     protected Component newTopNavExtra(String id) {
