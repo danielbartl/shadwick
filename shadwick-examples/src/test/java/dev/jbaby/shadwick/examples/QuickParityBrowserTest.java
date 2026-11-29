@@ -14,6 +14,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 
 import java.nio.file.*;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -168,6 +169,35 @@ class QuickParityBrowserTest {
                         + " b.className = 'sw-button'; b.dataset.size = 'icon-sm'; b.setAttribute('aria-label', 'Probe'); g.append(b);"
                         + " const c = getComputedStyle(b, '::after').content; b.remove(); return c; }");
                 assertThat(inGroup).as("no enlargement inside an input group").isIn("none", "normal");
+            }
+        }
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
+    void signOutPostsToTheApplicationsOwnUrlWithItsToken(String engine) {
+        for (boolean script : List.of(true, false)) {
+            try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 1000).setJavaScriptEnabled(script));
+                 var p = context.newPage()) {
+                var errors = errors(p);
+                var posts = new ArrayList<String>();
+                p.onRequest(r -> { if (r.url().contains("/demo-sign-out")) posts.add(r.method() + " " + r.postData()); });
+                p.navigate(url("user-menu", "vega", "light", "en-US"));
+                Locator menu = p.locator("#elsewhere-user");
+                Locator form = menu.locator("form[action$='/demo-sign-out']");
+                assertThat(form).hasAttribute("method", "post");
+                assertThat(form.locator("input[type=hidden][name=token]")).hasCount(1);
+                assertThat(menu.locator("form:not([action$='/demo-sign-out'])")).hasCount(0);
+                menu.locator(".sw-user-menu-trigger").click();
+                Locator signOut = menu.getByRole(AriaRole.MENUITEM, new Locator.GetByRoleOptions().setName("Sign out"));
+                assertThat(signOut).isVisible();
+                if (script) { settle(p); audit(p); }
+                signOut.click();
+                assertThat(p).hasURL(Pattern.compile("signedOut=elsewhere"));
+                assertThat(p.locator("#account-content p[role=status]")).hasText("Signed out at /demo-sign-out, the application's own sign-out URL.");
+                assertThat(posts).singleElement().satisfies(post -> assertThat(post).startsWith("POST ").contains("token="));
+                // Every menu follows the same demo identity: all are signed out now
+                assertThat(p.locator("#elsewhere-user .sw-user-menu-trigger")).hasCount(0);
+                assertThat(errors).isEmpty();
             }
         }
     }

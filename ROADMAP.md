@@ -17,7 +17,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | N1 | Icon registry for applications | Needed | S | — | Done |
 | N2 | `SwAppLayout`: a start slot in the top bar (breadcrumbs) | Needed | S | — | Done |
 | O1 | Small native select | Optional | XS | — | Done |
-| O2 | `SwUserMenu`: sign out to a URL | Optional | S | — | Todo |
+| O2 | `SwUserMenu`: sign out to a URL | Optional | S | — | Done |
 | O3 | Attribute-level parity audit against Shadleaf | Optional | M | — | Todo |
 | O4 | Layout helpers | Optional | M | A decision (see item) | Todo |
 | L1 | KPI tile | Later | M | O4 | Todo |
@@ -160,19 +160,25 @@ Sign-out submits a hidden `StatelessForm` to Wicket and calls `signOut()`, which
 Wicket session. Applications whose sign-out lives elsewhere (Spring Security's `/logout`, Jakarta Security, an
 OpenID Connect end-session URL) have to override it and redirect.
 
+Re-checked against HEAD on 2026-11-29: all of the above holds.
+
 Scope:
 
-- [ ] A framework-neutral option, for example `setSignOutUrl(String)` with a model variant: the hidden form
-      posts natively to that URL, without a Wicket listener.
-- [ ] A hook for extra hidden fields, such as a CSRF token whose name and value the application supplies,
-      without any Spring type.
-- [ ] The current behavior stays the default. The form stays outside `role="menu"`; keyboard and focus
-      behavior are unchanged.
+- [x] `setSignOutUrl(String)` / `setSignOutUrl(IModel<String>)`: a plain hidden form posts natively to that URL,
+      without a Wicket listener (the component's own form is hidden and refuses with 403). Decided: a path starting
+      with `/` is relative to the servlet context, so `/logout` works under any context path; full URLs and other
+      paths are used as given.
+- [x] Decided: `setSignOutFields(IModel<Map<String, String>>)`, read once per render, so a dynamic field name
+      (Spring's `token.getParameterName()`) works. No Spring type.
+- [x] The current behavior stays the default (no URL: 0.2.0 markup and hooks). The forms stay outside
+      `role="menu"`; keyboard and focus behavior are unchanged.
 
 Done when:
 
-- [ ] Both modes are tested.
-- [ ] `docs/components/user-menu.md`, API baseline and `CHANGELOG.md` are updated.
+- [x] Both modes are tested: `SwUserMenuTest` (markup, context path, full URLs, escaping, reads, refusal) and a
+      browser case posting to the examples app's `/demo-sign-out` with a token, with and without JavaScript.
+- [x] `docs/components/user-menu.md` ("Signing out elsewhere"), API baseline (three setters) and `CHANGELOG.md`
+      are updated.
 
 ## O3 — Attribute-level parity audit against Shadleaf
 

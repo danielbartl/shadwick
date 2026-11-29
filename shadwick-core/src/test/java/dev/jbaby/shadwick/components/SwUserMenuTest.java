@@ -6,6 +6,7 @@ import org.apache.wicket.Session;
 import org.apache.wicket.markup.IMarkupResourceStreamProvider;
 import org.apache.wicket.markup.html.WebPage;
 import org.apache.wicket.mock.MockHomePage;
+import org.apache.wicket.model.IModel;
 import org.apache.wicket.model.Model;
 import org.apache.wicket.util.resource.IResourceStream;
 import org.apache.wicket.util.resource.StringResourceStream;
@@ -16,7 +17,9 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -59,6 +62,21 @@ class SwUserMenuTest {
     }
 
     public static class SignInPage extends MenuPage {
+    }
+
+    /** Signs out at the application's own URL, with a token, as with Spring Security's POST /logout. */
+    public static class ElsewherePage extends MenuPage {
+        static final AtomicInteger FIELD_READS = new AtomicInteger();
+
+        public ElsewherePage() {
+            ((SwUserMenu) get("user")).setSignOutUrl("/logout").setSignOutFields(() -> {
+                FIELD_READS.incrementAndGet();
+                Map<String, String> fields = new LinkedHashMap<>();
+                fields.put("_csrf", "t<k>\"1");
+                fields.put("skipped", null);
+                return fields;
+            });
+        }
     }
 
     public static class ProfilePage extends MenuPage {
@@ -371,4 +389,64 @@ class SwUserMenuTest {
         assertThat(tester.getTagByWicketId("trigger").getAttribute("aria-label")).isEqualTo("Account for Ada");
     }
 
+    @Test
+    void withoutASignOutUrlSignOutUsesTheComponentsOwnFormAsIn020() {
+        signIn("Ada Lovelace");
+        tester.startPage(MenuPage.class);
+        assertThat(tester.getLastResponseAsString()).doesNotContain("signOutTo", "signOutFields");
+        assertThat(tester.getTagByWicketId("signOutButton").getAttribute("form"))
+                .isEqualTo(tester.getTagByWicketId("signOut").getAttribute("id"));
+    }
+
+    @Test
+    void withASignOutUrlSignOutPostsThereWithItsFields() {
+        signIn("Ada Lovelace");
+        ElsewherePage.FIELD_READS.set(0);
+        tester.startPage(ElsewherePage.class);
+
+        TagTester form = tester.getTagByWicketId("signOutTo");
+        assertThat(form.getName()).isEqualTo("form");
+        assertThat(form.getAttribute("method")).isEqualTo("post");
+        assertThat(form.getAttribute("action")).isEqualTo(tester.getRequest().getContextPath() + "/logout");
+        assertThat(tester.getTagByWicketId("signOutButton").getAttribute("form")).isEqualTo(form.getAttribute("id"));
+        List<TagTester> fields = TagTester.createTagsByAttribute(tester.getLastResponseAsString(), "wicket:id", "signOutFields", false);
+        assertThat(fields).singleElement().satisfies(field -> {
+            assertThat(field.getAttribute("type")).isEqualTo("hidden");
+            assertThat(field.getAttribute("name")).isEqualTo("_csrf");
+            assertThat(field.getAttribute("value")).isEqualTo("t<k>\"1");
+        });
+        assertThat(tester.getLastResponseAsString()).contains("value=\"t&lt;k&gt;&quot;1\"");
+        assertThat(ElsewherePage.FIELD_READS.get()).isEqualTo(1);
+        // The component's own form isn't rendered, and its listener refuses
+        tester.assertInvisible("user:signOut");
+        tester.executeListener(tester.getLastRenderedPage().get("user:signOut"));
+        assertThat(tester.getLastResponse().getStatus()).isEqualTo(403);
+        assertThat(tester.getSession().getMetaData(USER)).isEqualTo("Ada Lovelace");
+    }
+
+    @Test
+    void fullUrlsAndOtherPathsAreUsedAsGivenAndNullRestoresTheBuiltInSignOut() {
+        signIn("Ada Lovelace");
+        IModel<String> url = Model.of("https://id.example.com/end-session?client=a&b=c");
+        SwUserMenu user = new SwUserMenu("user", Model.of("Ada Lovelace")).setSignOutUrl(url);
+        tester.startComponentInPage(user);
+        assertThat(tester.getTagByWicketId("signOutTo").getAttribute("action")).isEqualTo("https://id.example.com/end-session?client=a&b=c");
+        assertThat(TagTester.createTagsByAttribute(tester.getLastResponseAsString(), "wicket:id", "signOutFields", false)).isEmpty();
+
+        url.setObject("sign-out");
+        tester.startComponentInPage(user);
+        assertThat(tester.getTagByWicketId("signOutTo").getAttribute("action")).isEqualTo("sign-out");
+
+        user.setSignOutUrl((String) null);
+        tester.startComponentInPage(user);
+        tester.assertInvisible("user:signOutTo");
+        assertThat(tester.getTagByWicketId("signOutButton").getAttribute("form"))
+                .isEqualTo(tester.getTagByWicketId("signOut").getAttribute("id"));
+    }
+
+    @Test
+    void whileSignedOutThereIsNoSignOutForm() {
+        tester.startPage(ElsewherePage.class);
+        tester.assertInvisible("user:signOutTo");
+    }
 }

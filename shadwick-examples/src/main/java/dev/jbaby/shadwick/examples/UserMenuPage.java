@@ -14,6 +14,8 @@ import org.apache.wicket.request.mapper.parameter.PageParameters;
 import org.apache.wicket.request.resource.PackageResourceReference;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Demo identity lives in this visitor's session; the library has no authentication-framework
@@ -27,12 +29,30 @@ public class UserMenuPage extends BasePage {
 
     private static final MetaDataKey<String> PICTURE = new MetaDataKey<>() {};
 
+    private static final MetaDataKey<String> SIGN_OUT_TOKEN = new MetaDataKey<>() {};
+
     static String name() {
         return Boolean.TRUE.equals(Session.get().getMetaData(SIGNED_OUT))
                 ? null
                 : Session.get().getMetaData(NAME) == null
                         ? "Alex Morgan"
                         : Session.get().getMetaData(NAME);
+    }
+
+    /** The session's token for the demo sign-out URL, as a CSRF token would be. */
+    static String signOutToken() {
+        String token = Session.get().getMetaData(SIGN_OUT_TOKEN);
+        if (token == null) {
+            Session.get().bind();
+            token = UUID.randomUUID().toString();
+            Session.get().setMetaData(SIGN_OUT_TOKEN, token);
+        }
+        return token;
+    }
+
+    /** What /demo-sign-out does after checking the token. */
+    static void signOutElsewhere() {
+        Session.get().setMetaData(SIGNED_OUT, true);
     }
 
     static void signIn() {
@@ -62,15 +82,31 @@ public class UserMenuPage extends BasePage {
         provider.add(inset);
         addOrReplace(new SwSkipLink("skip", inset));
         SwUserMenu headerUser = addAccountHeader(inset, sidebar, parameters);
+        String signedOut = parameters.get("signedOut").toString("");
         Label status =
                 new Label(
                         "status",
-                        parameters.get("signedOut").toBoolean(false)
-                                ? "Signed out of the demo workspace."
-                                : "Viewing " + parameters.get("view").toString("overview") + ".");
+                        signedOut.equals("elsewhere")
+                                ? "Signed out at /demo-sign-out, the application's own sign-out URL."
+                                : signedOut.equals("true")
+                                        ? "Signed out of the demo workspace."
+                                        : "Viewing " + parameters.get("view").toString("overview") + ".");
         status.setOutputMarkupId(true);
         inset.add(status);
         addAccountActions(inset, footer, headerUser, status);
+        inset.add(elsewhere());
+    }
+
+    // Sign out at the application's own URL with a token, as with Spring Security's POST /logout
+    private SwUserMenu elsewhere() {
+        SwUserMenu user =
+                new SwUserMenu("elsewhere", UserMenuPage::name)
+                        .setDetail("Signs out at /demo-sign-out")
+                        .setPlacement(SwUserMenu.Placement.HEADER)
+                        .setSignOutUrl("/demo-sign-out")
+                        .setSignOutFields(() -> Map.of("token", signOutToken()));
+        user.setMarkupId("elsewhere-user");
+        return user;
     }
 
     private SwSidebar addSidebar(WebMarkupContainer provider) {

@@ -43,6 +43,35 @@ redirect handling; no Spring Security dependency is introduced. The form rejects
 Wicket's Fetch Metadata isolation policy identifies as cross-site. `getSignOutForm()` exposes the form for application
 integration.
 
+## Signing out elsewhere
+
+> **New in 0.3.0, not yet released.** `setSignOutUrl` and `setSignOutFields` aren't in 0.2.0; there Sign out always
+> goes through the component's own form and `signOut()`.
+
+When the application's sign-out lives outside Wicket, such as Spring Security's `POST /logout`, Jakarta Security or
+an OpenID Connect end-session endpoint, give the menu its URL. Sign out then posts a plain hidden form there,
+natively and also without JavaScript; the component's own form, `signOut()` and `onSignedOut()` aren't used, and
+whatever answers the URL signs the user out and redirects. A path starting with `/` is relative to the servlet
+context, so `/logout` works under any context path; full URLs and other paths are used as given. `null` restores the
+built-in sign-out.
+
+`setSignOutFields` adds hidden fields to that post, such as a CSRF token. Its model gives names and values and is read
+once per render, so a token that changes with the session works. With Spring Security, in the application's code:
+
+```java
+SwUserMenu account = new SwUserMenu("account", () -> currentUserName())
+        .setSignOutUrl("/logout")
+        .setSignOutFields(() -> {
+            HttpServletRequest request = (HttpServletRequest) getRequest().getContainerRequest();
+            CsrfToken token = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
+            return token == null ? Map.of() : Map.of(token.getParameterName(), token.getToken());
+        });
+```
+
+Shadwick itself has no Spring dependency: the map is all it reads. Entries with a `null` value are left out. Keep the
+menu outside other forms, as with the built-in sign-out. The **User menu** showcase has a third menu that signs out
+at `/demo-sign-out` with a session token.
+
 Labels are Wicket resources: `SwUserMenu.account`, `SwUserMenu.signIn`, `SwUserMenu.signOut` and `SwUserMenu.unnamed`.
 The **User menu** showcase (`/user-menu`) demonstrates both placements, Ajax name/picture changes and a session-backed
 demo sign-in/out flow. The landing studio previews the same anatomy with browser-only demo actions.

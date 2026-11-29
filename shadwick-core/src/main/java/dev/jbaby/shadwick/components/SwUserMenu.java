@@ -29,6 +29,7 @@ import org.apache.wicket.request.mapper.parameter.PageParameters;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -36,7 +37,8 @@ import java.util.Objects;
  * override isSignedIn for an authenticated user without a name. Sidebar placement is the
  * default; HEADER is an avatar-only button. Models are read once per request.
  * Sign out owns a separate, stateless POST form: place the component outside other forms.
- * Override signOut/onSignedOut to integrate the application's authentication.
+ * Override signOut/onSignedOut to integrate the application's authentication, or post Sign out to the
+ * application's own sign-out URL with {@link #setSignOutUrl(String)} (and {@link #setSignOutFields}).
  */
 public class SwUserMenu extends Panel {
     public enum Placement { SIDEBAR, HEADER }
@@ -52,6 +54,9 @@ public class SwUserMenu extends Panel {
     private final WebMarkupContainer menu;
     private final DropdownMenuBehavior appearance;
     private final StatelessForm<Void> signOutForm;
+    private final WebMarkupContainer signOutTo;
+    private IModel<String> signOutUrl;
+    private IModel<Map<String, String>> signOutFields;
 
     public SwUserMenu(String id, IModel<String> name) {
         super(id);
@@ -96,7 +101,10 @@ public class SwUserMenu extends Panel {
         dropdown.add(menu);
         signOutForm = new StatelessForm<>("signOut") {
             @Override public boolean canCallListener() { return true; }
+            @Override protected void onConfigure() { super.onConfigure(); setVisible(signOutUrl == null); }
             @Override public void process(IFormSubmitter submitter) {
+                // canCallListener lets an expired page sign out; with a sign-out URL this form isn't in use
+                if (signOutUrl != null) throw new AbortWithHttpErrorCodeException(HttpServletResponse.SC_FORBIDDEN, "Sign out posts to the sign-out URL");
                 if (!isEnabledInHierarchy()) throw new AbortWithHttpErrorCodeException(HttpServletResponse.SC_FORBIDDEN, "Disabled account menu");
                 if (getRequest().getContainerRequest() instanceof HttpServletRequest request) {
                     if (!"POST".equalsIgnoreCase(request.getMethod())) {
@@ -113,12 +121,53 @@ public class SwUserMenu extends Panel {
         };
         signOutForm.setOutputMarkupId(true);
         add(signOutForm);
+        signOutTo = newSignOutTo();
+        add(signOutTo);
         WebMarkupContainer signOut = new WebMarkupContainer("signOutButton");
         signOut.add(new DropdownMenuItemBehavior());
-        signOut.add(AttributeModifier.replace("form", (IModel<String>) signOutForm::getMarkupId));
+        signOut.add(AttributeModifier.replace("form",
+                (IModel<String>) () -> signOutUrl != null ? signOutTo.getMarkupId() : signOutForm.getMarkupId()));
         signOut.add(new SwIcon("icon", "log-out"), new Label("label", new StringResourceModel("SwUserMenu.signOut", this)));
         menu.add(signOut);
         add(new WebMarkupContainer("signIn").setVisible(false));
+    }
+
+    // A plain form posting to the application's own sign-out URL, with its hidden fields
+    private WebMarkupContainer newSignOutTo() {
+        WebMarkupContainer form = new WebMarkupContainer("signOutTo") {
+            @Override protected void onConfigure() { super.onConfigure(); setVisible(signOutUrl != null && isSignedIn()); }
+        };
+        form.setOutputMarkupId(true);
+        form.add(AttributeModifier.replace("action", (IModel<String>) this::signOutAction));
+        form.add(new ListView<Map.Entry<String, String>>("signOutFields", (IModel<List<Map.Entry<String, String>>>) this::signOutFieldList) {
+            @Override protected void populateItem(ListItem<Map.Entry<String, String>> item) {
+                item.add(AttributeModifier.replace("name", item.getModelObject().getKey()));
+                item.add(AttributeModifier.replace("value", item.getModelObject().getValue()));
+            }
+        });
+        return form;
+    }
+
+    private String signOutAction() {
+        String url = signOutUrl.getObject();
+        if (url == null || url.isBlank()) {
+            throw new IllegalStateException("The sign-out URL of " + getPageRelativePath() + " is empty");
+        }
+        // "/logout" is relative to the servlet context, so it works under any context path
+        return url.startsWith("/") && !url.startsWith("//") ? getRequest().getContextPath() + url : url;
+    }
+
+    private List<Map.Entry<String, String>> signOutFieldList() {
+        Map<String, String> fields = signOutFields != null ? signOutFields.getObject() : null;
+        if (fields == null) return List.of();
+        List<Map.Entry<String, String>> list = new ArrayList<>();
+        fields.forEach((field, value) -> {
+            if (field == null || field.isBlank()) {
+                throw new IllegalStateException("A sign-out field of " + getPageRelativePath() + " has no name");
+            }
+            if (value != null) list.add(Map.entry(field, value));
+        });
+        return list;
     }
 
     private boolean authorized(MenuLink link) {
@@ -192,6 +241,25 @@ public class SwUserMenu extends Panel {
     public WebMarkupContainer getMenu() { return menu; }
     public StatelessForm<Void> getSignOutForm() { return signOutForm; }
 
+    /**
+     * Posts Sign out to the application's own sign-out URL instead of this component's {@link #signOut()} and
+     * {@link #onSignedOut()}: for example Spring Security's {@code /logout}, Jakarta Security or an OpenID Connect
+     * end-session endpoint. A path starting with {@code /} is relative to the servlet context, so {@code "/logout"}
+     * works under any context path; full URLs and other paths are used as they are. {@code null} restores the
+     * built-in sign-out. The browser posts the form natively, also without JavaScript.
+     */
+    public SwUserMenu setSignOutUrl(String url) { return setSignOutUrl(url != null ? Model.of(url) : null); }
+
+    /** The sign-out URL from a model, read once per render. See {@link #setSignOutUrl(String)}. */
+    public SwUserMenu setSignOutUrl(IModel<String> url) { signOutUrl = url != null ? OncePerRequestModel.of(url) : null; return this; }
+
+    /**
+     * Hidden fields posted with Sign out to the {@link #setSignOutUrl(String) sign-out URL}, such as a CSRF token:
+     * names and values, read once per render. Entries with a {@code null} value are left out. With Spring Security,
+     * for example, {@code () -> Map.of(token.getParameterName(), token.getToken())} for the request's token.
+     */
+    public SwUserMenu setSignOutFields(IModel<Map<String, String>> fields) { signOutFields = fields != null ? OncePerRequestModel.of(fields) : null; return this; }
+
     public MenuLink addLink(String label, Class<? extends Page> page) { return addLink(Model.of(label), page, null); }
     public MenuLink addLink(String label, Class<? extends Page> page, PageParameters parameters) { return addLink(Model.of(label), page, parameters); }
     public MenuLink addLink(IModel<String> label, Class<? extends Page> page) { return addLink(label, page, null); }
@@ -228,6 +296,8 @@ public class SwUserMenu extends Panel {
         name.detach();
         if (detail != null) detail.detach();
         if (picture != null) picture.detach();
+        if (signOutUrl != null) signOutUrl.detach();
+        if (signOutFields != null) signOutFields.detach();
         // Also detach labels on entries hidden by authorization or the anonymous state.
         links.forEach(link -> link.label.detach());
     }

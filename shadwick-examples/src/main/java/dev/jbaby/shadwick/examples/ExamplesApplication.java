@@ -39,6 +39,9 @@ public class ExamplesApplication extends WebApplication {
         mountPage("/components", HomePage.class);
         for (CatalogPages.Example example : CatalogPages.ALL) mountPage("/" + example.route(), example.page());
         mountPage("/demo-sign-in", UserSignInPage.class);
+        mountResource("/demo-sign-out", new ResourceReference(ExamplesApplication.class, "demo-sign-out") {
+            @Override public IResource getResource() { return new DemoSignOutResource(); }
+        });
 
         // The markup a deployed application sends, also in development mode: Wicket's own
         // tags would be the children of the pages' grid layouts
