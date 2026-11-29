@@ -18,11 +18,20 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | N2 | `SwAppLayout`: a start slot in the top bar (breadcrumbs) | Needed | S | — | Done |
 | O1 | Small native select | Optional | XS | — | Done |
 | O2 | `SwUserMenu`: sign out to a URL | Optional | S | — | Done |
-| O3 | Attribute-level parity audit against Shadleaf | Optional | M | — | Todo |
+| O3 | Attribute-level parity audit against Shadleaf | Optional | M | — | Done |
 | O4 | Layout helpers | Optional | M | A decision (see item) | Todo |
+| O5 | Sizes for composed triggers, and inset menu labels | Optional | S | — | Todo |
+| O6 | Form details: legend as label, dropzone Browse label, combobox without chevron | Optional | S | — | Todo |
+| O7 | Heading levels for overlay, empty-state and dropzone titles | Optional | S | A decision (see item) | Todo |
+| O8 | Overlays open in a full page response | Optional | S | A decision (see item) | Todo |
+| O9 | Tooltip alignment | Optional | S | — | Todo |
+| O10 | Sidebar menu options | Optional | M | A decision (see item) | Todo |
+| O11 | Card header and footer borders | Optional | S | — | Todo |
 | L1 | KPI tile | Later | M | O4 | Todo |
 | L2 | Chat / messaging family | Later | L | A design spike (see item) | Todo |
 | L3 | Full Lucide icon module | Later | M | N1 | Todo |
+| L4 | Toast default duration and a render-time loading button | Later | S | A decision (see item) | Todo |
+| L5 | Empty-state media and pagination link size | Later | XS | — | Todo |
 
 ## Rules for every item
 
@@ -188,17 +197,24 @@ Need: Optional · Size: M
 full parity for every part or variant. The HelpDesk check covered 26 families and found two attribute-level
 gaps (N2 and O1). The rest of the catalog has not been checked at that level.
 
+Done on 2026-11-29 against Shadleaf 1.1.0 (dd2e07a): [PARITY.md](PARITY.md). Of 315 attributes on 52 component
+pages, 215 are the same, 65 covered by design, 15 partial and 20 missing. Charts, data, disclosure and calendars are
+complete; the gaps are small options, mostly in the sidebar, overlays and composed triggers.
+
 Scope:
 
-- [ ] For each Shadleaf component page (its attribute table, from `shadleaf.dev/<version>/llms.txt` and
+- [x] For each Shadleaf component page (its attribute table, from `shadleaf.dev/current/llms.txt` and
       `components/<name>.md`), list each attribute's Shadwick counterpart or mark it missing.
-- [ ] Skip what Wicket covers by design: `th:field`, slots and htmx attributes.
-- [ ] Add a new item to this roadmap for each real gap, with its need (Needed, Optional, Later).
-- [ ] Decide where the parity table lives, for example a working file next to `CLAUDE.md`.
+- [x] Skip what Wicket covers by design: `th:field`, slots and htmx attributes (also Spring Data, ids, element
+      choice and events), marked "By design" rather than left out.
+- [x] Add a new item to this roadmap for each real gap, with its need: O5–O11 (Optional) and L4–L5 (Later); the
+      partial icon set is L3.
+- [x] Decided: the parity table is `PARITY.md` at the repository root, next to this file, not published; it
+      covers the component pages only (not layouts or guides).
 
 Done when:
 
-- [ ] The parity table exists and its gaps are items in this file.
+- [x] The parity table exists and its gaps are items in this file.
 
 This needs network access to shadleaf.dev. Without it, use a local Shadleaf checkout.
 
@@ -227,6 +243,132 @@ Done when:
 
 - [ ] The CSS works across the nine skins; an examples page and a docs guide exist.
 - [ ] Browser tests pass at 320px and on desktop; `CHANGELOG.md` is updated.
+
+## O5 — Sizes for composed triggers, and inset menu labels
+
+Need: Optional · Size: S · From [PARITY.md](PARITY.md)
+
+Components that own their trigger button take a variant but not a size: `SwThemeToggle` (Shadleaf: `size` of the icon
+sizes), `SwPopover` and `SwDropdown` (`setTriggerVariant` only), and `SwConfirmDialog`'s action buttons. Shadleaf's
+`sl:dropdown-menu-label` has `inset`; `Sw.Behaviors.dropdownMenuLabel()` doesn't.
+
+Scope:
+
+- [ ] `setSize(ButtonBehavior.Size)` (or `setTriggerSize`, matching the existing `setTriggerVariant` names) on
+      `SwThemeToggle`, `SwPopover`, `SwDropdown`; the theme toggle accepts only the icon sizes.
+- [ ] A size for `SwConfirmDialog`'s Cancel/Confirm buttons (decide whether `SwDialog`/`SwSheet` get it too).
+- [ ] An inset option for dropdown menu labels, with the CSS in all nine skins.
+
+Done when:
+
+- [ ] Default markup is unchanged; tests, docs, API baseline and `CHANGELOG.md` are updated.
+
+## O6 — Form details: legend as label, dropzone Browse label, combobox without chevron
+
+Need: Optional · Size: S · From [PARITY.md](PARITY.md)
+
+Three small form options Shadleaf has: `sl:field-legend variant="label"` (a legend the size of a field label; the
+skins already style `.sw-field-legend[data-variant='label']`, but `SwFieldset` can't set it), a per-field Browse
+label on the dropzone (Shadwick has only the application-wide resource keys) and `sl:combobox show-trigger="false"`
+(the chevron is always there on a single combobox).
+
+Scope:
+
+- [ ] `SwFieldset` legend variant (LEGEND default, LABEL), rendering `data-variant`.
+- [ ] `SwFileDropzone.setBrowseLabel(String/IModel)`, falling back to the resources.
+- [ ] `SwCombobox.setShowTrigger(boolean)` (default true), with the script and CSS.
+
+Done when:
+
+- [ ] Default markup is unchanged; tests, docs, API baseline and `CHANGELOG.md` are updated.
+
+## O7 — Heading levels for overlay, empty-state and dropzone titles
+
+Need: Optional · Size: S · From [PARITY.md](PARITY.md)
+
+Shadleaf lets the page choose the heading level of dialog, alert-dialog and sheet titles (default 2), popover titles
+(default: no heading), empty-state titles (default: no heading) and the dropzone title. Shadwick fixes them:
+`aria-level="2"` on dialog, confirm-dialog, sheet and popover titles, an `<h3>` for the empty state, and no heading
+on the dropzone. `SwFormErrors.setHeadingLevel` and `SwAccordion.setHeadingLevel` already exist.
+
+Scope:
+
+- [ ] Decide: one `setHeadingLevel(Integer)` on each component (null = today's markup), or leave popover and
+      empty state as they are.
+- [ ] Implement it for the chosen components, keeping 0.2.0 markup by default.
+
+Done when:
+
+- [ ] Tests cover each level and the default; docs, API baseline and `CHANGELOG.md` are updated.
+
+## O8 — Overlays open in a full page response
+
+Need: Optional · Size: S · From [PARITY.md](PARITY.md)
+
+Shadleaf's `open` renders a dialog, alert dialog or sheet already open, for a server response such as a form
+redisplayed with errors. `SwDialog`, `SwConfirmDialog` and `SwSheet` open only through `open(target)` over Ajax;
+a full page render (for example without JavaScript) can't show one open.
+
+Scope:
+
+- [ ] Decide whether this is worth it for Wicket, where most flows are Ajax: for example `open()` without a target
+      that marks the dialog open for the next render, using the existing `showDialog` script.
+- [ ] If yes: implement, keeping focus and the open-across-re-render behavior.
+
+Done when:
+
+- [ ] Tests (WicketTester and browser, with and without JavaScript), docs, API baseline and `CHANGELOG.md`.
+
+## O9 — Tooltip alignment
+
+Need: Optional · Size: S · From [PARITY.md](PARITY.md)
+
+`sl:tooltip-content align` (`start`, `center`, `end`) has no counterpart: `TooltipBehavior` always centres the tooltip
+along its side (`setPlacement` covers the side).
+
+Scope:
+
+- [ ] `TooltipBehavior.setAlign(Align)` (START, CENTER default, END), with the positioning in the existing popup CSS
+      and logical sides in RTL.
+
+Done when:
+
+- [ ] Browser tests in all skins (LTR and RTL); docs, API baseline and `CHANGELOG.md`.
+
+## O10 — Sidebar menu options
+
+Need: Optional · Size: M · From [PARITY.md](PARITY.md)
+
+The sidebar has most of Shadleaf's structure, but not these options: the trigger's variant and size
+(`SwSidebarTrigger` is always ghost/icon-sm), menu button variant (`outline`) and size (`sm`, `lg`), sub-item size
+(`sm`), disabled menu items, a screen-reader label for a badge ("12 unread messages"), groups that don't collapse
+(Shadwick's groups are always native `details`) and groups hidden in the icon rail (`icon-hidden`).
+
+Scope:
+
+- [ ] Decide which belong on `MenuItem` (a new record component would change its public canonical constructor,
+      which is why `SwSidebar.setGroupsOpen` was added instead; prefer `with…` methods) and which on `SwSidebar`.
+- [ ] Implement the chosen ones, with CSS in all nine skins where needed.
+
+Done when:
+
+- [ ] Default markup is unchanged; core and browser tests (icon rail, phone panel), docs, API baseline and
+      `CHANGELOG.md`.
+
+## O11 — Card header and footer borders
+
+Need: Optional · Size: S · From [PARITY.md](PARITY.md)
+
+Shadleaf's card header and footer take `border`: a dividing line with matching spacing. No Shadwick skin draws one.
+
+Scope:
+
+- [ ] A border option for `sw-card-header` and `sw-card-footer` (a data attribute on the caller's markup, set by a
+      behavior or `CardBehavior`), with the CSS from Shadleaf in all nine skins.
+
+Done when:
+
+- [ ] Browser check in all skins; docs and `CHANGELOG.md`.
 
 ## L1 — KPI tile
 
@@ -295,6 +437,40 @@ Scope:
 Done when:
 
 - [ ] The module builds and passes a release rehearsal; `docs/components/icons.md` explains it.
+
+## L4 — Toast default duration and a render-time loading button
+
+Need: Later · Size: S · From [PARITY.md](PARITY.md)
+
+Two Partial rows: the toaster's default duration is fixed at five seconds (each toast can set its own; Shadleaf's
+`sl:toaster duration` sets the default), and a button can show its busy state only during an Ajax request
+(`setBusyIndicator`), not when the page renders (Shadleaf's `loading`, for work the server knows is running).
+
+Scope:
+
+- [ ] `ShadwickSettings.setToastDuration(Duration)` used by every toast without its own.
+- [ ] Decide whether a render-time loading state fits Wicket (for example `SwButton.setLoading(IModel<Boolean>)`)
+      or stays out of scope.
+
+Done when:
+
+- [ ] Tests, docs, API baseline and `CHANGELOG.md` for what was chosen.
+
+## L5 — Empty-state media and pagination link size
+
+Need: Later · Size: XS · From [PARITY.md](PARITY.md)
+
+`SwEmptyState` shows only an icon on a muted square; Shadleaf's `sl:empty-header variant="default"` shows any media
+as it is (an avatar, an illustration). Shadleaf's pagination links take a size; Shadwick's keep the icon size.
+
+Scope:
+
+- [ ] `SwEmptyState.setMedia(Component)` (MEDIA_ID) beside `setIcon`.
+- [ ] A size for `SwPagingNavigator`'s links.
+
+Done when:
+
+- [ ] Tests, docs, API baseline and `CHANGELOG.md`.
 
 ## Out of scope
 
