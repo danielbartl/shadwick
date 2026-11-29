@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.components.form;
 
+import dev.jbaby.shadwick.behaviors.SelectBehavior;
 import org.apache.wicket.markup.Markup;
 import org.apache.wicket.markup.html.form.ChoiceRenderer;
 import org.apache.wicket.markup.html.form.Form;
@@ -20,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 class SelectFieldsTest {
     enum Kind { DROPDOWN, LIST, CHECKBOXES }
@@ -225,5 +227,29 @@ class SelectFieldsTest {
         assertThat(settings.lists).containsExactly("Design", "Support");
         assertThat(settings.checks).containsExactly("Support");
         assertThat(html()).contains("data-orientation=\"horizontal\"");
+    }
+    @Test
+    void aNativeSelectIsDefaultSizedUnlessMadeSmall() {
+        SwDropdownChoice<String> choice = new SwDropdownChoice<>("choice", "Team", Model.of("Design"),
+                Model.ofList(List.of("Design", "Engineering")));
+        assertThat(choice.getSize()).isEqualTo(SelectBehavior.Size.DEFAULT);
+        FormTester form = formWith(choice);
+        TagTester wrapper = tester.getTagByWicketId("wrapper");
+        assertThat(wrapper.getAttribute("class")).isEqualTo("sw-native-select-wrapper");
+        assertThat(wrapper.getAttribute("data-size")).isNull();
+        assertThat(wrapper.getChild("wicket:id", "input").getName()).isEqualTo("select");
+        assertThat(choice.getInput().getPageRelativePath()).isEqualTo("form:choice:input");
+        form.select("choice:input", 1);
+        form.submit();
+        assertThat(choice.getModelObject()).isEqualTo("Engineering");
+
+        assertThat(choice.setSize(SelectBehavior.Size.SMALL)).isSameAs(choice);
+        tester.startComponentInPage(choice.getParent(), Markup.of("<form wicket:id='form'><div wicket:id='choice'></div></form>"));
+        assertThat(tester.getTagByWicketId("wrapper").getAttribute("data-size")).isEqualTo("sm");
+
+        choice.setSize(SelectBehavior.Size.DEFAULT);
+        tester.startComponentInPage(choice.getParent(), Markup.of("<form wicket:id='form'><div wicket:id='choice'></div></form>"));
+        assertThat(tester.getTagByWicketId("wrapper").getAttribute("data-size")).isNull();
+        assertThatNullPointerException().isThrownBy(() -> choice.setSize(null));
     }
 }

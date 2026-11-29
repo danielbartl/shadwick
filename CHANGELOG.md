@@ -21,6 +21,8 @@ Development continues on `0.3.0-SNAPSHOT`.
 - `SwAppLayout.newTopNavStart(id)`: content such as a breadcrumb at the start of the top bar, in the app name's place,
   after a vertical separator that hides along with the sidebar trigger. Without an override the top bar is unchanged.
   The "Collapses to icons" layout recipe now shows its breadcrumb there, as shadcn/ui's sidebar-07 block does.
+- `SwDropdownChoice.setSize(SelectBehavior.Size)`: a small native select (shadcn's `sm`), with the same sizes as
+  `SwSelect`. The default keeps 0.2.0's markup.
 
 ## 0.2.0 — 2026-11-17
 

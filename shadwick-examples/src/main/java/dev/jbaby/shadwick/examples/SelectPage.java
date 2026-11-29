@@ -1,6 +1,7 @@
 package dev.jbaby.shadwick.examples;
 
 import dev.jbaby.shadwick.Sw;
+import dev.jbaby.shadwick.behaviors.SelectBehavior;
 import dev.jbaby.shadwick.components.SwSubmitButton;
 import dev.jbaby.shadwick.components.form.SwCheckBoxMultipleChoice;
 import dev.jbaby.shadwick.components.form.SwDropdownChoice;
@@ -43,6 +44,7 @@ public class SelectPage extends BasePage {
         add(ajaxForm());
         add(liveForm());
         addFieldVariants();
+        addSizes();
     }
 
     private Form<Settings> normalForm() {
@@ -152,6 +154,16 @@ public class SelectPage extends BasePage {
                         .setInline(true);
         managedChannels.setEnabled(false);
         add(managedChannels);
+    }
+
+    private void addSizes() {
+        add(sortBy("defaultSize", "Sort by"));
+        add(sortBy("smallSize", "Sort by (small)").setSize(SelectBehavior.Size.SMALL));
+    }
+
+    private static SwDropdownChoice<String> sortBy(String id, String label) {
+        return new SwDropdownChoice<>(
+                id, label, Model.of("Newest"), Model.ofList(List.of("Newest", "Oldest", "Name")));
     }
 
     private static void addFields(Form<Settings> form) {

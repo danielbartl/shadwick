@@ -26,3 +26,19 @@ wrapped control. Inline feedback updates without replacing the select, checkbox 
 The **Selections** showcase (`/selections`) demonstrates normal and Ajax submits, immediate updates, a custom
 renderer with stable IDs, inline and stacked checkbox groups, and disabled selections. Multi-select keyboard
 interaction follows the browser and operating system; checkbox groups provide an alternative without modifier keys.
+
+## Size
+
+> **New in 0.3.0, not yet released.** `SwDropdownChoice.setSize` isn't in 0.2.0; there a native select always has
+> the default height.
+
+`setSize(SelectBehavior.Size.SMALL)` gives a dropdown shadcn's small (`sm`) height, for toolbars and dense forms;
+`DEFAULT` keeps the usual one. It takes the same sizes as the custom select's [`SwSelect.setSize`](select.md),
+so switching between the two keeps the call:
+
+```java
+form.add(new SwDropdownChoice<>("sort", Model.ofList(List.of("Newest", "Oldest", "Name")))
+        .setSize(SelectBehavior.Size.SMALL));
+```
+
+A list box (`SwListMultipleChoice`) has no size: its height comes from the rows it shows (`setMaxRows`).

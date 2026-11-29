@@ -16,7 +16,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | --- | --- | --- | --- | --- | --- |
 | N1 | Icon registry for applications | Needed | S | — | Done |
 | N2 | `SwAppLayout`: a start slot in the top bar (breadcrumbs) | Needed | S | — | Done |
-| O1 | Small native select | Optional | XS | — | Todo |
+| O1 | Small native select | Optional | XS | — | Done |
 | O2 | `SwUserMenu`: sign out to a URL | Optional | S | — | Todo |
 | O3 | Attribute-level parity audit against Shadleaf | Optional | M | — | Todo |
 | O4 | Layout helpers | Optional | M | A decision (see item) | Todo |
@@ -136,16 +136,21 @@ Shadleaf has `native-select size="sm"`. All nine skins already style
 `SwDropdownChoice.html` renders the wrapper without `data-size`. The custom `SelectBehavior` already has
 `Size.SMALL`.
 
+Re-checked against HEAD on 2026-11-29: all of the above holds; every skin's size rules apply to `:not([multiple])`.
+
 Scope:
 
-- [ ] `setSize(...)` on `SwDropdownChoice`, rendering `data-size` on the wrapper. Follow the per-component
-      enum convention.
-- [ ] Decide whether `SwListMultipleChoice` needs it too (a multiple select is a list box, so probably not).
+- [x] `setSize(...)` on `SwDropdownChoice`, rendering `data-size` on the wrapper (a transparent container, so the
+      select keeps its path). Decided: it reuses `SelectBehavior.Size`, the custom select's enum, so switching
+      between `SwSelect` and `SwDropdownChoice` keeps the call. `DEFAULT` writes no attribute (0.2.0 markup).
+- [x] Decided: `SwListMultipleChoice` gets no size; a list box's height comes from its rows, and the skins size
+      only single selects.
 
 Done when:
 
-- [ ] A WicketTester test asserts both sizes; the examples app shows both.
-- [ ] `docs/components/native-selects.md`, API baseline and `CHANGELOG.md` are updated.
+- [x] A WicketTester test asserts both sizes (`SelectFieldsTest`); the examples app shows both (`/selections`,
+      Sizes), checked in all skins by `QuickParityBrowserTest`.
+- [x] `docs/components/native-selects.md`, API baseline (`setSize`/`getSize`) and `CHANGELOG.md` are updated.
 
 ## O2 — `SwUserMenu`: sign out to a URL
 

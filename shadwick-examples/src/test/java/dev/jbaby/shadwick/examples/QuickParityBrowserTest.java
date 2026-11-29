@@ -70,6 +70,28 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
+    void aSmallNativeSelectIsShorterThanTheDefaultAndStillWorks(String engine, String skin, String mode, int width) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            p.navigate(url("selections", skin, mode, "en-US"));
+            Locator normal = p.getByLabel("Sort by", new Page.GetByLabelOptions().setExact(true));
+            Locator small = p.getByLabel("Sort by (small)");
+            Locator section = p.locator("section", new Page.LocatorOptions().setHas(small));
+            assertThat(section.locator(".sw-native-select-wrapper[data-size='sm'] > select")).hasCount(1);
+            assertThat(section.locator(".sw-native-select-wrapper:not([data-size]) > select")).hasCount(1);
+            String height = "n => n.getBoundingClientRect().height";
+            assertThat(number(small, height)).as("small below default").isLessThan(number(normal, height));
+            small.selectOption("Name");
+            assertThat(small.locator("option:checked")).hasText("Name");
+            section.scrollIntoViewIfNeeded();
+            audit(p);
+            section.screenshot(new Locator.ScreenshotOptions().setPath(Path.of("target/quick-parity-screenshots", "native-select-" + engine + "-" + skin + "-" + mode + ".png")));
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @MethodSource("skins")
     void theExtraButtonSizesKeepTheirOrderAndIconButtonsStaySquare(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {

@@ -13,7 +13,8 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
   `v0.1.0` / `v0.2.0` and GitHub releases. Never retag, restage or republish them.
 - `main` is **0.3.0-SNAPSHOT** / SCM HEAD. Next work is planned in `ROADMAP.md` (gaps from the HelpDesk port
   planning: app icon registry, SwAppLayout top-bar start slot, small native select, …). Follow its rules.
-  Checkpoint: N1 (icon registry) and N2 (top-bar start slot) done and committed locally on 2026-11-29; next is O1.
+  Checkpoint: N1 (icon registry), N2 (top-bar start slot) and O1 (small native select) done and committed locally on
+  2026-11-29; next is O2.
 - Open: one local release build once dropped `.sw-checkbox:focus-visible{border-color:var(--ring)}` from
   `shadwick-maia-embedded.min.css`; later builds/CI were identical. Possibly a race in the parallel CSS build
   (`scripts/build-css.mjs` runs four compilers). Investigate before relying on bit-for-bit reproducibility.
@@ -220,5 +221,7 @@ rules that are easy to break.
   0.2.0 markup); content replaces the app name after a decorative vertical separator. CSS hides
   `.sw-sidebar-trigger + .sw-separator` wherever the trigger is hidden. Breadcrumbs go in a layout fragment with a
   `<nav>`; the "Collapses to icons" recipe shows it (no separate recipe).
+- **Native select size (O1):** `SwDropdownChoice.setSize(SelectBehavior.Size)` reuses the custom select's enum
+  (drop-in symmetry with `SwSelect`); list boxes have no size.
 - **Record-display no-script flake** (Firefox, once in CI, not reproduced): the test now reports name, input value,
   newest event and navigations on failure. Read that message before changing code if it recurs.
