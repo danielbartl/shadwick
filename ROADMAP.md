@@ -1,0 +1,317 @@
+# Shadwick roadmap: gaps found by planning the HelpDesk port
+
+Written on 2026-11-28 against Shadwick 0.2.0 (`main`), while planning a port of
+[HelpDesk](https://github.com/sivaprasadreddy/HelpDesk) from Thymeleaf + Shadleaf to Wicket + Shadwick.
+HelpDesk uses 72 Shadleaf tags from 26 component families. 25 families map onto Shadwick 0.2.0; the gaps
+below are the Shadwick-side work. Everything here is Spring-free and generic. Spring Security and Spring Data
+glue belongs in the Wicket Spring Boot starter and is out of scope (see the end of this file).
+
+Target: 0.3.0 (the current `0.3.0-SNAPSHOT`), additive to 0.2.0.
+
+## Overview
+
+Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more than a week.
+
+| ID | Item | Need | Size | Depends on | Status |
+| --- | --- | --- | --- | --- | --- |
+| N1 | Icon registry for applications | Needed | S | — | Done |
+| N2 | `SwAppLayout`: a start slot in the top bar (breadcrumbs) | Needed | S | — | Todo |
+| O1 | Small native select | Optional | XS | — | Todo |
+| O2 | `SwUserMenu`: sign out to a URL | Optional | S | — | Todo |
+| O3 | Attribute-level parity audit against Shadleaf | Optional | M | — | Todo |
+| O4 | Layout helpers | Optional | M | A decision (see item) | Todo |
+| L1 | KPI tile | Later | M | O4 | Todo |
+| L2 | Chat / messaging family | Later | L | A design spike (see item) | Todo |
+| L3 | Full Lucide icon module | Later | M | N1 | Todo |
+
+## Rules for every item
+
+- **Verify first.** The claims below come from reading the 0.2.0 sources on 2026-11-28. Re-check them against
+  HEAD before writing code, and correct this file if something has changed.
+- **Decide before coding.** Where an item says "decide", lay out the options with a recommendation and wait for
+  the maintainer's answer. Record the decision in `CLAUDE.md`.
+- **Additive only.** No removals or changed signatures. Without an opt-in, existing applications render exactly
+  as with 0.2.0.
+- **Project conventions.** Follow `AGENTS.md` and the composition rules in `docs/CONTRIBUTING.md`. No Spring
+  dependency. No inline scripts, event handlers or `style` attributes (strict CSP). No utility classes in the
+  CSS bundles.
+- **Quality bar.** All nine skins, light and dark, RTL, forced colors, a 320px viewport, WCAG 2.2 AA (axe in the
+  browser tests). New user-visible strings in all nine message sets.
+- **Docs.** Update the component guide with a `> **New in 0.3.0, not yet released.**` note (drop ", not yet
+  released" at the 0.3.0 release); add every new public `Sw*` type to the
+  `apis` list in `docs/catalog.json`; add a `CHANGELOG.md` entry under Unreleased.
+- **API baseline.** Review the public/protected API diff, then update the baseline with
+  `-Dshadwick.api.update=true` (`PublicApiTest`).
+- **HelpDesk is a reference only.** Its repository has no license file. Use it to understand requirements;
+  never copy its code, markup or CSS into Shadwick.
+- **Verification.** `./mvnw -B verify`; the commands in `docs/CONTRIBUTING.md#verify` when docs change; the
+  `-Pbrowser` tests when markup, CSS or JavaScript changes. Fix failures without weakening assertions.
+- **Finishing an item.** Tick its boxes, set its status in the overview, add a short checkpoint to `CLAUDE.md`,
+  commit locally. Never push, tag, stage or publish.
+
+## N1 — Icon registry for applications
+
+Need: Needed · Size: S
+
+`SwIcon` bundles 70 Lucide icons from `components/icons/lucide.properties`. The file says it was generated from
+`lucide-static`, but the repository has no generator script and no pinned Lucide version. HelpDesk needs 27
+icons, and 17 of them are missing: circle-plus, clipboard-list, file-question-mark, hard-hat, inbox,
+layout-dashboard, life-buoy, loader, message-circle, rotate-ccw, server-crash, shield-alert, tags, ticket,
+user-plus, user-x, wrench. `SwIcon.register(name, shapes)` exists, but it is documented only in Javadoc, takes
+one icon at a time and writes to a JVM-wide static `ConcurrentHashMap`.
+
+Re-checked against HEAD on 2026-11-29: all of the above holds (70 icons, 9,608 bytes, none of the 17 present).
+Lucide publishes daily; 1.73.0 (2026-11-14) is the newest release at least two weeks old and has all 17 icons.
+Seven of the 70 built-in icons differ from what 1.73.0 produces: circle-help, loader-circle (the spinner), moon
+and sun draw differently; tag only adds `fill="currentColor"` to its dot; monitor and chevrons-up-down draw the
+same shapes with different elements. Regenerating them would change how existing applications render (see the
+additive rule).
+
+Scope:
+
+- [x] A reproducible generator: a pinned `lucide-static` (1.73.0) and `generate.mjs` in their own package,
+      `shadwick-core/icons/`, writing `lucide.properties` from `names.txt`. Not in `shadwick-core/package.json`:
+      lucide-static is 7.4 MB (56 MB unpacked) and Maven runs `npm ci` there on every build. The Lucide version is
+      in the file header and in `NOTICE`. Run on demand; the output stays checked in.
+- [x] Decided: regenerate the seven differing icons from 1.73.0 and record the change under Changed (nobody uses
+      Shadwick in production yet).
+- [x] Added the 17 icons above plus 60 common application icons (147 in all); `lucide.properties` grew from
+      9,608 to 21,493 bytes.
+- [x] Bulk registration: `ShadwickSettings.registerIcons(URL)`, plus `registerIcon(name, shapes)` and `getIcons()`.
+- [x] Decided: application registrations live in `ShadwickSettings`; lookup is the application's icons, then
+      `SwIcon.register`'s JVM-wide ones, then the bundled ones.
+- [x] Decided: malformed lines fail fast with the source and line number, and nothing from that file is added.
+
+Done when:
+
+- [x] `SwIcon.names()` contains the 17 icons, and a WicketTester test renders each (`IconRegistryTest`).
+- [x] Bulk registration is tested, including malformed input (`IconFileTest`).
+- [x] `docs/components/icons.md` covers `register`, bulk registration, the trust warning (shapes are written
+      as they are), the 24×24 stroke style and the Lucide license for icons an application copies.
+- [x] Any icon gallery on the site is updated: none exists; `site/assets/icons.svg` is the landing page's own
+      sprite, not an `SwIcon` gallery, so it is unchanged. The icons guide lists every bundled name.
+- [x] API baseline (three additions on `ShadwickSettings`) and `CHANGELOG.md` are updated.
+
+## N2 — `SwAppLayout`: a start slot in the top bar
+
+Need: Needed · Size: S
+
+`SwAppLayout.html` renders the top bar as: sidebar trigger, the `appName` label, header navigation, and
+`topNavExtra` inside `sw-site-header-end`. HelpDesk's header, like shadcn/ui's inset sidebar blocks, is:
+trigger, a vertical separator, a breadcrumb trail, then actions at the end. There is no hook for the start
+area. A breadcrumb can only go into `topNavExtra`, which is end-aligned, or the application has to compose
+`SwSidebar` and `SwSiteHeader` by hand.
+
+Scope:
+
+- [ ] A hook such as `protected Component newTopNavStart(String id)` (name to decide). Its default is the
+      current app-name label, so existing applications render unchanged.
+- [ ] Decide whether the vertical `SwSeparator` between trigger and start content belongs to the hook's
+      default or to the recipe.
+- [ ] Decide how a page supplies its breadcrumbs: the page overrides the hook, or `SwAppLayout` asks the page
+      for a breadcrumb model. Prefer the smaller API.
+- [ ] Define what the slot does in header placement (`SidebarBehavior.Placement.HEADER`).
+- [ ] A layout recipe "Inset sidebar with breadcrumbs" in `docs/layouts/` with its examples route under
+      `/recipes/…`, as `docs/CONTRIBUTING.md` describes (printed files, `LayoutRecipeBrowserTest`).
+
+Done when:
+
+- [ ] A rendering test shows that the output without an override matches 0.2.0.
+- [ ] The recipe passes the browser tests in all skins, on mobile (sheet) and on desktop with the sidebar
+      collapsed to icons.
+- [ ] `docs/components/app-layout.md`, the recipe docs, API baseline and `CHANGELOG.md` are updated.
+
+## O1 — Small native select
+
+Need: Optional · Size: XS
+
+Shadleaf has `native-select size="sm"`. All nine skins already style
+`.sw-native-select-wrapper[data-size='sm']`, but `SwDropdownChoice` has no setter for it, and
+`SwDropdownChoice.html` renders the wrapper without `data-size`. The custom `SelectBehavior` already has
+`Size.SMALL`.
+
+Scope:
+
+- [ ] `setSize(...)` on `SwDropdownChoice`, rendering `data-size` on the wrapper. Follow the per-component
+      enum convention.
+- [ ] Decide whether `SwListMultipleChoice` needs it too (a multiple select is a list box, so probably not).
+
+Done when:
+
+- [ ] A WicketTester test asserts both sizes; the examples app shows both.
+- [ ] `docs/components/native-selects.md`, API baseline and `CHANGELOG.md` are updated.
+
+## O2 — `SwUserMenu`: sign out to a URL
+
+Need: Optional · Size: S
+
+Sign-out submits a hidden `StatelessForm` to Wicket and calls `signOut()`, which by default invalidates the
+Wicket session. Applications whose sign-out lives elsewhere (Spring Security's `/logout`, Jakarta Security, an
+OpenID Connect end-session URL) have to override it and redirect.
+
+Scope:
+
+- [ ] A framework-neutral option, for example `setSignOutUrl(String)` with a model variant: the hidden form
+      posts natively to that URL, without a Wicket listener.
+- [ ] A hook for extra hidden fields, such as a CSRF token whose name and value the application supplies,
+      without any Spring type.
+- [ ] The current behavior stays the default. The form stays outside `role="menu"`; keyboard and focus
+      behavior are unchanged.
+
+Done when:
+
+- [ ] Both modes are tested.
+- [ ] `docs/components/user-menu.md`, API baseline and `CHANGELOG.md` are updated.
+
+## O3 — Attribute-level parity audit against Shadleaf
+
+Need: Optional · Size: M
+
+`CLAUDE.md` records family-level parity with Shadleaf (checked on 2026-11-04) and says that is not a claim of
+full parity for every part or variant. The HelpDesk check covered 26 families and found two attribute-level
+gaps (N2 and O1). The rest of the catalog has not been checked at that level.
+
+Scope:
+
+- [ ] For each Shadleaf component page (its attribute table, from `shadleaf.dev/<version>/llms.txt` and
+      `components/<name>.md`), list each attribute's Shadwick counterpart or mark it missing.
+- [ ] Skip what Wicket covers by design: `th:field`, slots and htmx attributes.
+- [ ] Add a new item to this roadmap for each real gap, with its need (Needed, Optional, Later).
+- [ ] Decide where the parity table lives, for example a working file next to `CLAUDE.md`.
+
+Done when:
+
+- [ ] The parity table exists and its gaps are items in this file.
+
+This needs network access to shadleaf.dev. Without it, use a local Shadleaf checkout.
+
+## O4 — Layout helpers
+
+Need: Optional · Size: M
+
+Shadwick promises that applications need no Tailwind setup, so each application writes its own page layout
+CSS. HelpDesk's 122-line stylesheet re-creates primitives most applications need: a vertical stack, a toolbar
+or cluster, row actions, muted text, tabular numbers, and auto-fit grids for cards and charts. `SwFieldGroup`
+already covers form stacking, and table `data-align` covers cell alignment.
+
+Decide first: `CLAUDE.md` says the bundles emit no utility classes, so that an application's utilities always
+win. Decide whether a few layout classes in `@layer components` fit that rule, whether they become behaviors
+on containers (for example `Sw.Behaviors.stack()`), or whether this stays a documented recipe.
+
+Scope, if the answer is yes:
+
+- [ ] A small set, for example stack, cluster, grid (auto-fit with a fixed set of minimum column widths,
+      because `style` attributes are not allowed), muted text and numeric. Gaps come from each skin's spacing,
+      so every skin keeps its density.
+- [ ] Logical properties for RTL; works in the standalone and embedded bundles.
+- [ ] Decide whether behaviors mirror the classes.
+
+Done when:
+
+- [ ] The CSS works across the nine skins; an examples page and a docs guide exist.
+- [ ] Browser tests pass at 320px and on desktop; `CHANGELOG.md` is updated.
+
+## L1 — KPI tile
+
+Need: Later · Size: M
+
+Dashboards repeat a label, a large value and often a change against a previous period. HelpDesk's analytics
+page builds four of them from a small card and one class.
+
+Scope:
+
+- [ ] A component (name to decide, for example `SwStat`) with a label, a value with locale formatting (reuse
+      `SwChart`'s `ValueFormat` and currency handling where possible), an optional description, an optional
+      change with its direction shown in text as well as color, an optional sparkline (reuse the existing one)
+      and an optional link.
+- [ ] Works inside O4's grid; the application chooses the heading level.
+
+Done when:
+
+- [ ] Component, docs page with a catalog entry, examples route, browser and axe tests, translations for any
+      built-in strings, API baseline and `CHANGELOG.md`.
+
+## L2 — Chat / messaging family
+
+Need: Later · Size: L
+
+`CLAUDE.md` lists messaging as future scope. HelpDesk's AI assistant shows the requirements: a conversation of
+user, assistant and error turns; a pending turn while the answer is generated; sources under an answer; an
+action card (create a ticket from a draft); and a composer that clears after sending.
+
+Start with a design spike: a short design note for the maintainer to approve before any code.
+
+Scope:
+
+- [ ] A message list: an ordered list of turns with role, author and time; escaped text; optional application
+      content per turn.
+- [ ] A pending turn built on `SwLazyLoadPanel`, using `isContentReady()` for background work, with a
+      skeleton or "thinking" state.
+- [ ] A composer from `SwTextArea` and `SwSubmitButton` that clears and keeps focus after an Ajax submit.
+      Decide whether Enter sends.
+- [ ] New assistant turns announced politely through a live region, without double announcements; the newest
+      turn scrolled into view by the shared script, with no inline JavaScript.
+- [ ] A sources list and an action slot per turn.
+- [ ] Translations of built-in labels in all nine languages.
+
+Done when:
+
+- [ ] The spike is approved, then the component family, docs and an examples route with scripted fake replies
+      (no AI dependency) exist.
+- [ ] Browser and axe tests pass, including reduced motion and assertions on the live region's content.
+
+## L3 — Full Lucide icon module
+
+Need: Later · Size: M
+
+Even with N1's curated set, applications will keep needing more icons, and copying SVG paths by hand doesn't
+scale.
+
+Scope:
+
+- [ ] An optional artifact (for example `dev.jbaby:shadwick-icons-lucide`) with the whole set, generated by
+      N1's script.
+- [ ] Decide how it is activated: an explicit call at install time (preferred) or discovery on the classpath.
+- [ ] Lucide's ISC license and version in the artifact's `NOTICE`; report the artifact size.
+- [ ] Release automation (`scripts/publish-central.py`, `scripts/check-release.py`) covers the new module.
+
+Done when:
+
+- [ ] The module builds and passes a release rehearsal; `docs/components/icons.md` explains it.
+
+## Out of scope
+
+- Spring Security session bridge, sign-in and sign-out, the Wicket filter beside `DispatcherServlet`, Spring
+  Data paging and a signed-in `WicketTester`: the Wicket Spring Boot starter or wicket-testkit.
+- HelpDesk's access rules, badge mappings, page styling, URLs, attachments and emails: the HelpDesk fork.
+
+## Appendix: HelpDesk's Shadleaf families and their Shadwick counterparts
+
+Input for O3.
+
+| Shadleaf family | Shadwick 0.2.0 |
+| --- | --- |
+| `sidebar-*` (provider, header, content, group, menu, footer, inset, trigger) | `SwAppLayout`, or `SwSidebar` with `MenuItem`, `Sw.Behaviors.sidebarInset()`, `SwSidebarTrigger` |
+| `site-header` | `SwSiteHeader`, `Sw.Behaviors.siteHeaderEnd()` |
+| `skip-link` | `SwSkipLink` |
+| `theme-toggle` | `SwThemeToggle` with `ThemeBehavior` |
+| `user-menu`, `dropdown-menu-item` | `SwUserMenu` with `addLink(...)` |
+| `breadcrumb-*` | `SwBreadcrumb` |
+| `card-*` | `SwCard`, `Sw.Behaviors.card()`, `sw-card-*` parts |
+| `button` | `SwButton`, `SwSubmitButton`, `Sw.Behaviors.button()` |
+| `icon` | `SwIcon` |
+| `badge` | `SwBadge` |
+| `alert-*` | `SwAlert`, `AlertBehavior`, `SwFeedbackPanel` |
+| `separator` | `SwSeparator` |
+| `spinner` | `SwSpinner` |
+| `empty-*` | `SwEmptyState` |
+| `field-*`, `form-errors` | `BaseSwField` subclasses, `SwFormErrors` |
+| `input`, `textarea` | `SwTextField`, `SwEmailField`, `SwPasswordField`, `SwTextArea` |
+| `native-select` | `SwDropdownChoice` |
+| `combobox` | `SwCombobox`, `SwMultiCombobox` |
+| `file-upload` | `SwFileDropzone` |
+| `attachment-*` | `SwAttachmentGroup`, `SwAttachment` |
+| `table-*` | `SwTable`, `SwDataTable` |
+| `pagination-*` | `SwPagingNavigator`, `SwPaginationSummary` |
+| `chart-*` | `SwChart`, `ChartSeries` (`CategoryFormat.DAY`, `ValueFormat.INTEGER` cover HelpDesk's formats) |
+| `slot` | No counterpart: child markup and setters |

@@ -811,9 +811,10 @@
     "slug": "components/icons",
     "title": "Icons",
     "group": "Display",
-    "description": "Bundled Lucide SVGs with decorative or named semantics.",
+    "description": "Bundled Lucide SVGs and your own registered icons, decorative or named.",
     "apis": [
-      "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwIcon.java"
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwIcon.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/ShadwickSettings.java"
     ],
     "example": "DisplayPage"
   },

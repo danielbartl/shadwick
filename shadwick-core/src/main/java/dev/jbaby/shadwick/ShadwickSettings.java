@@ -4,6 +4,9 @@ import org.apache.wicket.Application;
 import org.apache.wicket.MetaDataKey;
 
 import java.io.Serializable;
+import java.net.URL;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -28,6 +31,8 @@ public class ShadwickSettings implements Serializable {
     private dev.jbaby.shadwick.behaviors.ToastBehavior.Position toastPosition =
             dev.jbaby.shadwick.behaviors.ToastBehavior.Position.BOTTOM_END;
     private int visibleToasts = dev.jbaby.shadwick.behaviors.ToastBehavior.DEFAULT_VISIBLE_TOASTS;
+    // Replaced as a whole on registration, so renders read it without a lock
+    private volatile Map<String, String> icons = Map.of();
 
     /** The settings of the current application. */
     public static ShadwickSettings get() {
@@ -158,6 +163,44 @@ public class ShadwickSettings implements Serializable {
      */
     public ShadwickSettings setAccessibilityChecks(AccessibilityChecks accessibilityChecks) {
         this.accessibilityChecks = Objects.requireNonNull(accessibilityChecks);
+        return this;
+    }
+
+    /**
+     * This application's own icons, by name: the ones given to {@link #registerIcon} and {@link #registerIcons}.
+     * {@code SwIcon} looks here first, then at icons registered with {@code SwIcon.register} and the bundled ones.
+     */
+    public Map<String, String> getIcons() {
+        return icons;
+    }
+
+    /**
+     * Adds an icon to this application, or replaces one, also a bundled one: {@code shapes} is the SVG content of a
+     * 24×24 icon drawn with strokes, e.g. {@code <path d="M5 12h14"/>}. The shapes are written into the page as they
+     * are, so only register shapes you trust. Names use letters, digits, '.', '_' and '-'.
+     */
+    public ShadwickSettings registerIcon(String name, String shapes) {
+        IconFile.check(name, shapes);
+        Map<String, String> icon = new LinkedHashMap<>();
+        icon.put(name, shapes.strip());
+        return addIcons(icon);
+    }
+
+    /**
+     * Adds the icons in a UTF-8 file of {@code name=<shapes>} lines to this application, replacing icons of the
+     * same name; blank lines and lines starting with {@code #} are ignored. A malformed line or a name listed twice
+     * fails with the file and line, and then no icon from the file is added. For example
+     * {@code registerIcons(getClass().getResource("icons.properties"))} in {@code Application.init()}.
+     * As with {@link #registerIcon}, the shapes are written into the page as they are.
+     */
+    public ShadwickSettings registerIcons(URL url) {
+        return addIcons(IconFile.read(url));
+    }
+
+    private synchronized ShadwickSettings addIcons(Map<String, String> added) {
+        Map<String, String> merged = new LinkedHashMap<>(icons);
+        merged.putAll(added);
+        icons = Map.copyOf(merged);
         return this;
     }
 }

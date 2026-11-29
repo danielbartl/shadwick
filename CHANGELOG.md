@@ -4,6 +4,21 @@
 
 Development continues on `0.3.0-SNAPSHOT`.
 
+### Changed
+
+- The bundled icons are generated from Lucide 1.73.0 by a script in `shadwick-core/icons/`, from a list of names
+  (`names.txt`). Seven of 0.2.0's icons changed with it: `circle-help`, `loader-circle` (the spinner), `moon` and `sun`
+  are drawn differently, `tag` has a filled dot, and `monitor` and `chevrons-up-down` draw the same shapes with
+  different elements.
+
+### Added
+
+- 77 more bundled icons (147 in all), among them `layout-dashboard`, `inbox`, `ticket`, `life-buoy`, `user-plus`,
+  `user-x`, `wrench`, `shield-alert` and other common application icons.
+- Icons for one application: `ShadwickSettings.registerIcons(URL)` reads a file of `name=<shapes>` lines and fails
+  with the line number on a malformed one, `registerIcon(name, shapes)` adds one, and `getIcons()` lists them.
+  `SwIcon` looks in the application's icons first, then in `SwIcon.register`'s JVM-wide ones, then in the bundled ones.
+
 ## 0.2.0 — 2026-11-17
 
 Published as `dev.jbaby:shadwick:0.2.0`, from tag `v0.2.0`. Adds to the 0.1.0 API without removing anything; the three

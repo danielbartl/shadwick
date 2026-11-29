@@ -1,6 +1,8 @@
 package dev.jbaby.shadwick.components;
 
 import dev.jbaby.shadwick.Shadwick;
+import dev.jbaby.shadwick.ShadwickSettings;
+import org.apache.wicket.Application;
 import org.apache.wicket.markup.head.IHeaderResponse;
 import org.apache.wicket.Component;
 import org.apache.wicket.markup.ComponentTag;
@@ -33,9 +35,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * }</pre>
  * Put it on an {@code <svg>} tag, or on any other tag to get the SVG inside it. An icon
  * next to text is decorative and hidden from screen readers; an icon on its own (an
- * icon-only button) needs a {@link #setLabel label}. Register icons of your own, with
- * the same 24×24 stroke style, with {@link #register}. No image requests, no icon font,
- * and nothing the Content Security Policy needs to allow.
+ * icon-only button) needs a {@link #setLabel label}. Add icons of your own, with the same
+ * 24×24 stroke style, to an application with {@link ShadwickSettings#registerIcons} or
+ * {@link ShadwickSettings#registerIcon}, or to every application in the JVM with {@link #register}.
+ * An icon's name is looked up in that order: the application's icons, the JVM's, the bundled ones.
+ * No image requests, no icon font, and nothing the Content Security Policy needs to allow.
  * <p>
  * {@link #setSize(Integer)} gives the icon a fixed size in pixels instead of 1em, also inside components that size
  * their icons (a button's 16 pixels); {@link #setStrokeWidth(Number)} replaces Lucide's stroke width of 2.
@@ -69,7 +73,7 @@ public class SwIcon extends WebComponent {
 
     // The constructors' check, for components that keep an icon's name for later
     static String requireKnown(String name) {
-        if (name != null && !ICONS.containsKey(name)) {
+        if (name != null && shapesOf(name) == null) {
             throw new IllegalArgumentException(noIcon(name));
         }
         return name;
@@ -128,13 +132,26 @@ public class SwIcon extends WebComponent {
 
     /** The names of all icons, built-in and registered. */
     public static Set<String> names() {
-        return Collections.unmodifiableSet(new TreeSet<>(ICONS.keySet()));
+        Set<String> names = new TreeSet<>(ICONS.keySet());
+        names.addAll(applicationIcons().keySet());
+        return Collections.unmodifiableSet(names);
+    }
+
+    // The current application's icons first, then the JVM's (bundled and registered here)
+    private static String shapesOf(String name) {
+        String shapes = applicationIcons().get(name);
+        return shapes != null ? shapes : ICONS.get(name);
+    }
+
+    private static Map<String, String> applicationIcons() {
+        return Application.exists() ? ShadwickSettings.get().getIcons() : Map.of();
     }
 
     /**
      * Adds an icon or replaces one: {@code shapes} is the SVG content of a 24×24 icon
      * drawn with strokes, e.g. {@code <path d="M5 12h14"/>}. It is written into the page
-     * as it is, so only register shapes you trust.
+     * as it is, so only register shapes you trust. This registers the icon for every
+     * application in the JVM; {@link ShadwickSettings#registerIcons} registers icons for one.
      */
     public static void register(String name, String shapes) {
         ICONS.put(name, shapes);
@@ -146,12 +163,12 @@ public class SwIcon extends WebComponent {
         requireKnown(name);
         return "<svg class=\"sw-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\""
                 + " fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\""
-                + " aria-hidden=\"true\" focusable=\"false\">" + ICONS.get(name) + "</svg>";
+                + " aria-hidden=\"true\" focusable=\"false\">" + shapesOf(name) + "</svg>";
     }
 
     private String shapes() {
         String name = getDefaultModelObjectAsString();
-        String shapes = ICONS.get(name);
+        String shapes = shapesOf(name);
         if (shapes == null) {
             throw new IllegalStateException(noIcon(name));
         }
