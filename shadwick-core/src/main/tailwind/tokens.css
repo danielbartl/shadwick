@@ -30,6 +30,9 @@
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
+    --success: oklch(0.627 0.194 149.214);
+    --info: oklch(0.546 0.245 262.881);
+    --warning: oklch(0.666 0.179 58.318);
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
     --ring: oklch(0.708 0 0);
@@ -64,6 +67,9 @@
     --accent: oklch(0.269 0 0);
     --accent-foreground: oklch(0.985 0 0);
     --destructive: oklch(0.704 0.191 22.216);
+    --success: oklch(0.792 0.209 151.711);
+    --info: oklch(0.707 0.165 254.624);
+    --warning: oklch(0.828 0.189 84.429);
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
     --ring: oklch(0.556 0 0);
@@ -81,6 +87,44 @@
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.556 0 0);
     color-scheme: dark;
+  }
+
+  /*
+    Status colours, not in shadcn's tokens: --success, --info and --warning (above) stand next to --destructive, and
+    an application's theme can set them like any other token. The parts below are mixed from those four and from
+    --popover and --foreground, so a theme that sets none of them still gets readable status colours: text at least
+    4.5:1 and icons at least 3:1 on a toast, a tinted badge or a card, light and dark. The status badges and alerts
+    use --x-text; a toast's icon uses --x-icon, and with rich colours the toast takes all of its variant's parts.
+    Mixed in oklab, not oklch: the neutral tokens have hue 0, which an oklch mix would pull green and blue towards
+    red. Declared on .dark too, so they follow the dark values inside a .dark element. Override one part, or the base
+    colour to change all of its parts. Names and mixes from Shadleaf 1.2.0's tokens.css (Apache-2.0, see NOTICE).
+  */
+  :root,
+  .dark {
+    --success-icon: color-mix(in oklab, var(--success), var(--foreground) 20%);
+    --success-bg: color-mix(in oklab, var(--success) 10%, var(--popover));
+    --success-border: color-mix(in oklab, var(--success) 30%, var(--popover));
+    --success-text: color-mix(in oklab, var(--success), var(--foreground) 45%);
+    --success-description: var(--success-text);
+    --success-close: var(--success-text);
+    --info-icon: color-mix(in oklab, var(--info), var(--foreground) 20%);
+    --info-bg: color-mix(in oklab, var(--info) 10%, var(--popover));
+    --info-border: color-mix(in oklab, var(--info) 30%, var(--popover));
+    --info-text: color-mix(in oklab, var(--info), var(--foreground) 45%);
+    --info-description: var(--info-text);
+    --info-close: var(--info-text);
+    --warning-icon: color-mix(in oklab, var(--warning), var(--foreground) 20%);
+    --warning-bg: color-mix(in oklab, var(--warning) 10%, var(--popover));
+    --warning-border: color-mix(in oklab, var(--warning) 30%, var(--popover));
+    --warning-text: color-mix(in oklab, var(--warning), var(--foreground) 45%);
+    --warning-description: var(--warning-text);
+    --warning-close: var(--warning-text);
+    --error-icon: color-mix(in oklab, var(--destructive), var(--foreground) 20%);
+    --error-bg: color-mix(in oklab, var(--destructive) 10%, var(--popover));
+    --error-border: color-mix(in oklab, var(--destructive) 30%, var(--popover));
+    --error-text: color-mix(in oklab, var(--destructive), var(--foreground) 45%);
+    --error-description: var(--error-text);
+    --error-close: var(--error-text);
   }
 }
 
@@ -108,6 +152,33 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-info: var(--info);
+  --color-warning: var(--warning);
+  --color-success-icon: var(--success-icon);
+  --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
+  --color-success-text: var(--success-text);
+  --color-success-description: var(--success-description);
+  --color-success-close: var(--success-close);
+  --color-info-icon: var(--info-icon);
+  --color-info-bg: var(--info-bg);
+  --color-info-border: var(--info-border);
+  --color-info-text: var(--info-text);
+  --color-info-description: var(--info-description);
+  --color-info-close: var(--info-close);
+  --color-warning-icon: var(--warning-icon);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-warning-text: var(--warning-text);
+  --color-warning-description: var(--warning-description);
+  --color-warning-close: var(--warning-close);
+  --color-error-icon: var(--error-icon);
+  --color-error-bg: var(--error-bg);
+  --color-error-border: var(--error-border);
+  --color-error-text: var(--error-text);
+  --color-error-description: var(--error-description);
+  --color-error-close: var(--error-close);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

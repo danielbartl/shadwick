@@ -48,8 +48,9 @@ converter for its type, so a `String` model such as `"1h 12m"` shows as it is.
 `setChange(percentModel)` takes the change in percent: `12.5` shows as **+12.5%** with a rising icon, `-3.2` as
 **-3.2%** with a falling one, and `0` as **0%** without an icon. A `null` change hides the badge.
 
-The sign and the icon say the direction, so it doesn't depend on colour. A change in the bad direction also turns the
-badge the theme's destructive colour. By default a rise is good. For costs, response times or other figures where a
+The sign and the icon say the direction, so it doesn't depend on colour. A change in the good direction also shows in
+the theme's success colour, and one in the bad direction in its destructive colour; no change stays neutral. By
+default a rise is good. For costs, response times or other figures where a
 fall is good, pass `setChange(model, false)`.
 
 ## Trend, hint, heading and size
@@ -67,6 +68,7 @@ the target. The `/stat-cards` example does that.
 ## Coming from Wicket Oat
 
 `OatStatCard` becomes `SwStatCard` with the same constructor, `setChange(percent)`, `setChange(percent,
-higherIsBetter)`, `setTrend` and `setHint`. Shadwick doesn't colour a good change green, because shadcn themes have no
-success colour. A good change stays neutral, and a bad one turns red. Numbers take the named formats above. Lay cards
+higherIsBetter)`, `setTrend` and `setHint`. A good change is green and a bad one red, as in Oat, from the theme's
+`--success` and `--destructive` [status colours](../guides/theming.md#status-colours). Numbers take the named formats
+above. Lay cards
 out with `Sw.Behaviors.grid()` in place of Oat's `row()` and `col(3)`.

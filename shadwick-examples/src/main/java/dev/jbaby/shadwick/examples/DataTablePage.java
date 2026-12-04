@@ -335,7 +335,7 @@ public class DataTablePage extends BasePage {
                                 row.status == Status.OVERDUE
                                         ? BadgeBehavior.Variant.DESTRUCTIVE
                                         : row.status == Status.PAID
-                                                ? BadgeBehavior.Variant.SECONDARY
+                                                ? BadgeBehavior.Variant.SUCCESS
                                                 : BadgeBehavior.Variant.OUTLINE));
         columns.add(
                 new SwNumberColumn<Invoice, String>(Model.of("Amount"), "amount", Invoice::amount)

@@ -32,6 +32,7 @@ public class ShadwickSettings implements Serializable {
             dev.jbaby.shadwick.behaviors.ToastBehavior.Position.BOTTOM_END;
     private int visibleToasts = dev.jbaby.shadwick.behaviors.ToastBehavior.DEFAULT_VISIBLE_TOASTS;
     private java.time.Duration toastDuration = dev.jbaby.shadwick.behaviors.ToastBehavior.DEFAULT_DURATION;
+    private boolean toastRichColors;
     // Replaced as a whole on registration, so renders read it without a lock
     private volatile Map<String, String> icons = Map.of();
 
@@ -91,6 +92,15 @@ public class ShadwickSettings implements Serializable {
     public ShadwickSettings setToastDuration(java.time.Duration duration) {
         toastDuration = dev.jbaby.shadwick.behaviors.ToastBehavior.validateDuration(duration); return this;
     }
+
+    /**
+     * Whether a success, info, warning or error toast takes its status colour as a whole (background, border, text and
+     * close button), as Sonner's {@code richColors}; off by default, when only the toast's icon is coloured. Applies to
+     * every toast, feedback toasts included. The colours come from the {@code --success}, {@code --info},
+     * {@code --warning} and {@code --destructive} tokens.
+     */
+    public boolean isToastRichColors() { return toastRichColors; }
+    public ShadwickSettings setToastRichColors(boolean richColors) { toastRichColors = richColors; return this; }
 
     /** The app-wide skin; VEGA by default. */
     public Skin getSkin() {

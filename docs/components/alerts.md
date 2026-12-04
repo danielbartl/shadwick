@@ -16,7 +16,16 @@ add(details);
   <p class="sw-alert-description">Choose a billing contact before continuing.</p></div>
 ```
 
-`setVariant(value/model)` switches between the alert variants. Keep urgent announcements concise and include
+> **New in 0.3.0, not yet released.** The `SUCCESS`, `INFO` and `WARNING` variants aren't in 0.2.0.
+
+`setVariant(value/model)` switches between the alert variants: `DEFAULT`, `DESTRUCTIVE`, and `SUCCESS`, `INFO` and
+`WARNING`, which show the text in the theme's [status colours](../guides/theming.md#status-colours):
+
+```java
+add(new SwAlert("trial", "Your trial ends in three days.", AlertBehavior.Variant.WARNING));
+```
+
+The colour supports the message; the text still has to say what happened. Keep urgent announcements concise and include
 an actionable correction when possible. An alert does not validate a form or update itself: for Wicket feedback
 messages and automatic Ajax refresh, use [feedback](./feedback.md). Keep important outcomes on the page even when
 you also show a [toast](./toasts.md).

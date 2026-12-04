@@ -205,6 +205,24 @@
       dark:bg-destructive/20 dark:[a]:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40;
   }
 
+  .sw-badge[data-variant='success'] {
+    @apply border-success bg-success/10 text-success-text
+      [a]:hover:bg-success/20 focus-visible:ring-success/20
+      dark:bg-success/20 dark:[a]:hover:bg-success/30 dark:focus-visible:ring-success/40;
+  }
+
+  .sw-badge[data-variant='info'] {
+    @apply border-info bg-info/10 text-info-text
+      [a]:hover:bg-info/20 focus-visible:ring-info/20
+      dark:bg-info/20 dark:[a]:hover:bg-info/30 dark:focus-visible:ring-info/40;
+  }
+
+  .sw-badge[data-variant='warning'] {
+    @apply border-warning bg-warning/10 text-warning-text
+      [a]:hover:bg-warning/20 focus-visible:ring-warning/20
+      dark:bg-warning/20 dark:[a]:hover:bg-warning/30 dark:focus-visible:ring-warning/40;
+  }
+
   /*
     Card: the outline is a ring, so a photo at the top or bottom can take the card's corners. data-size on the card sets
     the spacing of its direct parts; a border between the header or footer and the content is dashed.
@@ -283,6 +301,30 @@
 
   .sw-alert[data-variant='destructive'] > .sw-alert-description {
     @apply text-destructive-legible;
+  }
+
+  .sw-alert[data-variant='success'] {
+    @apply border-success bg-card text-success-text;
+  }
+
+  .sw-alert[data-variant='success'] > .sw-alert-description {
+    @apply text-success-text;
+  }
+
+  .sw-alert[data-variant='info'] {
+    @apply border-info bg-card text-info-text;
+  }
+
+  .sw-alert[data-variant='info'] > .sw-alert-description {
+    @apply text-info-text;
+  }
+
+  .sw-alert[data-variant='warning'] {
+    @apply border-warning bg-card text-warning-text;
+  }
+
+  .sw-alert[data-variant='warning'] > .sw-alert-description {
+    @apply text-warning-text;
   }
 
   /* Empty. border draws the dashed line; the media's icon variant puts the icon on a muted square. */
@@ -1683,8 +1725,8 @@
   }
 
   /*
-    Toast: a note in a pencil outline with a hard shadow. Only the icon tells the variants apart, as in shadcn; an
-    error's icon takes the destructive colour.
+    Toast: a note in a pencil outline with a hard shadow. The icon tells the variants apart by its shape and its
+    colour (--success-icon, ...); with the toaster's rich colours the whole toast takes the variant's colours.
   */
   .sw-toast {
     @apply gap-1.5 sketch-shape-alt border-2 border-foreground/80 bg-popover p-4 text-[13px] text-popover-foreground
@@ -1695,15 +1737,72 @@
     @apply size-4;
   }
 
-  .sw-toast:not([data-variant]) > svg,
-  .sw-toast[data-variant='success'] > svg,
-  .sw-toast[data-variant='info'] > svg,
-  .sw-toast[data-variant='warning'] > svg {
+  .sw-toast:not([data-variant]) > svg {
     @apply text-current;
   }
 
+  .sw-toast[data-variant='success'] > svg {
+    @apply text-success-icon;
+  }
+
+  .sw-toast[data-variant='info'] > svg {
+    @apply text-info-icon;
+  }
+
+  .sw-toast[data-variant='warning'] > svg {
+    @apply text-warning-icon;
+  }
+
   .sw-toast[data-variant='error'] > svg {
-    @apply text-destructive-legible;
+    @apply text-error-icon;
+  }
+
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='success'] {
+    @apply border-success-border bg-success-bg text-success-text focus-visible:border-ring;
+  }
+
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='success'] > .sw-toast-content > .sw-toast-description {
+    @apply text-success-description;
+  }
+
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='success'] > .sw-toast-close {
+    @apply text-success-close hover:bg-success-close/10 hover:text-success-close;
+  }
+
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='info'] {
+    @apply border-info-border bg-info-bg text-info-text focus-visible:border-ring;
+  }
+
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='info'] > .sw-toast-content > .sw-toast-description {
+    @apply text-info-description;
+  }
+
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='info'] > .sw-toast-close {
+    @apply text-info-close hover:bg-info-close/10 hover:text-info-close;
+  }
+
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='warning'] {
+    @apply border-warning-border bg-warning-bg text-warning-text focus-visible:border-ring;
+  }
+
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='warning'] > .sw-toast-content > .sw-toast-description {
+    @apply text-warning-description;
+  }
+
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='warning'] > .sw-toast-close {
+    @apply text-warning-close hover:bg-warning-close/10 hover:text-warning-close;
+  }
+
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='error'] {
+    @apply border-error-border bg-error-bg text-error-text focus-visible:border-ring;
+  }
+
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='error'] > .sw-toast-content > .sw-toast-description {
+    @apply text-error-description;
+  }
+
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='error'] > .sw-toast-close {
+    @apply text-error-close hover:bg-error-close/10 hover:text-error-close;
   }
 
   .sw-toast-content {
@@ -2237,7 +2336,6 @@
   .sw-spinner[data-size='sm'] { @apply size-3; }
   .sw-spinner[data-size='lg'] { @apply size-6; }
   .sw-button.sw-toast-close { @apply -my-1 -me-1 size-6; }
-  .sw-toast[data-variant='destructive'] { @apply text-destructive-legible; }
   .sw-table-toolbar { @apply mb-4 gap-3; }
   .sw-table-bulk-actions { @apply mb-3 gap-2; }
   .sw-table-footer { @apply mt-4 gap-4; }

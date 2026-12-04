@@ -23,7 +23,8 @@ import java.util.List;
 
 /**
  * Shows feedback messages ({@code info()}, {@code success()}, {@code warn()},
- * {@code error()}) as Shadwick toasts, errors styled as destructive, other levels as neutral.
+ * {@code error()}) as Shadwick toasts in the matching variant: success, info, warning, or error for errors and fatal
+ * ones; debug messages are plain.
  * Add it to a page, or to a base page so every page gets it:
  * {@code add(Sw.Behaviors.feedbackToasts())}.
  * <p>

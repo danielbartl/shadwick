@@ -9,7 +9,8 @@ import java.util.Objects;
 /** Styles an existing component as a shadcn badge; variants are specific to this component. */
 public class BadgeBehavior extends StyledBehavior {
     public enum Variant {
-        DEFAULT(null), SECONDARY("secondary"), OUTLINE("outline"), GHOST("ghost"), DESTRUCTIVE("destructive"), LINK("link");
+        DEFAULT(null), SECONDARY("secondary"), OUTLINE("outline"), GHOST("ghost"), DESTRUCTIVE("destructive"),
+        SUCCESS("success"), INFO("info"), WARNING("warning"), LINK("link");
         private final String value;
         Variant(String value) { this.value = value; }
         public String value() { return value; }

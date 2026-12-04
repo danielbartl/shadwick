@@ -85,11 +85,11 @@ class QuickParityBrowserTest {
             assertThat(value).hasCSS("font-variant-numeric", "tabular-nums");
             assertThat(number(value, fontSize)).as("the figure is larger than its label").isGreaterThan(number(revenue.locator(".sw-stat-card-label"), fontSize));
 
-            // The change: sign and icon in every case, the destructive colour only for a bad direction
+            // The change: sign and icon in every case, the success colour for a good direction, destructive for a bad one
             Locator good = revenue.locator(".sw-stat-card-change");
             assertThat(good).hasText("+12.5%");
             assertThat(good.locator("svg")).isVisible();
-            assertThat(good).hasAttribute("data-variant", "outline");
+            assertThat(good).hasAttribute("data-variant", "success");
             Locator bad = customers.locator(".sw-stat-card-change");
             assertThat(bad).hasText("-20%");
             assertThat(bad).hasAttribute("data-variant", "destructive");
@@ -99,6 +99,9 @@ class QuickParityBrowserTest {
             Locator flat = p.locator("article.sw-stat-card").filter(new Locator.FilterOptions().setHasText("Open tickets")).locator(".sw-stat-card-change");
             assertThat(flat).hasText("0%");
             assertThat(flat.locator("svg")).hasCount(0);
+            assertThat(flat).hasAttribute("data-variant", "outline");
+            assertThat(java.util.Set.of(good.evaluate(colours), bad.evaluate(colours), flat.evaluate(colours)))
+                    .as("good, bad and no change look different").hasSize(3);
             // The badge shares the label's row at the header's end; the figure below it has the header's full width
             assertThat(number(good, "n => n.parentElement.querySelector('.sw-stat-card-value').getBoundingClientRect().top - n.getBoundingClientRect().bottom")).as("the badge is above the figure").isGreaterThanOrEqualTo(-1);
             assertThat(number(good, "n => Math.abs(n.parentElement.querySelector('.sw-stat-card-value').getBoundingClientRect().right - n.getBoundingClientRect().right)")).as("the badge ends with the figure's line").isLessThan(1.0);
@@ -124,7 +127,7 @@ class QuickParityBrowserTest {
             p.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Refresh")).click();
             assertThat(value).hasText("€49,770.75");
             assertThat(customers.locator(".sw-stat-card-change")).hasText("+20.1%");
-            assertThat(customers.locator(".sw-stat-card-change")).hasAttribute("data-variant", "outline");
+            assertThat(customers.locator(".sw-stat-card-change")).hasAttribute("data-variant", "success");
             idle(p);
             audit(p);
             assertThat(errors).isEmpty();
@@ -211,6 +214,77 @@ class QuickParityBrowserTest {
             assertThat(errors).isEmpty();
         } finally {
             dev.jbaby.shadwick.ShadwickSettings.get(app).setBundle(dev.jbaby.shadwick.Bundle.STANDALONE);
+        }
+    }
+
+    @ParameterizedTest @MethodSource("skins")
+    void statusColoursTellBadgesAlertsAndToastsApart(String engine, String skin, String mode, int width) {
+        String colours = "n => getComputedStyle(n).color + ' ' + getComputedStyle(n).backgroundColor";
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            p.navigate(url("display", skin, mode, "en-US"));
+            java.util.Set<String> badges = new java.util.HashSet<>(), alerts = new java.util.HashSet<>();
+            for (String variant : new String[] {"outline", "destructive", "success", "info", "warning"}) {
+                badges.add(p.locator(".sw-badge[data-variant='" + variant + "']").first().evaluate(colours).toString());
+            }
+            for (String variant : new String[] {"destructive", "success", "info", "warning"}) {
+                alerts.add(p.locator(".sw-alert[data-variant='" + variant + "']").first().evaluate(colours).toString());
+            }
+            alerts.add(p.locator(".sw-alert:not([data-variant])").first().evaluate(colours).toString());
+            assertThat(badges).as("every badge variant has its own colours").hasSize(5);
+            assertThat(alerts).as("every alert variant has its own colours").hasSize(5);
+            // axe checks that the status text keeps 4.5:1 on its tint and on the card
+            audit(p);
+
+            // A toast's icon takes its variant's colour; the toast itself stays the popover's
+            p.navigate(url("toasts", skin, mode, "en-US"));
+            String[] variants = {"success", "info", "warning", "error"};
+            for (String variant : variants) {
+                p.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Show " + variant + " toast")).click();
+                assertThat(p.locator(".sw-toast[data-variant='" + variant + "']")).hasCount(1);
+            }
+            assertThat(p.locator("#sw-toaster").evaluate("n => n.hasAttribute('data-rich-colors')")).isEqualTo(false);
+            java.util.Set<String> icons = new java.util.HashSet<>(), plain = new java.util.HashSet<>();
+            for (String variant : variants) {
+                Locator toast = p.locator(".sw-toast[data-variant='" + variant + "']");
+                icons.add(toast.locator(":scope > svg").evaluate("n => getComputedStyle(n).color").toString());
+                plain.add(toast.evaluate("n => getComputedStyle(n).backgroundColor").toString());
+            }
+            assertThat(icons).as("each variant's icon has its own colour").hasSize(4);
+            assertThat(plain).as("without rich colours every toast has the popover's background").hasSize(1);
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @MethodSource("skins")
+    void richColoursColourTheWholeToast(String engine, String skin, String mode, int width) {
+        dev.jbaby.shadwick.ShadwickSettings.get(app).setToastRichColors(true);
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            p.navigate(url("toasts", skin, mode, "en-US"));
+            java.util.Set<String> looks = new java.util.HashSet<>();
+            for (String variant : new String[] {"default", "success", "info", "warning", "error"}) {
+                p.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Show " + variant + " toast")).click();
+            }
+            assertThat(p.locator(".sw-toast")).hasCount(5);
+            assertThat(p.locator("#sw-toaster").evaluate("n => n.hasAttribute('data-rich-colors')")).isEqualTo(true);
+            for (Locator toast : p.locator(".sw-toast").all()) {
+                looks.add(toast.evaluate("n => [getComputedStyle(n).backgroundColor, getComputedStyle(n).borderTopColor,"
+                        + " getComputedStyle(n).color].join(' ')").toString());
+            }
+            assertThat(looks).as("each variant has its own background, border and text, the default its plain look").hasSize(5);
+            Locator front = p.locator(".sw-toast").last();
+            assertThat(front).hasAttribute("data-variant", "error");
+            assertThat(front.locator(".sw-toast-close").evaluate("n => getComputedStyle(n).color"))
+                    .isEqualTo(front.evaluate("n => getComputedStyle(n).color"));
+            // axe checks the rich text and close button against the tinted background
+            settle(p);
+            audit(p);
+            assertThat(errors).isEmpty();
+        } finally {
+            dev.jbaby.shadwick.ShadwickSettings.get(app).setToastRichColors(false);
         }
     }
 

@@ -94,7 +94,7 @@ class ToastBehaviorTest {
         public BothBehaviorsPage() { add(Sw.Behaviors.feedbackToasts()); }
     }
 
-    @Test void thePageRendersTheApplicationsToastPositionAndStackSizeOnce() {
+    @Test void thePageRendersTheApplicationsToastPositionStackSizeAndRichColoursOnce() {
         WicketTester tester = new WicketTester();
         try {
             dev.jbaby.shadwick.ShadwickSettings settings = dev.jbaby.shadwick.ShadwickSettings.get(tester.getApplication());
@@ -102,12 +102,14 @@ class ToastBehaviorTest {
             assertThat(settings.getVisibleToasts()).isEqualTo(3);
             tester.startPage(BothBehaviorsPage.class);
             String html = tester.getLastResponseAsString();
-            assertThat(html).contains("Shadwick.configureToasts({\"position\":\"bottom-end\",\"visibleToasts\":3});");
+            assertThat(html).contains("Shadwick.configureToasts({\"position\":\"bottom-end\",\"visibleToasts\":3,\"richColors\":false});");
             assertThat(html.split("Shadwick.configureToasts\\(", -1)).hasSize(2);
 
-            settings.setToastPosition(ToastBehavior.Position.TOP_CENTER).setVisibleToasts(5);
+            assertThat(settings.isToastRichColors()).isFalse();
+            settings.setToastPosition(ToastBehavior.Position.TOP_CENTER).setVisibleToasts(5).setToastRichColors(true);
             tester.startPage(BothBehaviorsPage.class);
-            assertThat(tester.getLastResponseAsString()).contains("Shadwick.configureToasts({\"position\":\"top-center\",\"visibleToasts\":5});")
+            assertThat(tester.getLastResponseAsString())
+                    .contains("Shadwick.configureToasts({\"position\":\"top-center\",\"visibleToasts\":5,\"richColors\":true});")
                     .doesNotContain("style=");
         } finally { tester.destroy(); }
     }

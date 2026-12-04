@@ -1195,7 +1195,7 @@
     // a plain scrolling column.
     var toaster = null, toastStates = new Map(), toastReturnFocus = null, toastHover = false;
     var toastCounter = 0, toastSheet = null, toastResize = null, toastLayoutFrame = 0;
-    var toastConfig = {position: 'bottom-end', visibleToasts: 3};
+    var toastConfig = {position: 'bottom-end', visibleToasts: 3, richColors: false};
     var toastPositions = ['top-start', 'top-center', 'top-end', 'bottom-start', 'bottom-center', 'bottom-end'];
     function toastStackSupported() {
         try {
@@ -1245,7 +1245,12 @@
         if (toastPositions.indexOf(options.position) >= 0) toastConfig.position = options.position;
         var visible = Number(options.visibleToasts);
         if (Number.isInteger(visible) && visible >= 1 && visible <= 10) toastConfig.visibleToasts = visible;
-        if (toaster) { toaster.dataset.position = toastConfig.position; updateToastTimers(); }
+        if (typeof options.richColors === 'boolean') toastConfig.richColors = options.richColors;
+        if (toaster) {
+            toaster.dataset.position = toastConfig.position;
+            toaster.toggleAttribute('data-rich-colors', toastConfig.richColors);
+            updateToastTimers();
+        }
     };
     function topToastModal() {
         return document.activeElement.closest && document.activeElement.closest('dialog:modal,.sw-sidebar:popover-open')
@@ -1333,6 +1338,7 @@
             toaster = document.createElement('div'); toaster.id = 'sw-toaster'; toaster.className = 'sw-toaster';
             toaster.setAttribute('popover', 'manual'); toaster.setAttribute('role', 'region');
             toaster.dataset.position = toastConfig.position;
+            toaster.toggleAttribute('data-rich-colors', toastConfig.richColors);
             if (toastStackSupported()) {
                 toaster.setAttribute('data-stacked', '');
                 if (typeof ResizeObserver === 'function') toastResize = new ResizeObserver(scheduleToastLayout);
@@ -1343,7 +1349,7 @@
         toaster.setAttribute('aria-label', options.regionLabel || 'Notifications (Alt+T)');
         var toast = document.createElement('div'); toast.className = 'sw-toast'; toast.id = 'sw-toast-' + (++toastCounter);
         toast.dataset.level = level || variant;
-        if (variant !== 'default') toast.dataset.variant = legacy && variant === 'error' ? 'destructive' : variant;
+        if (variant !== 'default') toast.dataset.variant = variant;
         var icon = toastIcon(variant); if (icon) toast.appendChild(icon);
         var content = document.createElement('div'); content.className = 'sw-toast-content'; content.id = toast.id + '-content';
         content.setAttribute('role', variant === 'error' ? 'alert' : 'status'); content.setAttribute('aria-atomic', 'true');

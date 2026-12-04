@@ -484,13 +484,13 @@ ENUM dev.jbaby.shadwick.AccessibilityChecks [FAIL, WARN, OFF]
 ENUM dev.jbaby.shadwick.Bundle [STANDALONE, EMBEDDED]
 ENUM dev.jbaby.shadwick.Skin [VEGA, LYRA, NOVA, MAIA, MIRA, LUMA, RHEA, SERA, SKETCH]
 ENUM dev.jbaby.shadwick.ThemeMode [LIGHT, DARK, SYSTEM]
-ENUM dev.jbaby.shadwick.behaviors.AlertBehavior$Variant [DEFAULT, DESTRUCTIVE]
+ENUM dev.jbaby.shadwick.behaviors.AlertBehavior$Variant [DEFAULT, DESTRUCTIVE, SUCCESS, INFO, WARNING]
 ENUM dev.jbaby.shadwick.behaviors.AttachmentBehavior$Orientation [HORIZONTAL, VERTICAL]
 ENUM dev.jbaby.shadwick.behaviors.AttachmentBehavior$Size [DEFAULT, SMALL, EXTRA_SMALL]
 ENUM dev.jbaby.shadwick.behaviors.AttachmentBehavior$State [DONE, IDLE, UPLOADING, PROCESSING, ERROR]
 ENUM dev.jbaby.shadwick.behaviors.AttachmentControlBehavior$Kind [ACTION, TRIGGER]
 ENUM dev.jbaby.shadwick.behaviors.AttachmentGroupBehavior$Layout [ROW, GRID]
-ENUM dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant [DEFAULT, SECONDARY, OUTLINE, GHOST, DESTRUCTIVE, LINK]
+ENUM dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant [DEFAULT, SECONDARY, OUTLINE, GHOST, DESTRUCTIVE, SUCCESS, INFO, WARNING, LINK]
 ENUM dev.jbaby.shadwick.behaviors.ButtonBehavior$Size [EXTRA_SMALL, SMALL, DEFAULT, LARGE, ICON_EXTRA_SMALL, ICON_SMALL, ICON, ICON_LARGE]
 ENUM dev.jbaby.shadwick.behaviors.ButtonBehavior$Variant [DEFAULT, SECONDARY, OUTLINE, GHOST, DESTRUCTIVE, LINK]
 ENUM dev.jbaby.shadwick.behaviors.ButtonGroupBehavior$Orientation [HORIZONTAL, VERTICAL]
@@ -581,6 +581,9 @@ FIELD public static final dev.jbaby.shadwick.ThemeMode dev.jbaby.shadwick.ThemeM
 FIELD public static final dev.jbaby.shadwick.ThemeMode dev.jbaby.shadwick.ThemeMode.SYSTEM
 FIELD public static final dev.jbaby.shadwick.behaviors.AlertBehavior$Variant dev.jbaby.shadwick.behaviors.AlertBehavior$Variant.DEFAULT
 FIELD public static final dev.jbaby.shadwick.behaviors.AlertBehavior$Variant dev.jbaby.shadwick.behaviors.AlertBehavior$Variant.DESTRUCTIVE
+FIELD public static final dev.jbaby.shadwick.behaviors.AlertBehavior$Variant dev.jbaby.shadwick.behaviors.AlertBehavior$Variant.INFO
+FIELD public static final dev.jbaby.shadwick.behaviors.AlertBehavior$Variant dev.jbaby.shadwick.behaviors.AlertBehavior$Variant.SUCCESS
+FIELD public static final dev.jbaby.shadwick.behaviors.AlertBehavior$Variant dev.jbaby.shadwick.behaviors.AlertBehavior$Variant.WARNING
 FIELD public static final dev.jbaby.shadwick.behaviors.AttachmentBehavior$Orientation dev.jbaby.shadwick.behaviors.AttachmentBehavior$Orientation.HORIZONTAL
 FIELD public static final dev.jbaby.shadwick.behaviors.AttachmentBehavior$Orientation dev.jbaby.shadwick.behaviors.AttachmentBehavior$Orientation.VERTICAL
 FIELD public static final dev.jbaby.shadwick.behaviors.AttachmentBehavior$Size dev.jbaby.shadwick.behaviors.AttachmentBehavior$Size.DEFAULT
@@ -598,9 +601,12 @@ FIELD public static final dev.jbaby.shadwick.behaviors.AttachmentGroupBehavior$L
 FIELD public static final dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant.DEFAULT
 FIELD public static final dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant.DESTRUCTIVE
 FIELD public static final dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant.GHOST
+FIELD public static final dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant.INFO
 FIELD public static final dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant.LINK
 FIELD public static final dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant.OUTLINE
 FIELD public static final dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant.SECONDARY
+FIELD public static final dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant.SUCCESS
+FIELD public static final dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant.WARNING
 FIELD public static final dev.jbaby.shadwick.behaviors.ButtonBehavior$Size dev.jbaby.shadwick.behaviors.ButtonBehavior$Size.DEFAULT
 FIELD public static final dev.jbaby.shadwick.behaviors.ButtonBehavior$Size dev.jbaby.shadwick.behaviors.ButtonBehavior$Size.EXTRA_SMALL
 FIELD public static final dev.jbaby.shadwick.behaviors.ButtonBehavior$Size dev.jbaby.shadwick.behaviors.ButtonBehavior$Size.ICON
@@ -868,6 +874,7 @@ METHOD protected boolean dev.jbaby.shadwick.components.SwTabs.isTabVisible(T,int
 METHOD protected boolean dev.jbaby.shadwick.components.SwUserMenu.isSignedIn()
 METHOD protected boolean dev.jbaby.shadwick.components.form.BaseSwInputField.isMultiline()
 METHOD protected boolean dev.jbaby.shadwick.components.form.SwTextArea.isMultiline()
+METHOD protected dev.jbaby.shadwick.behaviors.AlertBehavior$Variant dev.jbaby.shadwick.components.SwFeedbackPanel.getVariant(org.apache.wicket.feedback.FeedbackMessage)
 METHOD protected dev.jbaby.shadwick.behaviors.SidebarBehavior$Collapsible dev.jbaby.shadwick.components.SwAppLayout.sidebarCollapsible()
 METHOD protected dev.jbaby.shadwick.behaviors.SidebarBehavior$Placement dev.jbaby.shadwick.components.SwAppLayout.sidebarPlacement()
 METHOD protected dev.jbaby.shadwick.behaviors.SidebarBehavior$Variant dev.jbaby.shadwick.components.SwAppLayout.sidebarVariant()
@@ -1131,6 +1138,7 @@ METHOD public abstract dev.jbaby.shadwick.Skin dev.jbaby.shadwick.SkinStore.load
 METHOD public abstract void dev.jbaby.shadwick.SkinStore.save(dev.jbaby.shadwick.Skin)
 METHOD public abstract void dev.jbaby.shadwick.components.SwButton.onClick(org.apache.wicket.ajax.AjaxRequestTarget)
 METHOD public boolean dev.jbaby.shadwick.ShadwickSettings.isAddResources()
+METHOD public boolean dev.jbaby.shadwick.ShadwickSettings.isToastRichColors()
 METHOD public boolean dev.jbaby.shadwick.behaviors.AccordionBehavior.isExclusive()
 METHOD public boolean dev.jbaby.shadwick.behaviors.CalendarBehavior.allows(dev.jbaby.shadwick.components.form.DateRange)
 METHOD public boolean dev.jbaby.shadwick.behaviors.CalendarBehavior.allows(java.time.LocalDate)
@@ -1181,6 +1189,7 @@ METHOD public dev.jbaby.shadwick.ShadwickSettings dev.jbaby.shadwick.ShadwickSet
 METHOD public dev.jbaby.shadwick.ShadwickSettings dev.jbaby.shadwick.ShadwickSettings.setThemeStorageKey(java.lang.String)
 METHOD public dev.jbaby.shadwick.ShadwickSettings dev.jbaby.shadwick.ShadwickSettings.setToastDuration(java.time.Duration)
 METHOD public dev.jbaby.shadwick.ShadwickSettings dev.jbaby.shadwick.ShadwickSettings.setToastPosition(dev.jbaby.shadwick.behaviors.ToastBehavior$Position)
+METHOD public dev.jbaby.shadwick.ShadwickSettings dev.jbaby.shadwick.ShadwickSettings.setToastRichColors(boolean)
 METHOD public dev.jbaby.shadwick.ShadwickSettings dev.jbaby.shadwick.ShadwickSettings.setVisibleToasts(int)
 METHOD public dev.jbaby.shadwick.Skin dev.jbaby.shadwick.ShadwickSettings.getCurrentSkin()
 METHOD public dev.jbaby.shadwick.Skin dev.jbaby.shadwick.ShadwickSettings.getSkin()

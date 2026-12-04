@@ -18,6 +18,21 @@ Variants are `ToastBehavior.Variant.DEFAULT`, `SUCCESS`, `INFO`, `WARNING` and `
 an optional title appears above it. Both are plain text, including any HTML-looking characters. Error notifications
 use an alert live region; other variants use a polite status. Showing a toast leaves keyboard focus in place.
 
+The icon tells the variants apart by its shape and, for success, info, warning and error, by the theme's
+[status colour](../guides/theming.md#status-colours).
+
+### Rich colours
+
+> **New in 0.3.0, not yet released.** `setToastRichColors` isn't in 0.2.0, where only an error's icon is coloured.
+
+Like Sonner's `richColors`, rich colours give a success, info, warning or error toast its status colour as a whole:
+background, border, text and close button. A default toast keeps its plain look. The setting applies to every toast
+in the application, feedback toasts included:
+
+```java
+Shadwick.install(this).setToastRichColors(true);
+```
+
 ## Duration and dismissal
 
 General toasts close after five seconds. Set a duration on a particular toast, or use zero to keep it until dismissed:

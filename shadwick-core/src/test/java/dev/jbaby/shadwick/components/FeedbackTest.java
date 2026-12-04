@@ -96,20 +96,26 @@ class FeedbackTest {
     @Test
     void feedbackPanelRendersEachMessageAsAnAlertWithTheLevelsVariant() {
         FeedbackPage page = new FeedbackPage(false);
+        page.debug("Debug message");
         page.info("Info message");
         page.success("Success message");
         page.warn("Warning message");
         page.error("Error message");
+        page.fatal("Fatal message");
         tester.startPage(page);
 
         List<TagTester> alerts = TagTester.createTagsByAttribute(tester.getLastResponseAsString(), "role", "alert", false);
         assertThat(alerts).extracting(TagTester::getValue)
-                .containsExactly("<span wicket:id=\"message\" class=\"sw-alert-description\">Info message</span>",
+                .containsExactly("<span wicket:id=\"message\" class=\"sw-alert-description\">Debug message</span>",
+                        "<span wicket:id=\"message\" class=\"sw-alert-description\">Info message</span>",
                         "<span wicket:id=\"message\" class=\"sw-alert-description\">Success message</span>",
                         "<span wicket:id=\"message\" class=\"sw-alert-description\">Warning message</span>",
-                        "<span wicket:id=\"message\" class=\"sw-alert-description\">Error message</span>");
+                        "<span wicket:id=\"message\" class=\"sw-alert-description\">Error message</span>",
+                        "<span wicket:id=\"message\" class=\"sw-alert-description\">Fatal message</span>");
         assertThat(alerts).extracting(tag -> tag.getAttribute("data-variant"))
-                .containsExactly(null, null, null, "destructive");
+                .containsExactly(null, "info", "success", "warning", "destructive", "destructive");
+        assertThat(alerts).extracting(tag -> tag.getAttribute("data-level"))
+                .containsExactly("debug", "info", "success", "warning", "error", "fatal");
     }
 
     @Test

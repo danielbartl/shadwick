@@ -56,6 +56,29 @@ root carries `{mode, dark, rootId}`. These browser preferences do not implement 
 store. The **Theme** showcase (`/theme`) demonstrates persistence, synchronized controls, Ajax refresh and navigation;
 other showcase pages keep their URL-based light/dark reference views.
 
+## Status colours
+
+> **New in 0.3.0, not yet released.** The status tokens aren't in 0.2.0.
+
+Next to shadcn's `--destructive`, Shadwick has three status colours, as Shadleaf 1.2.0 does: `--success`, `--info`
+and `--warning`. Success, info and warning [badges](../components/badges.md) and [alerts](../components/alerts.md),
+toast icons and [rich toasts](../components/toasts.md#rich-colours), [feedback](../components/feedback.md) and a stat
+card's change use them. Set them in your theme like any other token, with a `.dark` value too:
+
+```css
+:root {
+  --success: oklch(0.6 0.15 150);
+}
+.dark {
+  --success: oklch(0.78 0.17 150);
+}
+```
+
+The parts each component uses are mixed from those colours and from `--foreground` and `--popover`, so a theme that
+sets none of them still gets readable text (at least 4.5:1) and icons (at least 3:1), light and dark:
+`--success-text`, `-icon`, `-bg`, `-border`, `-description` and `-close`, the same for `info` and `warning`, and
+`--error-*` from `--destructive`. Override one part to change only that part.
+
 ## Embedded styles
 
 If your application supplies its own reset and page styles (for example, its own Tailwind build), use the embedded

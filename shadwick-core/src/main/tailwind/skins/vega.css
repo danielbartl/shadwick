@@ -204,6 +204,24 @@
       dark:bg-destructive/20 dark:[a]:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40;
   }
 
+  .sw-badge[data-variant='success'] {
+    @apply bg-success/10 text-success-text
+      [a]:hover:bg-success/20 focus-visible:ring-success/20
+      dark:bg-success/20 dark:[a]:hover:bg-success/30 dark:focus-visible:ring-success/40;
+  }
+
+  .sw-badge[data-variant='info'] {
+    @apply bg-info/10 text-info-text
+      [a]:hover:bg-info/20 focus-visible:ring-info/20
+      dark:bg-info/20 dark:[a]:hover:bg-info/30 dark:focus-visible:ring-info/40;
+  }
+
+  .sw-badge[data-variant='warning'] {
+    @apply bg-warning/10 text-warning-text
+      [a]:hover:bg-warning/20 focus-visible:ring-warning/20
+      dark:bg-warning/20 dark:[a]:hover:bg-warning/30 dark:focus-visible:ring-warning/40;
+  }
+
   .sw-card {
     @apply rounded-xl bg-card text-sm text-card-foreground shadow-xs ring-1 ring-foreground/10
       has-[>img:first-child]:pt-0 [&>img:first-child]:rounded-t-xl [&>img:last-child]:rounded-b-xl;
@@ -277,6 +295,30 @@
 
   .sw-alert[data-variant='destructive'] > .sw-alert-description {
     @apply text-destructive-legible;
+  }
+
+  .sw-alert[data-variant='success'] {
+    @apply bg-card text-success-text;
+  }
+
+  .sw-alert[data-variant='success'] > .sw-alert-description {
+    @apply text-success-text;
+  }
+
+  .sw-alert[data-variant='info'] {
+    @apply bg-card text-info-text;
+  }
+
+  .sw-alert[data-variant='info'] > .sw-alert-description {
+    @apply text-info-text;
+  }
+
+  .sw-alert[data-variant='warning'] {
+    @apply bg-card text-warning-text;
+  }
+
+  .sw-alert[data-variant='warning'] > .sw-alert-description {
+    @apply text-warning-text;
   }
 
   .sw-empty {
@@ -386,8 +428,22 @@
 
 @layer components {
   .sw-toast { @apply gap-2 border border-border bg-popover p-4 text-[13px] text-popover-foreground shadow-lg rounded-2xl; }
-  .sw-toast[data-variant='destructive'] { @apply text-destructive-legible; }
-  .sw-toast[data-variant='error'] > svg { @apply text-destructive-legible; }
+  .sw-toast[data-variant='success'] > svg { @apply text-success-icon; }
+  .sw-toast[data-variant='info'] > svg { @apply text-info-icon; }
+  .sw-toast[data-variant='warning'] > svg { @apply text-warning-icon; }
+  .sw-toast[data-variant='error'] > svg { @apply text-error-icon; }
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='success'] { @apply border-success-border bg-success-bg text-success-text; }
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='success'] > .sw-toast-content > .sw-toast-description { @apply text-success-description; }
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='success'] > .sw-toast-close { @apply text-success-close hover:bg-success-close/10 hover:text-success-close; }
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='info'] { @apply border-info-border bg-info-bg text-info-text; }
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='info'] > .sw-toast-content > .sw-toast-description { @apply text-info-description; }
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='info'] > .sw-toast-close { @apply text-info-close hover:bg-info-close/10 hover:text-info-close; }
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='warning'] { @apply border-warning-border bg-warning-bg text-warning-text; }
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='warning'] > .sw-toast-content > .sw-toast-description { @apply text-warning-description; }
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='warning'] > .sw-toast-close { @apply text-warning-close hover:bg-warning-close/10 hover:text-warning-close; }
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='error'] { @apply border-error-border bg-error-bg text-error-text; }
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='error'] > .sw-toast-content > .sw-toast-description { @apply text-error-description; }
+  .sw-toaster[data-rich-colors] > .sw-toast[data-variant='error'] > .sw-toast-close { @apply text-error-close hover:bg-error-close/10 hover:text-error-close; }
   .sw-toast-content { @apply gap-0.5; }
   .sw-toast-title { @apply font-medium leading-normal; }
   .sw-toast-description { @apply leading-snug text-muted-legible; }

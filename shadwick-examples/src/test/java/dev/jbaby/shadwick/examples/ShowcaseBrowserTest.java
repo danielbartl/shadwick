@@ -518,7 +518,7 @@ class ShowcaseBrowserTest {
             assertThat(tab.locator(".sw-toast[data-level='success']")).containsText("Your changes have been saved.");
             assertThat(tab.locator(".sw-feedback")).isEmpty();
             tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Show error")).click();
-            assertThat(tab.locator(".sw-toast[data-variant='destructive']")).containsText("could not be saved");
+            assertThat(tab.locator(".sw-toast[data-variant='error']")).containsText("could not be saved");
             tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Show literal text")).click();
             assertThat(tab.locator(".sw-toast[data-level='info']")).containsText("<strong>This is plain text.</strong>");
             assertThat(tab.locator(".sw-toast strong")).hasCount(0);

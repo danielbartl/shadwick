@@ -151,6 +151,33 @@ class CssBundleTest {
         }
     }
 
+    // Anything up to the next top-level rule, so a match stays inside one rule even across its nested @supports blocks
+    private static final String IN_RULE = "(?:(?!\\n  [.:@])[\\s\\S])*";
+
+    @ParameterizedTest
+    @EnumSource(Skin.class)
+    void everySkinColoursTheStatusVariantsAndRichToastsFromTheStatusTokens(Skin skin) throws IOException {
+        for (Bundle bundle : Bundle.values()) {
+            String css = read("shadwick-" + skin.id() + bundle.suffix() + ".css");
+            for (String status : new String[] {"success", "info", "warning"}) {
+                assertThat(css).as(skin + " " + bundle + " " + status)
+                        .containsPattern("--" + status + ": oklch\\(")
+                        .containsPattern("--" + status + "-text: color-mix\\(in oklab, var\\(--" + status + "\\), var\\(--foreground\\) 45%\\)")
+                        .containsPattern("\\.sw-badge\\[data-variant='" + status + "'\\] \\{" + IN_RULE + "color: var\\(--" + status + "-text\\)")
+                        .containsPattern("\\.sw-alert\\[data-variant='" + status + "'\\] \\{" + IN_RULE + "color: var\\(--" + status + "-text\\)")
+                        .containsPattern("\\.sw-toast\\[data-variant='" + status + "'\\] > svg \\{[^}]*color: var\\(--" + status + "-icon\\)");
+            }
+            for (String status : new String[] {"success", "info", "warning", "error"}) {
+                assertThat(css).as(skin + " " + bundle + " rich " + status)
+                        .containsPattern("\\.sw-toaster\\[data-rich-colors\\] > \\.sw-toast\\[data-variant='" + status
+                                + "'\\] \\{\\s*border-color: var\\(--" + status + "-border\\);\\s*background-color: var\\(--"
+                                + status + "-bg\\);\\s*color: var\\(--" + status + "-text\\)");
+            }
+            assertThat(css).as(skin + " " + bundle).contains("--error-text: color-mix(in oklab, var(--destructive)")
+                    .doesNotContain(".sw-toast[data-variant='destructive']");
+        }
+    }
+
     private static String read(String name) throws IOException {
         try (InputStream in = Shadwick.class.getResourceAsStream("css/" + name)) {
             assertThat(in).as(name + " on the classpath").isNotNull();

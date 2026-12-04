@@ -90,6 +90,21 @@ class DisplayComponentsTest {
         assertThat(tag("badge").getAttribute("data-variant")).isNull();
     }
 
+    @ParameterizedTest
+    @EnumSource(names = {"SUCCESS", "INFO", "WARNING"})
+    void badgesAndAlertsTakeTheStatusVariants(AlertBehavior.Variant status) {
+        String value = status.name().toLowerCase(java.util.Locale.ROOT);
+        assertThat(status.value()).isEqualTo(value);
+        assertThat(BadgeBehavior.Variant.valueOf(status.name()).value()).isEqualTo(value);
+
+        tester.startComponentInPage(new SwBadge("badge", "Paid", BadgeBehavior.Variant.valueOf(status.name())));
+        assertThat(tag("badge").getAttribute("data-variant")).isEqualTo(value);
+        tester.startComponentInPage(new SwAlert("alert", "Saved.", status));
+        assertThat(tag("alert").getAttribute("data-variant")).isEqualTo(value);
+        assertThat(tag("alert").getAttribute("role")).isEqualTo("alert");
+        assertThat(tester.getLastResponseAsString()).doesNotContain("style=").doesNotContainPattern("\\son[a-z]+=");
+    }
+
     @Test
     void aDecorativeSeparatorIsHiddenFromAssistiveTechnology() {
         tester.startComponentInPage(new SwSeparator("separator"));

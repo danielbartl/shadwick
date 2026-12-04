@@ -57,6 +57,9 @@ public class DisplayPage extends BasePage {
                         "destructive",
                         "The project could not be saved.",
                         AlertBehavior.Variant.DESTRUCTIVE));
+        add(new SwAlert("success", "Your invoice was paid.", AlertBehavior.Variant.SUCCESS));
+        add(new SwAlert("info", "A new version is available.", AlertBehavior.Variant.INFO));
+        add(new SwAlert("warning", "Your trial ends in three days.", AlertBehavior.Variant.WARNING));
         WebMarkupContainer composed = new WebMarkupContainer("composed");
         composed.add(Sw.Behaviors.alert());
         composed.add(new SwIcon("icon", "info"));

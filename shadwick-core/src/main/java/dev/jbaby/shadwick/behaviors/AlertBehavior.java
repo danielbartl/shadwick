@@ -9,7 +9,7 @@ import java.util.Objects;
 /** Styles an existing component as a shadcn alert; variants are specific to this component. */
 public class AlertBehavior extends StyledBehavior {
     public enum Variant {
-        DEFAULT(null), DESTRUCTIVE("destructive");
+        DEFAULT(null), DESTRUCTIVE("destructive"), SUCCESS("success"), INFO("info"), WARNING("warning");
         private final String value;
         Variant(String value) { this.value = value; }
         public String value() { return value; }

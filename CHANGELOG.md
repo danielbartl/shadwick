@@ -24,6 +24,14 @@ Development continues on `0.3.0-SNAPSHOT`.
     `ValueFormat.X` and import it. The constants and their output are unchanged.
   - `ButtonBehavior.Size` lists its constants from small to large (`EXTRA_SMALL`, `SMALL`, `DEFAULT`, `LARGE`, then
     the icon sizes); code that relies on their ordinals or `values()` order sees the new order.
+- Feedback in status colours: `SwFeedbackPanel` shows `warn()`, `success()` and `info()` messages as warning, success
+  and info alerts (0.2.0: plain alerts); errors stay destructive and debug messages plain. Override
+  `SwFeedbackPanel.getVariant(FeedbackMessage)` to keep a level plain. An error feedback toast now looks like
+  `Sw.toast(..., ERROR)`: a coloured icon instead of red text (`data-variant="error"`, was `destructive`).
+- Every toast variant's icon takes its status colour in every skin (0.2.0: only an error's icon, and in vega, lyra and
+  nova only that one).
+- `BadgeBehavior.Variant` lists `SUCCESS`, `INFO` and `WARNING` before `LINK`; code that relies on ordinals or
+  `values()` order sees the new order.
 - In lyra and sketch a legend drawn as a label (`SwCustomField`'s, and `SwFieldset`'s with `LegendVariant.LABEL`) now
   has a field label's normal weight, not the section legend's heavier one.
 
@@ -76,8 +84,13 @@ Development continues on `0.3.0-SNAPSHOT`.
   Wicket Oat's names.
 - `SwStatCard`, a dashboard tile for one key figure with Wicket Oat's `OatStatCard` API: a label, the value formatted
   with `ValueFormat` or a currency, `setChange(percent[, higherIsBetter])` as a badge with a sign and a trending icon
-  (red when the change goes the bad way), `setTrend` as a sparkline, `setHint`, `setHeadingLevel` and the tag's own
-  content at the bottom. `ValueFormat.format(value, locale, currency)` is public for your own labels.
+  (green when the change goes the good way, red when it goes the bad way), `setTrend` as a sparkline, `setHint`,
+  `setHeadingLevel` and the tag's own content at the bottom. `ValueFormat.format(value, locale, currency)` is public for your own labels.
+- Status colours, as in Shadleaf 1.2.0: the tokens `--success`, `--info` and `--warning` next to `--destructive`, with
+  parts mixed from them that keep text at 4.5:1 and icons at 3:1 in any shadcn theme (`--success-text`, `-icon`,
+  `-bg`, `-border`, …, and `--error-*` from `--destructive`). `BadgeBehavior.Variant` and `AlertBehavior.Variant`
+  gain `SUCCESS`, `INFO` and `WARNING`. `ShadwickSettings.setToastRichColors(true)` colours a whole success, info,
+  warning or error toast (Sonner's `richColors`).
 
 ## 0.2.0 — 2026-11-17
 

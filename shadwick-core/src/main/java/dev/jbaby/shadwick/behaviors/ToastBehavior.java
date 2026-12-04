@@ -26,7 +26,8 @@ import java.util.Objects;
  * spreading out while the pointer is on them or one has the keyboard focus; older ones wait, with their time stopped,
  * until a newer one closes. {@link ShadwickSettings#setToastPosition(Position)} and
  * {@link ShadwickSettings#setVisibleToasts(int)} set where they appear and how many show, and {@link #configure}
- * changes both for one page. In a browser without constructable stylesheets they appear in a plain scrolling column.
+ * changes both for one page. A toast's icon takes its variant's status colour; with
+ * {@link ShadwickSettings#setToastRichColors(boolean)} the whole toast does. In a browser without constructable stylesheets they appear in a plain scrolling column.
  */
 public class ToastBehavior extends Behavior {
     public enum Variant { DEFAULT, SUCCESS, INFO, WARNING, ERROR }
@@ -58,12 +59,14 @@ public class ToastBehavior extends Behavior {
     }
 
     /**
-     * Renders the application's toast position and stack size ({@link ShadwickSettings}) for the page. Both toast
+     * Renders the application's toast position, stack size and rich colours ({@link ShadwickSettings}) for the page. Both toast
      * behaviors call this; the script is the same for both, so it is rendered once.
      */
     static void renderToasterSettings(Component component, IHeaderResponse response) {
         ShadwickSettings settings = ShadwickSettings.get(component.getApplication());
-        response.render(OnDomReadyHeaderItem.forScript(configureScript(settings.getToastPosition(), settings.getVisibleToasts())));
+        JSONObject options = options(settings.getToastPosition(), settings.getVisibleToasts())
+                .put("richColors", settings.isToastRichColors());
+        response.render(OnDomReadyHeaderItem.forScript("Shadwick.configureToasts(" + options + ");"));
     }
 
     /**
@@ -76,10 +79,12 @@ public class ToastBehavior extends Behavior {
 
     /** The script {@link #configure} sends, for an {@code OnDomReadyHeaderItem} in a full render. */
     public static String configureScript(Position position, int visibleToasts) {
+        return "Shadwick.configureToasts(" + options(position, visibleToasts) + ");";
+    }
+
+    private static JSONObject options(Position position, int visibleToasts) {
         Objects.requireNonNull(position, "position");
-        JSONObject options = new JSONObject().put("position", position.value())
-                .put("visibleToasts", requireVisibleToasts(visibleToasts));
-        return "Shadwick.configureToasts(" + options + ");";
+        return new JSONObject().put("position", position.value()).put("visibleToasts", requireVisibleToasts(visibleToasts));
     }
 
     /** Checks a number of visible toasts: 1 to {@link #MAX_VISIBLE_TOASTS}. */

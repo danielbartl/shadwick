@@ -96,8 +96,8 @@ public class SwStatCard extends Border {
 
     /**
      * How the value changed, in percent. With {@code higherIsBetter} false (costs, response times) a rise is the bad
-     * direction. A change in the bad direction shows in the theme's destructive colour; the sign and icon say the
-     * direction either way.
+     * direction. A change in the good direction shows in the theme's success colour, one in the bad direction in its
+     * destructive colour, and no change in neither; the sign and icon say the direction either way.
      */
     public SwStatCard setChange(IModel<? extends Number> percent, boolean higherIsBetter) {
         this.change = percent;
@@ -165,8 +165,7 @@ public class SwStatCard extends Border {
                 tag.put("data-trend", percent > 0 ? "up" : percent < 0 ? "down" : "flat");
             }
         };
-        badge.add(new BadgeBehavior((IModel<BadgeBehavior.Variant>) () -> isBadChange()
-                ? BadgeBehavior.Variant.DESTRUCTIVE : BadgeBehavior.Variant.OUTLINE));
+        badge.add(new BadgeBehavior((IModel<BadgeBehavior.Variant>) this::changeVariant));
         badge.add(new SwIcon("icon", (IModel<String>) () -> {
             Number percent = changeValue();
             return percent != null && percent.doubleValue() < 0 ? "trending-down" : "trending-up";
@@ -210,10 +209,13 @@ public class SwStatCard extends Border {
         return change != null ? change.getObject() : null;
     }
 
-    private boolean isBadChange() {
+    private BadgeBehavior.Variant changeVariant() {
         Number percent = changeValue();
         double delta = percent != null ? percent.doubleValue() : 0;
-        return delta != 0 && (delta > 0) != higherIsBetter;
+        if (delta == 0) {
+            return BadgeBehavior.Variant.OUTLINE;
+        }
+        return (delta > 0) == higherIsBetter ? BadgeBehavior.Variant.SUCCESS : BadgeBehavior.Variant.DESTRUCTIVE;
     }
 
     private String formattedChange() {

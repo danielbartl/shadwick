@@ -120,9 +120,26 @@ public class SwFeedbackPanel extends FencedFeedbackPanel {
     @Override
     protected ListItem<FeedbackMessage> newMessageItem(int index, IModel<FeedbackMessage> itemModel) {
         ListItem<FeedbackMessage> item = super.newMessageItem(index, itemModel);
-        item.add(new AlertBehavior(itemModel.getObject().isError() ? AlertBehavior.Variant.DESTRUCTIVE : AlertBehavior.Variant.DEFAULT));
-        item.add(AttributeModifier.replace("data-level", itemModel.getObject().getLevelAsString().toLowerCase(java.util.Locale.ROOT)));
+        FeedbackMessage message = itemModel.getObject();
+        item.add(new AlertBehavior(getVariant(message)));
+        item.add(AttributeModifier.replace("data-level", message.getLevelAsString().toLowerCase(java.util.Locale.ROOT)));
         return item;
+    }
+
+    /**
+     * The alert variant a message shows in: errors (and fatal ones) destructive, warnings, successes and infos in their
+     * status colours, anything else (debug) plain. Override to show a level differently, as with Wicket's getCSSClass.
+     */
+    protected AlertBehavior.Variant getVariant(FeedbackMessage message) {
+        if (message.isError()) {
+            return AlertBehavior.Variant.DESTRUCTIVE;
+        }
+        return switch (message.getLevel()) {
+            case FeedbackMessage.WARNING -> AlertBehavior.Variant.WARNING;
+            case FeedbackMessage.SUCCESS -> AlertBehavior.Variant.SUCCESS;
+            case FeedbackMessage.INFO -> AlertBehavior.Variant.INFO;
+            default -> AlertBehavior.Variant.DEFAULT;
+        };
     }
 
     @Override

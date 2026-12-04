@@ -106,10 +106,10 @@ class SwStatCardTest {
     }
 
     @Test
-    void aRiseShowsItsSignAndRisingIcon() {
+    void aRiseShowsItsSignAndRisingIconInTheSuccessColour() {
         render(new SwStatCard("stat", "Revenue", Model.of(10)).setChange(Model.of(12.5)));
         TagTester change = byClass("sw-card-action sw-stat-card-change sw-badge");
-        assertThat(change.getAttribute("data-variant")).isEqualTo("outline");
+        assertThat(change.getAttribute("data-variant")).isEqualTo("success");
         assertThat(change.getAttribute("data-trend")).isEqualTo("up");
         assertThat(tester.getTagByWicketId("percent").getValue()).isEqualTo("+12.5%");
         TagTester icon = tester.getTagByWicketId("icon");
@@ -132,7 +132,7 @@ class SwStatCardTest {
         // For costs a fall is good and a rise is bad
         SwStatCard costs = new SwStatCard("stat", "Costs", Model.of(10)).setChange(change, false);
         render(costs);
-        assertThat(byClass("sw-card-action sw-stat-card-change sw-badge").getAttribute("data-variant")).isEqualTo("outline");
+        assertThat(byClass("sw-card-action sw-stat-card-change sw-badge").getAttribute("data-variant")).isEqualTo("success");
         change.setObject(4.0);
         render(costs);
         assertThat(byClass("sw-card-action sw-stat-card-change sw-badge").getAttribute("data-variant")).isEqualTo("destructive");

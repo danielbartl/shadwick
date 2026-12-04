@@ -32,7 +32,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | L3 | Full Lucide icon module | Later | M | N1 | Todo |
 | L4 | Toast default duration and a render-time loading button | Later | S | A decision (see item) | Done |
 | L5 | Empty-state media and pagination link size | Later | XS | — | Done |
-| T1 | Status colours: tokens and variants | Needed | M | — | Todo |
+| T1 | Status colours: tokens and variants | Needed | M | — | Done |
 | T2 | Application themes: a theme stylesheet setting and store | Needed | S | T1 | Todo |
 | T3 | Styling hooks as documented API | Needed | M | — | Todo |
 | T4 | Theming guide (the customization ladder) and example themes | Needed | M | T1–T3 | Todo |
@@ -559,16 +559,28 @@ and all of 1.2.0's components and variants below.
 
 ### T1 — Status colours: tokens and variants
 
-- [ ] `--success`, `--info` and `--warning` (light and dark) beside `--destructive`, and the derived parts
-      (`--success-text`, `-bg`, `-border`, `-icon`, …, and `--error-*` from `--destructive`) mixed so any shadcn theme
-      gets text of at least 4.5:1 and icons of at least 3:1. Take Shadleaf's names and mixes (Apache-2.0, NOTICE).
-- [ ] `BadgeBehavior.Variant` and `AlertBehavior.Variant` get `SUCCESS`, `INFO`, `WARNING`, in every skin.
-- [ ] Toasts: every variant's icon in its colour in every skin; rich colours (the whole toast by variant) as an
-      application setting (`setToastRichColors(true)`), Sonner's `richColors`.
-- [ ] `SwFeedbackPanel` (and feedback toasts) map Wicket's levels to the variants; decide whether that changes the
-      default look.
-- [ ] Revisit L1: a good change on `SwStatCard` in the success colour (Oat's green), a bad one in destructive.
-- [ ] Forced colours, light/dark, axe in all skins; docs, `CHANGELOG.md`, API baseline.
+Status: **Done** (2026-12-04).
+
+Checked against HEAD (2026-12-04): Shadleaf 1.2.0's status rules are its destructive rules with the status tokens
+(`--x-text` for text, `--x-icon` for toast icons, `--x-bg/-border/-text/-description/-close` for rich toasts), in all
+nine skins; sera's badge is text-only and its alert keeps the accent bar, sketch adds the border. Shadwick's toasts
+coloured only an error's icon (vega, lyra, nova) and feedback toasts marked errors `destructive` (whole text red).
+
+Decided (maintainer, 2026-12-04): every feedback level in its status colour (override
+`SwFeedbackPanel.getVariant`); a good stat-card change green, a bad one red; toasts like Shadleaf (icons always, the
+whole toast with the app-wide `setToastRichColors(true)`); only the enums grow, no shortcuts. Feedback toasts now use
+the same variants as `Sw.toast` (an error is `error`, no longer `destructive`).
+
+- [x] `--success`, `--info` and `--warning` (light and dark) beside `--destructive`, and the derived parts
+      (`--success-text`, `-bg`, `-border`, `-icon`, …, and `--error-*` from `--destructive`), Shadleaf's names and
+      oklab mixes, registered as Tailwind colours.
+- [x] `BadgeBehavior.Variant` and `AlertBehavior.Variant` get `SUCCESS`, `INFO`, `WARNING`, in every skin.
+- [x] Toasts: every variant's icon in its colour in every skin; `ShadwickSettings.setToastRichColors(true)` colours the
+      whole toast (`data-rich-colors` on the toaster).
+- [x] `SwFeedbackPanel` and feedback toasts map Wicket's levels to the variants (debug stays plain).
+- [x] L1 revisited: a good change on `SwStatCard` is `success`, a bad one `destructive`, none `outline`.
+- [x] Tests: `CssBundleTest` (every skin and bundle), core tests, QuickParity `statusColoursTellBadgesAlertsAndToastsApart`
+      and `richColoursColourTheWholeToast` (all skins, axe contrast); docs, `CHANGELOG.md`, API baseline.
 
 ### T2 — Application themes: a theme stylesheet setting and store
 
