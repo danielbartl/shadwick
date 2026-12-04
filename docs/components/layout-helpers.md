@@ -33,6 +33,8 @@ Write the classes straight into a template:
 </div>
 ```
 
+For dashboard figures with their change and trend, put [stat cards](stat-card.md) in the grid.
+
 Or add the same behaviors from Java, for a container you build there or to set the options with types:
 
 ```java

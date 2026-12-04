@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.components.chart;
 
+import dev.jbaby.shadwick.components.ValueFormat;
 import dev.jbaby.shadwick.Shadwick;
 import dev.jbaby.shadwick.behaviors.StyledBehavior;
 import dev.jbaby.shadwick.util.*;
@@ -23,7 +24,6 @@ import org.apache.wicket.util.string.Strings;
 public class SwChart<T> extends Panel {
     public static final JavaScriptResourceReference CHART_JS =
             new JavaScriptResourceReference(Shadwick.class, "js/chart.js");
-    public enum ValueFormat { NUMBER, INTEGER, COMPACT, PERCENT, CURRENCY }
     public enum CategoryFormat { DAY, MONTH_SHORT, MONTH, MONTH_YEAR, DATE, TIME }
     public enum Orientation { VERTICAL, HORIZONTAL }
     public enum StackMode { ABSOLUTE, PERCENT }

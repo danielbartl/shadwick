@@ -291,7 +291,7 @@ radius in native pixels, default four. Marker size stays fixed as the graph resi
 larger than the visible markers. The selected point is raised above overlapping markers while enhanced exploration
 is active; keyboard navigation and the table reach points that share a position.
 
-X and Y formats are independent. Use `setXValueFormat(...)` / `setYValueFormat(...)` with `SwChart.ValueFormat`
+X and Y formats are independent. Use `setXValueFormat(...)` / `setYValueFormat(...)` with `ValueFormat`
 or serializable `(number, locale) -> text` callbacks; `setXCurrency(...)` / `setYCurrency(...)` select currency
 formatting. Formats apply to that axis, its table column, native titles and tooltips. Measurement callbacks receive
 the original `Number`, including decimal precision; numeric ticks are computed doubles. Missing coordinates stay
@@ -473,7 +473,7 @@ the legend, keyboard and original table still reach their measurements. Choose a
 standard number format rounds a tiny measurement to zero.
 
 The plot and caption name its shared zero and maximum. For fractional values such as `0.75`, use
-`setMaximum(1).setValueFormat(SwChart.ValueFormat.PERCENT)` to display a percentage scale. Raw scores such as
+`setMaximum(1).setValueFormat(ValueFormat.PERCENT)` to display a percentage scale. Raw scores such as
 `75` use `setMaximum(100)` and ordinary numeric formatting. Shared `setValueFormat(NUMBER/INTEGER/COMPACT/PERCENT)`
 and custom `(number, locale) -> ...` formatting follow `SwChart`; `setCurrency(Currency)` selects currency.
 Formatters receive original Numbers and skip null measurements. Empty custom output does not turn known data
@@ -571,6 +571,9 @@ or later scope; the initial component uses one shared comparable scale.
 
 ## Formatting and interaction
 
+> **Changed in 0.3.0, not yet released.** The named formats are the top-level `dev.jbaby.shadwick.components.ValueFormat`,
+> shared with [stat cards](stat-card.md); in 0.2.0 they were `SwChart.ValueFormat`.
+
 `setValueFormat(NUMBER/INTEGER/COMPACT/PERCENT)` uses the session locale. `setCurrency(Currency)` selects currency
 formatting. For custom output use `setValueFormat((number, locale) -> ...)` or `setCategoryFormat((value, locale)
  -> ...)`. These shared formats supply the data table, value labels and, by default, axes and tooltips.
@@ -583,7 +586,7 @@ add(new SwChart<>("revenue", reportsModel, Report::date)
         .setTitle("Monthly revenue")
         .setCategoryHeader("Report date")
         .setAxisCategoryFormat(SwChart.CategoryFormat.MONTH_SHORT)
-        .setAxisValueFormat(SwChart.ValueFormat.COMPACT)
+        .setAxisValueFormat(ValueFormat.COMPACT)
         .setTooltipLabelFormat(SwChart.CategoryFormat.DATE)
         .setTooltipCurrency(Currency.getInstance("EUR"))
         .addSeries(ChartSeries.bar("Revenue (EUR)", Report::revenue)));
@@ -776,7 +779,7 @@ a no-positive-values message. Decimal totals retain `BigDecimal` precision, and 
 precision. Geometry uses proportions of the decimal total; very small shares can be visually indistinguishable.
 
 `setTitle`, `setCategoryHeader`, `setValueHeader` and `setTotalLabel` accept String or `IModel<String>` values.
-Number formatting matches `SwChart`: use `setValueFormat(SwChart.ValueFormat.COMPACT)` or a serializable formatter,
+Number formatting matches `SwChart`: use `setValueFormat(ValueFormat.COMPACT)` or a serializable formatter,
 or `setCurrency(Currency)`. Percentage labels use the component locale, rounded to one decimal place. Long center
 totals use smaller text and may ellipsize; the complete formatted total remains available in the table footer.
 

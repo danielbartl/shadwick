@@ -186,6 +186,8 @@ CTOR public dev.jbaby.shadwick.components.SwSpinner(java.lang.String,dev.jbaby.s
 CTOR public dev.jbaby.shadwick.components.SwSpinner(java.lang.String,org.apache.wicket.model.IModel<dev.jbaby.shadwick.behaviors.SpinnerBehavior$Size>)
 CTOR public dev.jbaby.shadwick.components.SwSplitButton(java.lang.String,java.lang.String,dev.jbaby.shadwick.util.SerializableConsumer<org.apache.wicket.ajax.AjaxRequestTarget>)
 CTOR public dev.jbaby.shadwick.components.SwSplitButton(java.lang.String,org.apache.wicket.model.IModel<java.lang.String>,dev.jbaby.shadwick.util.SerializableConsumer<org.apache.wicket.ajax.AjaxRequestTarget>)
+CTOR public dev.jbaby.shadwick.components.SwStatCard(java.lang.String,java.lang.String,org.apache.wicket.model.IModel<?>)
+CTOR public dev.jbaby.shadwick.components.SwStatCard(java.lang.String,org.apache.wicket.model.IModel<java.lang.String>,org.apache.wicket.model.IModel<?>)
 CTOR public dev.jbaby.shadwick.components.SwSteps(java.lang.String,java.util.List<java.lang.String>,org.apache.wicket.model.IModel<java.lang.Integer>)
 CTOR public dev.jbaby.shadwick.components.SwSteps(java.lang.String,org.apache.wicket.model.IModel<? extends java.util.List<java.lang.String>>,org.apache.wicket.model.IModel<java.lang.Integer>)
 CTOR public dev.jbaby.shadwick.components.SwSubmitButton(java.lang.String)
@@ -545,6 +547,7 @@ ENUM dev.jbaby.shadwick.components.SwRadialProgress$Variant [DEFAULT, SECONDARY,
 ENUM dev.jbaby.shadwick.components.SwSheet$Side [START, END, TOP, BOTTOM]
 ENUM dev.jbaby.shadwick.components.SwThemeToggle$Presentation [MENU, BUTTON]
 ENUM dev.jbaby.shadwick.components.SwUserMenu$Placement [SIDEBAR, HEADER]
+ENUM dev.jbaby.shadwick.components.ValueFormat [NUMBER, INTEGER, COMPACT, PERCENT, CURRENCY]
 ENUM dev.jbaby.shadwick.components.chart.ChartSeries$Curve [LINEAR, MONOTONE, NATURAL, STEP_BEFORE, STEP_AFTER, STEP_MIDDLE]
 ENUM dev.jbaby.shadwick.components.chart.ChartSeries$Type [BAR, LINE, AREA]
 ENUM dev.jbaby.shadwick.components.chart.ChartSeries$ValueLabels [NONE, LAST, HIGHEST_AND_LAST, ALL]
@@ -555,7 +558,6 @@ ENUM dev.jbaby.shadwick.components.chart.SwChart$LegendAlignment [START, CENTER,
 ENUM dev.jbaby.shadwick.components.chart.SwChart$LegendPosition [TOP, BOTTOM]
 ENUM dev.jbaby.shadwick.components.chart.SwChart$Orientation [VERTICAL, HORIZONTAL]
 ENUM dev.jbaby.shadwick.components.chart.SwChart$StackMode [ABSOLUTE, PERCENT]
-ENUM dev.jbaby.shadwick.components.chart.SwChart$ValueFormat [NUMBER, INTEGER, COMPACT, PERCENT, CURRENCY]
 ENUM dev.jbaby.shadwick.components.chart.SwDonutChart$Shape [DONUT, PIE]
 ENUM dev.jbaby.shadwick.components.form.BaseSwField$Orientation [VERTICAL, HORIZONTAL, RESPONSIVE]
 ENUM dev.jbaby.shadwick.components.form.SwFileDropzone$Layout [LIST, GRID]
@@ -763,6 +765,11 @@ FIELD public static final dev.jbaby.shadwick.components.SwThemeToggle$Presentati
 FIELD public static final dev.jbaby.shadwick.components.SwThemeToggle$Presentation dev.jbaby.shadwick.components.SwThemeToggle$Presentation.MENU
 FIELD public static final dev.jbaby.shadwick.components.SwUserMenu$Placement dev.jbaby.shadwick.components.SwUserMenu$Placement.HEADER
 FIELD public static final dev.jbaby.shadwick.components.SwUserMenu$Placement dev.jbaby.shadwick.components.SwUserMenu$Placement.SIDEBAR
+FIELD public static final dev.jbaby.shadwick.components.ValueFormat dev.jbaby.shadwick.components.ValueFormat.COMPACT
+FIELD public static final dev.jbaby.shadwick.components.ValueFormat dev.jbaby.shadwick.components.ValueFormat.CURRENCY
+FIELD public static final dev.jbaby.shadwick.components.ValueFormat dev.jbaby.shadwick.components.ValueFormat.INTEGER
+FIELD public static final dev.jbaby.shadwick.components.ValueFormat dev.jbaby.shadwick.components.ValueFormat.NUMBER
+FIELD public static final dev.jbaby.shadwick.components.ValueFormat dev.jbaby.shadwick.components.ValueFormat.PERCENT
 FIELD public static final dev.jbaby.shadwick.components.chart.ChartSeries$Curve dev.jbaby.shadwick.components.chart.ChartSeries$Curve.LINEAR
 FIELD public static final dev.jbaby.shadwick.components.chart.ChartSeries$Curve dev.jbaby.shadwick.components.chart.ChartSeries$Curve.MONOTONE
 FIELD public static final dev.jbaby.shadwick.components.chart.ChartSeries$Curve dev.jbaby.shadwick.components.chart.ChartSeries$Curve.NATURAL
@@ -798,11 +805,6 @@ FIELD public static final dev.jbaby.shadwick.components.chart.SwChart$Orientatio
 FIELD public static final dev.jbaby.shadwick.components.chart.SwChart$Orientation dev.jbaby.shadwick.components.chart.SwChart$Orientation.VERTICAL
 FIELD public static final dev.jbaby.shadwick.components.chart.SwChart$StackMode dev.jbaby.shadwick.components.chart.SwChart$StackMode.ABSOLUTE
 FIELD public static final dev.jbaby.shadwick.components.chart.SwChart$StackMode dev.jbaby.shadwick.components.chart.SwChart$StackMode.PERCENT
-FIELD public static final dev.jbaby.shadwick.components.chart.SwChart$ValueFormat dev.jbaby.shadwick.components.chart.SwChart$ValueFormat.COMPACT
-FIELD public static final dev.jbaby.shadwick.components.chart.SwChart$ValueFormat dev.jbaby.shadwick.components.chart.SwChart$ValueFormat.CURRENCY
-FIELD public static final dev.jbaby.shadwick.components.chart.SwChart$ValueFormat dev.jbaby.shadwick.components.chart.SwChart$ValueFormat.INTEGER
-FIELD public static final dev.jbaby.shadwick.components.chart.SwChart$ValueFormat dev.jbaby.shadwick.components.chart.SwChart$ValueFormat.NUMBER
-FIELD public static final dev.jbaby.shadwick.components.chart.SwChart$ValueFormat dev.jbaby.shadwick.components.chart.SwChart$ValueFormat.PERCENT
 FIELD public static final dev.jbaby.shadwick.components.chart.SwDonutChart$Shape dev.jbaby.shadwick.components.chart.SwDonutChart$Shape.DONUT
 FIELD public static final dev.jbaby.shadwick.components.chart.SwDonutChart$Shape dev.jbaby.shadwick.components.chart.SwDonutChart$Shape.PIE
 FIELD public static final dev.jbaby.shadwick.components.form.BaseSwField$Orientation dev.jbaby.shadwick.components.form.BaseSwField$Orientation.HORIZONTAL
@@ -1018,6 +1020,8 @@ METHOD protected void dev.jbaby.shadwick.components.SwSidebar.onDetach()
 METHOD protected void dev.jbaby.shadwick.components.SwSidebarTrigger.onComponentTag(org.apache.wicket.markup.ComponentTag)
 METHOD protected void dev.jbaby.shadwick.components.SwSpinner.onComponentTag(org.apache.wicket.markup.ComponentTag)
 METHOD protected void dev.jbaby.shadwick.components.SwSplitButton.onDetach()
+METHOD protected void dev.jbaby.shadwick.components.SwStatCard.onDetach()
+METHOD protected void dev.jbaby.shadwick.components.SwStatCard.onInitialize()
 METHOD protected void dev.jbaby.shadwick.components.SwSteps.onDetach()
 METHOD protected void dev.jbaby.shadwick.components.SwSubmitButton.onComponentTag(org.apache.wicket.markup.ComponentTag)
 METHOD protected void dev.jbaby.shadwick.components.SwSubmitButton.onDetach()
@@ -1637,6 +1641,16 @@ METHOD public dev.jbaby.shadwick.components.SwSplitButton$MenuAction dev.jbaby.s
 METHOD public dev.jbaby.shadwick.components.SwSplitButton$MenuAction dev.jbaby.shadwick.components.SwSplitButton$MenuAction.setVisible(boolean)
 METHOD public dev.jbaby.shadwick.components.SwSplitButton$MenuAction dev.jbaby.shadwick.components.SwSplitButton.addAction(java.lang.String,dev.jbaby.shadwick.util.SerializableConsumer<org.apache.wicket.ajax.AjaxRequestTarget>)
 METHOD public dev.jbaby.shadwick.components.SwSplitButton$MenuAction dev.jbaby.shadwick.components.SwSplitButton.addAction(org.apache.wicket.model.IModel<java.lang.String>,dev.jbaby.shadwick.util.SerializableConsumer<org.apache.wicket.ajax.AjaxRequestTarget>)
+METHOD public dev.jbaby.shadwick.components.SwStatCard dev.jbaby.shadwick.components.SwStatCard.setChange(org.apache.wicket.model.IModel<? extends java.lang.Number>)
+METHOD public dev.jbaby.shadwick.components.SwStatCard dev.jbaby.shadwick.components.SwStatCard.setChange(org.apache.wicket.model.IModel<? extends java.lang.Number>,boolean)
+METHOD public dev.jbaby.shadwick.components.SwStatCard dev.jbaby.shadwick.components.SwStatCard.setCurrency(java.util.Currency)
+METHOD public dev.jbaby.shadwick.components.SwStatCard dev.jbaby.shadwick.components.SwStatCard.setHeadingLevel(java.lang.Integer)
+METHOD public dev.jbaby.shadwick.components.SwStatCard dev.jbaby.shadwick.components.SwStatCard.setHint(java.lang.String)
+METHOD public dev.jbaby.shadwick.components.SwStatCard dev.jbaby.shadwick.components.SwStatCard.setHint(org.apache.wicket.model.IModel<java.lang.String>)
+METHOD public dev.jbaby.shadwick.components.SwStatCard dev.jbaby.shadwick.components.SwStatCard.setSize(dev.jbaby.shadwick.behaviors.CardBehavior$Size)
+METHOD public dev.jbaby.shadwick.components.SwStatCard dev.jbaby.shadwick.components.SwStatCard.setTrend(org.apache.wicket.model.IModel<? extends java.util.List<? extends java.lang.Number>>)
+METHOD public dev.jbaby.shadwick.components.SwStatCard dev.jbaby.shadwick.components.SwStatCard.setValueFormat(dev.jbaby.shadwick.components.ValueFormat)
+METHOD public dev.jbaby.shadwick.components.SwStatCard dev.jbaby.shadwick.components.SwStatCard.setValueFormat(dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.Number, java.util.Locale, java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.SwSteps dev.jbaby.shadwick.components.SwSteps.setLabel(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.SwSteps dev.jbaby.shadwick.components.SwSteps.setLabel(org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.SwSteps dev.jbaby.shadwick.components.SwSteps.setOnSelect(dev.jbaby.shadwick.util.SerializableBiConsumer<org.apache.wicket.ajax.AjaxRequestTarget, java.lang.Integer>)
@@ -1725,7 +1739,7 @@ METHOD public dev.jbaby.shadwick.components.chart.SwCalendarHeatmap<T> dev.jbaby
 METHOD public dev.jbaby.shadwick.components.chart.SwCalendarHeatmap<T> dev.jbaby.shadwick.components.chart.SwCalendarHeatmap.setShowTooltip(boolean)
 METHOD public dev.jbaby.shadwick.components.chart.SwCalendarHeatmap<T> dev.jbaby.shadwick.components.chart.SwCalendarHeatmap.setTitle(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.chart.SwCalendarHeatmap<T> dev.jbaby.shadwick.components.chart.SwCalendarHeatmap.setTitle(org.apache.wicket.model.IModel<java.lang.String>)
-METHOD public dev.jbaby.shadwick.components.chart.SwCalendarHeatmap<T> dev.jbaby.shadwick.components.chart.SwCalendarHeatmap.setValueFormat(dev.jbaby.shadwick.components.chart.SwChart$ValueFormat)
+METHOD public dev.jbaby.shadwick.components.chart.SwCalendarHeatmap<T> dev.jbaby.shadwick.components.chart.SwCalendarHeatmap.setValueFormat(dev.jbaby.shadwick.components.ValueFormat)
 METHOD public dev.jbaby.shadwick.components.chart.SwCalendarHeatmap<T> dev.jbaby.shadwick.components.chart.SwCalendarHeatmap.setValueFormat(dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.Number, java.util.Locale, java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.chart.SwCalendarHeatmap<T> dev.jbaby.shadwick.components.chart.SwCalendarHeatmap.setValueHeader(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.chart.SwCalendarHeatmap<T> dev.jbaby.shadwick.components.chart.SwCalendarHeatmap.setValueHeader(org.apache.wicket.model.IModel<java.lang.String>)
@@ -1734,7 +1748,7 @@ METHOD public dev.jbaby.shadwick.components.chart.SwChart<T> dev.jbaby.shadwick.
 METHOD public dev.jbaby.shadwick.components.chart.SwChart<T> dev.jbaby.shadwick.components.chart.SwChart.setAxisCategoryFormat(dev.jbaby.shadwick.components.chart.SwChart$CategoryFormat)
 METHOD public dev.jbaby.shadwick.components.chart.SwChart<T> dev.jbaby.shadwick.components.chart.SwChart.setAxisCategoryFormat(dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.Object, java.util.Locale, java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.chart.SwChart<T> dev.jbaby.shadwick.components.chart.SwChart.setAxisCurrency(java.util.Currency)
-METHOD public dev.jbaby.shadwick.components.chart.SwChart<T> dev.jbaby.shadwick.components.chart.SwChart.setAxisValueFormat(dev.jbaby.shadwick.components.chart.SwChart$ValueFormat)
+METHOD public dev.jbaby.shadwick.components.chart.SwChart<T> dev.jbaby.shadwick.components.chart.SwChart.setAxisValueFormat(dev.jbaby.shadwick.components.ValueFormat)
 METHOD public dev.jbaby.shadwick.components.chart.SwChart<T> dev.jbaby.shadwick.components.chart.SwChart.setAxisValueFormat(dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.Number, java.util.Locale, java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.chart.SwChart<T> dev.jbaby.shadwick.components.chart.SwChart.setCategoryFormat(dev.jbaby.shadwick.components.chart.SwChart$CategoryFormat)
 METHOD public dev.jbaby.shadwick.components.chart.SwChart<T> dev.jbaby.shadwick.components.chart.SwChart.setCategoryFormat(dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.Object, java.util.Locale, java.lang.String>)
@@ -1766,9 +1780,9 @@ METHOD public dev.jbaby.shadwick.components.chart.SwChart<T> dev.jbaby.shadwick.
 METHOD public dev.jbaby.shadwick.components.chart.SwChart<T> dev.jbaby.shadwick.components.chart.SwChart.setTooltipLabel(dev.jbaby.shadwick.util.SerializableFunction<T, ?>)
 METHOD public dev.jbaby.shadwick.components.chart.SwChart<T> dev.jbaby.shadwick.components.chart.SwChart.setTooltipLabelFormat(dev.jbaby.shadwick.components.chart.SwChart$CategoryFormat)
 METHOD public dev.jbaby.shadwick.components.chart.SwChart<T> dev.jbaby.shadwick.components.chart.SwChart.setTooltipLabelFormat(dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.Object, java.util.Locale, java.lang.String>)
-METHOD public dev.jbaby.shadwick.components.chart.SwChart<T> dev.jbaby.shadwick.components.chart.SwChart.setTooltipValueFormat(dev.jbaby.shadwick.components.chart.SwChart$ValueFormat)
+METHOD public dev.jbaby.shadwick.components.chart.SwChart<T> dev.jbaby.shadwick.components.chart.SwChart.setTooltipValueFormat(dev.jbaby.shadwick.components.ValueFormat)
 METHOD public dev.jbaby.shadwick.components.chart.SwChart<T> dev.jbaby.shadwick.components.chart.SwChart.setTooltipValueFormat(dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.Number, java.util.Locale, java.lang.String>)
-METHOD public dev.jbaby.shadwick.components.chart.SwChart<T> dev.jbaby.shadwick.components.chart.SwChart.setValueFormat(dev.jbaby.shadwick.components.chart.SwChart$ValueFormat)
+METHOD public dev.jbaby.shadwick.components.chart.SwChart<T> dev.jbaby.shadwick.components.chart.SwChart.setValueFormat(dev.jbaby.shadwick.components.ValueFormat)
 METHOD public dev.jbaby.shadwick.components.chart.SwChart<T> dev.jbaby.shadwick.components.chart.SwChart.setValueFormat(dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.Number, java.util.Locale, java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.chart.SwChart<T> dev.jbaby.shadwick.components.chart.SwChart.setValueTickCount(int)
 METHOD public dev.jbaby.shadwick.components.chart.SwChart<T> dev.jbaby.shadwick.components.chart.SwChart.setValueTickMargin(java.lang.Integer)
@@ -1784,7 +1798,7 @@ METHOD public dev.jbaby.shadwick.components.chart.SwDonutChart<T> dev.jbaby.shad
 METHOD public dev.jbaby.shadwick.components.chart.SwDonutChart<T> dev.jbaby.shadwick.components.chart.SwDonutChart.setTitle(org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.chart.SwDonutChart<T> dev.jbaby.shadwick.components.chart.SwDonutChart.setTotalLabel(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.chart.SwDonutChart<T> dev.jbaby.shadwick.components.chart.SwDonutChart.setTotalLabel(org.apache.wicket.model.IModel<java.lang.String>)
-METHOD public dev.jbaby.shadwick.components.chart.SwDonutChart<T> dev.jbaby.shadwick.components.chart.SwDonutChart.setValueFormat(dev.jbaby.shadwick.components.chart.SwChart$ValueFormat)
+METHOD public dev.jbaby.shadwick.components.chart.SwDonutChart<T> dev.jbaby.shadwick.components.chart.SwDonutChart.setValueFormat(dev.jbaby.shadwick.components.ValueFormat)
 METHOD public dev.jbaby.shadwick.components.chart.SwDonutChart<T> dev.jbaby.shadwick.components.chart.SwDonutChart.setValueFormat(dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.Number, java.util.Locale, java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.chart.SwDonutChart<T> dev.jbaby.shadwick.components.chart.SwDonutChart.setValueHeader(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.chart.SwDonutChart<T> dev.jbaby.shadwick.components.chart.SwDonutChart.setValueHeader(org.apache.wicket.model.IModel<java.lang.String>)
@@ -1801,7 +1815,7 @@ METHOD public dev.jbaby.shadwick.components.chart.SwHeatmapChart<T> dev.jbaby.sh
 METHOD public dev.jbaby.shadwick.components.chart.SwHeatmapChart<T> dev.jbaby.shadwick.components.chart.SwHeatmapChart.setShowValues(boolean)
 METHOD public dev.jbaby.shadwick.components.chart.SwHeatmapChart<T> dev.jbaby.shadwick.components.chart.SwHeatmapChart.setTitle(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.chart.SwHeatmapChart<T> dev.jbaby.shadwick.components.chart.SwHeatmapChart.setTitle(org.apache.wicket.model.IModel<java.lang.String>)
-METHOD public dev.jbaby.shadwick.components.chart.SwHeatmapChart<T> dev.jbaby.shadwick.components.chart.SwHeatmapChart.setValueFormat(dev.jbaby.shadwick.components.chart.SwChart$ValueFormat)
+METHOD public dev.jbaby.shadwick.components.chart.SwHeatmapChart<T> dev.jbaby.shadwick.components.chart.SwHeatmapChart.setValueFormat(dev.jbaby.shadwick.components.ValueFormat)
 METHOD public dev.jbaby.shadwick.components.chart.SwHeatmapChart<T> dev.jbaby.shadwick.components.chart.SwHeatmapChart.setValueFormat(dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.Number, java.util.Locale, java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.chart.SwHeatmapChart<T> dev.jbaby.shadwick.components.chart.SwHeatmapChart.setValueHeader(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.chart.SwHeatmapChart<T> dev.jbaby.shadwick.components.chart.SwHeatmapChart.setValueHeader(org.apache.wicket.model.IModel<java.lang.String>)
@@ -1818,7 +1832,7 @@ METHOD public dev.jbaby.shadwick.components.chart.SwRadarChart<T> dev.jbaby.shad
 METHOD public dev.jbaby.shadwick.components.chart.SwRadarChart<T> dev.jbaby.shadwick.components.chart.SwRadarChart.setShowTooltip(boolean)
 METHOD public dev.jbaby.shadwick.components.chart.SwRadarChart<T> dev.jbaby.shadwick.components.chart.SwRadarChart.setTitle(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.chart.SwRadarChart<T> dev.jbaby.shadwick.components.chart.SwRadarChart.setTitle(org.apache.wicket.model.IModel<java.lang.String>)
-METHOD public dev.jbaby.shadwick.components.chart.SwRadarChart<T> dev.jbaby.shadwick.components.chart.SwRadarChart.setValueFormat(dev.jbaby.shadwick.components.chart.SwChart$ValueFormat)
+METHOD public dev.jbaby.shadwick.components.chart.SwRadarChart<T> dev.jbaby.shadwick.components.chart.SwRadarChart.setValueFormat(dev.jbaby.shadwick.components.ValueFormat)
 METHOD public dev.jbaby.shadwick.components.chart.SwRadarChart<T> dev.jbaby.shadwick.components.chart.SwRadarChart.setValueFormat(dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.Number, java.util.Locale, java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.chart.SwRadialChart<T> dev.jbaby.shadwick.components.chart.SwRadialChart.setAutoScale()
 METHOD public dev.jbaby.shadwick.components.chart.SwRadialChart<T> dev.jbaby.shadwick.components.chart.SwRadialChart.setCategoryHeader(java.lang.String)
@@ -1837,7 +1851,7 @@ METHOD public dev.jbaby.shadwick.components.chart.SwRadialChart<T> dev.jbaby.sha
 METHOD public dev.jbaby.shadwick.components.chart.SwRadialChart<T> dev.jbaby.shadwick.components.chart.SwRadialChart.setSweepAngle(double)
 METHOD public dev.jbaby.shadwick.components.chart.SwRadialChart<T> dev.jbaby.shadwick.components.chart.SwRadialChart.setTitle(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.chart.SwRadialChart<T> dev.jbaby.shadwick.components.chart.SwRadialChart.setTitle(org.apache.wicket.model.IModel<java.lang.String>)
-METHOD public dev.jbaby.shadwick.components.chart.SwRadialChart<T> dev.jbaby.shadwick.components.chart.SwRadialChart.setValueFormat(dev.jbaby.shadwick.components.chart.SwChart$ValueFormat)
+METHOD public dev.jbaby.shadwick.components.chart.SwRadialChart<T> dev.jbaby.shadwick.components.chart.SwRadialChart.setValueFormat(dev.jbaby.shadwick.components.ValueFormat)
 METHOD public dev.jbaby.shadwick.components.chart.SwRadialChart<T> dev.jbaby.shadwick.components.chart.SwRadialChart.setValueFormat(dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.Number, java.util.Locale, java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.chart.SwRadialChart<T> dev.jbaby.shadwick.components.chart.SwRadialChart.setValueHeader(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.chart.SwRadialChart<T> dev.jbaby.shadwick.components.chart.SwRadialChart.setValueHeader(org.apache.wicket.model.IModel<java.lang.String>)
@@ -1856,13 +1870,13 @@ METHOD public dev.jbaby.shadwick.components.chart.SwScatterChart dev.jbaby.shadw
 METHOD public dev.jbaby.shadwick.components.chart.SwScatterChart dev.jbaby.shadwick.components.chart.SwScatterChart.setXLabel(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.chart.SwScatterChart dev.jbaby.shadwick.components.chart.SwScatterChart.setXLabel(org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.chart.SwScatterChart dev.jbaby.shadwick.components.chart.SwScatterChart.setXTickCount(int)
-METHOD public dev.jbaby.shadwick.components.chart.SwScatterChart dev.jbaby.shadwick.components.chart.SwScatterChart.setXValueFormat(dev.jbaby.shadwick.components.chart.SwChart$ValueFormat)
+METHOD public dev.jbaby.shadwick.components.chart.SwScatterChart dev.jbaby.shadwick.components.chart.SwScatterChart.setXValueFormat(dev.jbaby.shadwick.components.ValueFormat)
 METHOD public dev.jbaby.shadwick.components.chart.SwScatterChart dev.jbaby.shadwick.components.chart.SwScatterChart.setXValueFormat(dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.Number, java.util.Locale, java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.chart.SwScatterChart dev.jbaby.shadwick.components.chart.SwScatterChart.setYCurrency(java.util.Currency)
 METHOD public dev.jbaby.shadwick.components.chart.SwScatterChart dev.jbaby.shadwick.components.chart.SwScatterChart.setYLabel(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.chart.SwScatterChart dev.jbaby.shadwick.components.chart.SwScatterChart.setYLabel(org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.chart.SwScatterChart dev.jbaby.shadwick.components.chart.SwScatterChart.setYTickCount(int)
-METHOD public dev.jbaby.shadwick.components.chart.SwScatterChart dev.jbaby.shadwick.components.chart.SwScatterChart.setYValueFormat(dev.jbaby.shadwick.components.chart.SwChart$ValueFormat)
+METHOD public dev.jbaby.shadwick.components.chart.SwScatterChart dev.jbaby.shadwick.components.chart.SwScatterChart.setYValueFormat(dev.jbaby.shadwick.components.ValueFormat)
 METHOD public dev.jbaby.shadwick.components.chart.SwScatterChart dev.jbaby.shadwick.components.chart.SwScatterChart.setYValueFormat(dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.Number, java.util.Locale, java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.chart.SwSparkline dev.jbaby.shadwick.components.chart.SwSparkline.setColor(int)
 METHOD public dev.jbaby.shadwick.components.chart.SwSparkline dev.jbaby.shadwick.components.chart.SwSparkline.setFilled(boolean)
@@ -2007,6 +2021,7 @@ METHOD public java.lang.String dev.jbaby.shadwick.components.TableQuery.getPageP
 METHOD public java.lang.String dev.jbaby.shadwick.components.TableQuery.getSizeParameter()
 METHOD public java.lang.String dev.jbaby.shadwick.components.TableQuery.getSortParameter()
 METHOD public java.lang.String dev.jbaby.shadwick.components.TableQuery.getSortProperty()
+METHOD public java.lang.String dev.jbaby.shadwick.components.ValueFormat.format(java.lang.Number,java.util.Locale,java.util.Currency)
 METHOD public java.lang.String dev.jbaby.shadwick.components.form.BaseSwField$Orientation.value()
 METHOD public java.lang.String dev.jbaby.shadwick.components.table.SwActionsColumn.getCssClass()
 METHOD public java.lang.String dev.jbaby.shadwick.components.table.SwNumberColumn.getCssClass()
@@ -2380,6 +2395,8 @@ METHOD public static dev.jbaby.shadwick.components.SwUserMenu$Placement dev.jbab
 METHOD public static dev.jbaby.shadwick.components.SwUserMenu$Placement[] dev.jbaby.shadwick.components.SwUserMenu$Placement.values()
 METHOD public static dev.jbaby.shadwick.components.SwWizard dev.jbaby.shadwick.Sw$Components.wizard(java.lang.String,dev.jbaby.shadwick.util.SerializableConsumer<org.apache.wicket.ajax.AjaxRequestTarget>)
 METHOD public static dev.jbaby.shadwick.components.SwWizard dev.jbaby.shadwick.components.SwWizard.onFinish(java.lang.String,dev.jbaby.shadwick.util.SerializableConsumer<org.apache.wicket.ajax.AjaxRequestTarget>)
+METHOD public static dev.jbaby.shadwick.components.ValueFormat dev.jbaby.shadwick.components.ValueFormat.valueOf(java.lang.String)
+METHOD public static dev.jbaby.shadwick.components.ValueFormat[] dev.jbaby.shadwick.components.ValueFormat.values()
 METHOD public static dev.jbaby.shadwick.components.chart.ChartReference dev.jbaby.shadwick.components.chart.ChartReference.band(java.lang.String,java.lang.Number,java.lang.Number)
 METHOD public static dev.jbaby.shadwick.components.chart.ChartReference dev.jbaby.shadwick.components.chart.ChartReference.band(java.lang.String,org.apache.wicket.model.IModel<? extends java.lang.Number>,org.apache.wicket.model.IModel<? extends java.lang.Number>)
 METHOD public static dev.jbaby.shadwick.components.chart.ChartReference dev.jbaby.shadwick.components.chart.ChartReference.band(org.apache.wicket.model.IModel<java.lang.String>,org.apache.wicket.model.IModel<? extends java.lang.Number>,org.apache.wicket.model.IModel<? extends java.lang.Number>)
@@ -2406,8 +2423,6 @@ METHOD public static dev.jbaby.shadwick.components.chart.SwChart$Orientation dev
 METHOD public static dev.jbaby.shadwick.components.chart.SwChart$Orientation[] dev.jbaby.shadwick.components.chart.SwChart$Orientation.values()
 METHOD public static dev.jbaby.shadwick.components.chart.SwChart$StackMode dev.jbaby.shadwick.components.chart.SwChart$StackMode.valueOf(java.lang.String)
 METHOD public static dev.jbaby.shadwick.components.chart.SwChart$StackMode[] dev.jbaby.shadwick.components.chart.SwChart$StackMode.values()
-METHOD public static dev.jbaby.shadwick.components.chart.SwChart$ValueFormat dev.jbaby.shadwick.components.chart.SwChart$ValueFormat.valueOf(java.lang.String)
-METHOD public static dev.jbaby.shadwick.components.chart.SwChart$ValueFormat[] dev.jbaby.shadwick.components.chart.SwChart$ValueFormat.values()
 METHOD public static dev.jbaby.shadwick.components.chart.SwDonutChart$Shape dev.jbaby.shadwick.components.chart.SwDonutChart$Shape.valueOf(java.lang.String)
 METHOD public static dev.jbaby.shadwick.components.chart.SwDonutChart$Shape[] dev.jbaby.shadwick.components.chart.SwDonutChart$Shape.values()
 METHOD public static dev.jbaby.shadwick.components.form.BaseSwField$Orientation dev.jbaby.shadwick.components.form.BaseSwField$Orientation.valueOf(java.lang.String)
@@ -2724,6 +2739,7 @@ TYPE public class dev.jbaby.shadwick.components.SwSkeleton extends org.apache.wi
 TYPE public class dev.jbaby.shadwick.components.SwSkipLink extends org.apache.wicket.markup.html.basic.Label implements []
 TYPE public class dev.jbaby.shadwick.components.SwSpinner extends dev.jbaby.shadwick.components.SwIcon implements []
 TYPE public class dev.jbaby.shadwick.components.SwSplitButton extends org.apache.wicket.markup.html.panel.Panel implements []
+TYPE public class dev.jbaby.shadwick.components.SwStatCard extends org.apache.wicket.markup.html.border.Border implements []
 TYPE public class dev.jbaby.shadwick.components.SwSteps extends org.apache.wicket.markup.html.panel.Panel implements []
 TYPE public class dev.jbaby.shadwick.components.SwSubmitButton extends org.apache.wicket.ajax.markup.html.form.AjaxButton implements []
 TYPE public class dev.jbaby.shadwick.components.SwTable extends org.apache.wicket.markup.html.WebMarkupContainer implements []
@@ -2806,6 +2822,7 @@ TYPE public final enum dev.jbaby.shadwick.AccessibilityChecks extends java.lang.
 TYPE public final enum dev.jbaby.shadwick.Bundle extends java.lang.Enum<dev.jbaby.shadwick.Bundle> implements []
 TYPE public final enum dev.jbaby.shadwick.Skin extends java.lang.Enum<dev.jbaby.shadwick.Skin> implements []
 TYPE public final enum dev.jbaby.shadwick.ThemeMode extends java.lang.Enum<dev.jbaby.shadwick.ThemeMode> implements []
+TYPE public final enum dev.jbaby.shadwick.components.ValueFormat extends java.lang.Enum<dev.jbaby.shadwick.components.ValueFormat> implements []
 TYPE public final record dev.jbaby.shadwick.components.MenuItem extends java.lang.Record implements [java.io.Serializable]
 TYPE public final record dev.jbaby.shadwick.components.form.DateRange extends java.lang.Record implements [java.io.Serializable]
 TYPE public static final class dev.jbaby.shadwick.Sw$Behaviors extends java.lang.Object implements []
@@ -2889,7 +2906,6 @@ TYPE public static final enum dev.jbaby.shadwick.components.chart.SwChart$Legend
 TYPE public static final enum dev.jbaby.shadwick.components.chart.SwChart$LegendPosition extends java.lang.Enum<dev.jbaby.shadwick.components.chart.SwChart$LegendPosition> implements []
 TYPE public static final enum dev.jbaby.shadwick.components.chart.SwChart$Orientation extends java.lang.Enum<dev.jbaby.shadwick.components.chart.SwChart$Orientation> implements []
 TYPE public static final enum dev.jbaby.shadwick.components.chart.SwChart$StackMode extends java.lang.Enum<dev.jbaby.shadwick.components.chart.SwChart$StackMode> implements []
-TYPE public static final enum dev.jbaby.shadwick.components.chart.SwChart$ValueFormat extends java.lang.Enum<dev.jbaby.shadwick.components.chart.SwChart$ValueFormat> implements []
 TYPE public static final enum dev.jbaby.shadwick.components.chart.SwDonutChart$Shape extends java.lang.Enum<dev.jbaby.shadwick.components.chart.SwDonutChart$Shape> implements []
 TYPE public static final enum dev.jbaby.shadwick.components.form.BaseSwField$Orientation extends java.lang.Enum<dev.jbaby.shadwick.components.form.BaseSwField$Orientation> implements []
 TYPE public static final enum dev.jbaby.shadwick.components.form.SwFileDropzone$Layout extends java.lang.Enum<dev.jbaby.shadwick.components.form.SwFileDropzone$Layout> implements []

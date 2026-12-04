@@ -71,6 +71,67 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
+    void statCardsShowTheFigureItsChangeAndTrend(String engine, String skin, String mode, int width) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            p.navigate(url("stat-cards", skin, mode, "en-US"));
+            String fontSize = "n => parseFloat(getComputedStyle(n).fontSize)";
+            Locator revenue = p.locator("article.sw-stat-card").filter(new Locator.FilterOptions().setHasText("Revenue"));
+            Locator customers = p.locator("article.sw-stat-card").filter(new Locator.FilterOptions().setHasText("New customers"));
+            Locator response = p.locator("article.sw-stat-card").filter(new Locator.FilterOptions().setHasText("First response"));
+            Locator value = revenue.locator(".sw-stat-card-value");
+            assertThat(value).hasText("€48,250.50");
+            assertThat(value).hasCSS("font-variant-numeric", "tabular-nums");
+            assertThat(number(value, fontSize)).as("the figure is larger than its label").isGreaterThan(number(revenue.locator(".sw-stat-card-label"), fontSize));
+
+            // The change: sign and icon in every case, the destructive colour only for a bad direction
+            Locator good = revenue.locator(".sw-stat-card-change");
+            assertThat(good).hasText("+12.5%");
+            assertThat(good.locator("svg")).isVisible();
+            assertThat(good).hasAttribute("data-variant", "outline");
+            Locator bad = customers.locator(".sw-stat-card-change");
+            assertThat(bad).hasText("-20%");
+            assertThat(bad).hasAttribute("data-variant", "destructive");
+            assertThat(response.locator(".sw-stat-card-change")).hasAttribute("data-variant", "destructive");
+            String colours = "n => getComputedStyle(n).color + ' ' + getComputedStyle(n).backgroundColor";
+            assertThat(bad.evaluate(colours)).as("a bad change looks different").isNotEqualTo(good.evaluate(colours));
+            Locator flat = p.locator("article.sw-stat-card").filter(new Locator.FilterOptions().setHasText("Open tickets")).locator(".sw-stat-card-change");
+            assertThat(flat).hasText("0%");
+            assertThat(flat.locator("svg")).hasCount(0);
+            // The badge shares the label's row at the header's end; the figure below it has the header's full width
+            assertThat(number(good, "n => n.parentElement.querySelector('.sw-stat-card-value').getBoundingClientRect().top - n.getBoundingClientRect().bottom")).as("the badge is above the figure").isGreaterThanOrEqualTo(-1);
+            assertThat(number(good, "n => Math.abs(n.parentElement.querySelector('.sw-stat-card-value').getBoundingClientRect().right - n.getBoundingClientRect().right)")).as("the badge ends with the figure's line").isLessThan(1.0);
+            assertThat(number(value, "n => { const s = getComputedStyle(n.parentElement); return Math.abs(n.parentElement.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - n.getBoundingClientRect().width); }")).as("the figure spans the header").isLessThan(1.0);
+            assertThat(number(value, "n => n.getBoundingClientRect().height / parseFloat(getComputedStyle(n).lineHeight)")).as("the figure on one line").isLessThan(1.5);
+
+            // Trend, hint and the tag's own link; a card with neither hint nor content has no footer
+            assertThat(revenue.locator(".sw-sparkline svg").first()).isAttached();
+            assertThat(number(revenue.locator(".sw-sparkline"), "n => n.getBoundingClientRect().width")).as("the trend spans the card").isGreaterThan(100);
+            assertThat(customers.locator(".sw-sparkline")).hasCount(0);
+            assertThat(revenue.locator(".sw-stat-card-footer")).containsText("vs. last month");
+            assertThat(revenue.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("View report"))).isVisible();
+            Locator openTickets = p.locator("article.sw-stat-card").filter(new Locator.FilterOptions().setHasText("Open tickets"));
+            assertThat(openTickets.locator(".sw-stat-card-footer")).isHidden();
+            assertThat(p.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Open tickets").setLevel(3))).isVisible();
+
+            // One column on a phone, four on a desktop
+            assertThat(number(p.locator("#dashboard-example .sw-grid"), "n => getComputedStyle(n).gridTemplateColumns.split(' ').length")).isEqualTo(width > 1000 ? 4.0 : 1.0);
+            audit(p);
+            p.locator("#dashboard-example").screenshot(new Locator.ScreenshotOptions().setPath(Path.of("target/stat-card-screenshots", engine + "-" + skin + "-" + width + ".png")));
+
+            // Refreshing the figures over Ajax updates value, change and colour
+            p.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Refresh")).click();
+            assertThat(value).hasText("€49,770.75");
+            assertThat(customers.locator(".sw-stat-card-change")).hasText("+20.1%");
+            assertThat(customers.locator(".sw-stat-card-change")).hasAttribute("data-variant", "outline");
+            idle(p);
+            audit(p);
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @MethodSource("skins")
     void layoutHelpersStackWrapAndFitTheGrid(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {

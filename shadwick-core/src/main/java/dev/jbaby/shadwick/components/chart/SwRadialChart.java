@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.components.chart;
 
+import dev.jbaby.shadwick.components.ValueFormat;
 import dev.jbaby.shadwick.behaviors.StyledBehavior;
 import dev.jbaby.shadwick.util.*;
 import java.io.Serializable;
@@ -22,7 +23,7 @@ public class SwRadialChart<T> extends Panel {
     private IModel<String> title = Model.of("Chart"), categoryHeader, valueHeader;
     private IModel<? extends Number> maximum;
     private SerializableFunction<T, Integer> color;
-    private SwChart.ValueFormat namedFormat = SwChart.ValueFormat.NUMBER;
+    private ValueFormat namedFormat = ValueFormat.NUMBER;
     private SerializableBiFunction<Number, Locale, String> valueFormat;
     private Currency currency;
     private double startAngle = -90, sweepAngle = 360, innerRadius = .35, gap = .2;
@@ -106,7 +107,7 @@ public class SwRadialChart<T> extends Panel {
     public SwRadialChart<T> setShowTracks(boolean value) { tracks = value; return this; }
     public SwRadialChart<T> setShowLegend(boolean value) { legend = value; return this; }
     public SwRadialChart<T> setShowTooltip(boolean value) { tooltip = value; return this; }
-    public SwRadialChart<T> setValueFormat(SwChart.ValueFormat value) {
+    public SwRadialChart<T> setValueFormat(ValueFormat value) {
         namedFormat = Objects.requireNonNull(value);
         valueFormat = null;
         return this;
@@ -114,7 +115,7 @@ public class SwRadialChart<T> extends Panel {
     public SwRadialChart<T> setValueFormat(SerializableBiFunction<Number, Locale, String> value) { valueFormat = value; return this; }
     public SwRadialChart<T> setCurrency(Currency value) {
         currency = Objects.requireNonNull(value);
-        namedFormat = SwChart.ValueFormat.CURRENCY;
+        namedFormat = ValueFormat.CURRENCY;
         valueFormat = null;
         return this;
     }

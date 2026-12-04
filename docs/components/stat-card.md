@@ -1,0 +1,72 @@
+# Stat cards
+
+> **New in 0.3.0, not yet released.** `SwStatCard` and the shared `ValueFormat` aren't in 0.2.0.
+
+A stat card is a dashboard tile for one key figure. It shows a label and the value in large type. Optionally it also
+shows how the value changed, its recent trend as a sparkline, and a hint such as "vs. last month":
+
+```java
+SwStatCard revenue = new SwStatCard("revenue", "Revenue", () -> reports.revenueThisMonth())
+        .setCurrency(Currency.getInstance("EUR"))
+        .setChange(() -> reports.revenueChangePercent())
+        .setTrend(() -> reports.lastSixMonths())
+        .setHint("vs. last month");
+revenue.add(new BookmarkablePageLink<>("report", RevenueReportPage.class));
+add(revenue);
+```
+
+```html
+<div class="sw-grid" data-min="sm">
+  <article wicket:id="revenue"><a wicket:id="report" class="sw-button" data-variant="link">View report</a></article>
+  <article wicket:id="customers"></article>
+</div>
+```
+
+`SwStatCard` is a Wicket `Border` drawn as a [card](cards.md), so it goes on a tag such as `<article>`. Anything you put
+inside the tag, such as a link to the full report or a progress bar, shows at the bottom of the card. Add those
+components to the stat card itself, as with any border. Leave the tag empty when there's nothing to add. Lay several
+cards out with the [layout helpers](layout-helpers.md)' `sw-grid`.
+
+## The value
+
+A `Number` is formatted in the user's locale with `setValueFormat`. The formats are the ones
+[charts](charts.md#formatting-and-interaction) use:
+
+| Format | In English | |
+|---|---|---|
+| `ValueFormat.NUMBER` (default) | 48250.5 shows as 48,250.5 | Grouping, up to two decimals |
+| `ValueFormat.INTEGER` | 48250.5 shows as 48,250 | Rounded half to even |
+| `ValueFormat.COMPACT` | 48250.5 shows as 48.2K | |
+| `ValueFormat.PERCENT` | 0.94 shows as 94% | Of a fraction |
+| `setCurrency(Currency.getInstance("EUR"))` | 48250.5 shows as €48,250.50 | The currency's own decimals |
+
+`setValueFormat((number, locale) -> ...)` formats the value your own way. Any other value goes through Wicket's
+converter for its type, so a `String` model such as `"1h 12m"` shows as it is.
+
+## The change
+
+`setChange(percentModel)` takes the change in percent: `12.5` shows as **+12.5%** with a rising icon, `-3.2` as
+**-3.2%** with a falling one, and `0` as **0%** without an icon. A `null` change hides the badge.
+
+The sign and the icon say the direction, so it doesn't depend on colour. A change in the bad direction also turns the
+badge the theme's destructive colour. By default a rise is good. For costs, response times or other figures where a
+fall is good, pass `setChange(model, false)`.
+
+## Trend, hint, heading and size
+
+- `setTrend(listModel)` draws the value's recent history, oldest first, as a [sparkline](charts.md#sparklines). The
+  sparkline is decorative, so say what the trend means in the hint. Fewer than two values hide it.
+- `setHint(text)` or `setHint(model)` adds a note under the figure; `null` hides it.
+- The label is a paragraph, so a row of tiles doesn't add headings to the page outline. When each figure is a section
+  of the page, `setHeadingLevel(3)` makes the label an `<h3>` (any level 1 to 6).
+- `setSize(CardBehavior.Size.SMALL)` uses the small card's tighter spacing.
+
+All models are read on every render and detached with the card. To refresh figures over Ajax, add their container to
+the target. The `/stat-cards` example does that.
+
+## Coming from Wicket Oat
+
+`OatStatCard` becomes `SwStatCard` with the same constructor, `setChange(percent)`, `setChange(percent,
+higherIsBetter)`, `setTrend` and `setHint`. Shadwick doesn't colour a good change green, because shadcn themes have no
+success colour. A good change stays neutral, and a bad one turns red. Numbers take the named formats above. Lay cards
+out with `Sw.Behaviors.grid()` in place of Oat's `row()` and `col(3)`.

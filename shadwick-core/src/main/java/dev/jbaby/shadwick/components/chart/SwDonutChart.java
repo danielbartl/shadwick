@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.components.chart;
 
+import dev.jbaby.shadwick.components.ValueFormat;
 import dev.jbaby.shadwick.behaviors.StyledBehavior;
 import dev.jbaby.shadwick.Shadwick;
 import dev.jbaby.shadwick.util.*;
@@ -28,7 +29,7 @@ public class SwDonutChart<T> extends Panel {
     private final SerializableFunction<T, ? extends Number> value;
     private IModel<String> title = Model.of("Chart"), categoryHeader, valueHeader, totalLabel;
     private SerializableBiFunction<Number, Locale, String> valueFormat;
-    private SwChart.ValueFormat namedFormat = SwChart.ValueFormat.NUMBER;
+    private ValueFormat namedFormat = ValueFormat.NUMBER;
     private Currency currency;
     private Shape shape = Shape.DONUT;
     private int maxSegments = DEFAULT_MAX_SEGMENTS;
@@ -74,11 +75,11 @@ public class SwDonutChart<T> extends Panel {
     public SwDonutChart<T> setTotalLabel(String value) { return setTotalLabel(Model.of(value)); }
     public SwDonutChart<T> setTotalLabel(IModel<String> value) { totalLabel = Objects.requireNonNull(value); return this; }
     public SwDonutChart<T> setValueFormat(SerializableBiFunction<Number, Locale, String> value) { valueFormat = value; return this; }
-    public SwDonutChart<T> setValueFormat(SwChart.ValueFormat value) {
+    public SwDonutChart<T> setValueFormat(ValueFormat value) {
         namedFormat = Objects.requireNonNull(value); valueFormat = null; return this;
     }
     public SwDonutChart<T> setCurrency(Currency value) {
-        currency = Objects.requireNonNull(value); namedFormat = SwChart.ValueFormat.CURRENCY; valueFormat = null; return this;
+        currency = Objects.requireNonNull(value); namedFormat = ValueFormat.CURRENCY; valueFormat = null; return this;
     }
     /** Keep this many positive parts, including Other when grouping is enabled. At least two; default five. */
     public SwDonutChart<T> setMaxSegments(int value) {

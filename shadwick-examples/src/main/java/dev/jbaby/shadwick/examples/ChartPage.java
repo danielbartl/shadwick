@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.examples;
 
+import dev.jbaby.shadwick.components.ValueFormat;
 import dev.jbaby.shadwick.components.SwButton;
 import dev.jbaby.shadwick.components.SwCard;
 import dev.jbaby.shadwick.components.chart.*;
@@ -673,7 +674,7 @@ public class ChartPage extends BasePage {
                         .setTitle("The right context for an invoice")
                         .setCategoryHeader("Client")
                         .setOrientation(SwChart.Orientation.HORIZONTAL)
-                        .setAxisValueFormat(SwChart.ValueFormat.COMPACT)
+                        .setAxisValueFormat(ValueFormat.COMPACT)
                         .setAxisCategoryFormat((value, locale) -> value.toString().split(" ")[0])
                         .setTooltipLabel(row -> row.client() + " · " + row.reference())
                         .setTooltipValueFormat(
@@ -1052,7 +1053,7 @@ public class ChartPage extends BasePage {
                 .setTitle(title)
                 .setCategoryHeader("Report date")
                 .setAxisCategoryFormat(SwChart.CategoryFormat.MONTH_SHORT)
-                .setAxisValueFormat(SwChart.ValueFormat.COMPACT)
+                .setAxisValueFormat(ValueFormat.COMPACT)
                 .setTooltipLabelFormat(SwChart.CategoryFormat.DATE)
                 .setTooltipCurrency(Currency.getInstance("EUR"))
                 .addSeries(

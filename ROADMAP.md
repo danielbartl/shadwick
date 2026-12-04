@@ -27,7 +27,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | O9 | Tooltip alignment | Optional | S | — | Done |
 | O10 | Sidebar menu options | Optional | M | A decision (see item) | Done |
 | O11 | Card header and footer borders | Optional | S | — | Done |
-| L1 | KPI tile | Later | M | O4 | Todo |
+| L1 | KPI tile | Later | M | O4 | Done |
 | L2 | Chat / messaging family | Later | L | A design spike (see item) | Todo |
 | L3 | Full Lucide icon module | Later | M | N1 | Todo |
 | L4 | Toast default duration and a render-time loading button | Later | S | A decision (see item) | Done |
@@ -413,18 +413,33 @@ Need: Later · Size: M
 Dashboards repeat a label, a large value and often a change against a previous period. HelpDesk's analytics
 page builds four of them from a small card and one class.
 
+Checked against HEAD (2026-12-04): Wicket Oat has this as `OatStatCard` (a `Border` on e.g. `<article>`: label,
+value — a `Number` formatted with grouping, a `String` as given — `setChange(percent, higherIsBetter)` as a green or
+red badge such as `+12.5%`, `setTrend(list)` as a sparkline, `setHint(model)`, and anything in the body below the
+figure). Shadleaf has no counterpart; shadcn's "section cards" block is a card with a muted label, a large value and an
+outline badge with a trending icon. Shadwick's value formatting lives in the package-private
+`chart/ChartValues.format`, reached only through `SwChart.ValueFormat` and `setCurrency`; `SwSparkline` (decorative,
+`aria-hidden`) exists; the themes have no success colour (badge variants end at `destructive`); `trending-up` and
+`trending-down` are bundled icons. O4's `sw-grid` lays tiles out.
+
+Decided (maintainer, 2026-12-04): `SwStatCard` with `OatStatCard`'s shape (a `Border` drawn as a card; the tag's
+content goes in the footer); `SwChart.ValueFormat` moves to a shared top-level `ValueFormat` (breaking for charts);
+the change is an outline badge with a sign and a trending icon, in the destructive colour only when it goes the bad
+way (`setChange(percent, higherIsBetter)`), because the themes have no success colour; the label is a paragraph unless
+`setHeadingLevel` makes it a heading.
+
 Scope:
 
-- [ ] A component (name to decide, for example `SwStat`) with a label, a value with locale formatting (reuse
-      `SwChart`'s `ValueFormat` and currency handling where possible), an optional description, an optional
-      change with its direction shown in text as well as color, an optional sparkline (reuse the existing one)
-      and an optional link.
-- [ ] Works inside O4's grid; the application chooses the heading level.
+- [x] A component (`SwStatCard`) with a label, a value with locale formatting (the shared `ValueFormat`,
+      `setCurrency`, or a custom formatter; other values through Wicket's converter), an optional hint, an optional
+      change with its direction shown in text as well as color, an optional sparkline (`SwSparkline`) and an
+      optional link (the tag's own content).
+- [x] Works inside O4's grid; the application chooses the heading level.
 
 Done when:
 
-- [ ] Component, docs page with a catalog entry, examples route, browser and axe tests, translations for any
-      built-in strings, API baseline and `CHANGELOG.md`.
+- [x] Component, docs page with a catalog entry, examples route (`/stat-cards`), browser and axe tests,
+      translations for any built-in strings (none: the change is a number), API baseline and `CHANGELOG.md`.
 
 ## L2 — Chat / messaging family
 

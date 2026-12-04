@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.components.chart;
 
+import dev.jbaby.shadwick.components.ValueFormat;
 import dev.jbaby.shadwick.Shadwick;
 import dev.jbaby.shadwick.behaviors.StyledBehavior;
 import dev.jbaby.shadwick.util.*;
@@ -22,7 +23,7 @@ public class SwHeatmapChart<T> extends Panel {
     private final List<HeatmapColumn<T>> columns = new ArrayList<>();
     private IModel<String> title = Model.of("Chart"), rowHeader, valueHeader;
     private IModel<? extends Number> minimum, maximum;
-    private SwChart.ValueFormat namedFormat = SwChart.ValueFormat.NUMBER;
+    private ValueFormat namedFormat = ValueFormat.NUMBER;
     private SerializableBiFunction<Number, Locale, String> valueFormat;
     private Currency currency;
     private int color = 1;
@@ -86,7 +87,7 @@ public class SwHeatmapChart<T> extends Panel {
     public SwHeatmapChart<T> setShowValues(boolean value) { values = value; return this; }
     public SwHeatmapChart<T> setShowLegend(boolean value) { legend = value; return this; }
     public SwHeatmapChart<T> setShowTooltip(boolean value) { tooltip = value; return this; }
-    public SwHeatmapChart<T> setValueFormat(SwChart.ValueFormat value) {
+    public SwHeatmapChart<T> setValueFormat(ValueFormat value) {
         namedFormat = Objects.requireNonNull(value);
         valueFormat = null;
         return this;
@@ -94,7 +95,7 @@ public class SwHeatmapChart<T> extends Panel {
     public SwHeatmapChart<T> setValueFormat(SerializableBiFunction<Number, Locale, String> value) { valueFormat = value; return this; }
     public SwHeatmapChart<T> setCurrency(Currency value) {
         currency = Objects.requireNonNull(value);
-        namedFormat = SwChart.ValueFormat.CURRENCY;
+        namedFormat = ValueFormat.CURRENCY;
         valueFormat = null;
         return this;
     }

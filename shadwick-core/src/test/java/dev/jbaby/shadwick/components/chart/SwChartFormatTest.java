@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.components.chart;
 
+import dev.jbaby.shadwick.components.ValueFormat;
 import dev.jbaby.shadwick.util.SerializableBiFunction;
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -42,7 +43,7 @@ class SwChartFormatTest {
     void axesAndTooltipsCanDifferWhileTableAndValueLabelsKeepOriginalPrecision(SwChart.Orientation orientation) {
         tester.startComponentInPage(chart().setOrientation(orientation).setValueFormat((value, locale) -> value.toString())
                 .setCategoryFormat(SwChart.CategoryFormat.DATE).setAxisCategoryFormat(SwChart.CategoryFormat.MONTH_SHORT)
-                .setAxisValueFormat(SwChart.ValueFormat.COMPACT).setTooltipLabelFormat(SwChart.CategoryFormat.MONTH_YEAR)
+                .setAxisValueFormat(ValueFormat.COMPACT).setTooltipLabelFormat(SwChart.CategoryFormat.MONTH_YEAR)
                 .setTooltipCurrency(Currency.getInstance("EUR")));
         assertThat(tags(orientation == SwChart.Orientation.VERTICAL ? "sw-chart-y-axis" : "sw-chart-value-axis").get(0).getValue())
                 .contains("2K", "-3K").doesNotContain("€", "1234.56789");
@@ -64,14 +65,14 @@ class SwChartFormatTest {
         assertThat(tags("sw-chart-y-axis").get(0).getValue()).contains("$2,000.00");
         assertThat(cells("td").get(0).getValue()).isEqualTo("€1,234.57");
         assertThat(cells("td").get(0).getAttribute("data-tooltip-value")).isEqualTo("¥1,235");
-        tester.startComponentInPage(chart().setAxisValueFormat(SwChart.ValueFormat.CURRENCY)
-                .setTooltipValueFormat(SwChart.ValueFormat.CURRENCY).setCurrency(Currency.getInstance("EUR")));
+        tester.startComponentInPage(chart().setAxisValueFormat(ValueFormat.CURRENCY)
+                .setTooltipValueFormat(ValueFormat.CURRENCY).setCurrency(Currency.getInstance("EUR")));
         assertThat(tags("sw-chart-y-axis").get(0).getValue()).contains("€2,000.00");
         assertThat(html()).doesNotContain("data-tooltip-value");
     }
     @Test void namedOverridesReplaceCustomCallbacksAndCustomOverridesReplaceNamedFormats() {
         tester.startComponentInPage(chart().setAxisValueFormat((value, locale) -> "unused")
-                .setAxisValueFormat(SwChart.ValueFormat.COMPACT).setTooltipValueFormat(SwChart.ValueFormat.PERCENT)
+                .setAxisValueFormat(ValueFormat.COMPACT).setTooltipValueFormat(ValueFormat.PERCENT)
                 .setTooltipValueFormat((value, locale) -> "exact " + value)
                 .setAxisCategoryFormat((value, locale) -> "unused").setAxisCategoryFormat(SwChart.CategoryFormat.MONTH)
                 .setTooltipLabelFormat(SwChart.CategoryFormat.MONTH).setTooltipLabelFormat((value, locale) -> "Report " + value));
@@ -79,8 +80,8 @@ class SwChartFormatTest {
     }
     @Test void namedPercentAndIntegerValuesDoNotChangeTableNumbers() {
         tester.startComponentInPage(new SwChart<>("chart", Model.ofList(List.of(.256)), value -> "Rate")
-                .addSeries(ChartSeries.bar("Share", value -> value)).setAxisValueFormat(SwChart.ValueFormat.INTEGER)
-                .setTooltipValueFormat(SwChart.ValueFormat.PERCENT));
+                .addSeries(ChartSeries.bar("Share", value -> value)).setAxisValueFormat(ValueFormat.INTEGER)
+                .setTooltipValueFormat(ValueFormat.PERCENT));
         assertThat(cells("td").get(0).getValue()).isEqualTo("0.26");
         assertThat(cells("td").get(0).getAttribute("data-tooltip-value")).isEqualTo("25.6%");
         assertThat(tags("sw-chart-y-axis").get(0).getValue()).doesNotContain("%", "0.3");
@@ -123,7 +124,7 @@ class SwChartFormatTest {
         tester.startComponentInPage(chart().setAxisCategoryFormat(SwChart.CategoryFormat.MONTH)
                 .setAxisCategoryFormat((SerializableBiFunction<Object, Locale, String>) null)
                 .setTooltipLabelFormat(SwChart.CategoryFormat.MONTH).setTooltipLabelFormat((SerializableBiFunction<Object, Locale, String>) null)
-                .setAxisValueFormat(SwChart.ValueFormat.INTEGER).setAxisValueFormat((SerializableBiFunction<Number, Locale, String>) null)
+                .setAxisValueFormat(ValueFormat.INTEGER).setAxisValueFormat((SerializableBiFunction<Number, Locale, String>) null)
                 .setTooltipCurrency(Currency.getInstance("JPY")).setTooltipValueFormat((SerializableBiFunction<Number, Locale, String>) null)
                 .setTooltipLabel(Sale::report).setTooltipLabel(null).setValueFormat((value, locale) -> { reads.incrementAndGet(); return "value " + value; }));
         assertThat(reads.get()).isEqualTo(9); // Three real values plus six axis ticks.
@@ -169,9 +170,9 @@ class SwChartFormatTest {
         assertThat(tags("sw-chart-x-axis").get(0).getValue()).contains(month);
     }
     @Test void missingCurrencyFailsClearlyInEitherOverride() {
-        assertThatThrownBy(() -> tester.startComponentInPage(chart().setAxisValueFormat(SwChart.ValueFormat.CURRENCY)))
+        assertThatThrownBy(() -> tester.startComponentInPage(chart().setAxisValueFormat(ValueFormat.CURRENCY)))
                 .hasStackTraceContaining("Currency formatting requires");
-        assertThatThrownBy(() -> tester.startComponentInPage(chart().setTooltipValueFormat(SwChart.ValueFormat.CURRENCY)))
+        assertThatThrownBy(() -> tester.startComponentInPage(chart().setTooltipValueFormat(ValueFormat.CURRENCY)))
                 .hasStackTraceContaining("Currency formatting requires");
     }
     @Test void overrideCallbacksAndLocaleChangesSurvivePageSerializationAndAjax() {

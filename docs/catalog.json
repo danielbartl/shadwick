@@ -807,6 +807,17 @@
     "example": "FeedbackPage"
   },
   {
+    "slug": "components/stat-card",
+    "title": "Stat cards",
+    "group": "Display",
+    "description": "Dashboard figures with their change, trend and a hint.",
+    "apis": [
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwStatCard.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/components/ValueFormat.java"
+    ],
+    "example": "StatCardPage"
+  },
+  {
     "slug": "components/avatars",
     "title": "Avatars",
     "group": "Display",

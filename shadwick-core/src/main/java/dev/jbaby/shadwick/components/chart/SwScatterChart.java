@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.components.chart;
 
+import dev.jbaby.shadwick.components.ValueFormat;
 import dev.jbaby.shadwick.Shadwick;
 import dev.jbaby.shadwick.behaviors.StyledBehavior;
 import dev.jbaby.shadwick.util.SerializableBiFunction;
@@ -19,12 +20,12 @@ public class SwScatterChart extends Panel {
             new JavaScriptResourceReference(Shadwick.class, "js/scatter-chart.js");
     private final List<ScatterSeries<?>> series = new ArrayList<>();
     private IModel<String> title = Model.of("Chart"), xLabel = Model.of("X"), yLabel = Model.of("Y"), pointHeader;
-    private Formatting xFormat = new Formatting(SwChart.ValueFormat.NUMBER, null, null);
-    private Formatting yFormat = new Formatting(SwChart.ValueFormat.NUMBER, null, null);
+    private Formatting xFormat = new Formatting(ValueFormat.NUMBER, null, null);
+    private Formatting yFormat = new Formatting(ValueFormat.NUMBER, null, null);
     private boolean grid = true, xAxis = true, yAxis = true, legend = true, tooltip = true, includeZero;
     private int xTickCount = 5, yTickCount = 5;
     private transient Snapshot snapshot;
-    private record Formatting(SwChart.ValueFormat named, Currency currency,
+    private record Formatting(ValueFormat named, Currency currency,
                               SerializableBiFunction<Number, Locale, String> custom) implements Serializable {}
     private record Point(int series, String name, Double x, Double y, String xText, String yText) implements Serializable {
         boolean complete() { return x != null && y != null; }
@@ -66,25 +67,25 @@ public class SwScatterChart extends Panel {
     public SwScatterChart setYLabel(IModel<String> value) { yLabel = Objects.requireNonNull(value); return this; }
     public SwScatterChart setPointHeader(String value) { return setPointHeader(Model.of(value)); }
     public SwScatterChart setPointHeader(IModel<String> value) { pointHeader = Objects.requireNonNull(value); return this; }
-    public SwScatterChart setXValueFormat(SwChart.ValueFormat value) {
+    public SwScatterChart setXValueFormat(ValueFormat value) {
         xFormat = new Formatting(Objects.requireNonNull(value), xFormat.currency, null); return this;
     }
-    public SwScatterChart setYValueFormat(SwChart.ValueFormat value) {
+    public SwScatterChart setYValueFormat(ValueFormat value) {
         yFormat = new Formatting(Objects.requireNonNull(value), yFormat.currency, null); return this;
     }
     /** Null restores the default number format on X. */
     public SwScatterChart setXValueFormat(SerializableBiFunction<Number, Locale, String> value) {
-        xFormat = new Formatting(SwChart.ValueFormat.NUMBER, null, value); return this;
+        xFormat = new Formatting(ValueFormat.NUMBER, null, value); return this;
     }
     /** Null restores the default number format on Y. */
     public SwScatterChart setYValueFormat(SerializableBiFunction<Number, Locale, String> value) {
-        yFormat = new Formatting(SwChart.ValueFormat.NUMBER, null, value); return this;
+        yFormat = new Formatting(ValueFormat.NUMBER, null, value); return this;
     }
     public SwScatterChart setXCurrency(Currency value) {
-        xFormat = new Formatting(SwChart.ValueFormat.CURRENCY, Objects.requireNonNull(value), null); return this;
+        xFormat = new Formatting(ValueFormat.CURRENCY, Objects.requireNonNull(value), null); return this;
     }
     public SwScatterChart setYCurrency(Currency value) {
-        yFormat = new Formatting(SwChart.ValueFormat.CURRENCY, Objects.requireNonNull(value), null); return this;
+        yFormat = new Formatting(ValueFormat.CURRENCY, Objects.requireNonNull(value), null); return this;
     }
     public SwScatterChart setXTickCount(int value) { xTickCount = tickCount(value); return this; }
     public SwScatterChart setYTickCount(int value) { yTickCount = tickCount(value); return this; }

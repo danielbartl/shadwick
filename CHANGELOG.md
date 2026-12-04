@@ -19,6 +19,9 @@ Development continues on `0.3.0-SNAPSHOT`.
     them. Its six- and eight-argument constructors are gone: use the factories (`MenuItem.of`, `group`, `submenu`) and
     the `with…` methods; Wicket Oat's five-argument constructor stays.
   - `ChartSeries.Curve.STEP` is gone: use `STEP_AFTER`, which draws the same.
+  - The charts' named number formats moved from `SwChart.ValueFormat` to the top-level
+    `dev.jbaby.shadwick.components.ValueFormat`, which stat cards share: replace `SwChart.ValueFormat.X` with
+    `ValueFormat.X` and import it. The constants and their output are unchanged.
   - `ButtonBehavior.Size` lists its constants from small to large (`EXTRA_SMALL`, `SMALL`, `DEFAULT`, `LARGE`, then
     the icon sizes); code that relies on their ordinals or `values()` order sees the new order.
 - In lyra and sketch a legend drawn as a label (`SwCustomField`'s, and `SwFieldset`'s with `LegendVariant.LABEL`) now
@@ -71,6 +74,10 @@ Development continues on `0.3.0-SNAPSHOT`.
   `data-justify`, `data-min`), plus `sw-muted` and `sw-numeric` text. The same from Java: `Sw.Behaviors.hstack()`,
   `vstack()`, `grid()`, `muted()` and `numeric()` (`StackBehavior`, `GridBehavior`). `hstack` and `vstack` keep
   Wicket Oat's names.
+- `SwStatCard`, a dashboard tile for one key figure with Wicket Oat's `OatStatCard` API: a label, the value formatted
+  with `ValueFormat` or a currency, `setChange(percent[, higherIsBetter])` as a badge with a sign and a trending icon
+  (red when the change goes the bad way), `setTrend` as a sparkline, `setHint`, `setHeadingLevel` and the tag's own
+  content at the bottom. `ValueFormat.format(value, locale, currency)` is public for your own labels.
 
 ## 0.2.0 — 2026-11-17
 

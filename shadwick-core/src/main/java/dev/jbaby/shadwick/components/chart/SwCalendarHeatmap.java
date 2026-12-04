@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.components.chart;
 
+import dev.jbaby.shadwick.components.ValueFormat;
 import dev.jbaby.shadwick.Shadwick;
 import dev.jbaby.shadwick.behaviors.StyledBehavior;
 import dev.jbaby.shadwick.util.SerializableBiFunction;
@@ -60,7 +61,7 @@ public class SwCalendarHeatmap<T> extends Panel {
     private IModel<? extends Number> minimum, maximum;
     private Number missingValue;
     private DayOfWeek firstDayOfWeek;
-    private SwChart.ValueFormat namedFormat = SwChart.ValueFormat.NUMBER;
+    private ValueFormat namedFormat = ValueFormat.NUMBER;
     private SerializableBiFunction<Number, Locale, String> valueFormat;
     private Currency currency;
     private int color = 1;
@@ -153,7 +154,7 @@ public class SwCalendarHeatmap<T> extends Panel {
     }
     public SwCalendarHeatmap<T> setShowLegend(boolean value) { legend = value; return this; }
     public SwCalendarHeatmap<T> setShowTooltip(boolean value) { tooltip = value; return this; }
-    public SwCalendarHeatmap<T> setValueFormat(SwChart.ValueFormat value) {
+    public SwCalendarHeatmap<T> setValueFormat(ValueFormat value) {
         namedFormat = Objects.requireNonNull(value);
         valueFormat = null;
         return this;
@@ -161,7 +162,7 @@ public class SwCalendarHeatmap<T> extends Panel {
     public SwCalendarHeatmap<T> setValueFormat(SerializableBiFunction<Number, Locale, String> value) { valueFormat = value; return this; }
     public SwCalendarHeatmap<T> setCurrency(Currency value) {
         currency = Objects.requireNonNull(value);
-        namedFormat = SwChart.ValueFormat.CURRENCY;
+        namedFormat = ValueFormat.CURRENCY;
         valueFormat = null;
         return this;
     }

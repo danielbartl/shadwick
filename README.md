@@ -370,7 +370,7 @@ Color tokens, appearance preferences and embedded bundles.
 
 Compose content into cards with caller-owned markup.
 
-[Cards](docs/components/cards.md) · [Badges](docs/components/badges.md) · [Alerts](docs/components/alerts.md) · [Avatars](docs/components/avatars.md) · [Icons](docs/components/icons.md) · [Skeletons and spinners](docs/components/loading.md) · [Empty state](docs/components/empty-state.md) · [Separators](docs/components/separators.md) · [Keyboard keys](docs/components/keyboard.md)
+[Cards](docs/components/cards.md) · [Stat cards](docs/components/stat-card.md) · [Badges](docs/components/badges.md) · [Alerts](docs/components/alerts.md) · [Avatars](docs/components/avatars.md) · [Icons](docs/components/icons.md) · [Skeletons and spinners](docs/components/loading.md) · [Empty state](docs/components/empty-state.md) · [Separators](docs/components/separators.md) · [Keyboard keys](docs/components/keyboard.md)
 
 ### Feedback
 

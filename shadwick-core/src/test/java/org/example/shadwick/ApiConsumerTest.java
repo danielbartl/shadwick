@@ -1,5 +1,6 @@
 package org.example.shadwick;
 
+import dev.jbaby.shadwick.components.ValueFormat;
 import dev.jbaby.shadwick.Sw;
 import dev.jbaby.shadwick.components.chart.ChartSeries;
 import dev.jbaby.shadwick.components.chart.SwChart;
@@ -109,7 +110,7 @@ class ApiConsumerTest {
     @Test
     void typedChartFactoriesAndConsumerMethodReferencesSurviveSerialization() throws Exception {
         SwChart<Project> original = new SwChart<>("chart", Model.ofList(List.of(new Project("Customer portal", 8))), Project::name);
-        original.setTitle("Planned hours").setValueFormat(SwChart.ValueFormat.INTEGER)
+        original.setTitle("Planned hours").setValueFormat(ValueFormat.INTEGER)
                 .addSeries(ChartSeries.bar("Hours", Project::hours));
         SwChart<Project> restored = roundTrip(original);
         tester.startComponentInPage(restored);

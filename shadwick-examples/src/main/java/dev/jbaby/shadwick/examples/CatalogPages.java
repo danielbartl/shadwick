@@ -57,6 +57,7 @@ final class CatalogPages {
         new Example("workflow", "Wizard, filter & master–detail", "Inputs & forms", "A sign-up in steps, and an inbox narrowed by status beside the selected ticket.", WorkflowPage.class, "components/wizard"),
         new Example("steps", "Steps indicator", "Layout & navigation", "Numbered process stages and completed-step selection.", StepsPage.class, "components/steps"),
         new Example("display", "Cards, badges & display", "Display & media", "Cards, avatars, badges, icons and loading states.", DisplayPage.class, "components/cards"),
+        new Example("stat-cards", "Stat cards", "Display & media", "Dashboard figures with their change, trend and a hint.", StatCardPage.class, "components/stat-card"),
         new Example("avatar-groups", "Avatar groups", "Display & media", "Overlapping team members, native links, sizes and wrapping.", AvatarGroupPage.class, "components/avatars"),
         new Example("record-display", "Details & activity", "Display & media", "Description lists and ordered customer histories.", RecordDisplayPage.class, "components/description-list"),
         new Example("lazy-load", "Lazy-loaded panels", "Display & media", "Deferred reports, readiness polling and application-owned retry.", LazyLoadPage.class, "components/lazy-load"),

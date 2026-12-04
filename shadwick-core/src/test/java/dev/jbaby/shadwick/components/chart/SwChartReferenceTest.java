@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.components.chart;
 
+import dev.jbaby.shadwick.components.ValueFormat;
 import dev.jbaby.shadwick.components.SwButton;
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -156,7 +157,7 @@ class SwChartReferenceTest {
     }
 
     @Test void originalReferenceNumbersAndLabelsAreEscapedAndIgnoreCompactTickOverrides() {
-        tester.startComponentInPage(chart().setAxisValueFormat(SwChart.ValueFormat.COMPACT)
+        tester.startComponentInPage(chart().setAxisValueFormat(ValueFormat.COMPACT)
                 .setValueFormat((number, locale) -> "<" + number + ">")
                 .addReference(ChartReference.band("<range>", new BigDecimal("1000.123456"), new BigDecimal("2000.654321"))));
         assertThat(html()).contains("&lt;range&gt;", "&lt;1000.123456&gt; – &lt;2000.654321&gt;")

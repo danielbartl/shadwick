@@ -109,6 +109,7 @@ Related measurements and ratings: [Progress](components/progress.md), [Meters](c
 - [Timelines](components/timeline.md) — Ordered activity histories with localized times and decorative markers.
 - [Badges](components/badges.md) — Short escaped labels and status indicators.
 - [Alerts](components/alerts.md) — Persistent messages and composed alert content.
+- [Stat cards](components/stat-card.md) — Dashboard figures with their change, trend and a hint.
 - [Avatars](components/avatars.md) — Pictures, initials, loading/error fallbacks and overlapping team groups.
 - [Icons](components/icons.md) — Bundled Lucide SVGs with decorative or named semantics.
 - [Skeletons and spinners](components/loading.md) — Decorative placeholders and named loading indicators.

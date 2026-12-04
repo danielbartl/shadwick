@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.components.chart;
 
+import dev.jbaby.shadwick.components.ValueFormat;
 import dev.jbaby.shadwick.components.SwButton;
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -118,7 +119,7 @@ class SwScatterChartTest {
                 .setXValueFormat((value, locale) -> value.toString()).setYCurrency(Currency.getInstance("EUR"))
                 .setXLabel("Share").setYLabel("Revenue"));
         assertThat(html()).contains("0.123456789123456789", "1.234,56", "€", "<th scope=\"col\">Share</th>", "<th scope=\"col\">Revenue</th>");
-        tester.startComponentInPage(chart(List.of(new Row("A", .25, .5))).setXValueFormat(SwChart.ValueFormat.PERCENT));
+        tester.startComponentInPage(chart(List.of(new Row("A", .25, .5))).setXValueFormat(ValueFormat.PERCENT));
         assertThat(html().replace('\u00a0', ' ')).contains("25 %", "0,5");
     }
 

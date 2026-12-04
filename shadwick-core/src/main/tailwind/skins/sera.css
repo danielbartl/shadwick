@@ -2260,3 +2260,10 @@
   :is(.sw-hstack, .sw-vstack, .sw-grid)[data-gap='lg'] { @apply gap-8; }
   .sw-muted { @apply text-sm leading-relaxed text-muted-foreground; }
 }
+
+/* Stat card: this skin's figure size and footer type. */
+@layer components {
+  .sw-stat-card-value { @apply text-3xl leading-tight font-semibold tracking-tight; }
+  .sw-stat-card-footer { @apply gap-1.5 text-sm leading-relaxed; }
+  .sw-stat-card-hint { @apply text-muted-foreground; }
+}

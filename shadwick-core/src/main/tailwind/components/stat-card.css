@@ -1,0 +1,31 @@
+/*
+  Stat card (SwStatCard): structure only. It is a card (sw-card) whose header holds the label, the value and the change
+  badge as the card action; the value's size and the footer's type are each skin's and live in the skins.
+*/
+@layer components {
+  /* The badge sits beside the label only, so the figure gets the header's full width and breaks only if it must. */
+  .sw-stat-card-value {
+    grid-column: 1 / -1;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word;
+  }
+
+  .sw-stat-card-change {
+    grid-row: 1;
+  }
+
+  .sw-stat-card-trend .sw-sparkline {
+    width: 100%;
+  }
+
+  /* At the bottom, so the footers of cards stretched to one row's height line up. */
+  .sw-stat-card-footer {
+    @apply mt-auto flex-col items-start;
+  }
+
+  /* No hint and nothing in the tag: no footer, also while Wicket keeps an empty <wicket:body> in development. */
+  .sw-stat-card-footer:empty,
+  .sw-stat-card-footer:has(> wicket\:body:only-child:empty) {
+    display: none;
+  }
+}

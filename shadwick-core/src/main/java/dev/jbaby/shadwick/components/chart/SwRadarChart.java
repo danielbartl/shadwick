@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.components.chart;
 
+import dev.jbaby.shadwick.components.ValueFormat;
 import dev.jbaby.shadwick.behaviors.StyledBehavior;
 import dev.jbaby.shadwick.util.*;
 import java.io.Serializable;
@@ -21,7 +22,7 @@ public class SwRadarChart<T> extends Panel {
     private final List<RadarSeries<T>> series = new ArrayList<>();
     private IModel<String> title = Model.of("Chart"), categoryHeader;
     private IModel<? extends Number> maximum;
-    private SwChart.ValueFormat namedFormat = SwChart.ValueFormat.NUMBER;
+    private ValueFormat namedFormat = ValueFormat.NUMBER;
     private SerializableBiFunction<Number, Locale, String> valueFormat;
     private Currency currency;
     private int levels = 4;
@@ -81,12 +82,12 @@ public class SwRadarChart<T> extends Panel {
         levels = value;
         return this;
     }
-    public SwRadarChart<T> setValueFormat(SwChart.ValueFormat value) {
+    public SwRadarChart<T> setValueFormat(ValueFormat value) {
         namedFormat = Objects.requireNonNull(value); valueFormat = null; return this;
     }
     public SwRadarChart<T> setValueFormat(SerializableBiFunction<Number, Locale, String> value) { valueFormat = value; return this; }
     public SwRadarChart<T> setCurrency(Currency value) {
-        currency = Objects.requireNonNull(value); namedFormat = SwChart.ValueFormat.CURRENCY; valueFormat = null; return this;
+        currency = Objects.requireNonNull(value); namedFormat = ValueFormat.CURRENCY; valueFormat = null; return this;
     }
     public SwRadarChart<T> setShowGrid(boolean value) { grid = value; return this; }
     public SwRadarChart<T> setShowLegend(boolean value) { legend = value; return this; }

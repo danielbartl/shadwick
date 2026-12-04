@@ -37,7 +37,7 @@ bound to your models, and the browser's own elements do the rest.
 | Button | `SwButton`, `SwSubmitButton`, `Sw.Behaviors.button()` | [Buttons](../components/buttons.md) |
 | Button Group | `SwButtonGroup`, `SwSplitButton` | [Button groups](../components/button-groups.md) |
 | Calendar, Date Picker | `SwCalendar`, `SwDatePicker` and their range versions | [Calendar](../components/calendar.md) |
-| Card | `SwCard`, `Sw.Behaviors.card()` | [Cards](../components/cards.md) |
+| Card | `SwCard`, `Sw.Behaviors.card()`; `SwStatCard` for dashboard figures | [Cards](../components/cards.md), [Stat cards](../components/stat-card.md) |
 | Chart | `SwChart` and the other charts | [Charts](../components/charts.md) |
 | Checkbox, Radio Group, Switch | `SwCheckBox`, `SwRadioChoice`, `SwSwitch` | [Checkboxes, switches and radios](../components/choices.md) |
 | Collapsible | `SwCollapsible` | [Collapsible](../components/collapsible.md) |

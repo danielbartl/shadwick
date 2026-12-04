@@ -1,0 +1,21 @@
+<wicket:extend xmlns:wicket="http://wicket.apache.org">
+<div><h1 class="ex-title">Stat cards</h1><p class="ex-lead">One key figure per card: a label, the value in the user's locale, how it changed and its recent trend. A change in the bad direction turns red; the sign and the icon say the direction either way.</p></div>
+
+<section id="dashboard-example" class="ex-section" aria-labelledby="dashboard-heading">
+  <div class="sw-hstack" data-justify="between"><h2 id="dashboard-heading">This month</h2><button wicket:id="refresh"></button></div>
+  <div wicket:id="figures" class="sw-grid" data-min="sm">
+    <article wicket:id="revenue"><a wicket:id="report" class="sw-button" data-variant="outline" data-size="sm">View report</a></article>
+    <article wicket:id="customers"></article>
+    <article wicket:id="accounts"></article>
+    <article wicket:id="response"></article>
+  </div>
+</section>
+
+<section id="headings-example" class="ex-section" aria-labelledby="headings-heading"><h2 id="headings-heading">Small cards with headings</h2>
+  <p class="sw-muted">When each figure is a section of the page, its label can be a heading. These are <code>&lt;h3&gt;</code> elements in small cards.</p>
+  <div class="sw-grid" data-min="sm">
+    <article wicket:id="open"></article>
+    <article wicket:id="satisfaction"></article>
+  </div>
+</section>
+</wicket:extend>
