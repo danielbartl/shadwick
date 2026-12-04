@@ -758,20 +758,20 @@
   }
   .sw-dropdown-menu-item, .sw-dropdown-menu-checkbox-item, .sw-dropdown-menu-radio-item {
     @apply gap-2 rounded-sm py-1.5 text-sm focus:bg-accent focus:text-accent-foreground
-      [&_svg:not([class*='size-'],[data-icon-size])]:size-4 px-1.5 data-inset:ps-7;
+      [&_svg:not([class*='size-'],[data-icon-size])]:size-4 px-1.5 data-inset:ps-7.5;
   }
   .sw-dropdown-menu-item:focus-visible, .sw-dropdown-menu-checkbox-item:focus-visible, .sw-dropdown-menu-radio-item:focus-visible {
     @apply ring-[3px] ring-ring/50 ring-inset;
   }
-  .sw-dropdown-menu-item { @apply px-1.5 data-inset:ps-7; }
-  .sw-dropdown-menu-checkbox-item, .sw-dropdown-menu-radio-item { @apply ps-1.5 pe-8 data-inset:ps-7; }
+  .sw-dropdown-menu-item { @apply px-1.5 data-inset:ps-7.5; }
+  .sw-dropdown-menu-checkbox-item, .sw-dropdown-menu-radio-item { @apply ps-1.5 pe-8 data-inset:ps-7.5; }
   .sw-dropdown-menu-item[data-variant='destructive'] {
     @apply text-destructive-legible focus:bg-destructive/10 dark:focus:bg-destructive/20;
   }
   :is(.sw-dropdown-menu-checkbox-item, .sw-dropdown-menu-radio-item)[aria-checked='true']::after {
     @apply end-3 h-3 w-1.5 -translate-y-2/3 rotate-45 border-r-2 border-b-2 border-current;
   }
-  .sw-dropdown-menu-label { @apply px-1.5 py-1 text-xs font-medium text-muted-foreground data-inset:ps-7; }
+  .sw-dropdown-menu-label { @apply px-1.5 py-1 text-xs font-medium text-muted-foreground data-inset:ps-7.5; }
   .sw-dropdown-menu-separator { @apply -mx-1 my-1 bg-border; }
   .sw-dropdown-menu-shortcut { @apply text-xs tracking-widest text-muted-foreground; }
   :is(.sw-dropdown-menu-item, .sw-dropdown-menu-checkbox-item, .sw-dropdown-menu-radio-item):focus > .sw-dropdown-menu-shortcut {

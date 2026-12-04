@@ -108,6 +108,7 @@ public class SwDialog extends Panel {
     private final Label cancelLabel;
     private final Label confirmLabel;
     private final ButtonBehavior confirmButton;
+    private final ButtonBehavior cancelButton = new ButtonBehavior(ButtonBehavior.Variant.OUTLINE);
     private final AjaxButton confirm;
     private IModel<String> description;
     private boolean open;
@@ -306,7 +307,7 @@ public class SwDialog extends Panel {
         component.add(cancelLabel);
         component.add(
                 AttributeModifier.replace("commandfor", (IModel<String>) dialog::getMarkupId));
-        component.add(new ButtonBehavior(ButtonBehavior.Variant.OUTLINE));
+        component.add(cancelButton);
         return component;
     }
 
@@ -618,6 +619,25 @@ public class SwDialog extends Panel {
     /** The variant of the button that opens the dialog; {@code OUTLINE} by default. */
     public SwDialog setTriggerVariant(ButtonBehavior.Variant variant) {
         triggerButton.setVariant(Objects.requireNonNull(variant));
+        return this;
+    }
+
+    /** The size of the button that opens the dialog; {@code DEFAULT} by default. */
+    public SwDialog setTriggerSize(ButtonBehavior.Size size) {
+        triggerButton.setSize(Objects.requireNonNull(size));
+        return this;
+    }
+
+    /**
+     * The size of the Cancel and Confirm buttons in the footer: {@code DEFAULT} by default, or {@code EXTRA_SMALL},
+     * {@code SMALL} or {@code LARGE}. They hold text, so the square icon sizes are refused.
+     */
+    public SwDialog setButtonSize(ButtonBehavior.Size size) {
+        if (size == null || size.value() != null && size.value().startsWith("icon")) {
+            throw new IllegalArgumentException("The footer buttons hold text: use DEFAULT, EXTRA_SMALL, SMALL or LARGE, not " + size);
+        }
+        cancelButton.setSize(size);
+        confirmButton.setSize(size);
         return this;
     }
 

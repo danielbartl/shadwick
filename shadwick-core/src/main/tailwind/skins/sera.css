@@ -1372,12 +1372,12 @@
   }
 
   .sw-dropdown-menu-item {
-    @apply px-3 data-inset:ps-9.5;
+    @apply px-3 data-inset:ps-9;
   }
 
   .sw-dropdown-menu-checkbox-item,
   .sw-dropdown-menu-radio-item {
-    @apply ps-3 pe-8 data-inset:ps-9.5;
+    @apply ps-3 pe-8 data-inset:ps-9;
   }
 
   .sw-dropdown-menu-item:not([data-variant]) {
@@ -1393,7 +1393,7 @@
   }
 
   .sw-dropdown-menu-label {
-    @apply px-3 py-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase data-inset:ps-9.5;
+    @apply px-3 py-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase data-inset:ps-9;
   }
 
   /*

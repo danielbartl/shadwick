@@ -34,6 +34,7 @@ import dev.jbaby.shadwick.behaviors.TooltipBehavior;
 import dev.jbaby.shadwick.behaviors.ToastBehavior;
 import dev.jbaby.shadwick.behaviors.DropdownMenuBehavior;
 import dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior;
+import dev.jbaby.shadwick.behaviors.DropdownMenuLabelBehavior;
 import dev.jbaby.shadwick.behaviors.ToggleGroupBehavior;
 import dev.jbaby.shadwick.behaviors.InputGroupBehavior;
 import dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior;
@@ -191,6 +192,8 @@ public final class Sw {
         public static DropdownMenuItemBehavior dropdownMenuCheckboxItem(IModel<Boolean> checked) { return DropdownMenuItemBehavior.checkbox(checked); }
         public static DropdownMenuItemBehavior dropdownMenuRadioItem(IModel<Boolean> checked) { return DropdownMenuItemBehavior.radio(checked); }
         public static StyledBehavior dropdownMenuLabel() { return new StyledBehavior("sw-dropdown-menu-label"); }
+        /** A group label, indented to line up with items that start with an icon when {@code inset} is true. */
+        public static DropdownMenuLabelBehavior dropdownMenuLabel(boolean inset) { return new DropdownMenuLabelBehavior().setInset(inset); }
         public static StyledBehavior dropdownMenuShortcut() { return new StyledBehavior("sw-dropdown-menu-shortcut"); }
         public static StyledBehavior dropdownMenuSeparator() { return menuPart("sw-dropdown-menu-separator", "separator"); }
         public static StyledBehavior dropdownMenuGroup() { return menuPart("sw-dropdown-menu-group", "group"); }

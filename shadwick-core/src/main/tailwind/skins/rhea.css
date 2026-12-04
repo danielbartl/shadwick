@@ -1386,12 +1386,12 @@
   }
 
   .sw-dropdown-menu-item {
-    @apply px-2 data-inset:ps-7;
+    @apply px-2 data-inset:ps-8;
   }
 
   .sw-dropdown-menu-checkbox-item,
   .sw-dropdown-menu-radio-item {
-    @apply ps-2 pe-8 data-inset:ps-7;
+    @apply ps-2 pe-8 data-inset:ps-8;
   }
 
   .sw-dropdown-menu-item:not([data-variant]) {
@@ -1407,7 +1407,7 @@
   }
 
   .sw-dropdown-menu-label {
-    @apply px-2 py-1 text-xs text-muted-foreground data-inset:ps-7;
+    @apply px-2 py-1 text-xs text-muted-foreground data-inset:ps-8;
   }
 
   /*

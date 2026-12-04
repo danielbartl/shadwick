@@ -27,11 +27,15 @@ or system preference before first paint. Keep it on every page that should follo
 can initialize the document interactively, but does not provide the early root configuration. No inline scripts,
 event handlers or style attributes are added, and Wicket's strict CSP stays unchanged.
 
+> **New in 0.3.0, not yet released.** `SwThemeToggle.setSize` isn't in 0.2.0; there the control is always `ICON`.
+
 `ThemeMode.LIGHT`, `DARK` and `SYSTEM` describe appearance independently of the selected skin or any named color
 palette. The default menu uses the existing native popover menu, with arrow keys, Home/End, typeahead, Escape and
 focus return. Its selected item has `aria-checked`; the simple button uses `aria-pressed` for resolved dark mode.
 All controls for the root stay synchronized, including after Ajax replacement. Use `setLabel(String/IModel)`,
-`setVariant`, `setSide` and `setAlign` to customize a control; `getTrigger()` and `getMenu()` expose its parts. The
+`setVariant`, `setSize`, `setSide` and `setAlign` to customize a control; `getTrigger()` and `getMenu()` expose its parts.
+`setSize` takes one of the square icon sizes (`ButtonBehavior.Size.ICON_EXTRA_SMALL`, `ICON_SMALL`, `ICON` by default,
+`ICON_LARGE`); other sizes are refused, as the control holds only an icon. The
 default labels are resources `SwThemeToggle.label`, `.darkMode`, `.light`, `.dark` and `.system`.
 
 The storage key contains `light`, `dark` or explicitly `system`; a missing or invalid value uses the configured

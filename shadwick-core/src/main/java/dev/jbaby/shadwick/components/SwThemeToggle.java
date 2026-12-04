@@ -79,6 +79,16 @@ public class SwThemeToggle extends Panel {
 
     public SwThemeToggle setPresentation(Presentation presentation) { this.presentation = Objects.requireNonNull(presentation); return this; }
     public SwThemeToggle setVariant(ButtonBehavior.Variant variant) { triggerStyle.setVariant(variant); buttonStyle.setVariant(variant); return this; }
+
+    /** One of the square icon sizes ({@code ICON_EXTRA_SMALL}, {@code ICON_SMALL}, {@code ICON}, {@code ICON_LARGE}); {@code ICON} by default. */
+    public SwThemeToggle setSize(ButtonBehavior.Size size) {
+        if (size == null || size.value() == null || !size.value().startsWith("icon")) {
+            throw new IllegalArgumentException("A theme toggle is an icon button: use one of the ICON sizes, not " + size);
+        }
+        triggerStyle.setSize(size);
+        buttonStyle.setSize(size);
+        return this;
+    }
     public SwThemeToggle setSide(DropdownMenuBehavior.Side side) { appearance.setSide(side); return this; }
     public SwThemeToggle setAlign(DropdownMenuBehavior.Align align) { appearance.setAlign(align); return this; }
     public SwThemeToggle setLabel(String label) { return setLabel(Model.of(label)); }

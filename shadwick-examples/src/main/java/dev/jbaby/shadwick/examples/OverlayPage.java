@@ -124,6 +124,7 @@ public class OverlayPage extends BasePage {
                 .setSize(SwConfirmDialog.Size.SMALL)
                 .setIcon("trash-2")
                 .setIconVariant(SwConfirmDialog.IconVariant.DESTRUCTIVE)
+                .setButtonSize(ButtonBehavior.Size.SMALL)
                 .setConfirmLabel("Remove");
         add(remove);
         add(SwButton.onClick("remove", "Remove member", target -> remove.ask(target,

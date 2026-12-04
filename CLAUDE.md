@@ -13,9 +13,9 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
   `v0.1.0` / `v0.2.0` and GitHub releases. Never retag, restage or republish them.
 - `main` is **0.3.0-SNAPSHOT** / SCM HEAD. Next work is planned in `ROADMAP.md` (gaps from the HelpDesk port
   planning: app icon registry, SwAppLayout top-bar start slot, small native select, …). Follow its rules.
-  Checkpoint: N1, N2, O1, O2 and O3 done and committed locally on 2026-11-29; next is O4 (layout helpers, a
-  decision first). O3's audit is `PARITY.md` (Shadleaf 1.1.0, 315 attributes: 215 same, 65 by design, 15 partial,
-  20 missing); its gaps are roadmap items O5–O11 and L4–L5.
+  Checkpoint (2026-12-04, all committed locally): N1, N2, O1, O2, O3 and O5 done. The user chose to close the
+  O3 gap items (O5–O11, L4–L5) before O4; next is O6. `PARITY.md` (Shadleaf 1.1.0, 315 attributes) is updated as
+  items close (edit its rows by hand; the generator was a session-scratchpad script).
 - Open: one local release build once dropped `.sw-checkbox:focus-visible{border-color:var(--ring)}` from
   `shadwick-maia-embedded.min.css`; later builds/CI were identical. Possibly a race in the parallel CSS build
   (`scripts/build-css.mjs` runs four compilers). Investigate before relying on bit-for-bit reproducibility.

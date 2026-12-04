@@ -50,7 +50,8 @@ public class ThemePage extends BasePage {
         SwThemeToggle secondary =
                 new SwThemeToggle("secondary")
                         .setLabel("Footer appearance")
-                        .setVariant(ButtonBehavior.Variant.GHOST);
+                        .setVariant(ButtonBehavior.Variant.GHOST)
+                        .setSize(ButtonBehavior.Size.ICON_SMALL);
         secondary.setMarkupId("theme-secondary");
         SwThemeToggle button =
                 new SwThemeToggle("button").setPresentation(SwThemeToggle.Presentation.BUTTON);

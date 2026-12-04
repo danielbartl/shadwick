@@ -10,6 +10,8 @@ Development continues on `0.3.0-SNAPSHOT`.
   (`names.txt`). Seven of 0.2.0's icons changed with it: `circle-help`, `loader-circle` (the spinner), `moon` and `sun`
   are drawn differently, `tag` has a filled dot, and `monitor` and `chevrons-up-down` draw the same shapes with
   different elements.
+- Inset dropdown menu items now line up with the text of items that start with an icon in every skin. In lyra, nova,
+  rhea and sera the inset was 2–4 pixels off (lyra and rhea 28 → 32 px, nova 28 → 30 px, sera 38 → 36 px).
 
 ### Added
 
@@ -26,6 +28,10 @@ Development continues on `0.3.0-SNAPSHOT`.
 - `SwUserMenu.setSignOutUrl(...)` and `setSignOutFields(...)`: Sign out posts natively to the application's own
   sign-out URL (such as Spring Security's `POST /logout`; `/`-paths are relative to the servlet context) with hidden
   fields such as a CSRF token, instead of the component's own form. Without a URL nothing changes.
+- Sizes for the buttons composed components own: `SwThemeToggle.setSize` (the icon sizes), `SwPopover.setTriggerSize`,
+  `SwDropdown.setTriggerSize`, and on `SwDialog`, `SwSheet` and `SwConfirmDialog` `setTriggerSize` and
+  `setButtonSize` (Cancel and Confirm). `Sw.Behaviors.dropdownMenuLabel(true)` indents a menu label to line up with
+  items that start with an icon (`DropdownMenuLabelBehavior.setInset`).
 
 ## 0.2.0 — 2026-11-17
 

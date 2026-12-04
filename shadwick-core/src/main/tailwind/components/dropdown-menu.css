@@ -1,6 +1,8 @@
 /*
   Dropdown menu structure, adapted from Shadleaf (Apache-2.0, see NOTICE).
   Placement/motion live in popup.css; checked indicators follow server-rendered ARIA state.
+  In every skin an inset item's or label's start padding is the item padding + icon size + gap, so its text lines up
+  with an item that starts with an icon (QuickParityBrowserTest checks it).
 */
 @layer components {
   .sw-dropdown-menu-content {

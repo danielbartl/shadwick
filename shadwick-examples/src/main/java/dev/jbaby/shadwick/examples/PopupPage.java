@@ -109,7 +109,8 @@ public class PopupPage extends BasePage {
                                                                                 + " see the"
                                                                                 + " project."))
                                                     .setTitle("Workspace visibility")
-                                                    .setSide(SwPopover.Side.END));
+                                                    .setSide(SwPopover.Side.END)
+                                                    .setTriggerSize(ButtonBehavior.Size.SMALL));
                                     form.add(
                                             SwSubmitButton.onSubmit(
                                                     "save",

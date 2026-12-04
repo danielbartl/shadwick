@@ -71,6 +71,54 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
+    void composedTriggersAndDialogButtonsTakeASizeAndMenuLabelsCanBeInset(String engine, String skin, String mode, int width) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            String height = "n => n.getBoundingClientRect().height";
+
+            p.navigate(url("theme", skin, mode, "en-US"));
+            Locator small = p.locator("#theme-secondary .sw-button[data-size='icon-sm']");
+            assertThat(small).hasCount(1);
+            assertThat(number(small, height)).as("icon-sm theme toggle below icon").isLessThan(number(p.locator("#theme-primary .sw-button[data-size='icon']"), height));
+
+            p.navigate(url("menus", skin, mode, "en-US"));
+            Locator format = p.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Export as"));
+            assertThat(format).hasAttribute("data-size", "sm");
+            assertThat(number(format, height)).as("small dropdown trigger below default")
+                    .isLessThan(number(p.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("No available actions")), height));
+            p.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Navigate examples")).click();
+            Locator label = p.locator(".sw-dropdown-menu-label[data-inset]");
+            assertThat(label).hasText("Examples");
+            settle(p);
+            // The inset label and inset items start their text where Home's does, after its icon
+            String textStart = "n => { const t = [...n.childNodes].find(c => c.nodeType === 3 && c.textContent.trim()); const r = document.createRange();"
+                    + " r.selectNodeContents(t); const b = r.getBoundingClientRect(); return getComputedStyle(n).direction === 'rtl' ? -b.right : b.left; }";
+            double home = number(p.getByRole(AriaRole.MENUITEM, new Page.GetByRoleOptions().setName("Home").setExact(true)), textStart);
+            assertThat(Math.abs(number(label, textStart) - home)).as("inset label lines up with Home's text").isLessThan(1.5);
+            assertThat(Math.abs(number(p.locator(".sw-dropdown-menu-item[data-inset]").first(), textStart) - home))
+                    .as("inset item lines up with Home's text").isLessThan(1.5);
+            audit(p);
+            p.keyboard().press("Escape");
+
+            p.navigate(url("overlays", skin, mode, "en-US"));
+            Locator remove = p.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Remove member"));
+            double defaultHeight = number(remove, height);
+            remove.click();
+            Locator dialog = p.getByRole(AriaRole.ALERTDIALOG);
+            assertThat(dialog).isVisible();
+            settle(p);
+            for (String name : List.of("Cancel", "Remove")) {
+                Locator button = dialog.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(name).setExact(true));
+                assertThat(button).hasAttribute("data-size", "sm");
+                assertThat(number(button, height)).as(name + " is small").isLessThan(defaultHeight);
+            }
+            audit(p);
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @MethodSource("skins")
     void aSmallNativeSelectIsShorterThanTheDefaultAndStillWorks(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {

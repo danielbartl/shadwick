@@ -2,6 +2,7 @@
 
 Checked on 2026-11-29: Shadleaf 1.1.0 (https://shadleaf.dev/current/, repository HEAD dd2e07a) against Shadwick
 0.3.0-SNAPSHOT (main after roadmap item O2). Roadmap item O3; the gaps became items in [ROADMAP.md](ROADMAP.md).
+Rows are updated as those items close; "(0.3.0, O5)" marks what a gap item added.
 
 Method: every "Attributes" table on Shadleaf's 52 component pages (from its `llms.txt`), one row per attribute,
 compared with Shadwick's public API (`api-0.1.txt`), sources and skins. Layouts and guides are out of scope.
@@ -20,15 +21,15 @@ Some Shadleaf tables list a part's attributes under its neighbour's tag (for exa
 
 | Family | Components | Same | By design | Partial | Missing |
 | --- | --- | --- | --- | --- | --- |
-| Actions | 2 | 7 | 3 | 1 | 1 |
+| Actions | 2 | 8 | 3 | 1 | 0 |
 | Forms | 18 | 47 | 8 | 1 | 3 |
-| Overlays | 6 | 30 | 14 | 8 | 4 |
+| Overlays | 6 | 34 | 14 | 7 | 1 |
 | Feedback | 5 | 10 | 2 | 3 | 0 |
 | Data | 5 | 66 | 16 | 0 | 1 |
 | Application shell | 6 | 24 | 14 | 1 | 9 |
 | Disclosure | 3 | 14 | 3 | 0 | 0 |
 | Display | 7 | 17 | 5 | 1 | 2 |
-| **All** | **52** | **215** | **65** | **15** | **20** |
+| **All** | **52** | **220** | **65** | **14** | **16** |
 
 315 attributes in all. Pages without props of their own: Label, Textarea, Application shell, Site Header, Kbd.
 
@@ -52,7 +53,7 @@ Some Shadleaf tables list a part's attributes under its neighbour's tag (for exa
 | `<sl:theme-toggle> as` | `menu`, `button` | `SwThemeToggle.setPresentation(MENU/BUTTON)` | Same |  |
 | `<sl:theme-toggle> id` | string | Wicket markup ids | By design |  |
 | `<sl:theme-toggle> variant` | `default`, `outline`, `ghost`, `destructive`, `secondary… | `SwThemeToggle.setVariant` | Same |  |
-| `<sl:theme-toggle> size` | `icon`, `icon-xs`, `icon-sm`, `icon-lg` | — | Missing → O5 | the trigger is always `icon` |
+| `<sl:theme-toggle> size` | `icon`, `icon-xs`, `icon-sm`, `icon-lg` | `SwThemeToggle.setSize` (icon sizes; 0.3.0, O5) | Same |  |
 | `<sl:theme-toggle> side` | `top`, `right`, `bottom`, `left` | `SwThemeToggle.setSide` | Same |  |
 | `<sl:theme-toggle> align` | `start`, `center`, `end` | `SwThemeToggle.setAlign` | Same |  |
 
@@ -228,7 +229,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | `<sl:alert-dialog-header> variant` | `default`, `destructive` | `setIconVariant` (0.2.0) | Same |  |
 | `<sl:alert-dialog-title> level` | `1`, `2`, `3`, `4`, `5`, `6` | title is `aria-level="2"` | Partial → O7 | fixed level |
 | `<sl:alert-dialog-description> variant` | `default`, `outline`, `ghost`, `destructive`, `secondary… | `setConfirmVariant` | Same | Shadleaf lists the action button's attributes under this tag |
-| `<sl:alert-dialog-description> size` | `xs`, `sm`, `default`, `lg` | — | Partial → O5 | the action buttons keep the default size |
+| `<sl:alert-dialog-description> size` | `xs`, `sm`, `default`, `lg` | `setButtonSize` (0.3.0, O5) | Same | Shadleaf lists the action button's attributes under this tag |
 
 ### Sheet
 
@@ -248,7 +249,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | --- | --- | --- | --- | --- |
 | `<sl:popover> id` | string | Wicket markup ids | By design |  |
 | `<sl:popover-trigger> variant` | `default`, `outline`, `ghost`, `destructive`, `secondary… | `SwPopover.setTriggerVariant` | Same |  |
-| `<sl:popover-trigger> size` | `xs`, `sm`, `default`, `lg`, `icon`, `icon-xs`, `icon-sm… | — | Missing → O5 | the trigger keeps the default size |
+| `<sl:popover-trigger> size` | `xs`, `sm`, `default`, `lg`, `icon`, `icon-xs`, `icon-sm… | `SwPopover.setTriggerSize` (0.3.0, O5) | Same |  |
 | `<sl:popover-content> side` | `top`, `right`, `bottom`, `left` | `SwPopover.setSide` | Same |  |
 | `<sl:popover-content> align` | `start`, `center`, `end` | `SwPopover.setAlign` | Same |  |
 | `<sl:popover-header> level` | `1`, `2`, `3`, `4`, `5`, `6` | title is `aria-level="2"` | Partial → O7 | fixed level; Shadleaf's default is no heading |
@@ -262,7 +263,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | `<sl:dropdown-menu> id` | string | Wicket markup ids | By design |  |
 | `<sl:dropdown-menu-trigger> as` | `button`, `sidebar-menu-button`, `sidebar-menu-action` | `DropdownMenuBehavior` on caller markup (button, sidebar menu button or action) | By design |  |
 | `<sl:dropdown-menu-trigger> variant` | `default`, `outline`, `ghost`, `destructive`, `secondary… | `SwDropdown.setTriggerVariant` | Same |  |
-| `<sl:dropdown-menu-trigger> size` | `xs`, `sm`, `default`, `lg`, `icon`, `icon-xs`, `icon-sm… | — | Missing → O5 | `SwDropdown`'s trigger keeps the default size |
+| `<sl:dropdown-menu-trigger> size` | `xs`, `sm`, `default`, `lg`, `icon`, `icon-xs`, `icon-sm… | `SwDropdown.setTriggerSize` (0.3.0, O5) | Same |  |
 | `<sl:dropdown-menu-trigger> tooltip` | string | `TooltipBehavior` (label mode) / sidebar hints | Same |  |
 | `<sl:dropdown-menu-trigger> show-on-hover` | boolean | `SidebarActionBehavior.setShowOnHover` | Same |  |
 | `<sl:dropdown-menu-content> side` | `top`, `right`, `bottom`, `left` | `setSide` | Same |  |
@@ -282,7 +283,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | `<sl:dropdown-menu-radio-group> type` | `button`, `submit`, `reset` | the caller's button | By design |  |
 | `<sl:dropdown-menu-radio-group> inset` | boolean | `DropdownMenuItemBehavior.setInset` | Same |  |
 | `<sl:dropdown-menu-radio-group> disabled` | boolean | `setEnabled(false)` (skipped by the arrow keys) | Same |  |
-| `<sl:dropdown-menu-label> inset` | boolean | — | Missing → O5 | `dropdownMenuLabel()` has no inset |
+| `<sl:dropdown-menu-label> inset` | boolean | `Sw.Behaviors.dropdownMenuLabel(true)` (0.3.0, O5) | Same |  |
 
 ### Tooltip
 

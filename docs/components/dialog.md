@@ -19,6 +19,13 @@ Give it content with `setContent(...)` (id `SwDialog.CONTENT_ID`); its form fiel
 stays open while one has an error. `setTrigger("About")` adds a button that opens it in the browser, without a
 request.
 
+> **New in 0.3.0, not yet released.** `setTriggerSize` and `setButtonSize` aren't in 0.2.0; there the buttons always
+> have the default size.
+
+`setTriggerSize(ButtonBehavior.Size)` sizes that button, and `setButtonSize(...)` the Cancel and Confirm buttons in the
+footer (`DEFAULT`, `EXTRA_SMALL`, `SMALL` or `LARGE`; they hold text, so the square icon sizes are refused).
+`SwSheet` and `SwConfirmDialog` inherit both.
+
 After a failed Confirm, a Shadwick field shows its input's first error in place, keeping the focus and what was typed.
 Any other error - on the form or the dialog, on a field itself rather than its input, or a second one on the same
 input - re-renders the form, so a feedback panel or an `SwFormErrors` summary in the content can show it. Session

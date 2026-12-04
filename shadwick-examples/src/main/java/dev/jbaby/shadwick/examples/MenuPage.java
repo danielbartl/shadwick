@@ -5,6 +5,7 @@ import dev.jbaby.shadwick.behaviors.ButtonBehavior;
 import dev.jbaby.shadwick.behaviors.DropdownMenuBehavior;
 import dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior;
 import dev.jbaby.shadwick.components.SwButton;
+import dev.jbaby.shadwick.components.SwIcon;
 import dev.jbaby.shadwick.components.SwConfirmDialog;
 import dev.jbaby.shadwick.components.SwDropdown;
 import dev.jbaby.shadwick.components.SwSheet;
@@ -143,7 +144,8 @@ public class MenuPage extends BasePage {
                         Model.ofList(List.of("CSV", "JSON", "XML")),
                         x -> x,
                         (target, value) ->
-                                record(status, count, "Export format: " + value + ".", target)));
+                                record(status, count, "Export format: " + value + ".", target))
+                        .setTriggerSize(ButtonBehavior.Size.SMALL));
         add(
                 SwDropdown.of(
                         "empty",
@@ -201,17 +203,20 @@ public class MenuPage extends BasePage {
         WebMarkupContainer navigation = new WebMarkupContainer("navigation");
         navigation.add(Sw.Behaviors.dropdownMenu(navigationTrigger));
         add(navigationTrigger, navigation);
-        navigation.add(
-                new BookmarkablePageLink<>("home", HomePage.class)
-                        .add(Sw.Behaviors.dropdownMenuItem()));
+        // Home starts with an icon; the label and the other items are inset to line up with its text
+        navigation.add(new Label("pagesLabel", "Examples").add(Sw.Behaviors.dropdownMenuLabel(true)));
+        BookmarkablePageLink<Void> homeLink = new BookmarkablePageLink<>("home", HomePage.class);
+        homeLink.add(Sw.Behaviors.dropdownMenuItem());
+        homeLink.add(new SwIcon("homeIcon", "house"));
+        navigation.add(homeLink);
         BookmarkablePageLink<Void> popupLink =
                 new BookmarkablePageLink<>("popups", PopupPage.class);
-        popupLink.add(Sw.Behaviors.dropdownMenuItem());
+        popupLink.add(Sw.Behaviors.dropdownMenuItem().setInset(true));
         popupLink.add(new Label("shortcut", "⌘P").add(Sw.Behaviors.dropdownMenuShortcut()));
         navigation.add(popupLink);
         navigation.add(
                 new BookmarkablePageLink<>("unavailable", MenuPage.class)
-                        .add(Sw.Behaviors.dropdownMenuItem())
+                        .add(Sw.Behaviors.dropdownMenuItem().setInset(true))
                         .setEnabled(false));
     }
 

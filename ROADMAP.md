@@ -20,7 +20,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | O2 | `SwUserMenu`: sign out to a URL | Optional | S | — | Done |
 | O3 | Attribute-level parity audit against Shadleaf | Optional | M | — | Done |
 | O4 | Layout helpers | Optional | M | A decision (see item) | Todo |
-| O5 | Sizes for composed triggers, and inset menu labels | Optional | S | — | Todo |
+| O5 | Sizes for composed triggers, and inset menu labels | Optional | S | — | Done |
 | O6 | Form details: legend as label, dropzone Browse label, combobox without chevron | Optional | S | — | Todo |
 | O7 | Heading levels for overlay, empty-state and dropzone titles | Optional | S | A decision (see item) | Todo |
 | O8 | Overlays open in a full page response | Optional | S | A decision (see item) | Todo |
@@ -254,14 +254,17 @@ sizes), `SwPopover` and `SwDropdown` (`setTriggerVariant` only), and `SwConfirmD
 
 Scope:
 
-- [ ] `setSize(ButtonBehavior.Size)` (or `setTriggerSize`, matching the existing `setTriggerVariant` names) on
-      `SwThemeToggle`, `SwPopover`, `SwDropdown`; the theme toggle accepts only the icon sizes.
-- [ ] A size for `SwConfirmDialog`'s Cancel/Confirm buttons (decide whether `SwDialog`/`SwSheet` get it too).
-- [ ] An inset option for dropdown menu labels, with the CSS in all nine skins.
+- [x] `SwThemeToggle.setSize` (icon sizes only), `SwPopover.setTriggerSize`, `SwDropdown.setTriggerSize`.
+- [x] Decided: on `SwDialog` and inherited by `SwSheet` and `SwConfirmDialog`: `setTriggerSize` and `setButtonSize`
+      (Cancel and Confirm; text sizes only).
+- [x] Inset labels: `Sw.Behaviors.dropdownMenuLabel(true)` / `DropdownMenuLabelBehavior.setInset`. All nine skins
+      already styled `[data-inset]` labels. The browser check found the inset 2–4 px off an icon item's text in
+      lyra, nova, rhea and sera (for items too, since 0.2.0); fixed to padding + icon + gap (recorded under Changed).
 
 Done when:
 
-- [ ] Default markup is unchanged; tests, docs, API baseline and `CHANGELOG.md` are updated.
+- [x] Default markup is unchanged; tests (`TriggerSizeTest`, `QuickParityBrowserTest` in all skins), docs, API
+      baseline (additions only) and `CHANGELOG.md` are updated.
 
 ## O6 — Form details: legend as label, dropzone Browse label, combobox without chevron
 

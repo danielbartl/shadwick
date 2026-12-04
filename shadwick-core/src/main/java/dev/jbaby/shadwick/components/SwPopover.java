@@ -106,6 +106,8 @@ public class SwPopover extends Panel {
     public SwPopover setSide(Side side) { this.side = Objects.requireNonNull(side); return this; }
     public SwPopover setAlign(Align align) { this.align = Objects.requireNonNull(align); return this; }
     public SwPopover setTriggerVariant(ButtonBehavior.Variant variant) { triggerButton.setVariant(variant); return this; }
+    /** The size of the button that opens the popover; {@code DEFAULT} by default. */
+    public SwPopover setTriggerSize(ButtonBehavior.Size size) { triggerButton.setSize(Objects.requireNonNull(size)); return this; }
 
     /** Closes from a submit/click handler, restoring focus when it was in the popover. */
     public SwPopover close(IPartialPageRequestHandler target) {

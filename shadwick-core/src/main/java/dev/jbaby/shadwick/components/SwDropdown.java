@@ -67,6 +67,8 @@ public abstract class SwDropdown<T> extends Panel {
     public SwDropdown<T> setSide(DropdownMenuBehavior.Side side) { appearance.setSide(side); return this; }
     public SwDropdown<T> setAlign(DropdownMenuBehavior.Align align) { appearance.setAlign(align); return this; }
     public SwDropdown<T> setTriggerVariant(ButtonBehavior.Variant variant) { triggerStyle.setVariant(variant); return this; }
+    /** The size of the button that opens the menu; {@code DEFAULT} by default. */
+    public SwDropdown<T> setTriggerSize(ButtonBehavior.Size size) { triggerStyle.setSize(Objects.requireNonNull(size)); return this; }
     public SwDropdown<T> close(IPartialPageRequestHandler target) {
         target.appendJavaScript("Shadwick.closePopover(" + JSONObject.quote(menu.getMarkupId()) + ");");
         return this;
