@@ -292,6 +292,32 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
+    void aPageCanArriveWithASheetAlreadyOpen(String engine) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 900)); var p = context.newPage()) {
+            var errors = errors(p);
+            p.navigate(url("overlays", "vega", "light", "en-US"));
+            Locator sheet = p.getByRole(AriaRole.DIALOG, new Page.GetByRoleOptions().setName("Project settings"));
+            assertThat(sheet).isHidden();
+            p.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Load this page with the sheet open")).click();
+            assertThat(p).hasURL(Pattern.compile("open=sheet"));
+            assertThat(sheet).isVisible();
+            assertThat(sheet.evaluate("n => n.matches(':modal')")).as("opened as a modal").isEqualTo(true);
+            p.waitForCondition(() -> (Boolean) sheet.evaluate("n => n.contains(document.activeElement)"));
+            settle(p);
+            audit(p);
+            p.keyboard().press("Escape");
+            assertThat(sheet).isHidden();
+            assertThat(errors).isEmpty();
+        }
+        // Without JavaScript nothing opens it: the page loads as before, with the sheet closed
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 900).setJavaScriptEnabled(false));
+             var p = context.newPage()) {
+            assertThat(p.navigate(url("overlays", "vega", "light", "en-US") + "&open=sheet").status()).isEqualTo(200);
+            assertThat(p.getByRole(AriaRole.DIALOG, new Page.GetByRoleOptions().setName("Project settings"))).isHidden();
+        }
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
     void signOutPostsToTheApplicationsOwnUrlWithItsToken(String engine) {
         for (boolean script : List.of(true, false)) {
             try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 1000).setJavaScriptEnabled(script));

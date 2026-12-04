@@ -15,6 +15,7 @@ import org.apache.wicket.markup.html.list.ListView;
 import org.apache.wicket.markup.html.panel.Fragment;
 import org.apache.wicket.model.IModel;
 import org.apache.wicket.model.Model;
+import org.apache.wicket.markup.html.link.BookmarkablePageLink;
 import org.apache.wicket.request.mapper.parameter.PageParameters;
 
 import java.util.stream.IntStream;
@@ -197,6 +198,11 @@ public class OverlayPage extends BasePage {
                 });
         edit.setContent(fields);
         add(edit);
+        // /overlays?open=sheet arrives with the sheet open: open() marks it for this full render
+        if ("sheet".equals(getPageParameters().get("open").toString(""))) {
+            edit.open();
+        }
+        add(new BookmarkablePageLink<Void>("openOnLoad", OverlayPage.class, new PageParameters().set("open", "sheet")));
     }
 
     private void addSheetPlacements() {

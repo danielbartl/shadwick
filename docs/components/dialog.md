@@ -30,6 +30,27 @@ The title is a level-2 heading, as a dialog starts an outline of its own. `setHe
 yet released; inherited by `SwSheet` and `SwConfirmDialog`) sets another level, 1 to 6, or `null` for plain text; the
 title still names the dialog either way.
 
+## Open on page load
+
+> **New in 0.3.0, not yet released.** `open()` without a target isn't in 0.2.0; there a dialog opens only over Ajax.
+
+`open(target)` opens a dialog from an Ajax request. For a page that should arrive with a dialog already open, such as
+a link to `/invoices?edit=42` or the answer to a plain (non-Ajax) request, call `open()` while building the page:
+
+```java
+@Override
+protected void onInitialize() {
+    super.onInitialize();
+    add(editDialog);
+    if (!getPageParameters().get("edit").isEmpty()) {
+        editDialog.open();
+    }
+}
+```
+
+The page then opens it as a modal once it has loaded, with the same focus, fade and closing as `open(target)`.
+`SwSheet` and `SwConfirmDialog` inherit it. It needs JavaScript: without it the page loads with the dialog closed.
+
 After a failed Confirm, a Shadwick field shows its input's first error in place, keeping the focus and what was typed.
 Any other error - on the form or the dialog, on a field itself rather than its input, or a second one on the same
 input - re-renders the form, so a feedback panel or an `SwFormErrors` summary in the content can show it. Session

@@ -23,13 +23,13 @@ Some Shadleaf tables list a part's attributes under its neighbour's tag (for exa
 | --- | --- | --- | --- | --- | --- |
 | Actions | 2 | 8 | 3 | 1 | 0 |
 | Forms | 18 | 51 | 8 | 0 | 0 |
-| Overlays | 6 | 38 | 14 | 3 | 1 |
+| Overlays | 6 | 41 | 14 | 0 | 1 |
 | Feedback | 5 | 11 | 2 | 2 | 0 |
 | Data | 5 | 66 | 16 | 0 | 1 |
 | Application shell | 6 | 24 | 14 | 1 | 9 |
 | Disclosure | 3 | 14 | 3 | 0 | 0 |
 | Display | 7 | 17 | 5 | 1 | 2 |
-| **All** | **52** | **229** | **65** | **8** | **13** |
+| **All** | **52** | **232** | **65** | **5** | **13** |
 
 315 attributes in all. Pages without props of their own: Label, Textarea, Application shell, Site Header, Kbd.
 
@@ -213,7 +213,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | Shadleaf | Values | Shadwick | Status | Note |
 | --- | --- | --- | --- | --- |
 | `<sl:dialog> id` | string | Wicket markup ids; `open(target)`/`close(target)` | By design |  |
-| `<sl:dialog> open` | boolean | `open(target)` over Ajax | Partial → O8 | no way to render it open in a full page response |
+| `<sl:dialog> open` | boolean | `SwDialog.open()` for a full render (0.3.0, O8), `open(target)` over Ajax | Same | needs JavaScript, as Shadleaf's |
 | `<sl:dialog> show-close-button` | boolean | `setCloseButton` | Same |  |
 | `<sl:dialog-header> level` | `1`, `2`, `3`, `4`, `5`, `6` | `SwDialog.setHeadingLevel` (0.3.0, O7) | Same |  |
 | `<sl:dialog-description> load-error` | `toast`, `inline` | Ajax error handling | By design | htmx-specific |
@@ -225,7 +225,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | --- | --- | --- | --- | --- |
 | `<sl:alert-dialog> id` | string | Wicket markup ids; `open(target)`/`close(target)` | By design |  |
 | `<sl:alert-dialog> size` | `default`, `sm` | `SwConfirmDialog.setSize` (0.2.0) | Same |  |
-| `<sl:alert-dialog> open` | boolean | `open(target)` over Ajax | Partial → O8 | no way to render it open in a full page response |
+| `<sl:alert-dialog> open` | boolean | `SwConfirmDialog.open()` for a full render (0.3.0, O8), `open(target)` over Ajax | Same | needs JavaScript, as Shadleaf's |
 | `<sl:alert-dialog-header> variant` | `default`, `destructive` | `setIconVariant` (0.2.0) | Same |  |
 | `<sl:alert-dialog-title> level` | `1`, `2`, `3`, `4`, `5`, `6` | `SwConfirmDialog.setHeadingLevel` (0.3.0, O7) | Same |  |
 | `<sl:alert-dialog-description> variant` | `default`, `outline`, `ghost`, `destructive`, `secondary… | `setConfirmVariant` | Same | Shadleaf lists the action button's attributes under this tag |
@@ -237,7 +237,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | --- | --- | --- | --- | --- |
 | `<sl:sheet> id` | string | Wicket markup ids; `open(target)`/`close(target)` | By design |  |
 | `<sl:sheet> side` | `top`, `right`, `bottom`, `left` | `SwSheet.setSide(START/END/TOP/BOTTOM)` | Same |  |
-| `<sl:sheet> open` | boolean | `open(target)` over Ajax | Partial → O8 | no way to render it open in a full page response |
+| `<sl:sheet> open` | boolean | `SwSheet.open()` for a full render (0.3.0, O8), `open(target)` over Ajax | Same | needs JavaScript, as Shadleaf's |
 | `<sl:sheet> show-close-button` | boolean | `setCloseButton` | Same |  |
 | `<sl:sheet-header> level` | `1`, `2`, `3`, `4`, `5`, `6` | `SwSheet.setHeadingLevel` (0.3.0, O7) | Same |  |
 | `<sl:sheet-description> load-error` | `toast`, `inline` | Ajax error handling | By design | htmx-specific |

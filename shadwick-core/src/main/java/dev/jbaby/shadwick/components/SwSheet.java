@@ -54,6 +54,7 @@ public class SwSheet extends SwDialog {
     @Override public SwSheet setTriggerSize(ButtonBehavior.Size size) { super.setTriggerSize(size); return this; }
     @Override public SwSheet setHeadingLevel(Integer level) { super.setHeadingLevel(level); return this; }
     @Override public SwSheet setButtonSize(ButtonBehavior.Size size) { super.setButtonSize(size); return this; }
+    @Override public SwSheet open() { super.open(); return this; }
     @Override public SwSheet open(AjaxRequestTarget target) { super.open(target); return this; }
     @Override public SwSheet open(Component content, AjaxRequestTarget target) { super.open(content, target); return this; }
     @Override public SwSheet close(AjaxRequestTarget target) { super.close(target); return this; }

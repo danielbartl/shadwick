@@ -193,6 +193,30 @@ class SwDialogTest {
     }
 
     @Test
+    void openWithoutATargetOpensTheDialogOnTheNextFullRender() {
+        DialogPage page = new DialogPage(false);
+        assertThat(page.dialog.open()).isSameAs(page.dialog);
+        assertThat(page.dialog.isOpen()).isTrue();
+        tester.startPage(page);
+        String html = tester.getLastResponseAsString();
+        TagTester dialog = TagTester.createTagByName(html, "dialog");
+        assertThat(html).contains("Shadwick.showDialog(\"" + dialog.getAttribute("id") + "\")");
+        // A dialog opened for this render fades in, rather than appearing at once as a re-rendered open one does
+        assertThat(dialog.getAttribute("data-sw-instant")).isNull();
+
+        tester.startPage(new DialogPage(false));
+        assertThat(tester.getLastResponseAsString()).doesNotContain("Shadwick.showDialog(");
+    }
+
+    @Test
+    void aSheetAndAConfirmDialogOpenForTheNextRenderToo() {
+        SwSheet sheet = new SwSheet("sheet", "Edit").open();
+        SwConfirmDialog confirm = new SwConfirmDialog("confirm").open();
+        assertThat(sheet.isOpen()).isTrue();
+        assertThat(confirm.isOpen()).isTrue();
+    }
+
+    @Test
     void reRenderingAnOpenDialogKeepsItOpen() {
         tester.startPage(new DialogPage(false));
         tester.clickLink("refresh");

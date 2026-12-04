@@ -40,6 +40,8 @@ Development continues on `0.3.0-SNAPSHOT`.
 - `setHeadingLevel(Integer)` on `SwDialog` (inherited by `SwSheet` and `SwConfirmDialog`), `SwPopover`, `SwEmptyState` and
   `SwFileDropzone`: the title's heading level, 1 to 6, or `null` for plain text. Defaults are unchanged (dialogs and
   popovers 2, the empty state an `<h3>`, the dropzone no heading).
+- `SwDialog.open()` (inherited by `SwSheet` and `SwConfirmDialog`) opens a dialog on the next full render, for a page
+  that should arrive with it open, such as `/invoices?edit=42`; it needs JavaScript.
 
 ## 0.2.0 — 2026-11-17
 

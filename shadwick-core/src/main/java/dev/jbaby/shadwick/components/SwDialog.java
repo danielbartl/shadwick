@@ -453,14 +453,30 @@ public class SwDialog extends Panel {
     protected void onClose(AjaxRequestTarget target) {}
 
     /**
-     * Opens the dialog, re-rendering it first so it reflects the current models. Input left over
-     * from an earlier failed confirm is discarded.
+     * Opens the dialog when the page is next rendered in full, for a page that should arrive with it open: a link such
+     * as {@code /invoices?edit=42}, or the answer to a plain (non-Ajax) request. Call it while building the page, for
+     * example in {@code onInitialize()}. The page opens it as a modal once it has loaded, as {@link #open(AjaxRequestTarget)}
+     * does; without JavaScript it stays closed. Over Ajax, use {@link #open(AjaxRequestTarget)}.
      */
-    public SwDialog open(AjaxRequestTarget target) {
+    public SwDialog open() {
+        markOpen();
+        return this;
+    }
+
+    // Open from the next render on: rendered while open, the dialog adds the script that shows it (renderHead)
+    private void markOpen() {
         form.clearInput();
         appearing = !open;
         open = true;
         reopened = true;
+    }
+
+    /**
+     * Opens the dialog, re-rendering it first so it reflects the current models. Input left over
+     * from an earlier failed confirm is discarded.
+     */
+    public SwDialog open(AjaxRequestTarget target) {
+        markOpen();
         // The panel; on a <wicket:container>, which deployment mode leaves out, the <dialog>
         // inside, which has an id of its own
         target.add(getMarkupTag() instanceof WicketTag ? dialog : this);

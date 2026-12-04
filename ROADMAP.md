@@ -23,7 +23,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | O5 | Sizes for composed triggers, and inset menu labels | Optional | S | — | Done |
 | O6 | Form details: legend as label, dropzone Browse label, combobox without chevron | Optional | S | — | Done |
 | O7 | Heading levels for overlay, empty-state and dropzone titles | Optional | S | A decision (see item) | Done |
-| O8 | Overlays open in a full page response | Optional | S | A decision (see item) | Todo |
+| O8 | Overlays open in a full page response | Optional | S | A decision (see item) | Done |
 | O9 | Tooltip alignment | Optional | S | — | Todo |
 | O10 | Sidebar menu options | Optional | M | A decision (see item) | Todo |
 | O11 | Card header and footer borders | Optional | S | — | Todo |
@@ -320,13 +320,16 @@ a full page render (for example without JavaScript) can't show one open.
 
 Scope:
 
-- [ ] Decide whether this is worth it for Wicket, where most flows are Ajax: for example `open()` without a target
-      that marks the dialog open for the next render, using the existing `showDialog` script.
-- [ ] If yes: implement, keeping focus and the open-across-re-render behavior.
+- [x] Decided: yes, JavaScript only. `SwDialog.open()` (inherited by `SwSheet`, `SwConfirmDialog`) marks the dialog
+      open for the next full render, and the existing DOM-ready `showDialog` script opens it as a modal; without
+      JavaScript it stays closed (documented). No script or markup change.
+- [x] Implemented, keeping focus, fade-in and the open-across-re-render behavior (`open(target)` shares the state
+      change).
 
 Done when:
 
-- [ ] Tests (WicketTester and browser, with and without JavaScript), docs, API baseline and `CHANGELOG.md`.
+- [x] Tests (`SwDialogTest`; `QuickParityBrowserTest` in Chromium and Firefox, with and without JavaScript), docs,
+      API baseline (additions only) and `CHANGELOG.md`.
 
 ## O9 — Tooltip alignment
 
