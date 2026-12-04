@@ -30,7 +30,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | L1 | KPI tile | Later | M | O4 | Todo |
 | L2 | Chat / messaging family | Later | L | A design spike (see item) | Todo |
 | L3 | Full Lucide icon module | Later | M | N1 | Todo |
-| L4 | Toast default duration and a render-time loading button | Later | S | A decision (see item) | Todo |
+| L4 | Toast default duration and a render-time loading button | Later | S | A decision (see item) | Done |
 | L5 | Empty-state media and pagination link size | Later | XS | — | Todo |
 
 ## Rules for every item
@@ -470,13 +470,16 @@ Two Partial rows: the toaster's default duration is fixed at five seconds (each 
 
 Scope:
 
-- [ ] `ShadwickSettings.setToastDuration(Duration)` used by every toast without its own.
-- [ ] Decide whether a render-time loading state fits Wicket (for example `SwButton.setLoading(IModel<Boolean>)`)
-      or stays out of scope.
+- [x] `ShadwickSettings.setToastDuration(Duration)` used by every toast without its own. Feedback-message toasts
+      stay until dismissed, as before (by design).
+- [x] Decided (2026-12-04): render-time loading fits Wicket as `setLoading(IModel<Boolean>/boolean)` on `SwButton` and
+      `SwSubmitButton` (not on `ButtonBehavior`): disabled (callbacks refused), `aria-busy`, server-rendered spinner
+      and the existing `AjaxBusyBehavior.loading` text; no JavaScript.
 
 Done when:
 
-- [ ] Tests, docs, API baseline and `CHANGELOG.md` for what was chosen.
+- [x] Tests (`LoadingButtonTest`, `QuickParityBrowserTest` in all skins with and without JavaScript), docs, API
+      baseline and `CHANGELOG.md`.
 
 ## L5 — Empty-state media and pagination link size
 

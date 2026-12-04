@@ -31,6 +31,7 @@ public class ShadwickSettings implements Serializable {
     private dev.jbaby.shadwick.behaviors.ToastBehavior.Position toastPosition =
             dev.jbaby.shadwick.behaviors.ToastBehavior.Position.BOTTOM_END;
     private int visibleToasts = dev.jbaby.shadwick.behaviors.ToastBehavior.DEFAULT_VISIBLE_TOASTS;
+    private java.time.Duration toastDuration = dev.jbaby.shadwick.behaviors.ToastBehavior.DEFAULT_DURATION;
     // Replaced as a whole on registration, so renders read it without a lock
     private volatile Map<String, String> icons = Map.of();
 
@@ -80,6 +81,15 @@ public class ShadwickSettings implements Serializable {
                     + dev.jbaby.shadwick.behaviors.ToastBehavior.MAX_VISIBLE_TOASTS + ", not " + count);
         }
         visibleToasts = count; return this;
+    }
+
+    /**
+     * How long a toast shows when it doesn't set its own duration; 5 seconds by default. {@code Duration.ZERO} keeps
+     * toasts until they are dismissed. Toasts for Wicket feedback messages always stay until dismissed.
+     */
+    public java.time.Duration getToastDuration() { return toastDuration; }
+    public ShadwickSettings setToastDuration(java.time.Duration duration) {
+        toastDuration = dev.jbaby.shadwick.behaviors.ToastBehavior.validateDuration(duration); return this;
     }
 
     /** The app-wide skin; VEGA by default. */

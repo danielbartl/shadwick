@@ -13,8 +13,8 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
   `v0.1.0` / `v0.2.0` and GitHub releases. Never retag, restage or republish them.
 - `main` is **0.3.0-SNAPSHOT** / SCM HEAD. Next work is planned in `ROADMAP.md` (gaps from the HelpDesk port
   planning: app icon registry, SwAppLayout top-bar start slot, small native select, …). Follow its rules.
-  Checkpoint (2026-12-04, all committed locally): N1, N2, O1, O2, O3 and O5–O11 done, plus the usability cleanup
-  (1df8de4). The user chose to close the O3 gap items (O5–O11, L4–L5) before O4; next is L4 (a decision first). `PARITY.md` (Shadleaf 1.1.0, 315 attributes) is updated as
+  Checkpoint (2026-12-04, all committed locally): N1, N2, O1, O2, O3 and O5–O11 and L4 done, plus the usability
+  cleanup (1df8de4). The user chose to close the O3 gap items (O5–O11, L4–L5) before O4; next is L5. `PARITY.md` (Shadleaf 1.1.0, 315 attributes) is updated as
   items close (edit its rows by hand; the generator was a session-scratchpad script).
 - Open: one local release build once dropped `.sw-checkbox:focus-visible{border-color:var(--ring)}` from
   `shadwick-maia-embedded.min.css`; later builds/CI were identical. Possibly a race in the parallel CSS build
@@ -233,6 +233,9 @@ rules that are easy to break.
 - **User menu sign-out URL (O2):** `SwUserMenu.setSignOutUrl` posts a plain hidden form (`signOutTo`) natively;
   `/`-paths get the servlet context path; `setSignOutFields(IModel<Map>)` for CSRF. In URL mode the Wicket form is
   hidden and its listener refuses (its `canCallListener()` returns true for expired pages).
+- **Loading buttons (L4):** `setLoading` lives on `SwButton`/`SwSubmitButton` only (they own the body and can
+  override `isEnabled()`); it reuses the busy runtime's markup/CSS and `AjaxBusyBehavior.loading`. WicketTester
+  re-renders a stored copy of a page: change page state through a request (an Ajax link), not the old instance.
 - **Breaking changes:** see Working agreements. Done so far (2026-12-04): `MenuItem` got six record components
   (O10) and lost its 6/8-argument constructors; `SwIcon.register`, `Curve.STEP` and `dropdownMenuLabel(boolean)` were
   removed; `ButtonBehavior.Size` is ordered small to large. All listed under Changed in `CHANGELOG.md`.

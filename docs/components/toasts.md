@@ -28,6 +28,15 @@ Sw.toast(target, "Review your settings before continuing.", ToastBehavior.Varian
 Sw.toast(target, "The link is ready.", ToastBehavior.Variant.SUCCESS, "Copied", Duration.ofSeconds(8));
 ```
 
+For every toast without its own duration, set the application's default when you install Shadwick (new in 0.3.0, not
+yet released):
+
+```java
+Shadwick.install(this).setToastDuration(Duration.ofSeconds(8));
+```
+
+Toasts for Wicket feedback messages (`Sw.Behaviors.feedbackToasts()`) always stay until dismissed.
+
 Durations are zero or 1–2147483647 milliseconds. Timers pause while the pointer is over the notifications, while a
 toast has keyboard focus and while the page is hidden. Resuming leaves at least one second. Keep essential results
 visible on the page; choose persistent messages for information that needs more reading time.

@@ -21,15 +21,15 @@ Some Shadleaf tables list a part's attributes under its neighbour's tag (for exa
 
 | Family | Components | Same | By design | Partial | Missing |
 | --- | --- | --- | --- | --- | --- |
-| Actions | 2 | 8 | 3 | 1 | 0 |
+| Actions | 2 | 9 | 3 | 0 | 0 |
 | Forms | 18 | 51 | 8 | 0 | 0 |
 | Overlays | 6 | 42 | 14 | 0 | 0 |
-| Feedback | 5 | 11 | 2 | 2 | 0 |
+| Feedback | 5 | 12 | 2 | 1 | 0 |
 | Data | 5 | 66 | 16 | 0 | 1 |
 | Application shell | 6 | 34 | 14 | 0 | 0 |
 | Disclosure | 3 | 14 | 3 | 0 | 0 |
 | Display | 7 | 19 | 5 | 1 | 0 |
-| **All** | **52** | **245** | **65** | **4** | **1** |
+| **All** | **52** | **247** | **65** | **2** | **1** |
 
 315 attributes in all. Pages without props of their own: Label, Textarea, Application shell, Site Header, Kbd.
 
@@ -44,7 +44,7 @@ Some Shadleaf tables list a part's attributes under its neighbour's tag (for exa
 | `<sl:button> as` | `button`, `a`, `label` | `ButtonBehavior` on any `<button>`, `<a>` or `<label>` | By design | Wicket markup owns the element |
 | `<sl:button> type` | `button`, `submit`, `reset` | `SwButton` (`type="button"`), `SwSubmitButton` | Same |  |
 | `<sl:button> disabled` | boolean | `setEnabled(false)` | By design | disabled links lose `href` |
-| `<sl:button> loading` | boolean | `setBusyIndicator(true)` | Partial → L4 | busy only during an Ajax request; no render-time loading state |
+| `<sl:button> loading` | boolean | `SwButton`/`SwSubmitButton.setLoading` (0.3.0, L4); `setBusyIndicator` during Ajax | Same |  |
 
 ### Theme Toggle
 
@@ -309,7 +309,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | --- | --- | --- | --- | --- |
 | `<sl:toaster> id` | string | one toaster per page, created by the script | By design |  |
 | `<sl:toaster> position` | `top-left`, `top-center`, `top-right`, `bottom-left`, `bo… | `ShadwickSettings.setToastPosition` (0.2.0) | Same |  |
-| `<sl:toaster> duration` | number | per toast (`Duration`); default fixed at 5 s | Partial → L4 | no application-wide default |
+| `<sl:toaster> duration` | number | `ShadwickSettings.setToastDuration` (0.3.0, L4); per toast `Duration` | Same | feedback-message toasts stay until dismissed |
 | `<sl:toaster> visible-toasts` | number | `ShadwickSettings.setVisibleToasts` (0.2.0) | Same |  |
 | `<sl:toast> title` | string | `Sw.toast(..., title)` | Same |  |
 | `<sl:toast> description` | string | the toast message | Same |  |

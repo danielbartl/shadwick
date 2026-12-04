@@ -30,6 +30,8 @@ public class StatusControlsPage extends BasePage {
         public Integer rating;
     }
 
+    private final Model<Boolean> exportRunning = Model.of(true);
+
     public StatusControlsPage(PageParameters parameters) {
         super(parameters);
     }
@@ -39,6 +41,7 @@ public class StatusControlsPage extends BasePage {
         super.onInitialize();
         addProgressAndMeters();
         addBusyActions();
+        addLoadingExport();
         addRatingExamples();
         addSurveyForm();
     }
@@ -181,6 +184,26 @@ public class StatusControlsPage extends BasePage {
                         target.add(status);
                     }
                 }.setBusyIndicator(true).setTrigger("Open busy dialog"));
+    }
+
+    // A long-running export the server tracks: its button is busy from the first render until the export ends
+    private void addLoadingExport() {
+        SwButton export =
+                SwButton.onClick("export", "Export report", target -> {})
+                        .setLoading(exportRunning)
+                        .setVariant(ButtonBehavior.Variant.OUTLINE);
+        export.setMarkupId("loading-export");
+        add(export);
+        SwButton toggle =
+                SwButton.onClick(
+                        "exportToggle",
+                        (IModel<String>) () -> exportRunning.getObject() ? "Finish export" : "Start export",
+                        target -> {
+                            exportRunning.setObject(!exportRunning.getObject());
+                            target.add(export, get("exportToggle"));
+                        });
+        toggle.setMarkupId("loading-toggle");
+        add(toggle);
     }
 
     private void addRatingExamples() {

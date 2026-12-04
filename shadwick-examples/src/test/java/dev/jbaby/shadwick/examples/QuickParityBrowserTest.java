@@ -71,6 +71,43 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
+    void aButtonCanRenderBusyForWorkTheServerKnowsIsRunning(String engine, String skin, String mode, int width) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            p.navigate(url("status-controls", skin, mode, "en-US"));
+            Locator export = p.locator("#loading-export");
+            assertThat(export).isDisabled();
+            assertThat(export).hasAttribute("aria-busy", "true");
+            assertThat(export.locator(".sw-busy-spinner")).isVisible();
+            assertThat(export).hasAccessibleName("Loading Export report");
+            audit(p);
+
+            // The export ends: the page refreshes the button, which works again
+            p.locator("#loading-toggle").click();
+            assertThat(export).isEnabled();
+            assertThat(export).not().hasAttribute("aria-busy", "true");
+            assertThat(export.locator(".sw-busy-indicator")).hasCount(0);
+            assertThat(export).hasAccessibleName("Export report");
+            p.locator("#loading-toggle").click();
+            assertThat(export).isDisabled();
+            assertThat(export.locator(".sw-busy-spinner")).isVisible();
+            audit(p);
+            assertThat(errors).isEmpty();
+        }
+        // Without JavaScript the button is busy and disabled from the first render all the same
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 900).setJavaScriptEnabled(false));
+             var p = context.newPage()) {
+            assertThat(p.navigate(url("status-controls", skin, mode, "en-US")).status()).isEqualTo(200);
+            Locator export = p.locator("#loading-export");
+            assertThat(export).isDisabled();
+            assertThat(export).hasAttribute("aria-busy", "true");
+            assertThat(export.locator(".sw-busy-spinner")).isVisible();
+            assertThat(export).hasAccessibleName("Loading Export report");
+        }
+    }
+
+    @ParameterizedTest @MethodSource("skins")
     void cardHeadersAndFootersCanDrawADividingLine(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {

@@ -15,6 +15,8 @@
         <p class="ex-muted">These actions simulate a short server request. Busy controls keep their labels and focus, ignore repeated activation and recover when the request finishes.</p>
         <div class="ex-row"><button wicket:id="busy"></button><button wicket:id="replace"></button><button wicket:id="iconBusy" aria-label="Refresh work"><svg wicket:id="refreshIcon"></svg></button><a wicket:id="busyLink">Run linked action</a><button wicket:id="cancel"></button><div wicket:id="dialog"></div></div>
         <p wicket:id="busyStatus" role="status"></p>
+        <p class="ex-muted">Work the server knows is still running shows from the first render, also without JavaScript.</p>
+        <div class="ex-row"><button wicket:id="export"></button><button wicket:id="exportToggle"></button></div>
     </section>
     <section class="ex-i18n-card" aria-labelledby="status-ratings-title">
         <h2 id="status-ratings-title">Every star counts</h2>

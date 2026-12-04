@@ -3,6 +3,7 @@ package dev.jbaby.shadwick.behaviors;
 import com.github.openjson.JSONObject;
 import dev.jbaby.shadwick.Shadwick;
 import dev.jbaby.shadwick.ShadwickSettings;
+import org.apache.wicket.Application;
 import org.apache.wicket.Component;
 import org.apache.wicket.behavior.Behavior;
 import org.apache.wicket.core.request.handler.IPartialPageRequestHandler;
@@ -41,6 +42,7 @@ public class ToastBehavior extends Behavior {
         public String value() { return name().toLowerCase(Locale.ROOT).replace('_', '-'); }
     }
 
+    /** How long a toast shows unless it or {@link ShadwickSettings#setToastDuration} says otherwise. */
     public static final Duration DEFAULT_DURATION = Duration.ofSeconds(5);
     /** How many toasts show at once unless {@link ShadwickSettings#setVisibleToasts(int)} says otherwise. */
     public static final int DEFAULT_VISIBLE_TOASTS = 3;
@@ -95,7 +97,7 @@ public class ToastBehavior extends Behavior {
         toast(handler, message, variant, null);
     }
     public static void toast(IPartialPageRequestHandler handler, String message, Variant variant, String title) {
-        toast(handler, message, variant, title, DEFAULT_DURATION);
+        toast(handler, message, variant, title, defaultDuration());
     }
     /** Duration.ZERO keeps a toast until it is dismissed. Positive durations pause during interaction. */
     public static void toast(IPartialPageRequestHandler handler, String message, Variant variant, String title, Duration duration) {
@@ -106,7 +108,7 @@ public class ToastBehavior extends Behavior {
     }
 
     public static String script(String message, Variant variant, String title) {
-        return script(message, variant, title, DEFAULT_DURATION);
+        return script(message, variant, title, defaultDuration());
     }
     /** Pure script builder with English control labels; use the component overload for localized labels. */
     public static String script(String message, Variant variant, String title, Duration duration) {
@@ -119,14 +121,31 @@ public class ToastBehavior extends Behavior {
                 label(component, "ToastBehavior.close", CLOSE), label(component, "ToastBehavior.label", REGION));
     }
 
-    private static String buildScript(String message, Variant variant, String title, Duration duration, String close, String region) {
-        Objects.requireNonNull(message); Objects.requireNonNull(duration);
+    /**
+     * Checks a toast duration: zero (the toast stays until dismissed) or 1 to 2147483647 milliseconds.
+     *
+     * @return the duration
+     * @throws IllegalArgumentException for any other duration
+     */
+    public static Duration validateDuration(Duration duration) {
+        Objects.requireNonNull(duration, "duration");
         long millis;
         try { millis = duration.toMillis(); }
         catch (ArithmeticException exception) { throw new IllegalArgumentException("Toast duration is too large", exception); }
         if (duration.isNegative() || millis > Integer.MAX_VALUE || millis == 0 && !duration.isZero()) {
             throw new IllegalArgumentException("Toast duration must be zero or between 1 and 2147483647 milliseconds");
         }
+        return duration;
+    }
+
+    // The application's default (ShadwickSettings), or DEFAULT_DURATION outside an application
+    private static Duration defaultDuration() {
+        return Application.exists() ? ShadwickSettings.get().getToastDuration() : DEFAULT_DURATION;
+    }
+
+    private static String buildScript(String message, Variant variant, String title, Duration duration, String close, String region) {
+        Objects.requireNonNull(message);
+        long millis = validateDuration(duration).toMillis();
         JSONObject options = new JSONObject()
                 .put("variant", (variant == null ? Variant.DEFAULT : variant).name().toLowerCase(Locale.ROOT))
                 .put("duration", millis).put("dismissLabel", close).put("regionLabel", region);

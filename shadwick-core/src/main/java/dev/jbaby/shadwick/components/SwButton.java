@@ -4,6 +4,8 @@ import dev.jbaby.shadwick.behaviors.ButtonBehavior;
 import dev.jbaby.shadwick.util.SerializableConsumer;
 import org.apache.wicket.ajax.AjaxRequestTarget;
 import org.apache.wicket.ajax.markup.html.AjaxLink;
+import org.apache.wicket.markup.ComponentTag;
+import org.apache.wicket.markup.MarkupStream;
 import org.apache.wicket.model.IModel;
 import org.apache.wicket.model.Model;
 
@@ -18,6 +20,7 @@ import java.util.Objects;
 public abstract class SwButton extends AjaxLink<Void> {
 
     private final ButtonBehavior buttonBehavior;
+    private final ButtonLoading loading = new ButtonLoading();
 
     /** A button rendering its markup body, e.g. an icon. */
     public SwButton(String id) {
@@ -55,6 +58,52 @@ public abstract class SwButton extends AjaxLink<Void> {
     public SwButton setSize(ButtonBehavior.Size size) {
         buttonBehavior.setSize(size);
         return this;
+    }
+
+    /**
+     * Shows the button as busy while {@code loading} is true, for work the server knows is still running (an export,
+     * an import): it is disabled, refuses its action on the server, has {@code aria-busy} and starts with a spinner
+     * and the text "Loading" for screen readers. The model is read on every render, so refresh the button (with
+     * {@code setOutputMarkupId(true)} and {@code target.add}, a timer or a new page) when the work ends. On an
+     * {@code <input>} there is no spinner; use a {@code <button>}.
+     */
+    public SwButton setLoading(IModel<Boolean> loading) {
+        this.loading.set(loading);
+        return this;
+    }
+
+    /** A fixed loading state; see {@link #setLoading(IModel)}. */
+    public SwButton setLoading(boolean loading) {
+        return setLoading(Model.of(loading));
+    }
+
+    /** Whether the button shows as busy now; see {@link #setLoading(IModel)}. */
+    public boolean isLoading() {
+        return loading.isLoading();
+    }
+
+    /** Not enabled while loading, so it renders disabled and Wicket refuses its callbacks. */
+    @Override
+    public boolean isEnabled() {
+        return super.isEnabled() && !isLoading();
+    }
+
+    @Override
+    protected void onComponentTag(ComponentTag tag) {
+        super.onComponentTag(tag);
+        loading.onComponentTag(tag);
+    }
+
+    @Override
+    public void onComponentTagBody(MarkupStream markupStream, ComponentTag openTag) {
+        getResponse().write(loading.indicator(this, openTag));
+        super.onComponentTagBody(markupStream, openTag);
+    }
+
+    @Override
+    protected void onDetach() {
+        loading.detach();
+        super.onDetach();
     }
 
     @Override
