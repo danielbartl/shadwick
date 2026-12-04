@@ -15,7 +15,8 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
   planning: app icon registry, SwAppLayout top-bar start slot, small native select, …). Follow its rules.
   Checkpoint (2026-12-04, all committed locally): N1, N2, O1–O11, L1, L4 and L5 done, plus the usability cleanup
   (1df8de4). Batch checks passed after L5 (QuickParity 441, Showcase vega+sketch 833); O4 and L1 are checked with
-  QuickParity only, so Showcase runs again at the end of L2–L3. Next: L2 (chat family, a design spike first), L3. `PARITY.md` (Shadleaf 1.1.0, 315 attributes) is updated as
+  QuickParity only, so Showcase runs again at the end of the batch. Shadleaf 1.2.0 and application themes
+  were added to the roadmap (T1–T4, S1–S4); next: T1 (status colours), then T2–T4, S1–S4, L2, L3. `PARITY.md` (Shadleaf 1.1.0, 315 attributes) is updated as
   items close (edit its rows by hand; the generator was a session-scratchpad script).
 - Open: one local release build once dropped `.sw-checkbox:focus-visible{border-color:var(--ring)}` from
   `shadwick-maia-embedded.min.css`; later builds/CI were identical. Possibly a race in the parallel CSS build
@@ -245,6 +246,9 @@ rules that are easy to break.
   shared top-level `components.ValueFormat` (moved out of `SwChart`; `format(value, locale, currency)` is public).
   A change shows sign + trending icon; only the bad direction is coloured (destructive badge), as shadcn themes have no
   success colour. The footer hides when empty, also around an empty dev-mode `<wicket:body>` (CSS `:has`).
+- **Themes (2026-12-04, roadmap T1–T4):** Shadleaf 1.2.0's customization ladder. Decided: `setTheme` plus an optional
+  per-user store like skins (light/dark stays "mode" in docs), styling hooks generated with an approval test,
+  original example themes with a switcher. HelpDesk's themes have no license: never copy them.
 - **Breaking changes:** see Working agreements. Done so far (2026-12-04): `MenuItem` got six record components
   (O10) and lost its 6/8-argument constructors; `SwIcon.register`, `Curve.STEP` and `dropdownMenuLabel(boolean)` were
   removed; `SwChart.ValueFormat` became `components.ValueFormat` (L1); `ButtonBehavior.Size` is ordered small to large. All listed under Changed in `CHANGELOG.md`.

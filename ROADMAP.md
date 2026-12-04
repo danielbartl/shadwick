@@ -32,6 +32,14 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | L3 | Full Lucide icon module | Later | M | N1 | Todo |
 | L4 | Toast default duration and a render-time loading button | Later | S | A decision (see item) | Done |
 | L5 | Empty-state media and pagination link size | Later | XS | — | Done |
+| T1 | Status colours: tokens and variants | Needed | M | — | Todo |
+| T2 | Application themes: a theme stylesheet setting and store | Needed | S | T1 | Todo |
+| T3 | Styling hooks as documented API | Needed | M | — | Todo |
+| T4 | Theming guide (the customization ladder) and example themes | Needed | M | T1–T3 | Todo |
+| S1 | Collapsible panel variant; progress look against Shadleaf 1.2.0 | Optional | XS | — | Todo |
+| S2 | Code block | Optional | S | — | Todo |
+| S3 | Item family | Optional | M | — | Todo |
+| S4 | `PARITY.md` against Shadleaf 1.2.0 | Needed | S | T1, S1–S3 | Todo |
 
 ## Rules for every item
 
@@ -529,6 +537,84 @@ Done when:
 
 - [x] Tests (`EmptyMediaAndPagerSizeTest`, a `QuickParityBrowserTest` case in all skins), docs, API baseline and
       `CHANGELOG.md`.
+
+## Shadleaf 1.2.0 and application themes (added 2026-12-04)
+
+Shadleaf 1.2.0 (2026-12-03) adds status colours, an item and a code block component, a collapsible panel and a
+progress bar, and documents every component's styling hooks as API. Wim Deblauwe's post "Customizing your application
+with Shadleaf" (2026-12-03) describes the adjustability ladder: props, pass-through attributes, token overrides, a
+skin, your own CSS rules against the styling hooks, and owning the template. HelpDesk applied it with four theme
+stylesheets (`aurora`, `fern`, `orchard`, `siva`) chosen by one property and loaded after Shadleaf's CSS. HelpDesk has
+no license: use it to understand the feature, never copy its CSS.
+
+Checked against HEAD (2026-12-04): Shadwick's tokens sit in `@layer base` and its components in `@layer components`,
+so an application's unlayered CSS already wins in any load order; `--font-sans` is overridable in the standalone
+bundle (the embedded one inherits the host's font); the theming guide says shadcn and tweakcn themes drop in. Missing:
+status tokens, a way to load a theme stylesheet (apps never add `<link>` tags), documented styling hooks, the ladder as
+a guide, and example themes. "Theme" already names light/dark in Shadwick (`ThemeBehavior`, `SwThemeToggle`).
+
+Decided (maintainer, 2026-12-04): a theme setting plus an optional per-user store, like skins; styling hooks
+generated and checked by an approval test; two or three original example themes with a switcher in the examples app;
+and all of 1.2.0's components and variants below.
+
+### T1 — Status colours: tokens and variants
+
+- [ ] `--success`, `--info` and `--warning` (light and dark) beside `--destructive`, and the derived parts
+      (`--success-text`, `-bg`, `-border`, `-icon`, …, and `--error-*` from `--destructive`) mixed so any shadcn theme
+      gets text of at least 4.5:1 and icons of at least 3:1. Take Shadleaf's names and mixes (Apache-2.0, NOTICE).
+- [ ] `BadgeBehavior.Variant` and `AlertBehavior.Variant` get `SUCCESS`, `INFO`, `WARNING`, in every skin.
+- [ ] Toasts: every variant's icon in its colour in every skin; rich colours (the whole toast by variant) as an
+      application setting (`setToastRichColors(true)`), Sonner's `richColors`.
+- [ ] `SwFeedbackPanel` (and feedback toasts) map Wicket's levels to the variants; decide whether that changes the
+      default look.
+- [ ] Revisit L1: a good change on `SwStatCard` in the success colour (Oat's green), a bad one in destructive.
+- [ ] Forced colours, light/dark, axe in all skins; docs, `CHANGELOG.md`, API baseline.
+
+### T2 — Application themes: a theme stylesheet setting and store
+
+- [ ] `Shadwick.install(this).setTheme(ResourceReference)`: one stylesheet added after the skin's bundle on every
+      page (nonce, both bundles, Ajax keeps the page's theme like the skin); `null` for none.
+- [ ] Optional per-user choice like skins: named themes (`setThemes(Map<String, ResourceReference>)` or similar),
+      a `ThemeStore`, `setCurrentTheme`; decide the exact API before coding. Light/dark stays "mode" in the docs.
+- [ ] Tests: order after the bundle, CSP nonce, store round trip, serialization.
+
+### T3 — Styling hooks as documented API
+
+- [ ] Per component: its parts (`sw-*` classes), props (`data-*` attributes such as `data-variant`, `data-size`) and
+      states (native and ARIA attributes, `data-sw-*`), generated from the CSS and markup into a "Styling hooks"
+      section of each component guide.
+- [ ] An approval test fails when a hook is added, renamed or removed until the generated list is updated, so a
+      change is deliberate; renames are breaking and go under "Changed".
+
+### T4 — Theming guide and example themes
+
+- [ ] Rewrite `docs/guides/theming.md` as the ladder for Wicket: setters, your own attributes and classes in the
+      templates, token overrides (with a `.dark` block, fonts, radius, status colours), a skin, your own CSS rules
+      against the styling hooks, your own markup (Wicket markup variations or a subclass). Cascade layers explain why
+      no `!important` is needed. Note that the default CSP blocks remote fonts: self-host them or allow the host.
+- [ ] Two or three original themes in the examples app (tokens only; tokens with a skin; tokens with their own
+      rules), switchable next to the skin switcher, checked in light and dark with axe.
+
+### S1 — Collapsible panel variant; progress look
+
+- [ ] `SwCollapsible` gets Shadleaf's `panel` variant (a muted panel with padded content) in every skin.
+- [ ] Compare `SwProgress` with Shadleaf 1.2.0's progress CSS per skin and align the look where it differs.
+
+### S2 — Code block
+
+- [ ] A code block component (monospace, keeps whitespace, scrolls long lines, a copy button with a localized,
+      announced result), following Shadleaf's markup and CSS; works without JavaScript (no copy button then) and
+      under strict CSP.
+
+### S3 — Item family
+
+- [ ] shadcn's Item as in Shadleaf 1.2.0: item, media (icon, avatar, image), content, title, description, actions,
+      header, footer, group and separator; variants and sizes; as a link. Components and behaviors, Oat-style API;
+      plan the API before coding.
+
+### S4 — `PARITY.md` against Shadleaf 1.2.0
+
+- [ ] Re-run the attribute audit against Shadleaf 1.2.0 and add rows for the new attributes and components.
 
 ## Out of scope
 
