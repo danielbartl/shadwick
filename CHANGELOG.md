@@ -66,6 +66,11 @@ Development continues on `0.3.0-SNAPSHOT`.
   entry without its own size; `SwSidebarTrigger.setVariant` and `setSize`.
 - `TooltipBehavior.setAlign(Align.START/END)` lines a tooltip up with its trigger's start or end edge instead of its
   centre.
+- Layout helpers, so a page needs no layout CSS of its own: `sw-hstack` (a wrapping row), `sw-vstack` (a column) and
+  `sw-grid` (auto-fit columns with a minimum width of 12, 16 or 24rem) with the skin's gaps (`data-gap`,
+  `data-justify`, `data-min`), plus `sw-muted` and `sw-numeric` text. The same from Java: `Sw.Behaviors.hstack()`,
+  `vstack()`, `grid()`, `muted()` and `numeric()` (`StackBehavior`, `GridBehavior`). `hstack` and `vstack` keep
+  Wicket Oat's names.
 
 ## 0.2.0 — 2026-11-17
 

@@ -28,6 +28,8 @@ import dev.jbaby.shadwick.behaviors.SeparatorBehavior;
 import dev.jbaby.shadwick.behaviors.SkeletonBehavior;
 import dev.jbaby.shadwick.behaviors.SpinnerBehavior;
 import dev.jbaby.shadwick.behaviors.StyledBehavior;
+import dev.jbaby.shadwick.behaviors.StackBehavior;
+import dev.jbaby.shadwick.behaviors.GridBehavior;
 import dev.jbaby.shadwick.behaviors.SwitchBehavior;
 import dev.jbaby.shadwick.behaviors.ToggleBehavior;
 import dev.jbaby.shadwick.behaviors.TooltipBehavior;
@@ -179,6 +181,16 @@ public final class Sw {
         public static AlertBehavior alert(IModel<AlertBehavior.Variant> variant) { return new AlertBehavior(variant); }
         public static SeparatorBehavior separator() { return new SeparatorBehavior(); }
         public static StyledBehavior kbd() { return new StyledBehavior("sw-kbd"); }
+        /** A wrapping, vertically centred row with the skin's gap: toolbars and row actions. */
+        public static StackBehavior hstack() { return new StackBehavior(StackBehavior.Direction.HORIZONTAL); }
+        /** A column with the skin's gap: sections, cards, a page's content. */
+        public static StackBehavior vstack() { return new StackBehavior(StackBehavior.Direction.VERTICAL); }
+        /** As many equal columns as fit, each at least {@link GridBehavior#setMinColumnWidth a minimum} wide. */
+        public static GridBehavior grid() { return new GridBehavior(); }
+        /** Secondary text: the skin's muted colour and description size. */
+        public static StyledBehavior muted() { return new StyledBehavior("sw-muted"); }
+        /** Tabular figures, so digits line up in columns and don't shift while a value changes. */
+        public static StyledBehavior numeric() { return new StyledBehavior("sw-numeric"); }
         public static SkeletonBehavior skeleton() { return new SkeletonBehavior(); }
         public static SkeletonBehavior skeleton(SkeletonBehavior.Shape shape) { return new SkeletonBehavior(shape); }
         public static SpinnerBehavior spinner() { return new SpinnerBehavior(); }

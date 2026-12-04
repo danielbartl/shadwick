@@ -40,6 +40,7 @@ CTOR public dev.jbaby.shadwick.behaviors.DropdownMenuLabelBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.FeedbackToastsBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.FeedbackToastsBehavior(org.apache.wicket.feedback.IFeedbackMessageFilter)
 CTOR public dev.jbaby.shadwick.behaviors.FieldGroupBehavior()
+CTOR public dev.jbaby.shadwick.behaviors.GridBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.InputGroupBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.InputGroupButtonBehavior()
@@ -65,6 +66,7 @@ CTOR public dev.jbaby.shadwick.behaviors.SkipLinkBehavior(org.apache.wicket.Comp
 CTOR public dev.jbaby.shadwick.behaviors.SpinnerBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.SpinnerBehavior(dev.jbaby.shadwick.behaviors.SpinnerBehavior$Size)
 CTOR public dev.jbaby.shadwick.behaviors.SpinnerBehavior(org.apache.wicket.model.IModel<dev.jbaby.shadwick.behaviors.SpinnerBehavior$Size>)
+CTOR public dev.jbaby.shadwick.behaviors.StackBehavior(dev.jbaby.shadwick.behaviors.StackBehavior$Direction)
 CTOR public dev.jbaby.shadwick.behaviors.StyledBehavior(java.lang.String)
 CTOR public dev.jbaby.shadwick.behaviors.SwitchBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.TableBehavior()
@@ -496,6 +498,8 @@ ENUM dev.jbaby.shadwick.behaviors.DisclosureTriggerBehavior$Kind [ACCORDION, COL
 ENUM dev.jbaby.shadwick.behaviors.DropdownMenuBehavior$Align [START, CENTER, END]
 ENUM dev.jbaby.shadwick.behaviors.DropdownMenuBehavior$Side [TOP, BOTTOM, START, END]
 ENUM dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior$Variant [DEFAULT, DESTRUCTIVE]
+ENUM dev.jbaby.shadwick.behaviors.GridBehavior$ColumnWidth [SMALL, DEFAULT, LARGE]
+ENUM dev.jbaby.shadwick.behaviors.GridBehavior$Gap [SMALL, DEFAULT, LARGE]
 ENUM dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align [INLINE_START, INLINE_END, BLOCK_START, BLOCK_END]
 ENUM dev.jbaby.shadwick.behaviors.ProgressBehavior$Variant [DEFAULT, SECONDARY, DESTRUCTIVE]
 ENUM dev.jbaby.shadwick.behaviors.SelectBehavior$Size [DEFAULT, SMALL]
@@ -508,6 +512,9 @@ ENUM dev.jbaby.shadwick.behaviors.SidebarBehavior$Variant [SIDEBAR, FLOATING, IN
 ENUM dev.jbaby.shadwick.behaviors.SidebarProviderBehavior$State [EXPANDED, COLLAPSED]
 ENUM dev.jbaby.shadwick.behaviors.SkeletonBehavior$Shape [LINE, BOX, CIRCLE]
 ENUM dev.jbaby.shadwick.behaviors.SpinnerBehavior$Size [SMALL, DEFAULT, LARGE]
+ENUM dev.jbaby.shadwick.behaviors.StackBehavior$Direction [HORIZONTAL, VERTICAL]
+ENUM dev.jbaby.shadwick.behaviors.StackBehavior$Gap [SMALL, DEFAULT, LARGE]
+ENUM dev.jbaby.shadwick.behaviors.StackBehavior$Justify [START, CENTER, END, BETWEEN]
 ENUM dev.jbaby.shadwick.behaviors.SwitchBehavior$Size [DEFAULT, SMALL]
 ENUM dev.jbaby.shadwick.behaviors.TableBehavior$Size [DEFAULT, SMALL]
 ENUM dev.jbaby.shadwick.behaviors.TabsBehavior$Activation [AUTOMATIC, MANUAL]
@@ -625,6 +632,12 @@ FIELD public static final dev.jbaby.shadwick.behaviors.DropdownMenuBehavior$Side
 FIELD public static final dev.jbaby.shadwick.behaviors.DropdownMenuBehavior$Side dev.jbaby.shadwick.behaviors.DropdownMenuBehavior$Side.TOP
 FIELD public static final dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior$Variant dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior$Variant.DEFAULT
 FIELD public static final dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior$Variant dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior$Variant.DESTRUCTIVE
+FIELD public static final dev.jbaby.shadwick.behaviors.GridBehavior$ColumnWidth dev.jbaby.shadwick.behaviors.GridBehavior$ColumnWidth.DEFAULT
+FIELD public static final dev.jbaby.shadwick.behaviors.GridBehavior$ColumnWidth dev.jbaby.shadwick.behaviors.GridBehavior$ColumnWidth.LARGE
+FIELD public static final dev.jbaby.shadwick.behaviors.GridBehavior$ColumnWidth dev.jbaby.shadwick.behaviors.GridBehavior$ColumnWidth.SMALL
+FIELD public static final dev.jbaby.shadwick.behaviors.GridBehavior$Gap dev.jbaby.shadwick.behaviors.GridBehavior$Gap.DEFAULT
+FIELD public static final dev.jbaby.shadwick.behaviors.GridBehavior$Gap dev.jbaby.shadwick.behaviors.GridBehavior$Gap.LARGE
+FIELD public static final dev.jbaby.shadwick.behaviors.GridBehavior$Gap dev.jbaby.shadwick.behaviors.GridBehavior$Gap.SMALL
 FIELD public static final dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align.BLOCK_END
 FIELD public static final dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align.BLOCK_START
 FIELD public static final dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align.INLINE_END
@@ -656,6 +669,15 @@ FIELD public static final dev.jbaby.shadwick.behaviors.SkeletonBehavior$Shape de
 FIELD public static final dev.jbaby.shadwick.behaviors.SpinnerBehavior$Size dev.jbaby.shadwick.behaviors.SpinnerBehavior$Size.DEFAULT
 FIELD public static final dev.jbaby.shadwick.behaviors.SpinnerBehavior$Size dev.jbaby.shadwick.behaviors.SpinnerBehavior$Size.LARGE
 FIELD public static final dev.jbaby.shadwick.behaviors.SpinnerBehavior$Size dev.jbaby.shadwick.behaviors.SpinnerBehavior$Size.SMALL
+FIELD public static final dev.jbaby.shadwick.behaviors.StackBehavior$Direction dev.jbaby.shadwick.behaviors.StackBehavior$Direction.HORIZONTAL
+FIELD public static final dev.jbaby.shadwick.behaviors.StackBehavior$Direction dev.jbaby.shadwick.behaviors.StackBehavior$Direction.VERTICAL
+FIELD public static final dev.jbaby.shadwick.behaviors.StackBehavior$Gap dev.jbaby.shadwick.behaviors.StackBehavior$Gap.DEFAULT
+FIELD public static final dev.jbaby.shadwick.behaviors.StackBehavior$Gap dev.jbaby.shadwick.behaviors.StackBehavior$Gap.LARGE
+FIELD public static final dev.jbaby.shadwick.behaviors.StackBehavior$Gap dev.jbaby.shadwick.behaviors.StackBehavior$Gap.SMALL
+FIELD public static final dev.jbaby.shadwick.behaviors.StackBehavior$Justify dev.jbaby.shadwick.behaviors.StackBehavior$Justify.BETWEEN
+FIELD public static final dev.jbaby.shadwick.behaviors.StackBehavior$Justify dev.jbaby.shadwick.behaviors.StackBehavior$Justify.CENTER
+FIELD public static final dev.jbaby.shadwick.behaviors.StackBehavior$Justify dev.jbaby.shadwick.behaviors.StackBehavior$Justify.END
+FIELD public static final dev.jbaby.shadwick.behaviors.StackBehavior$Justify dev.jbaby.shadwick.behaviors.StackBehavior$Justify.START
 FIELD public static final dev.jbaby.shadwick.behaviors.SwitchBehavior$Size dev.jbaby.shadwick.behaviors.SwitchBehavior$Size.DEFAULT
 FIELD public static final dev.jbaby.shadwick.behaviors.SwitchBehavior$Size dev.jbaby.shadwick.behaviors.SwitchBehavior$Size.SMALL
 FIELD public static final dev.jbaby.shadwick.behaviors.TableBehavior$Size dev.jbaby.shadwick.behaviors.TableBehavior$Size.DEFAULT
@@ -1225,6 +1247,10 @@ METHOD public dev.jbaby.shadwick.behaviors.DropdownMenuBehavior dev.jbaby.shadwi
 METHOD public dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior.setInset(boolean)
 METHOD public dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior.setVariant(dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior$Variant)
 METHOD public dev.jbaby.shadwick.behaviors.DropdownMenuLabelBehavior dev.jbaby.shadwick.behaviors.DropdownMenuLabelBehavior.setInset(boolean)
+METHOD public dev.jbaby.shadwick.behaviors.GridBehavior dev.jbaby.shadwick.behaviors.GridBehavior.setGap(dev.jbaby.shadwick.behaviors.GridBehavior$Gap)
+METHOD public dev.jbaby.shadwick.behaviors.GridBehavior dev.jbaby.shadwick.behaviors.GridBehavior.setMinColumnWidth(dev.jbaby.shadwick.behaviors.GridBehavior$ColumnWidth)
+METHOD public dev.jbaby.shadwick.behaviors.GridBehavior$ColumnWidth dev.jbaby.shadwick.behaviors.GridBehavior.getMinColumnWidth()
+METHOD public dev.jbaby.shadwick.behaviors.GridBehavior$Gap dev.jbaby.shadwick.behaviors.GridBehavior.getGap()
 METHOD public dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior.setAlign(dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align)
 METHOD public dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior.setBorder(boolean)
 METHOD public dev.jbaby.shadwick.behaviors.InputGroupButtonBehavior dev.jbaby.shadwick.behaviors.InputGroupButtonBehavior.setSize(dev.jbaby.shadwick.behaviors.ButtonBehavior$Size)
@@ -1259,6 +1285,11 @@ METHOD public dev.jbaby.shadwick.behaviors.SidebarProviderBehavior dev.jbaby.sha
 METHOD public dev.jbaby.shadwick.behaviors.SidebarProviderBehavior dev.jbaby.shadwick.behaviors.SidebarProviderBehavior.setDefaultState(dev.jbaby.shadwick.behaviors.SidebarProviderBehavior$State)
 METHOD public dev.jbaby.shadwick.behaviors.SidebarProviderBehavior dev.jbaby.shadwick.behaviors.SidebarProviderBehavior.setRememberState(boolean)
 METHOD public dev.jbaby.shadwick.behaviors.SiteHeaderBehavior dev.jbaby.shadwick.behaviors.SiteHeaderBehavior.setInset(boolean)
+METHOD public dev.jbaby.shadwick.behaviors.StackBehavior dev.jbaby.shadwick.behaviors.StackBehavior.setGap(dev.jbaby.shadwick.behaviors.StackBehavior$Gap)
+METHOD public dev.jbaby.shadwick.behaviors.StackBehavior dev.jbaby.shadwick.behaviors.StackBehavior.setJustify(dev.jbaby.shadwick.behaviors.StackBehavior$Justify)
+METHOD public dev.jbaby.shadwick.behaviors.StackBehavior$Direction dev.jbaby.shadwick.behaviors.StackBehavior.getDirection()
+METHOD public dev.jbaby.shadwick.behaviors.StackBehavior$Gap dev.jbaby.shadwick.behaviors.StackBehavior.getGap()
+METHOD public dev.jbaby.shadwick.behaviors.StackBehavior$Justify dev.jbaby.shadwick.behaviors.StackBehavior.getJustify()
 METHOD public dev.jbaby.shadwick.behaviors.SwitchBehavior dev.jbaby.shadwick.behaviors.SwitchBehavior.setSize(dev.jbaby.shadwick.behaviors.SwitchBehavior$Size)
 METHOD public dev.jbaby.shadwick.behaviors.TableBehavior dev.jbaby.shadwick.behaviors.TableBehavior.setSize(dev.jbaby.shadwick.behaviors.TableBehavior$Size)
 METHOD public dev.jbaby.shadwick.behaviors.TableBehavior dev.jbaby.shadwick.behaviors.TableBehavior.setStickyFirstColumn(boolean)
@@ -1962,6 +1993,11 @@ METHOD public java.lang.String dev.jbaby.shadwick.behaviors.ButtonBehavior$Size.
 METHOD public java.lang.String dev.jbaby.shadwick.behaviors.ButtonBehavior$Variant.value()
 METHOD public java.lang.String dev.jbaby.shadwick.behaviors.ComboboxBehavior.getPlaceholderText()
 METHOD public java.lang.String dev.jbaby.shadwick.behaviors.ComboboxBehavior.getPlaceholderText(org.apache.wicket.Component)
+METHOD public java.lang.String dev.jbaby.shadwick.behaviors.GridBehavior$ColumnWidth.value()
+METHOD public java.lang.String dev.jbaby.shadwick.behaviors.GridBehavior$Gap.value()
+METHOD public java.lang.String dev.jbaby.shadwick.behaviors.StackBehavior$Direction.cssClass()
+METHOD public java.lang.String dev.jbaby.shadwick.behaviors.StackBehavior$Gap.value()
+METHOD public java.lang.String dev.jbaby.shadwick.behaviors.StackBehavior$Justify.value()
 METHOD public java.lang.String dev.jbaby.shadwick.behaviors.ToastBehavior$Position.value()
 METHOD public java.lang.String dev.jbaby.shadwick.components.SwAvatar$Size.getClassName()
 METHOD public java.lang.String dev.jbaby.shadwick.components.SwAvatarGroup$Size.getClassName()
@@ -2160,6 +2196,11 @@ METHOD public static dev.jbaby.shadwick.behaviors.DropdownMenuLabelBehavior dev.
 METHOD public static dev.jbaby.shadwick.behaviors.FeedbackToastsBehavior dev.jbaby.shadwick.Sw$Behaviors.feedbackToasts()
 METHOD public static dev.jbaby.shadwick.behaviors.FeedbackToastsBehavior dev.jbaby.shadwick.Sw$Behaviors.feedbackToasts(org.apache.wicket.feedback.IFeedbackMessageFilter)
 METHOD public static dev.jbaby.shadwick.behaviors.FieldGroupBehavior dev.jbaby.shadwick.Sw$Behaviors.fieldGroup()
+METHOD public static dev.jbaby.shadwick.behaviors.GridBehavior dev.jbaby.shadwick.Sw$Behaviors.grid()
+METHOD public static dev.jbaby.shadwick.behaviors.GridBehavior$ColumnWidth dev.jbaby.shadwick.behaviors.GridBehavior$ColumnWidth.valueOf(java.lang.String)
+METHOD public static dev.jbaby.shadwick.behaviors.GridBehavior$ColumnWidth[] dev.jbaby.shadwick.behaviors.GridBehavior$ColumnWidth.values()
+METHOD public static dev.jbaby.shadwick.behaviors.GridBehavior$Gap dev.jbaby.shadwick.behaviors.GridBehavior$Gap.valueOf(java.lang.String)
+METHOD public static dev.jbaby.shadwick.behaviors.GridBehavior$Gap[] dev.jbaby.shadwick.behaviors.GridBehavior$Gap.values()
 METHOD public static dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior dev.jbaby.shadwick.Sw$Behaviors.inputGroupAddon()
 METHOD public static dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align.valueOf(java.lang.String)
 METHOD public static dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align[] dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align.values()
@@ -2206,6 +2247,14 @@ METHOD public static dev.jbaby.shadwick.behaviors.SpinnerBehavior dev.jbaby.shad
 METHOD public static dev.jbaby.shadwick.behaviors.SpinnerBehavior dev.jbaby.shadwick.Sw$Behaviors.spinner(dev.jbaby.shadwick.behaviors.SpinnerBehavior$Size)
 METHOD public static dev.jbaby.shadwick.behaviors.SpinnerBehavior$Size dev.jbaby.shadwick.behaviors.SpinnerBehavior$Size.valueOf(java.lang.String)
 METHOD public static dev.jbaby.shadwick.behaviors.SpinnerBehavior$Size[] dev.jbaby.shadwick.behaviors.SpinnerBehavior$Size.values()
+METHOD public static dev.jbaby.shadwick.behaviors.StackBehavior dev.jbaby.shadwick.Sw$Behaviors.hstack()
+METHOD public static dev.jbaby.shadwick.behaviors.StackBehavior dev.jbaby.shadwick.Sw$Behaviors.vstack()
+METHOD public static dev.jbaby.shadwick.behaviors.StackBehavior$Direction dev.jbaby.shadwick.behaviors.StackBehavior$Direction.valueOf(java.lang.String)
+METHOD public static dev.jbaby.shadwick.behaviors.StackBehavior$Direction[] dev.jbaby.shadwick.behaviors.StackBehavior$Direction.values()
+METHOD public static dev.jbaby.shadwick.behaviors.StackBehavior$Gap dev.jbaby.shadwick.behaviors.StackBehavior$Gap.valueOf(java.lang.String)
+METHOD public static dev.jbaby.shadwick.behaviors.StackBehavior$Gap[] dev.jbaby.shadwick.behaviors.StackBehavior$Gap.values()
+METHOD public static dev.jbaby.shadwick.behaviors.StackBehavior$Justify dev.jbaby.shadwick.behaviors.StackBehavior$Justify.valueOf(java.lang.String)
+METHOD public static dev.jbaby.shadwick.behaviors.StackBehavior$Justify[] dev.jbaby.shadwick.behaviors.StackBehavior$Justify.values()
 METHOD public static dev.jbaby.shadwick.behaviors.StyledBehavior dev.jbaby.shadwick.Sw$Behaviors.accordionContent()
 METHOD public static dev.jbaby.shadwick.behaviors.StyledBehavior dev.jbaby.shadwick.Sw$Behaviors.breadcrumbItem()
 METHOD public static dev.jbaby.shadwick.behaviors.StyledBehavior dev.jbaby.shadwick.Sw$Behaviors.breadcrumbLink()
@@ -2220,6 +2269,8 @@ METHOD public static dev.jbaby.shadwick.behaviors.StyledBehavior dev.jbaby.shadw
 METHOD public static dev.jbaby.shadwick.behaviors.StyledBehavior dev.jbaby.shadwick.Sw$Behaviors.inputGroupText()
 METHOD public static dev.jbaby.shadwick.behaviors.StyledBehavior dev.jbaby.shadwick.Sw$Behaviors.inputGroupTextArea()
 METHOD public static dev.jbaby.shadwick.behaviors.StyledBehavior dev.jbaby.shadwick.Sw$Behaviors.kbd()
+METHOD public static dev.jbaby.shadwick.behaviors.StyledBehavior dev.jbaby.shadwick.Sw$Behaviors.muted()
+METHOD public static dev.jbaby.shadwick.behaviors.StyledBehavior dev.jbaby.shadwick.Sw$Behaviors.numeric()
 METHOD public static dev.jbaby.shadwick.behaviors.StyledBehavior dev.jbaby.shadwick.Sw$Behaviors.sidebarContent()
 METHOD public static dev.jbaby.shadwick.behaviors.StyledBehavior dev.jbaby.shadwick.Sw$Behaviors.sidebarFooter()
 METHOD public static dev.jbaby.shadwick.behaviors.StyledBehavior dev.jbaby.shadwick.Sw$Behaviors.sidebarHeader()
@@ -2442,6 +2493,7 @@ METHOD public void dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior.onCompo
 METHOD public void dev.jbaby.shadwick.behaviors.DropdownMenuLabelBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
 METHOD public void dev.jbaby.shadwick.behaviors.FeedbackToastsBehavior.onEvent(org.apache.wicket.Component,org.apache.wicket.event.IEvent<?>)
 METHOD public void dev.jbaby.shadwick.behaviors.FeedbackToastsBehavior.renderHead(org.apache.wicket.Component,org.apache.wicket.markup.head.IHeaderResponse)
+METHOD public void dev.jbaby.shadwick.behaviors.GridBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
 METHOD public void dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
 METHOD public void dev.jbaby.shadwick.behaviors.InputGroupBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
 METHOD public void dev.jbaby.shadwick.behaviors.InputGroupBehavior.renderHead(org.apache.wicket.Component,org.apache.wicket.markup.head.IHeaderResponse)
@@ -2475,6 +2527,7 @@ METHOD public void dev.jbaby.shadwick.behaviors.SkipLinkBehavior.onComponentTag(
 METHOD public void dev.jbaby.shadwick.behaviors.SkipLinkBehavior.unbind(org.apache.wicket.Component)
 METHOD public void dev.jbaby.shadwick.behaviors.SpinnerBehavior.detach(org.apache.wicket.Component)
 METHOD public void dev.jbaby.shadwick.behaviors.SpinnerBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
+METHOD public void dev.jbaby.shadwick.behaviors.StackBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
 METHOD public void dev.jbaby.shadwick.behaviors.StyledBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
 METHOD public void dev.jbaby.shadwick.behaviors.StyledBehavior.renderHead(org.apache.wicket.Component,org.apache.wicket.markup.head.IHeaderResponse)
 METHOD public void dev.jbaby.shadwick.behaviors.SwitchBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
@@ -2598,6 +2651,7 @@ TYPE public class dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior extends 
 TYPE public class dev.jbaby.shadwick.behaviors.DropdownMenuLabelBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.FeedbackToastsBehavior extends org.apache.wicket.behavior.Behavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.FieldGroupBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
+TYPE public class dev.jbaby.shadwick.behaviors.GridBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.InputGroupBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.InputGroupButtonBehavior extends dev.jbaby.shadwick.behaviors.ButtonBehavior implements []
@@ -2616,6 +2670,7 @@ TYPE public class dev.jbaby.shadwick.behaviors.SiteHeaderBehavior extends dev.jb
 TYPE public class dev.jbaby.shadwick.behaviors.SkeletonBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.SkipLinkBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.SpinnerBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
+TYPE public class dev.jbaby.shadwick.behaviors.StackBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.StyledBehavior extends org.apache.wicket.behavior.Behavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.SwitchBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.TableBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
@@ -2777,6 +2832,8 @@ TYPE public static final enum dev.jbaby.shadwick.behaviors.DisclosureTriggerBeha
 TYPE public static final enum dev.jbaby.shadwick.behaviors.DropdownMenuBehavior$Align extends java.lang.Enum<dev.jbaby.shadwick.behaviors.DropdownMenuBehavior$Align> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.DropdownMenuBehavior$Side extends java.lang.Enum<dev.jbaby.shadwick.behaviors.DropdownMenuBehavior$Side> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior$Variant extends java.lang.Enum<dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior$Variant> implements []
+TYPE public static final enum dev.jbaby.shadwick.behaviors.GridBehavior$ColumnWidth extends java.lang.Enum<dev.jbaby.shadwick.behaviors.GridBehavior$ColumnWidth> implements []
+TYPE public static final enum dev.jbaby.shadwick.behaviors.GridBehavior$Gap extends java.lang.Enum<dev.jbaby.shadwick.behaviors.GridBehavior$Gap> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align extends java.lang.Enum<dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.ProgressBehavior$Variant extends java.lang.Enum<dev.jbaby.shadwick.behaviors.ProgressBehavior$Variant> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.SelectBehavior$Size extends java.lang.Enum<dev.jbaby.shadwick.behaviors.SelectBehavior$Size> implements []
@@ -2789,6 +2846,9 @@ TYPE public static final enum dev.jbaby.shadwick.behaviors.SidebarBehavior$Varia
 TYPE public static final enum dev.jbaby.shadwick.behaviors.SidebarProviderBehavior$State extends java.lang.Enum<dev.jbaby.shadwick.behaviors.SidebarProviderBehavior$State> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.SkeletonBehavior$Shape extends java.lang.Enum<dev.jbaby.shadwick.behaviors.SkeletonBehavior$Shape> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.SpinnerBehavior$Size extends java.lang.Enum<dev.jbaby.shadwick.behaviors.SpinnerBehavior$Size> implements []
+TYPE public static final enum dev.jbaby.shadwick.behaviors.StackBehavior$Direction extends java.lang.Enum<dev.jbaby.shadwick.behaviors.StackBehavior$Direction> implements []
+TYPE public static final enum dev.jbaby.shadwick.behaviors.StackBehavior$Gap extends java.lang.Enum<dev.jbaby.shadwick.behaviors.StackBehavior$Gap> implements []
+TYPE public static final enum dev.jbaby.shadwick.behaviors.StackBehavior$Justify extends java.lang.Enum<dev.jbaby.shadwick.behaviors.StackBehavior$Justify> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.SwitchBehavior$Size extends java.lang.Enum<dev.jbaby.shadwick.behaviors.SwitchBehavior$Size> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.TableBehavior$Size extends java.lang.Enum<dev.jbaby.shadwick.behaviors.TableBehavior$Size> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.TabsBehavior$Activation extends java.lang.Enum<dev.jbaby.shadwick.behaviors.TabsBehavior$Activation> implements []

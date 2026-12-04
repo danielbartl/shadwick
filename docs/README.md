@@ -80,6 +80,7 @@ record details, timelines, lazy panels, tags, avatar groups and process steps. S
 
 ## Navigation and layout
 
+- [Layout helpers](components/layout-helpers.md) — Rows, columns and card grids with the skin's spacing, muted text and aligned figures.
 - [App shell](components/app-shell.md) — Header, breadcrumb and skip-link primitives for your own page structure.
 - [Sidebar](components/sidebar.md) — Responsive navigation, submenus, row actions and logical placement.
 - [App layout](components/app-layout.md) — Application chrome, named slots, menus and page locale.

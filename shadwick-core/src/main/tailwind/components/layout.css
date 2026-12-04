@@ -1,0 +1,37 @@
+/*
+  Layout helpers (StackBehavior, GridBehavior, Sw.Behaviors.muted/numeric): structure only. Gaps and the muted
+  text's size are each skin's density and live in the skins. Flex and grid flow follow the writing direction, so
+  start/end and RTL need no extra rules. Imported last, so a helper on a component's own element wins.
+*/
+@layer components {
+  .sw-vstack {
+    @apply flex flex-col;
+  }
+
+  .sw-hstack {
+    @apply flex flex-wrap items-center;
+  }
+
+  /* Children may shrink below their content, so a long word wraps instead of widening the page. */
+  :is(.sw-hstack, .sw-grid) > * {
+    min-inline-size: 0;
+  }
+
+  :is(.sw-hstack, .sw-vstack)[data-justify='center'] { @apply justify-center; }
+  :is(.sw-hstack, .sw-vstack)[data-justify='end'] { @apply justify-end; }
+  :is(.sw-hstack, .sw-vstack)[data-justify='between'] { @apply justify-between; }
+
+  /* Auto-fit columns at least --sw-grid-min wide; min(…, 100%) leaves one full-width column on narrow screens. */
+  .sw-grid {
+    --sw-grid-min: 16rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(var(--sw-grid-min), 100%), 1fr));
+  }
+
+  .sw-grid[data-min='sm'] { --sw-grid-min: 12rem; }
+  .sw-grid[data-min='lg'] { --sw-grid-min: 24rem; }
+
+  .sw-numeric {
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -2252,3 +2252,11 @@
   /* SwLoadMoreList */
   .sw-load-more-count { @apply text-sm text-muted-foreground; }
 }
+
+/* Layout helpers: this skin's gaps (small, default, large) and muted text size. */
+@layer components {
+  :is(.sw-hstack, .sw-vstack, .sw-grid) { @apply gap-5; }
+  :is(.sw-hstack, .sw-vstack, .sw-grid)[data-gap='sm'] { @apply gap-3; }
+  :is(.sw-hstack, .sw-vstack, .sw-grid)[data-gap='lg'] { @apply gap-8; }
+  .sw-muted { @apply text-sm leading-relaxed text-muted-foreground; }
+}

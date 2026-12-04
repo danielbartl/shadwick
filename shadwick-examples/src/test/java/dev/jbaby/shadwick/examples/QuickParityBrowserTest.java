@@ -71,6 +71,89 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
+    void layoutHelpersStackWrapAndFitTheGrid(String engine, String skin, String mode, int width) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            p.navigate(url("layout-helpers", skin, mode, "en-US"));
+            String gap = "n => parseFloat(getComputedStyle(n).rowGap)";
+            String columns = "n => getComputedStyle(n).gridTemplateColumns.split(' ').length";
+            Locator small = p.getByTestId("gap-sm"), standard = p.getByTestId("gap-default"), large = p.getByTestId("gap-lg");
+            // A column with the skin's three gaps
+            assertThat(small.evaluate("n => { const [a, b] = n.children; return b.getBoundingClientRect().top >= a.getBoundingClientRect().bottom; }")).isEqualTo(true);
+            assertThat(number(small, gap)).as("small gap").isGreaterThan(0).isLessThan(number(standard, gap));
+            assertThat(number(standard, gap)).as("default gap").isLessThan(number(large, gap));
+
+            // The toolbar: title at the start, actions at the end of the same row on a desktop
+            Locator toolbar = p.locator("#toolbar-example > .sw-hstack");
+            Locator actions = toolbar.locator("> .sw-hstack");
+            if (width > 1000) {
+                assertThat(number(toolbar, "n => Math.abs(n.getBoundingClientRect().right - n.lastElementChild.getBoundingClientRect().right)")).as("actions at the end").isLessThan(1.0);
+                assertThat(number(toolbar, "n => Math.abs(n.firstElementChild.getBoundingClientRect().top - n.lastElementChild.getBoundingClientRect().top)")).as("one row").isLessThan(16.0);
+            }
+            assertThat(number(actions, "n => parseFloat(getComputedStyle(n).columnGap)")).as("small gap between actions").isEqualTo(number(small, gap));
+
+            // Auto-fit grids: several tiles on a desktop, one column on a phone
+            Locator kpis = p.getByTestId("kpis"), panels = p.getByTestId("panels");
+            if (width > 1000) {
+                assertThat(number(kpis, columns)).as("tiles per row").isEqualTo(4.0);
+                assertThat(number(panels, columns)).as("panels per row").isEqualTo(2.0);
+            } else {
+                assertThat(number(kpis, columns)).isEqualTo(1.0);
+                assertThat(number(panels, columns)).isEqualTo(1.0);
+            }
+
+            // Muted text matches the skin's card description; figures are tabular
+            Locator muted = kpis.locator(".sw-muted").first();
+            Locator description = panels.locator(".sw-card-description").first();
+            assertThat(muted.evaluate("n => getComputedStyle(n).color")).isEqualTo(description.evaluate("n => getComputedStyle(n).color"));
+            assertThat(muted.evaluate("n => getComputedStyle(n).fontSize")).isEqualTo(description.evaluate("n => getComputedStyle(n).fontSize"));
+            assertThat(kpis.locator(".sw-numeric").first()).hasCSS("font-variant-numeric", "tabular-nums");
+
+            // Row actions share a line on a desktop (on a phone the squeezed cell wraps them, as any hstack wraps)
+            if (width > 1000) {
+                Locator rowActions = p.locator("#table-example tbody tr").first().locator(".sw-hstack");
+                assertThat(number(rowActions, "n => Math.abs(n.firstElementChild.getBoundingClientRect().top - n.lastElementChild.getBoundingClientRect().top)")).isLessThan(1.0);
+            }
+
+            // The same from Java: the behaviors write the classes, and the actions still work
+            Locator java = p.locator("#java-example");
+            assertThat(java.locator(".sw-vstack[data-gap=sm] > .sw-numeric")).hasText("€ 12,480.00");
+            Locator javaActions = java.locator(".sw-hstack[data-justify=end]");
+            assertThat(number(javaActions, "n => Math.abs(n.getBoundingClientRect().right - n.lastElementChild.getBoundingClientRect().right)")).isLessThan(1.0);
+            javaActions.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Refresh")).click();
+            assertThat(java.getByRole(AriaRole.STATUS)).hasText("Refreshed the summary.");
+            idle(p);
+            audit(p);
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
+    void layoutHelpersFollowTheWritingDirectionInTheEmbeddedBundle(String engine) {
+        dev.jbaby.shadwick.ShadwickSettings.get(app).setBundle(dev.jbaby.shadwick.Bundle.EMBEDDED);
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1440, 1000).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            p.navigate(url("layout-helpers", "lyra", "light", "en-US"));
+            p.locator("html").evaluate("n => n.dir = 'rtl'");
+            Locator toolbar = p.locator("#toolbar-example > .sw-hstack");
+            // The title starts at the right and the actions end at the left
+            assertThat(number(toolbar, "n => Math.abs(n.getBoundingClientRect().right - n.firstElementChild.getBoundingClientRect().right)")).isLessThan(1.0);
+            assertThat(number(toolbar, "n => Math.abs(n.getBoundingClientRect().left - n.lastElementChild.getBoundingClientRect().left)")).isLessThan(1.0);
+            Locator javaActions = p.locator("#java-example .sw-hstack[data-justify=end]");
+            assertThat(number(javaActions, "n => Math.abs(n.getBoundingClientRect().left - n.lastElementChild.getBoundingClientRect().left)")).isLessThan(1.0);
+            // Gaps and grids still apply without the standalone bundle's reset
+            assertThat(number(p.getByTestId("gap-lg"), "n => parseFloat(getComputedStyle(n).rowGap)")).isGreaterThan(0);
+            assertThat(number(p.getByTestId("kpis"), "n => getComputedStyle(n).gridTemplateColumns.split(' ').length")).isEqualTo(4.0);
+            audit(p);
+            assertThat(errors).isEmpty();
+        } finally {
+            dev.jbaby.shadwick.ShadwickSettings.get(app).setBundle(dev.jbaby.shadwick.Bundle.STANDALONE);
+        }
+    }
+
+    @ParameterizedTest @MethodSource("skins")
     void aButtonCanRenderBusyForWorkTheServerKnowsIsRunning(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {

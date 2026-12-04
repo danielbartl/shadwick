@@ -44,6 +44,7 @@ final class CatalogPages {
         new Example("sidebar", "Sidebar", "Layout & navigation", "Grouped links, icon rails and mobile navigation.", SidebarPage.class, "components/sidebar"),
         new Example("user-menu", "User menu", "Layout & navigation", "Account actions in a header or sidebar.", UserMenuPage.class, "components/user-menu"),
         new Example("theme", "Theme & preferences", "Layout & navigation", "Light, dark and system appearance preferences.", ThemePage.class, "guides/theming"),
+        new Example("layout-helpers", "Layout helpers", "Layout & navigation", "Rows, columns and card grids with the skin's spacing, muted text and aligned figures.", LayoutHelpersPage.class, "components/layout-helpers"),
         new Example("layouts", "Sidebar layout", "Layout & navigation", "A reusable workspace with sidebar navigation.", AppLayoutPage.class, "components/app-layout"),
         new Example("header-layout", "Header layout", "Layout & navigation", "The same workspace with navigation in the header.", HeaderLayoutPage.class, "components/app-layout"),
         new Example("recipes/collapses-to-icons", "Collapses to icons", "Layout recipes", "A team switcher and sub-menus beside the page, collapsing to a strip of icons.", IconRailPage.class, "layouts/collapses-to-icons"),

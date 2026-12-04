@@ -264,6 +264,12 @@ Notifications, actions, timing and accessible announcements.
 
 [Toasts](docs/components/toasts.md)
 
+### Layout helpers
+
+Rows, columns and card grids with the skin's spacing, muted text and aligned figures.
+
+[Layout helpers](docs/components/layout-helpers.md)
+
 ### App shell
 
 Header, breadcrumb and skip-link primitives for your own page structure.

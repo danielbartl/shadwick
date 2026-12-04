@@ -145,3 +145,6 @@ stylesheet with the page's nonce.
   [Feedback](../components/feedback.md).
 - **The application shell.** shadcn/ui's sidebar blocks are a `SwAppLayout` subclass or a `SwSidebar` with
   `MenuItem`s; the [layout recipes](../layouts/overview.md) are whole frames to start from.
+- **Page layout.** Without Tailwind, `flex flex-col gap-4`, `flex flex-wrap items-center`, auto-fit grids,
+  `text-muted-foreground` and `tabular-nums` become `sw-vstack`, `sw-hstack`, `sw-grid`, `sw-muted` and `sw-numeric`,
+  with the skin's spacing. See [Layout helpers](../components/layout-helpers.md).

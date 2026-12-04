@@ -577,6 +577,17 @@
     "example": "MenuPage"
   },
   {
+    "slug": "components/layout-helpers",
+    "title": "Layout helpers",
+    "group": "Navigation and layout",
+    "description": "Rows, columns and card grids with the skin's spacing, muted text and aligned figures.",
+    "apis": [
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/StackBehavior.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/GridBehavior.java"
+    ],
+    "example": "LayoutHelpersPage"
+  },
+  {
     "slug": "components/app-shell",
     "title": "App shell",
     "group": "Navigation and layout",

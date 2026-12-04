@@ -1,0 +1,57 @@
+<wicket:extend xmlns:wicket="http://wicket.apache.org">
+<div><h1 class="ex-title">Layout helpers</h1><p class="ex-lead">Rows, columns and card grids with the skin's spacing, plus muted text and numbers that line up. Write the classes in a template, or add the same behaviors from Java.</p></div>
+
+<section id="toolbar-example" class="ex-section" aria-labelledby="toolbar-heading">
+  <div class="sw-hstack" data-justify="between">
+    <h2 id="toolbar-heading">Support overview</h2>
+    <div class="sw-hstack" data-gap="sm">
+      <a href="#grid-example" class="sw-button" data-variant="outline">Export</a>
+      <a href="#table-example" class="sw-button">New ticket</a>
+    </div>
+  </div>
+  <p class="sw-muted">A row wraps when it runs out of space. With <code>data-justify="between"</code> the title stays at the start and the actions at the end.</p>
+</section>
+
+<section id="gaps-example" class="ex-section" aria-labelledby="gaps-heading"><h2 id="gaps-heading">Three gaps</h2>
+  <div class="sw-grid" data-min="sm">
+    <div><h3>Small</h3><div class="sw-vstack" data-gap="sm" data-testid="gap-sm"><span class="sw-badge" data-variant="outline">Triage</span><span class="sw-badge" data-variant="outline">Assign</span><span class="sw-badge" data-variant="outline">Resolve</span></div></div>
+    <div><h3>Default</h3><div class="sw-vstack" data-testid="gap-default"><span class="sw-badge" data-variant="outline">Triage</span><span class="sw-badge" data-variant="outline">Assign</span><span class="sw-badge" data-variant="outline">Resolve</span></div></div>
+    <div><h3>Large</h3><div class="sw-vstack" data-gap="lg" data-testid="gap-lg"><span class="sw-badge" data-variant="outline">Triage</span><span class="sw-badge" data-variant="outline">Assign</span><span class="sw-badge" data-variant="outline">Resolve</span></div></div>
+  </div>
+</section>
+
+<section id="grid-example" class="ex-section" aria-labelledby="grid-heading"><h2 id="grid-heading">Cards that fit the width</h2>
+  <p class="sw-muted">Small tiles take 12rem columns; on a phone they stack.</p>
+  <div class="sw-grid" data-min="sm" data-testid="kpis">
+    <div class="sw-card"><div class="sw-card-content sw-vstack" data-gap="sm"><p class="sw-muted">Open tickets</p><p class="ex-kpi sw-numeric">128</p></div></div>
+    <div class="sw-card"><div class="sw-card-content sw-vstack" data-gap="sm"><p class="sw-muted">Resolved today</p><p class="ex-kpi sw-numeric">41</p></div></div>
+    <div class="sw-card"><div class="sw-card-content sw-vstack" data-gap="sm"><p class="sw-muted">First response</p><p class="ex-kpi sw-numeric">1h 12m</p></div></div>
+    <div class="sw-card"><div class="sw-card-content sw-vstack" data-gap="sm"><p class="sw-muted">Satisfaction</p><p class="ex-kpi sw-numeric">94%</p></div></div>
+  </div>
+  <p class="sw-muted">Panels take 24rem columns, so two fit beside each other on a desktop.</p>
+  <div class="sw-grid" data-min="lg" data-gap="lg" data-testid="panels">
+    <div class="sw-card"><header class="sw-card-header"><h3 class="sw-card-title">By priority</h3><p class="sw-card-description">Open tickets this week.</p></header><div class="sw-card-content">Urgent 9, high 23, normal 96.</div></div>
+    <div class="sw-card"><header class="sw-card-header"><h3 class="sw-card-title">By channel</h3><p class="sw-card-description">Where new tickets came from.</p></header><div class="sw-card-content">Email 61, portal 48, phone 19.</div></div>
+  </div>
+</section>
+
+<section id="table-example" class="ex-section" aria-labelledby="table-heading"><h2 id="table-heading">Row actions and figures</h2>
+  <div class="sw-table-container" role="region" aria-labelledby="table-heading" tabindex="0">
+    <table class="sw-table">
+      <thead><tr><th scope="col">Ticket</th><th scope="col" data-align="end">Hours</th><th scope="col" data-align="end">Actions</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Printer offline <span class="sw-muted">#1042</span></th><td data-align="end" class="sw-numeric">11.25</td>
+          <td><div class="sw-hstack" data-gap="sm" data-justify="end"><a href="#table-example" class="sw-button" data-variant="ghost" data-size="sm" aria-label="Edit ticket 1042">Edit</a><a href="#table-example" class="sw-button" data-variant="ghost" data-size="sm" aria-label="Close ticket 1042">Close</a></div></td></tr>
+        <tr><th scope="row">VPN access <span class="sw-muted">#1043</span></th><td data-align="end" class="sw-numeric">8.00</td>
+          <td><div class="sw-hstack" data-gap="sm" data-justify="end"><a href="#table-example" class="sw-button" data-variant="ghost" data-size="sm" aria-label="Edit ticket 1043">Edit</a><a href="#table-example" class="sw-button" data-variant="ghost" data-size="sm" aria-label="Close ticket 1043">Close</a></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="java-example" class="ex-section" aria-labelledby="java-heading"><h2 id="java-heading">The same from Java</h2>
+  <div wicket:id="summary"><p wicket:id="total"></p><p wicket:id="note"></p></div>
+  <div wicket:id="actions"><button wicket:id="refresh"></button><button wicket:id="archive"></button></div>
+  <p wicket:id="receipt" role="status"></p>
+</section>
+</wicket:extend>

@@ -2303,3 +2303,11 @@
   /* SwLoadMoreList */
   .sw-load-more-count { @apply text-sm text-muted-foreground; }
 }
+
+/* Layout helpers: this skin's gaps (small, default, large) and muted text size. */
+@layer components {
+  :is(.sw-hstack, .sw-vstack, .sw-grid) { @apply gap-4; }
+  :is(.sw-hstack, .sw-vstack, .sw-grid)[data-gap='sm'] { @apply gap-2; }
+  :is(.sw-hstack, .sw-vstack, .sw-grid)[data-gap='lg'] { @apply gap-6; }
+  .sw-muted { @apply text-sm text-muted-foreground; }
+}

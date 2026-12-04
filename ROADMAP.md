@@ -6,7 +6,7 @@ HelpDesk uses 72 Shadleaf tags from 26 component families. 25 families map onto 
 below are the Shadwick-side work. Everything here is Spring-free and generic. Spring Security and Spring Data
 glue belongs in the Wicket Spring Boot starter and is out of scope (see the end of this file).
 
-Target: 0.3.0 (the current `0.3.0-SNAPSHOT`), additive to 0.2.0.
+Target: 0.3.0 (the current `0.3.0-SNAPSHOT`). Breaking changes to 0.2.0 are allowed (see "Usability first" below).
 
 ## Overview
 
@@ -19,7 +19,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | O1 | Small native select | Optional | XS | — | Done |
 | O2 | `SwUserMenu`: sign out to a URL | Optional | S | — | Done |
 | O3 | Attribute-level parity audit against Shadleaf | Optional | M | — | Done |
-| O4 | Layout helpers | Optional | M | A decision (see item) | Todo |
+| O4 | Layout helpers | Optional | M | A decision (see item) | Done |
 | O5 | Sizes for composed triggers, and inset menu labels | Optional | S | — | Done |
 | O6 | Form details: legend as label, dropzone Browse label, combobox without chevron | Optional | S | — | Done |
 | O7 | Heading levels for overlay, empty-state and dropzone titles | Optional | S | A decision (see item) | Done |
@@ -231,22 +231,36 @@ CSS. HelpDesk's 122-line stylesheet re-creates primitives most applications need
 or cluster, row actions, muted text, tabular numbers, and auto-fit grids for cards and charts. `SwFieldGroup`
 already covers form stacking, and table `data-align` covers cell alignment.
 
+Checked against HEAD (2026-12-04): the bundles have no layout classes (`CssBundleTest` only requires every class
+selector to start with `sw-`, and all rules sit in `@layer components`, below an application's utilities). Skins
+have no shared spacing scale; each component's gaps are written per skin. Shadwick's own examples re-create the
+same primitives in `examples.css` (`.ex-row`, `.ex-muted`, `.ex-layout-toolbar`, `.ex-layout-stats`,
+`.ex-display-grid`). Wicket Oat has them as behaviors: `Oat.Behaviors.hstack()`/`vstack()` (`StackBehavior`, class
+`hstack`/`vstack`) and a 12-column `row()`/`col(span)`/`container()` (`GridBehavior`).
+
 Decide first: `CLAUDE.md` says the bundles emit no utility classes, so that an application's utilities always
 win. Decide whether a few layout classes in `@layer components` fit that rule, whether they become behaviors
 on containers (for example `Sw.Behaviors.stack()`), or whether this stays a documented recipe.
 
-Scope, if the answer is yes:
+Decided (maintainer, 2026-12-04): a small set of `sw-` classes in `@layer components`, mirrored by behaviors, with
+Wicket Oat's names: `sw-hstack`/`sw-vstack` (`Sw.Behaviors.hstack()`/`vstack()`, `StackBehavior`) and `sw-grid`
+(`Sw.Behaviors.grid()`, `GridBehavior`), plus `sw-muted` and `sw-numeric` with `Sw.Behaviors.muted()`/`numeric()`.
+Options are `data-gap` (`sm`, `lg`), `data-justify` (`center`, `end`, `between`) and `data-min` (`sm` 12rem,
+default 16rem, `lg` 24rem). Oat's 12-column `row`/`col` grid has no counterpart.
 
-- [ ] A small set, for example stack, cluster, grid (auto-fit with a fixed set of minimum column widths,
-      because `style` attributes are not allowed), muted text and numeric. Gaps come from each skin's spacing,
-      so every skin keeps its density.
-- [ ] Logical properties for RTL; works in the standalone and embedded bundles.
-- [ ] Decide whether behaviors mirror the classes.
+Scope:
+
+- [x] A small set: hstack, vstack, grid (auto-fit with a fixed set of minimum column widths, because `style`
+      attributes are not allowed), muted text and numeric. Gaps come from each skin's spacing, so every skin
+      keeps its density.
+- [x] Logical properties for RTL; works in the standalone and embedded bundles.
+- [x] Decide whether behaviors mirror the classes (yes, all five).
 
 Done when:
 
-- [ ] The CSS works across the nine skins; an examples page and a docs guide exist.
-- [ ] Browser tests pass at 320px and on desktop; `CHANGELOG.md` is updated.
+- [x] The CSS works across the nine skins; an examples page (`/layout-helpers`) and a docs guide
+      (`docs/components/layout-helpers.md`) exist.
+- [x] Browser tests pass at 320px and on desktop; `CHANGELOG.md` is updated.
 
 ## O5 — Sizes for composed triggers, and inset menu labels
 

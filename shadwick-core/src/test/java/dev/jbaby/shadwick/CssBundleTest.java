@@ -137,6 +137,20 @@ class CssBundleTest {
         }
     }
 
+    @ParameterizedTest
+    @EnumSource(Skin.class)
+    void everySkinSpacesTheLayoutHelpersAndStylesMutedText(Skin skin) throws IOException {
+        for (Bundle bundle : Bundle.values()) {
+            String css = read("shadwick-" + skin.id() + bundle.suffix() + ".css");
+            assertThat(css).as(skin + " " + bundle)
+                    .contains(".sw-hstack", ".sw-vstack", ".sw-grid", "--sw-grid-min", "tabular-nums")
+                    .containsPattern("\\(\\.sw-hstack, \\.sw-vstack, \\.sw-grid\\) \\{\\s*gap:")
+                    .containsPattern("\\[data-gap='sm'\\] \\{\\s*gap:")
+                    .containsPattern("\\[data-gap='lg'\\] \\{\\s*gap:")
+                    .containsPattern("\\.sw-muted \\{[^}]*color: var\\(--muted-foreground\\)");
+        }
+    }
+
     private static String read(String name) throws IOException {
         try (InputStream in = Shadwick.class.getResourceAsStream("css/" + name)) {
             assertThat(in).as(name + " on the classpath").isNotNull();
