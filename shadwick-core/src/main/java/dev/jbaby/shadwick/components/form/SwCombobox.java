@@ -85,6 +85,8 @@ public class SwCombobox<T> extends BaseSwField<T, DropDownChoice<T>, SwCombobox<
     public SwCombobox<T> setChoiceResolver(SerializableFunction<String, ? extends T> value) { options.resolver=Objects.requireNonNull(value); return this; }
     public SwCombobox<T> setMaxChoices(int value) { if (value<1||value>200) throw new IllegalArgumentException("maxChoices must be between 1 and 200"); options.maxChoices=value; return this; }
     public SwCombobox<T> setShowClear(boolean value) { options.appearance.setShowClear(value); return this; }
+    /** Leave out the chevron that opens the list; typing, ArrowDown or a click on the input still open it. */
+    public SwCombobox<T> setShowTrigger(boolean value) { options.appearance.setShowTrigger(value); return this; }
     public SwCombobox<T> setAutoHighlight(boolean value) { options.appearance.setAutoHighlight(value); return this; }
     public SwCombobox<T> setEmpty(String value) { return setEmpty(Model.of(value)); }
     public SwCombobox<T> setEmpty(IModel<String> value) { options.appearance.setEmpty(value); return this; }

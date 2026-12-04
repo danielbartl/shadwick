@@ -32,6 +32,14 @@ while searching. `setDisplay`, `setGroup`, `setIcon`, `setSeparatorBefore` and `
 options without reordering IDs. `setEmpty(String/IModel<String>)` customizes empty results. Only choices are
 submitted; unmatched typed text is never accepted as a value. Disabled and unknown IDs fail conversion atomically.
 
+## Without the chevron
+
+> **New in 0.3.0, not yet released.** `setShowTrigger` isn't in 0.2.0; there a single combobox always has its chevron.
+
+A single combobox shows a chevron that opens its list. `setShowTrigger(false)` leaves it out, for a field that reads
+as a plain search box; typing, ArrowDown or a click on the input still open the list. A multiple combobox has no
+chevron either way. Without JavaScript the field is the native select, with its own arrow.
+
 ## Keyboard behavior
 
 By default typing highlights nothing. `setAutoHighlight(true)` highlights the first match for Enter. Arrows and

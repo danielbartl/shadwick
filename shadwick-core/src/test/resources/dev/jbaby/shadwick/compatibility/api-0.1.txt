@@ -526,6 +526,7 @@ ENUM dev.jbaby.shadwick.components.SwAvatar$Size [SMALL, DEFAULT, LARGE]
 ENUM dev.jbaby.shadwick.components.SwAvatarGroup$Size [SMALL, DEFAULT, LARGE]
 ENUM dev.jbaby.shadwick.components.SwConfirmDialog$IconVariant [DEFAULT, DESTRUCTIVE]
 ENUM dev.jbaby.shadwick.components.SwConfirmDialog$Size [DEFAULT, SMALL]
+ENUM dev.jbaby.shadwick.components.SwFieldset$LegendVariant [LEGEND, LABEL]
 ENUM dev.jbaby.shadwick.components.SwFormErrors$Show [GLOBAL, ALL]
 ENUM dev.jbaby.shadwick.components.SwMonthView$NavSize [DEFAULT, ICON_XS, ICON_SM, ICON, ICON_LG]
 ENUM dev.jbaby.shadwick.components.SwPaginationSummary$Format [RANGE, PAGE]
@@ -701,6 +702,8 @@ FIELD public static final dev.jbaby.shadwick.components.SwConfirmDialog$IconVari
 FIELD public static final dev.jbaby.shadwick.components.SwConfirmDialog$IconVariant dev.jbaby.shadwick.components.SwConfirmDialog$IconVariant.DESTRUCTIVE
 FIELD public static final dev.jbaby.shadwick.components.SwConfirmDialog$Size dev.jbaby.shadwick.components.SwConfirmDialog$Size.DEFAULT
 FIELD public static final dev.jbaby.shadwick.components.SwConfirmDialog$Size dev.jbaby.shadwick.components.SwConfirmDialog$Size.SMALL
+FIELD public static final dev.jbaby.shadwick.components.SwFieldset$LegendVariant dev.jbaby.shadwick.components.SwFieldset$LegendVariant.LABEL
+FIELD public static final dev.jbaby.shadwick.components.SwFieldset$LegendVariant dev.jbaby.shadwick.components.SwFieldset$LegendVariant.LEGEND
 FIELD public static final dev.jbaby.shadwick.components.SwFormErrors$Show dev.jbaby.shadwick.components.SwFormErrors$Show.ALL
 FIELD public static final dev.jbaby.shadwick.components.SwFormErrors$Show dev.jbaby.shadwick.components.SwFormErrors$Show.GLOBAL
 FIELD public static final dev.jbaby.shadwick.components.SwMonthView$NavSize dev.jbaby.shadwick.components.SwMonthView$NavSize.DEFAULT
@@ -1017,6 +1020,7 @@ METHOD protected void dev.jbaby.shadwick.components.form.BaseSwInputField.onInit
 METHOD protected void dev.jbaby.shadwick.components.form.Html5TextField.onComponentTag(org.apache.wicket.markup.ComponentTag)
 METHOD protected void dev.jbaby.shadwick.components.form.SwCombobox.onInitialize()
 METHOD protected void dev.jbaby.shadwick.components.form.SwCustomField.onBeforeRender()
+METHOD protected void dev.jbaby.shadwick.components.form.SwFileDropzone.onDetach()
 METHOD protected void dev.jbaby.shadwick.components.form.SwMoneyField.onDetach()
 METHOD protected void dev.jbaby.shadwick.components.form.SwMultiCombobox.onInitialize()
 METHOD protected void dev.jbaby.shadwick.components.form.SwNumberField.onDetach()
@@ -1191,6 +1195,7 @@ METHOD public dev.jbaby.shadwick.behaviors.ComboboxBehavior dev.jbaby.shadwick.b
 METHOD public dev.jbaby.shadwick.behaviors.ComboboxBehavior dev.jbaby.shadwick.behaviors.ComboboxBehavior.setSearchUrl(java.lang.String)
 METHOD public dev.jbaby.shadwick.behaviors.ComboboxBehavior dev.jbaby.shadwick.behaviors.ComboboxBehavior.setSearchUrl(org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public dev.jbaby.shadwick.behaviors.ComboboxBehavior dev.jbaby.shadwick.behaviors.ComboboxBehavior.setShowClear(boolean)
+METHOD public dev.jbaby.shadwick.behaviors.ComboboxBehavior dev.jbaby.shadwick.behaviors.ComboboxBehavior.setShowTrigger(boolean)
 METHOD public dev.jbaby.shadwick.behaviors.DropdownMenuBehavior dev.jbaby.shadwick.behaviors.DropdownMenuBehavior.setAlign(dev.jbaby.shadwick.behaviors.DropdownMenuBehavior$Align)
 METHOD public dev.jbaby.shadwick.behaviors.DropdownMenuBehavior dev.jbaby.shadwick.behaviors.DropdownMenuBehavior.setSide(dev.jbaby.shadwick.behaviors.DropdownMenuBehavior$Side)
 METHOD public dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior.setInset(boolean)
@@ -1416,6 +1421,8 @@ METHOD public dev.jbaby.shadwick.components.SwEmptyState dev.jbaby.shadwick.comp
 METHOD public dev.jbaby.shadwick.components.SwEmptyState dev.jbaby.shadwick.components.SwEmptyState.setIcon(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.SwFieldset dev.jbaby.shadwick.components.SwFieldset.setDescription(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.SwFieldset dev.jbaby.shadwick.components.SwFieldset.setDescription(org.apache.wicket.model.IModel<java.lang.String>)
+METHOD public dev.jbaby.shadwick.components.SwFieldset dev.jbaby.shadwick.components.SwFieldset.setLegendVariant(dev.jbaby.shadwick.components.SwFieldset$LegendVariant)
+METHOD public dev.jbaby.shadwick.components.SwFieldset$LegendVariant dev.jbaby.shadwick.components.SwFieldset.getLegendVariant()
 METHOD public dev.jbaby.shadwick.components.SwFilter<T> dev.jbaby.shadwick.components.SwFilter.setChoiceRenderer(org.apache.wicket.markup.html.form.IChoiceRenderer<? super T>)
 METHOD public dev.jbaby.shadwick.components.SwFilter<T> dev.jbaby.shadwick.components.SwFilter.setLabel(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.SwFilter<T> dev.jbaby.shadwick.components.SwFilter.setLabel(org.apache.wicket.model.IModel<java.lang.String>)
@@ -1798,9 +1805,14 @@ METHOD public dev.jbaby.shadwick.components.form.SwCombobox<T> dev.jbaby.shadwic
 METHOD public dev.jbaby.shadwick.components.form.SwCombobox<T> dev.jbaby.shadwick.components.form.SwCombobox.setPlaceholder(org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.form.SwCombobox<T> dev.jbaby.shadwick.components.form.SwCombobox.setSeparatorBefore(dev.jbaby.shadwick.util.SerializableFunction<? super T, java.lang.Boolean>)
 METHOD public dev.jbaby.shadwick.components.form.SwCombobox<T> dev.jbaby.shadwick.components.form.SwCombobox.setShowClear(boolean)
+METHOD public dev.jbaby.shadwick.components.form.SwCombobox<T> dev.jbaby.shadwick.components.form.SwCombobox.setShowTrigger(boolean)
 METHOD public dev.jbaby.shadwick.components.form.SwDropdownChoice<T> dev.jbaby.shadwick.components.form.SwDropdownChoice.setSize(dev.jbaby.shadwick.behaviors.SelectBehavior$Size)
+METHOD public dev.jbaby.shadwick.components.form.SwFileDropzone dev.jbaby.shadwick.components.form.SwFileDropzone.setBrowseLabel(java.lang.String)
+METHOD public dev.jbaby.shadwick.components.form.SwFileDropzone dev.jbaby.shadwick.components.form.SwFileDropzone.setBrowseLabel(org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.form.SwFileDropzone dev.jbaby.shadwick.components.form.SwFileDropzone.setLayout(dev.jbaby.shadwick.components.form.SwFileDropzone$Layout)
 METHOD public dev.jbaby.shadwick.components.form.SwFileDropzone dev.jbaby.shadwick.components.form.SwFileDropzone.setPreviews(boolean)
+METHOD public dev.jbaby.shadwick.components.form.SwFileDropzone dev.jbaby.shadwick.components.form.SwFileDropzone.setTitle(java.lang.String)
+METHOD public dev.jbaby.shadwick.components.form.SwFileDropzone dev.jbaby.shadwick.components.form.SwFileDropzone.setTitle(org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.form.SwFileDropzone$Layout dev.jbaby.shadwick.components.form.SwFileDropzone.getLayout()
 METHOD public dev.jbaby.shadwick.components.form.SwListMultipleChoice<T> dev.jbaby.shadwick.components.form.SwListMultipleChoice.setMaxRows(int)
 METHOD public dev.jbaby.shadwick.components.form.SwMoneyField dev.jbaby.shadwick.components.form.SwMoneyField.setCurrency(java.util.Currency)
@@ -2224,6 +2236,8 @@ METHOD public static dev.jbaby.shadwick.components.SwConfirmDialog$IconVariant d
 METHOD public static dev.jbaby.shadwick.components.SwConfirmDialog$IconVariant[] dev.jbaby.shadwick.components.SwConfirmDialog$IconVariant.values()
 METHOD public static dev.jbaby.shadwick.components.SwConfirmDialog$Size dev.jbaby.shadwick.components.SwConfirmDialog$Size.valueOf(java.lang.String)
 METHOD public static dev.jbaby.shadwick.components.SwConfirmDialog$Size[] dev.jbaby.shadwick.components.SwConfirmDialog$Size.values()
+METHOD public static dev.jbaby.shadwick.components.SwFieldset$LegendVariant dev.jbaby.shadwick.components.SwFieldset$LegendVariant.valueOf(java.lang.String)
+METHOD public static dev.jbaby.shadwick.components.SwFieldset$LegendVariant[] dev.jbaby.shadwick.components.SwFieldset$LegendVariant.values()
 METHOD public static dev.jbaby.shadwick.components.SwFormErrors$Show dev.jbaby.shadwick.components.SwFormErrors$Show.valueOf(java.lang.String)
 METHOD public static dev.jbaby.shadwick.components.SwFormErrors$Show[] dev.jbaby.shadwick.components.SwFormErrors$Show.values()
 METHOD public static dev.jbaby.shadwick.components.SwLazyLoadPanel<org.apache.wicket.Component> dev.jbaby.shadwick.Sw$Components.lazyLoad(java.lang.String,dev.jbaby.shadwick.util.SerializableFunction<java.lang.String, ? extends org.apache.wicket.Component>)
@@ -2730,6 +2744,7 @@ TYPE public static final enum dev.jbaby.shadwick.components.SwAvatar$Size extend
 TYPE public static final enum dev.jbaby.shadwick.components.SwAvatarGroup$Size extends java.lang.Enum<dev.jbaby.shadwick.components.SwAvatarGroup$Size> implements []
 TYPE public static final enum dev.jbaby.shadwick.components.SwConfirmDialog$IconVariant extends java.lang.Enum<dev.jbaby.shadwick.components.SwConfirmDialog$IconVariant> implements []
 TYPE public static final enum dev.jbaby.shadwick.components.SwConfirmDialog$Size extends java.lang.Enum<dev.jbaby.shadwick.components.SwConfirmDialog$Size> implements []
+TYPE public static final enum dev.jbaby.shadwick.components.SwFieldset$LegendVariant extends java.lang.Enum<dev.jbaby.shadwick.components.SwFieldset$LegendVariant> implements []
 TYPE public static final enum dev.jbaby.shadwick.components.SwFormErrors$Show extends java.lang.Enum<dev.jbaby.shadwick.components.SwFormErrors$Show> implements []
 TYPE public static final enum dev.jbaby.shadwick.components.SwMonthView$NavSize extends java.lang.Enum<dev.jbaby.shadwick.components.SwMonthView$NavSize> implements []
 TYPE public static final enum dev.jbaby.shadwick.components.SwPaginationSummary$Format extends java.lang.Enum<dev.jbaby.shadwick.components.SwPaginationSummary$Format> implements []

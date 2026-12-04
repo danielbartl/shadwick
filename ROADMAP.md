@@ -21,7 +21,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | O3 | Attribute-level parity audit against Shadleaf | Optional | M | — | Done |
 | O4 | Layout helpers | Optional | M | A decision (see item) | Todo |
 | O5 | Sizes for composed triggers, and inset menu labels | Optional | S | — | Done |
-| O6 | Form details: legend as label, dropzone Browse label, combobox without chevron | Optional | S | — | Todo |
+| O6 | Form details: legend as label, dropzone Browse label, combobox without chevron | Optional | S | — | Done |
 | O7 | Heading levels for overlay, empty-state and dropzone titles | Optional | S | A decision (see item) | Todo |
 | O8 | Overlays open in a full page response | Optional | S | A decision (see item) | Todo |
 | O9 | Tooltip alignment | Optional | S | — | Todo |
@@ -53,8 +53,10 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
   `-Dshadwick.api.update=true` (`PublicApiTest`).
 - **HelpDesk is a reference only.** Its repository has no license file. Use it to understand requirements;
   never copy its code, markup or CSS into Shadwick.
-- **Verification.** `./mvnw -B verify`; the commands in `docs/CONTRIBUTING.md#verify` when docs change; the
-  `-Pbrowser` tests when markup, CSS or JavaScript changes. Fix failures without weakening assertions.
+- **Verification.** Per item: `./mvnw -B verify`; the commands in `docs/CONTRIBUTING.md#verify` when docs change;
+  the item's own focused browser tests (`-Pbrowser`, all nine skins) when markup, CSS or JavaScript changes. Fix
+  failures without weakening assertions. The long `ShowcaseBrowserTest` run (`-Dshadwick.browser.skins=vega,sketch`)
+  happens once per batch of items (for the O3 gap batch: after L5) and before any push, not after every item.
 - **Finishing an item.** Tick its boxes, set its status in the overview, add a short checkpoint to `CLAUDE.md`,
   commit locally. Never push, tag, stage or publish.
 
@@ -277,13 +279,16 @@ label on the dropzone (Shadwick has only the application-wide resource keys) and
 
 Scope:
 
-- [ ] `SwFieldset` legend variant (LEGEND default, LABEL), rendering `data-variant`.
-- [ ] `SwFileDropzone.setBrowseLabel(String/IModel)`, falling back to the resources.
-- [ ] `SwCombobox.setShowTrigger(boolean)` (default true), with the script and CSS.
+- [x] `SwFieldset.setLegendVariant(LegendVariant.LABEL)`, rendering `data-variant="label"`. The browser check found
+      lyra and sketch drawing a label legend heavier than a field label (also `SwCustomField`'s since 0.2.0); fixed.
+- [x] `SwFileDropzone.setBrowseLabel(String/IModel)`, falling back to the resources. Decided: `setTitle` too.
+- [x] `SwCombobox.setShowTrigger(false)` / `ComboboxBehavior.setShowTrigger`; the script drops the chevron as it
+      already did for a multiple combobox, so no CSS change was needed.
 
 Done when:
 
-- [ ] Default markup is unchanged; tests, docs, API baseline and `CHANGELOG.md` are updated.
+- [x] Default markup is unchanged; tests (`FormDetailsTest`, `QuickParityBrowserTest` in all skins), docs, API
+      baseline (additions only) and `CHANGELOG.md` are updated.
 
 ## O7 — Heading levels for overlay, empty-state and dropzone titles
 

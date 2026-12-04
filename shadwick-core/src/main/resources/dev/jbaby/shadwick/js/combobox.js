@@ -90,7 +90,7 @@ function setUp(root, select, template, listen, cleanups, stateHandle) {
   clear.setAttribute('aria-label',root.dataset.clear || 'Clear selection');
   trigger.setAttribute('aria-label',root.dataset.toggle || 'Show options');
   if (root.dataset.showClear !== 'true') clear.remove();
-  if (multiple) trigger.remove();
+  if (multiple || root.dataset.showTrigger === 'false') trigger.remove();
   root.append(control, content, status);
   select.tabIndex = -1;
   select.setAttribute('aria-hidden', 'true');

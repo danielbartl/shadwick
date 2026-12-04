@@ -71,6 +71,46 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
+    void aLegendCanLookLikeALabelADropzoneHasItsOwnTextsAndAComboboxCanDropItsChevron(String engine, String skin, String mode, int width) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            p.navigate(url("form-completion", skin, mode, "en-US"));
+            Locator form = p.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName("Normal quote"));
+            Locator legend = form.locator("legend.sw-field-legend[data-variant='label']",
+                    new Locator.LocatorOptions().setHasText("Send the quote by"));
+            assertThat(legend).hasCount(1);
+            String font = "n => { const s = getComputedStyle(n); return s.fontSize + ' ' + s.fontWeight; }";
+            assertThat(legend.evaluate(font)).as("a label legend looks like a field label")
+                    .isEqualTo(form.locator("label.sw-field-label").first().evaluate(font));
+            assertThat(form.getByRole(AriaRole.GROUP, new Locator.GetByRoleOptions().setName("Send the quote by"))).isVisible();
+            audit(p);
+
+            p.navigate(url("uploads", skin, mode, "en-US"));
+            assertThat(p.locator(".sw-file-upload .sw-empty-title", new Page.LocatorOptions().setHasText("Drop photos of the site here"))).isVisible();
+            assertThat(p.locator("label.sw-file-upload-browse", new Page.LocatorOptions().setHasText("Choose photos"))).isVisible();
+
+            p.navigate(url("combobox", skin, mode, "en-US"));
+            Locator quick = p.getByRole(AriaRole.COMBOBOX, new Page.GetByRoleOptions().setName("Quick city"));
+            Locator root = p.locator(".sw-combobox[data-show-trigger='false']");
+            assertThat(root).hasCount(1);
+            assertThat(root.locator(".sw-combobox-trigger")).hasCount(0);
+            quick.click();
+            Locator list = root.getByRole(AriaRole.LISTBOX);
+            assertThat(list).isVisible();
+            p.keyboard().press("Escape");
+            assertThat(list).isHidden();
+            quick.press("ArrowDown");
+            assertThat(list).isVisible();
+            settle(p);
+            audit(p);
+            p.keyboard().press("Escape");
+            assertThat(number(quick, "n => n.scrollWidth - n.clientWidth")).as("input not clipped").isLessThanOrEqualTo(0);
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @MethodSource("skins")
     void composedTriggersAndDialogButtonsTakeASizeAndMenuLabelsCanBeInset(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {

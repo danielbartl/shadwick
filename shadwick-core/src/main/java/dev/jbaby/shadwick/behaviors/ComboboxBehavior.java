@@ -19,6 +19,7 @@ public class ComboboxBehavior extends StyledBehavior {
     private IModel<String> empty;
     private IModel<String> searchUrl;
     private boolean showClear, autoHighlight;
+    private boolean showTrigger = true;
     public ComboboxBehavior() { super("sw-combobox"); }
     public String getPlaceholderText() { return !customPlaceholder ? "Search…" : placeholder == null || placeholder.getObject() == null ? "" : placeholder.getObject(); }
     /** Resolve the default for the rendering component; explicit empty/null placeholders stay empty. */
@@ -33,12 +34,16 @@ public class ComboboxBehavior extends StyledBehavior {
     public ComboboxBehavior setSearchUrl(String value) { return setSearchUrl(Model.of(value)); }
     public ComboboxBehavior setSearchUrl(IModel<String> value) { searchUrl = value; return this; }
     public ComboboxBehavior setShowClear(boolean value) { showClear = value; return this; }
+    /** Whether a single combobox shows the chevron that opens its list; true by default. A multiple one has none. */
+    public ComboboxBehavior setShowTrigger(boolean value) { showTrigger = value; return this; }
     public ComboboxBehavior setAutoHighlight(boolean value) { autoHighlight = value; return this; }
     @Override public void onComponentTag(Component component, ComponentTag tag) {
         super.onComponentTag(component, tag);
         tag.put("data-placeholder", getPlaceholderText(component));
         tag.put("data-empty", empty == null ? LocalizedText.get(component, SwCombobox.class, "SwCombobox.empty", "No items found.") : empty.getObject());
         tag.put("data-show-clear", String.valueOf(showClear));
+        if (!showTrigger) tag.put("data-show-trigger", "false");
+        else tag.remove("data-show-trigger");
         tag.put("data-auto-highlight", String.valueOf(autoHighlight));
         if (searchUrl != null && searchUrl.getObject() != null) tag.put("data-search-url", searchUrl.getObject());
         for (String[] text : new String[][] {

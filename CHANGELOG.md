@@ -12,6 +12,8 @@ Development continues on `0.3.0-SNAPSHOT`.
   different elements.
 - Inset dropdown menu items now line up with the text of items that start with an icon in every skin. In lyra, nova,
   rhea and sera the inset was 2–4 pixels off (lyra and rhea 28 → 32 px, nova 28 → 30 px, sera 38 → 36 px).
+- In lyra and sketch a legend drawn as a label (`SwCustomField`'s, and `SwFieldset`'s with `LegendVariant.LABEL`) now
+  has a field label's normal weight, not the section legend's heavier one.
 
 ### Added
 
@@ -32,6 +34,9 @@ Development continues on `0.3.0-SNAPSHOT`.
   `SwDropdown.setTriggerSize`, and on `SwDialog`, `SwSheet` and `SwConfirmDialog` `setTriggerSize` and
   `setButtonSize` (Cancel and Confirm). `Sw.Behaviors.dropdownMenuLabel(true)` indents a menu label to line up with
   items that start with an icon (`DropdownMenuLabelBehavior.setInset`).
+- `SwFieldset.setLegendVariant(LegendVariant.LABEL)` draws a legend the size of a field label;
+  `SwFileDropzone.setTitle` and `setBrowseLabel` give one dropzone its own texts; `SwCombobox.setShowTrigger(false)`
+  (and `ComboboxBehavior.setShowTrigger`) leaves out a single combobox's chevron.
 
 ## 0.2.0 — 2026-11-17
 

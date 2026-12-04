@@ -22,14 +22,14 @@ Some Shadleaf tables list a part's attributes under its neighbour's tag (for exa
 | Family | Components | Same | By design | Partial | Missing |
 | --- | --- | --- | --- | --- | --- |
 | Actions | 2 | 8 | 3 | 1 | 0 |
-| Forms | 18 | 47 | 8 | 1 | 3 |
+| Forms | 18 | 50 | 8 | 0 | 1 |
 | Overlays | 6 | 34 | 14 | 7 | 1 |
 | Feedback | 5 | 10 | 2 | 3 | 0 |
 | Data | 5 | 66 | 16 | 0 | 1 |
 | Application shell | 6 | 24 | 14 | 1 | 9 |
 | Disclosure | 3 | 14 | 3 | 0 | 0 |
 | Display | 7 | 17 | 5 | 1 | 2 |
-| **All** | **52** | **220** | **65** | **14** | **16** |
+| **All** | **52** | **223** | **65** | **13** | **14** |
 
 315 attributes in all. Pages without props of their own: Label, Textarea, Application shell, Site Header, Kbd.
 
@@ -67,7 +67,7 @@ Some Shadleaf tables list a part's attributes under its neighbour's tag (for exa
 | `<sl:field> for` | string | the field wires its own input | By design |  |
 | `<sl:field> depends-on` | string | form validators report on the component they choose | By design |  |
 | `<sl:field-label> depends-on` | string | as above | By design |  |
-| `<sl:field-legend> variant` | `legend`, `label` | — | Missing → O6 | `SwFieldset`'s legend is always `legend`; the skins already style `data-variant='label'` |
+| `<sl:field-legend> variant` | `legend`, `label` | `SwFieldset.setLegendVariant` (0.3.0, O6) | Same |  |
 
 ### Form
 
@@ -129,7 +129,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | `<sl:combobox> placeholder` | string | `SwCombobox.setPlaceholder` | Same |  |
 | `<sl:combobox> multiple` | boolean | `SwMultiCombobox` | Same |  |
 | `<sl:combobox> show-clear` | boolean | `setShowClear` | Same |  |
-| `<sl:combobox> show-trigger` | boolean | — | Missing → O6 | the chevron is always shown on a single combobox |
+| `<sl:combobox> show-trigger` | boolean | `SwCombobox.setShowTrigger` (0.3.0, O6) | Same |  |
 | `<sl:combobox> auto-highlight` | boolean | `setAutoHighlight` | Same |  |
 | `<sl:combobox> empty` | string | `setEmpty` | Same |  |
 | `<sl:combobox> search-url` | string | `setChoices(query -> ...)` (Wicket callback) / `ComboboxBehavior.setSearchUrl` | Same |  |
@@ -204,7 +204,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | `<sl:file-upload> level` | number | — | Missing → O7 | the dropzone title is never a heading |
 | `<sl:file-upload> previews` | boolean | `SwFileDropzone.setPreviews` (0.2.0) | Same |  |
 | `<sl:file-upload> layout` | `list`, `grid` | `SwFileDropzone.setLayout` (0.2.0) | Same |  |
-| `<sl:file-upload> browse-label` | string | resource keys `SwFileDropzone.browse`/`browse.one` | Partial → O6 | per application, not per field |
+| `<sl:file-upload> browse-label` | string | `SwFileDropzone.setBrowseLabel` (0.3.0, O6); resources by default | Same |  |
 
 ## Overlays
 

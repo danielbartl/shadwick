@@ -33,6 +33,8 @@ public class SwFileDropzone extends BaseSwFileUpload<SwFileDropzone> {
 
     private Layout layout = Layout.LIST;
     private boolean previews;
+    private IModel<String> title;
+    private IModel<String> browseLabel;
 
     /**
      * Label looked up by {@code id} in the {@code .properties} files, model inherited
@@ -82,11 +84,40 @@ public class SwFileDropzone extends BaseSwFileUpload<SwFileDropzone> {
                 setVisible(previews);
             }
         });
-        add(new Label("title", (IModel<String>) () -> getString("SwFileDropzone.title")));
-        Label browse = new Label("browse", (IModel<String>) () -> getString(isMultiple()
+        add(new Label("title", (IModel<String>) () -> textOr(title, "SwFileDropzone.title")));
+        Label browse = new Label("browse", (IModel<String>) () -> textOr(browseLabel, isMultiple()
                 ? "SwFileDropzone.browse" : "SwFileDropzone.browse.one"));
         browse.add(AttributeModifier.replace("for", (IModel<String>) () -> getInput().getMarkupId()));
         add(browse);
+    }
+
+    // A field's own text, or the resource when it has none
+    private String textOr(IModel<String> text, String key) {
+        String value = text != null ? text.getObject() : null;
+        return value != null ? value : getString(key);
+    }
+
+    /** The drop zone's title, in place of the {@code SwFileDropzone.title} resource; {@code null} restores it. */
+    public SwFileDropzone setTitle(String title) {
+        return setTitle(title != null ? Model.of(title) : null);
+    }
+
+    public SwFileDropzone setTitle(IModel<String> title) {
+        this.title = title;
+        return this;
+    }
+
+    /**
+     * The Browse button's text, in place of the {@code SwFileDropzone.browse} resource ({@code SwFileDropzone.browse.one}
+     * for a single file); {@code null} restores it.
+     */
+    public SwFileDropzone setBrowseLabel(String label) {
+        return setBrowseLabel(label != null ? Model.of(label) : null);
+    }
+
+    public SwFileDropzone setBrowseLabel(IModel<String> label) {
+        this.browseLabel = label;
+        return this;
     }
 
     /** How the chosen files are laid out; {@link Layout#LIST} unless set. */
@@ -108,4 +139,11 @@ public class SwFileDropzone extends BaseSwFileUpload<SwFileDropzone> {
     }
 
     public boolean isPreviews() { return previews; }
+
+    @Override
+    protected void onDetach() {
+        if (title != null) title.detach();
+        if (browseLabel != null) browseLabel.detach();
+        super.onDetach();
+    }
 }

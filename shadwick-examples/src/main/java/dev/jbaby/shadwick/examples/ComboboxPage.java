@@ -207,6 +207,17 @@ public class ComboboxPage extends BasePage {
                         .setShowClear(true);
         managed.setEnabled(false);
         add(managed);
+        // Without the chevron: typing, ArrowDown or a click on the input open the list
+        add(
+                new SwCombobox<>(
+                                "quickPlace",
+                                "Quick city",
+                                Model.of(),
+                                Model.ofList(PLACES),
+                                new ChoiceRenderer<>("name", "id"))
+                        .setDisabledWhen(Place::disabled)
+                        .setPlaceholder("Type a city")
+                        .setShowTrigger(false));
         add(
                 new SwCombobox<>(
                         "dialogPlace",

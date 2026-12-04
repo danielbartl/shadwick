@@ -1278,7 +1278,7 @@
   }
 
   .sw-field-legend[data-variant='label'] {
-    @apply text-sm;
+    @apply text-sm font-normal;
   }
 
   .sw-field-group {

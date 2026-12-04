@@ -13,8 +13,8 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
   `v0.1.0` / `v0.2.0` and GitHub releases. Never retag, restage or republish them.
 - `main` is **0.3.0-SNAPSHOT** / SCM HEAD. Next work is planned in `ROADMAP.md` (gaps from the HelpDesk port
   planning: app icon registry, SwAppLayout top-bar start slot, small native select, …). Follow its rules.
-  Checkpoint (2026-12-04, all committed locally): N1, N2, O1, O2, O3 and O5 done. The user chose to close the
-  O3 gap items (O5–O11, L4–L5) before O4; next is O6. `PARITY.md` (Shadleaf 1.1.0, 315 attributes) is updated as
+  Checkpoint (2026-12-04, all committed locally): N1, N2, O1, O2, O3, O5 and O6 done. The user chose to close
+  the O3 gap items (O5–O11, L4–L5) before O4; next is O7. `PARITY.md` (Shadleaf 1.1.0, 315 attributes) is updated as
   items close (edit its rows by hand; the generator was a session-scratchpad script).
 - Open: one local release build once dropped `.sw-checkbox:focus-visible{border-color:var(--ring)}` from
   `shadwick-maia-embedded.min.css`; later builds/CI were identical. Possibly a race in the parallel CSS build
@@ -164,6 +164,8 @@ attachment. Don't call overridable factories from superclass constructors.
   Serialization checks use real resource-provider pages; serializable fixtures are static classes.
 - `PublicApiTest` (baseline, Java 21 bytecode cap), `DocumentationExamplesTest` (compiles printed docs examples),
   `TranslationsTest` (key/placeholder parity).
+- Per roadmap item: verify, docs checks and the item's focused browser tests in all skins. `ShowcaseBrowserTest`
+  (vega, sketch; ~25 min) only once per batch of items and before a push (user's choice, 2026-12-04).
 - Browser tests (`-Pbrowser`, `@Tag("browser")`): Playwright + axe, fail on console errors. Optional
   `-Dshadwick.browser.skins=<skin>`; `-Dsurefire.reportNameSuffix=...`. CI shards ShowcaseBrowserTest per skin and
   component classes automatically.

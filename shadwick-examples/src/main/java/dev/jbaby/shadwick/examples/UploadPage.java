@@ -132,6 +132,8 @@ public class UploadPage extends BasePage {
         form.setFileMaxSize(Bytes.megabytes(4));
         form.setFileCountMax(10);
         SwFileDropzone photos = new SwFileDropzone("photos", "Inspection photos", Model.ofList(new ArrayList<>()))
+                .setTitle("Drop photos of the site here")
+                .setBrowseLabel("Choose photos")
                 .setLayout(SwFileDropzone.Layout.GRID)
                 .setPreviews(true)
                 .setAccept("image/*,.pdf")

@@ -29,6 +29,15 @@ public class FormCompletionPage extends BasePage {
         addForm("ajaxForm", true);
     }
 
+    // A set of options that answers one question: its legend is drawn as a field label
+    private static SwFieldset contactBy() {
+        var contact = new SwFieldset("contact", "Send the quote by")
+                .setLegendVariant(SwFieldset.LegendVariant.LABEL);
+        contact.add(new SwCheckBox("email", "Email", Model.of(true)));
+        contact.add(new SwCheckBox("post", "Post", Model.of(false)));
+        return contact;
+    }
+
     private void addForm(String id, boolean ajax) {
         var saved = new Label("saved", Model.of(""));
         saved.setOutputMarkupId(true);
@@ -54,6 +63,7 @@ public class FormCompletionPage extends BasePage {
                                 ReferenceInput::new)
                         .setDescription("A short project code, with an optional revision.");
         group.add(reference);
+        group.add(contactBy());
         form.add(group);
         if (ajax)
             form.add(
