@@ -1170,8 +1170,8 @@ public class SwChart<T> extends Panel {
             double x = (r + .5) * 1000 / count, yy = y(values[s][r], snap.ticks);
             if (r == start)
                 b.append(num(x)).append(',').append(num(yy));
-            else if (curve == ChartSeries.Curve.STEP || curve == ChartSeries.Curve.STEP_AFTER
-                    || curve == ChartSeries.Curve.STEP_BEFORE || curve == ChartSeries.Curve.STEP_MIDDLE) {
+            else if (curve == ChartSeries.Curve.STEP_AFTER || curve == ChartSeries.Curve.STEP_BEFORE
+                    || curve == ChartSeries.Curve.STEP_MIDDLE) {
                 if (curve == ChartSeries.Curve.STEP_MIDDLE) {
                     double previous = (r - direction + .5) * 1000 / count;
                     b.append(" H").append(num((previous + x) / 2)).append(" V").append(num(yy)).append(" H").append(num(x));

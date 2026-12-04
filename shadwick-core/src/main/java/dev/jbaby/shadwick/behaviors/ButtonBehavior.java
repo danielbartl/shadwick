@@ -70,13 +70,11 @@ public class ButtonBehavior extends Behavior {
 
     /** shadcn's button sizes, as {@code data-size}. */
     public enum Size implements Serializable {
-        DEFAULT(null),
-        SMALL("sm"),
-        LARGE("lg"),
-        /** Square, for a single icon. Name it for screen readers with an {@code aria-label}. */
-        ICON("icon"),
         /** Smaller than {@link #SMALL}, with smaller icons: for dense toolbars and inline actions. */
         EXTRA_SMALL("xs"),
+        SMALL("sm"),
+        DEFAULT(null),
+        LARGE("lg"),
         /**
          * The smallest square icon button. On a touch screen it gets an invisible hit area of at least 44 pixels, as do
          * {@link #ICON_SMALL} and {@link #ICON}, except inside an input group.
@@ -84,6 +82,8 @@ public class ButtonBehavior extends Behavior {
         ICON_EXTRA_SMALL("icon-xs"),
         /** A square icon button the height of {@link #SMALL}. */
         ICON_SMALL("icon-sm"),
+        /** Square, for a single icon. Name it for screen readers with an {@code aria-label}. */
+        ICON("icon"),
         /** A square icon button the height of {@link #LARGE}. */
         ICON_LARGE("icon-lg");
 

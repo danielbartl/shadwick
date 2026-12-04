@@ -168,7 +168,7 @@ public class ShadwickSettings implements Serializable {
 
     /**
      * This application's own icons, by name: the ones given to {@link #registerIcon} and {@link #registerIcons}.
-     * {@code SwIcon} looks here first, then at icons registered with {@code SwIcon.register} and the bundled ones.
+     * {@code SwIcon} looks here first, then at the bundled ones.
      */
     public Map<String, String> getIcons() {
         return icons;

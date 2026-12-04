@@ -194,7 +194,7 @@ class SwAppLayoutTest {
         MenuItem parent = MenuItem.of("Parent", LayoutPage.class).withChildren(leaf).withIcon("folder").withPanelOnly(true).withBadge("New");
         assertThat(parent.children()).containsExactly(leaf); assertThat(parent.panelOnly()).isTrue();
         assertThat(parent.badge().getObject()).isEqualTo("New");
-        assertThat(new MenuItem(Model.of("Old"), LayoutPage.class, null, null, List.of(), null).children()).isEmpty();
+        assertThat(new MenuItem(Model.of("Old"), LayoutPage.class, null, null, List.of()).children()).isEmpty();
         assertThatIllegalArgumentException().isThrownBy(() -> MenuItem.submenu("Empty"));
         assertThatIllegalArgumentException().isThrownBy(() -> MenuItem.submenu("Too deep", parent));
         assertThatIllegalArgumentException().isThrownBy(() -> MenuItem.submenu("Group", MenuItem.group("G", leaf)));

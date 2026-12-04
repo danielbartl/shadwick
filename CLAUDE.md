@@ -146,8 +146,11 @@ attachment. Don't call overridable factories from superclass constructors.
 
 - Use plan mode before each new component group; small focused commits.
 - Record each decision under Conventions below as soon as it is made (briefly).
-- Additive changes only within a minor line: review the public API diff and update the baseline only with
-  `-Dshadwick.api.update=true` (`PublicApiTest`; never in ordinary commands/CI).
+- **API usability comes first; breaking changes are fine** while Shadwick is young (user, 2026-12-04). Never keep an
+  awkward API, a duplicate or a workaround only to stay compatible with 0.1/0.2: design the best API and break the
+  old one if needed. Still review the public API diff, update the baseline only with `-Dshadwick.api.update=true`
+  (`PublicApiTest`; never in ordinary commands/CI), and list every break under "Changed" in `CHANGELOG.md` with
+  what to change in the application.
 - Quality bar for UI work: all nine skins, light/dark, RTL, forced colours, reduced motion, 320px, embedded bundle,
   no-script fallback, strict CSP, WCAG 2.2 AA (axe), Chromium + Firefox.
 - Docs: unreleased additions/changes in guides get a callout "**New in 0.3.0, not yet released.**" /
@@ -200,8 +203,8 @@ rules that are easy to break.
   removes those defaults (opt in via `addToInput`). Markup ids may not contain colons.
 - **Toasts:** stacked by default (`setToastPosition`, `setVisibleToasts`), layout via one constructable
   stylesheet keyed by toast id; falls back to a scrolling column without constructable stylesheets.
-- **Buttons:** new `ButtonBehavior.Size` constants are appended (ordinals are public). Coarse-pointer icon
-  buttons get a ≥44px `::after` hit area, except inside input groups and toast close buttons.
+- **Buttons:** coarse-pointer icon buttons get a ≥44px `::after` hit area, except inside input groups and toast
+  close buttons.
 - **Uploads:** image previews draw to canvas via `createImageBitmap` (no `blob:` CSP exception). Progress hooks
   `Wicket.Event` `/ajax/call/beforeSend` + `/complete`; with jQuery engine wrap `settings.xhr`.
 - **Charts:** native SVG + exact data table, no charting dependency. Text overlays are native-pixel SVG with
@@ -218,7 +221,7 @@ rules that are easy to break.
   Kept out of `shadwick-core/package.json` so Maven/CI/Railway never download it. All icons were regenerated
   (seven 0.2.0 shapes changed; recorded under Changed). Application icons: `ShadwickSettings.registerIcon(s)`,
   file format checked by package-private `IconFile` (fail fast with line number, all-or-nothing); `SwIcon`
-  lookup = application → `SwIcon.register` (JVM-wide) → bundled. `IconFileTest` ties the bundled file to
+  lookup = application → bundled (the JVM-wide `SwIcon.register` was removed, 2026-12-04). `IconFileTest` ties the bundled file to
   `names.txt`, the pinned version and `NOTICE`.
 - **App layout top bar (N2, 2026-11-29):** `SwAppLayout.newTopNavStart(id)` returns null by default (app name,
   0.2.0 markup); content replaces the app name after a decorative vertical separator. CSS hides
@@ -229,7 +232,8 @@ rules that are easy to break.
 - **User menu sign-out URL (O2):** `SwUserMenu.setSignOutUrl` posts a plain hidden form (`signOutTo`) natively;
   `/`-paths get the servlet context path; `setSignOutFields(IModel<Map>)` for CSRF. In URL mode the Wicket form is
   hidden and its listener refuses (its `canCallListener()` returns true for expired pages).
-- **Breaking changes (2026-12-04):** the user accepts breaking changes in 0.3.0 for the most usable API. O10 used it:
-  `MenuItem` got six record components with `with…` methods (record patterns break; old constructors kept).
+- **Breaking changes:** see Working agreements. Done so far (2026-12-04): `MenuItem` got six record components
+  (O10) and lost its 6/8-argument constructors; `SwIcon.register`, `Curve.STEP` and `dropdownMenuLabel(boolean)` were
+  removed; `ButtonBehavior.Size` is ordered small to large. All listed under Changed in `CHANGELOG.md`.
 - **Record-display no-script flake** (Firefox, once in CI, not reproduced): the test now reports name, input value,
   newest event and navigations on failure. Read that message before changing code if it recurs.

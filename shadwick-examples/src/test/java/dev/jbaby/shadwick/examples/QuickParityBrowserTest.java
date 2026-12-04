@@ -380,7 +380,7 @@ class QuickParityBrowserTest {
             p.navigate(url("overlays", "vega", "light", "en-US"));
             Locator sheet = p.getByRole(AriaRole.DIALOG, new Page.GetByRoleOptions().setName("Project settings"));
             assertThat(sheet).isHidden();
-            p.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Load this page with the sheet open")).click();
+            p.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Reload with sheet open")).click();
             assertThat(p).hasURL(Pattern.compile("open=sheet"));
             assertThat(sheet).isVisible();
             assertThat(sheet.evaluate("n => n.matches(':modal')")).as("opened as a modal").isEqualTo(true);

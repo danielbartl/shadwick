@@ -8,7 +8,7 @@ import org.apache.wicket.model.*;
 /** A named series. Null numbers leave gaps; an optional stack groups bars or areas by type. */
 public class ChartSeries<T> implements Serializable {
     public enum Type { BAR, LINE, AREA }
-    public enum Curve { LINEAR, STEP, MONOTONE, NATURAL, STEP_BEFORE, STEP_AFTER, STEP_MIDDLE }
+    public enum Curve { LINEAR, MONOTONE, NATURAL, STEP_BEFORE, STEP_AFTER, STEP_MIDDLE }
     public enum ValueLabels { NONE, LAST, HIGHEST_AND_LAST, ALL }
     final Type type;
     final IModel<String> label;

@@ -62,12 +62,4 @@ class IconRegistryTest {
             other.destroy();
         }
     }
-
-    @Test
-    void anApplicationsIconAlsoReplacesOneRegisteredForTheWholeJvm() {
-        SwIcon.register("jvm-wide-test-icon", "<circle cx=\"12\" cy=\"12\" r=\"10\"/>");
-        assertThat(rendered("jvm-wide-test-icon")).isEqualTo("<circle cx=\"12\" cy=\"12\" r=\"10\"/>");
-        Shadwick.install(tester.getApplication()).registerIcon("jvm-wide-test-icon", "<path d=\"M5 12h14\"/>");
-        assertThat(rendered("jvm-wide-test-icon")).isEqualTo("<path d=\"M5 12h14\"/>");
-    }
 }

@@ -204,7 +204,7 @@ public class MenuPage extends BasePage {
         navigation.add(Sw.Behaviors.dropdownMenu(navigationTrigger));
         add(navigationTrigger, navigation);
         // Home starts with an icon; the label and the other items are inset to line up with its text
-        navigation.add(new Label("pagesLabel", "Examples").add(Sw.Behaviors.dropdownMenuLabel(true)));
+        navigation.add(new Label("pagesLabel", "Examples").add(Sw.Behaviors.dropdownMenuLabel().setInset(true)));
         BookmarkablePageLink<Void> homeLink = new BookmarkablePageLink<>("home", HomePage.class);
         homeLink.add(Sw.Behaviors.dropdownMenuItem());
         homeLink.add(new SwIcon("homeIcon", "house"));

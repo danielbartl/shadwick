@@ -50,8 +50,8 @@ there the part's size wins. No `style` attribute is involved, so strict CSP is u
 
 ## Your own icons
 
-> **New in 0.3.0, not yet released.** `ShadwickSettings.registerIcon` and `registerIcons` aren't in 0.2.0; there
-> only the JVM-wide `SwIcon.register` exists.
+> **Changed in 0.3.0, not yet released.** `ShadwickSettings.registerIcon` and `registerIcons` replace 0.2.0's
+> JVM-wide `SwIcon.register(name, shapes)`: call `Shadwick.install(this).registerIcon(name, shapes)` instead.
 
 Register icons for your application when you install Shadwick, from a file next to your application class or one at
 a time:
@@ -73,9 +73,8 @@ letters, digits, `.`, `_` and `-`. A line without `=`, a bad name, empty shapes 
 startup with the file and line number, and then no icon from that file is registered. A later registration replaces
 an icon of the same name, also a bundled one, but only in that application.
 
-`SwIcon` looks up a name in the application's icons first, then in icons registered for the whole JVM with
-`SwIcon.register(name, shapes)`, then in the bundled ones. Prefer the application's registry: it keeps tests and
-several applications in one JVM apart. `SwIcon.names()` lists all three; `ShadwickSettings.getIcons()` only the
+`SwIcon` looks up a name in the application's icons first, then in the bundled ones, so tests and several
+applications in one JVM stay apart. `SwIcon.names()` lists both; `ShadwickSettings.getIcons()` only the
 application's own.
 
 The shapes are written into the page as they are, so register only shapes you trust, never text from users. Draw

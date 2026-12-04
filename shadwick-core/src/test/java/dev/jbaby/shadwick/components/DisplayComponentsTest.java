@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.components;
 
+import dev.jbaby.shadwick.Shadwick;
 import dev.jbaby.shadwick.Sw;
 import dev.jbaby.shadwick.behaviors.*;
 import org.apache.wicket.markup.Markup;
@@ -160,7 +161,7 @@ class DisplayComponentsTest {
     @Test
     void unknownIconsFailClearlyAndApplicationsCanRegisterTrustedShapes() {
         assertThatIllegalArgumentException().isThrownBy(() -> new SwIcon("icon", "unknown-icon"));
-        SwIcon.register("test-brand", "<circle cx=\"12\" cy=\"12\" r=\"10\"/>");
+        Shadwick.install(tester.getApplication()).registerIcon("test-brand", "<circle cx=\"12\" cy=\"12\" r=\"10\"/>");
         tester.startComponentInPage(new SwIcon("icon", "test-brand"), Markup.of("<span wicket:id='icon'></span>"));
         assertThat(tag("icon").getChild("svg").getValue()).contains("<circle");
     }

@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.HashMap;
 
 /**
  * An icon, drawn as inline SVG in the current text color and sized to the text (1em),
@@ -46,7 +46,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class SwIcon extends WebComponent {
 
-    private static final Map<String, String> ICONS = new ConcurrentHashMap<>(load());
+    private static final Map<String, String> ICONS = Map.copyOf(load());
 
     private IModel<String> label;
     private Integer size;
@@ -137,7 +137,7 @@ public class SwIcon extends WebComponent {
         return Collections.unmodifiableSet(names);
     }
 
-    // The current application's icons first, then the JVM's (bundled and registered here)
+    // The current application's icons first, then the bundled ones
     private static String shapesOf(String name) {
         String shapes = applicationIcons().get(name);
         return shapes != null ? shapes : ICONS.get(name);
@@ -145,16 +145,6 @@ public class SwIcon extends WebComponent {
 
     private static Map<String, String> applicationIcons() {
         return Application.exists() ? ShadwickSettings.get().getIcons() : Map.of();
-    }
-
-    /**
-     * Adds an icon or replaces one: {@code shapes} is the SVG content of a 24×24 icon
-     * drawn with strokes, e.g. {@code <path d="M5 12h14"/>}. It is written into the page
-     * as it is, so only register shapes you trust. This registers the icon for every
-     * application in the JVM; {@link ShadwickSettings#registerIcons} registers icons for one.
-     */
-    public static void register(String name, String shapes) {
-        ICONS.put(name, shapes);
     }
 
     /** Decorative SVG for native option bodies, from the same trusted icon registry. */
@@ -262,7 +252,7 @@ public class SwIcon extends WebComponent {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        Map<String, String> icons = new ConcurrentHashMap<>();
+        Map<String, String> icons = new HashMap<>();
         properties.stringPropertyNames().forEach(name -> icons.put(name, properties.getProperty(name)));
         return icons;
     }

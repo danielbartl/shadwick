@@ -77,9 +77,9 @@ class ButtonBehaviorTest {
     }
 
     @Test
-    void theNewSizesFollowTheReleasedOnesSoExistingOrdinalsStay() {
+    void sizesAreListedFromSmallToLargeTextButtonsFirst() {
         assertThat(ButtonBehavior.Size.values()).extracting(ButtonBehavior.Size::name).containsExactly(
-                "DEFAULT", "SMALL", "LARGE", "ICON", "EXTRA_SMALL", "ICON_EXTRA_SMALL", "ICON_SMALL", "ICON_LARGE");
+                "EXTRA_SMALL", "SMALL", "DEFAULT", "LARGE", "ICON_EXTRA_SMALL", "ICON_SMALL", "ICON", "ICON_LARGE");
     }
 
     @Test

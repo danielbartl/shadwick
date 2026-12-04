@@ -39,8 +39,9 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
   HEAD before writing code, and correct this file if something has changed.
 - **Decide before coding.** Where an item says "decide", lay out the options with a recommendation and wait for
   the maintainer's answer. Record the decision in `CLAUDE.md`.
-- **Additive only.** No removals or changed signatures. Without an opt-in, existing applications render exactly
-  as with 0.2.0.
+- **Usability first.** The best API wins over compatibility: breaking changes to 0.2.0 are fine (maintainer,
+  2026-12-04). List every break under "Changed" in `CHANGELOG.md`, with what an application has to change. Without
+  an opt-in, defaults may still keep today's look where that is simply the better default.
 - **Project conventions.** Follow `AGENTS.md` and the composition rules in `docs/CONTRIBUTING.md`. No Spring
   dependency. No inline scripts, event handlers or `style` attributes (strict CSP). No utility classes in the
   CSS bundles.
@@ -90,7 +91,8 @@ Scope:
       9,608 to 21,493 bytes.
 - [x] Bulk registration: `ShadwickSettings.registerIcons(URL)`, plus `registerIcon(name, shapes)` and `getIcons()`.
 - [x] Decided: application registrations live in `ShadwickSettings`; lookup is the application's icons, then
-      `SwIcon.register`'s JVM-wide ones, then the bundled ones.
+      `SwIcon.register`'s JVM-wide ones, then the bundled ones. (2026-12-04: `SwIcon.register` was removed in the
+      usability cleanup; lookup is now the application's icons, then the bundled ones.)
 - [x] Decided: malformed lines fail fast with the source and line number, and nothing from that file is added.
 
 Done when:
@@ -259,7 +261,7 @@ Scope:
 - [x] `SwThemeToggle.setSize` (icon sizes only), `SwPopover.setTriggerSize`, `SwDropdown.setTriggerSize`.
 - [x] Decided: on `SwDialog` and inherited by `SwSheet` and `SwConfirmDialog`: `setTriggerSize` and `setButtonSize`
       (Cancel and Confirm; text sizes only).
-- [x] Inset labels: `Sw.Behaviors.dropdownMenuLabel(true)` / `DropdownMenuLabelBehavior.setInset`. All nine skins
+- [x] Inset labels: `Sw.Behaviors.dropdownMenuLabel().setInset(true)` (`DropdownMenuLabelBehavior`). All nine skins
       already styled `[data-inset]` labels. The browser check found the inset 2–4 px off an icon item's text in
       lyra, nova, rhea and sera (for items too, since 0.2.0); fixed to padding + icon + gap (recorded under Changed).
 

@@ -58,7 +58,6 @@ relaxation are needed. Ajax can change the palette without refreshing the page o
 | `STEP_BEFORE` | Switch value at the earlier category |
 | `STEP_AFTER` | Switch at the later category |
 | `STEP_MIDDLE` | Switch halfway between categories |
-| `STEP` | Existing behavior, equivalent to `STEP_AFTER` |
 
 Natural splines can overshoot between samples. Their line/fill is clipped to the plot; dots, labels, tooltips and
 the table still show the original samples. Nulls split every curve into independent runs. All curves work with

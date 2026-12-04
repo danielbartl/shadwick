@@ -106,9 +106,9 @@ class TriggerSizeTest {
         WebMarkupContainer plain = new WebMarkupContainer("plain");
         plain.add(Sw.Behaviors.dropdownMenuLabel());
         WebMarkupContainer inset = new WebMarkupContainer("inset");
-        inset.add(Sw.Behaviors.dropdownMenuLabel(true));
+        inset.add(Sw.Behaviors.dropdownMenuLabel().setInset(true));
         WebMarkupContainer flush = new WebMarkupContainer("flush");
-        flush.add(Sw.Behaviors.dropdownMenuLabel(false));
+        flush.add(Sw.Behaviors.dropdownMenuLabel().setInset(false));
         WebMarkupContainer group = new WebMarkupContainer("group");
         group.add(plain, inset, flush);
         tester.startComponentInPage(group, Markup.of("<div wicket:id='group'><div wicket:id='plain'></div>"

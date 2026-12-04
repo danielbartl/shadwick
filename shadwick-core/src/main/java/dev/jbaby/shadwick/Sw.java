@@ -191,9 +191,8 @@ public final class Sw {
         public static DropdownMenuItemBehavior dropdownMenuItem(DropdownMenuItemBehavior.Variant variant) { return new DropdownMenuItemBehavior(variant); }
         public static DropdownMenuItemBehavior dropdownMenuCheckboxItem(IModel<Boolean> checked) { return DropdownMenuItemBehavior.checkbox(checked); }
         public static DropdownMenuItemBehavior dropdownMenuRadioItem(IModel<Boolean> checked) { return DropdownMenuItemBehavior.radio(checked); }
-        public static StyledBehavior dropdownMenuLabel() { return new StyledBehavior("sw-dropdown-menu-label"); }
-        /** A group label, indented to line up with items that start with an icon when {@code inset} is true. */
-        public static DropdownMenuLabelBehavior dropdownMenuLabel(boolean inset) { return new DropdownMenuLabelBehavior().setInset(inset); }
+        /** A group label; {@code setInset(true)} lines it up with items that start with an icon. */
+        public static DropdownMenuLabelBehavior dropdownMenuLabel() { return new DropdownMenuLabelBehavior(); }
         public static StyledBehavior dropdownMenuShortcut() { return new StyledBehavior("sw-dropdown-menu-shortcut"); }
         public static StyledBehavior dropdownMenuSeparator() { return menuPart("sw-dropdown-menu-separator", "separator"); }
         public static StyledBehavior dropdownMenuGroup() { return menuPart("sw-dropdown-menu-group", "group"); }

@@ -12,9 +12,15 @@ Development continues on `0.3.0-SNAPSHOT`.
   different elements.
 - Inset dropdown menu items now line up with the text of items that start with an icon in every skin. In lyra, nova,
   rhea and sera the inset was 2–4 pixels off (lyra and rhea 28 → 32 px, nova 28 → 30 px, sera 38 → 36 px).
-- `MenuItem` has six more record components for the new sidebar options (below). Its constructors and factories work
-  as before, but record patterns over `MenuItem` need the new components. This is the one deliberate break with 0.2.0's
-  API in 0.3.0.
+- Breaking: 0.3.0 favours the clearer API over compatibility with 0.2.0. What to change in an application:
+  - `SwIcon.register(name, shapes)` (JVM-wide) is gone: register icons per application with
+    `Shadwick.install(this).registerIcon(name, shapes)` or `registerIcons(url)` (below).
+  - `MenuItem` has six more record components for the new sidebar options (below), so record patterns over it need
+    them. Its six- and eight-argument constructors are gone: use the factories (`MenuItem.of`, `group`, `submenu`) and
+    the `with…` methods; Wicket Oat's five-argument constructor stays.
+  - `ChartSeries.Curve.STEP` is gone: use `STEP_AFTER`, which draws the same.
+  - `ButtonBehavior.Size` lists its constants from small to large (`EXTRA_SMALL`, `SMALL`, `DEFAULT`, `LARGE`, then
+    the icon sizes); code that relies on their ordinals or `values()` order sees the new order.
 - In lyra and sketch a legend drawn as a label (`SwCustomField`'s, and `SwFieldset`'s with `LegendVariant.LABEL`) now
   has a field label's normal weight, not the section legend's heavier one.
 
@@ -24,7 +30,7 @@ Development continues on `0.3.0-SNAPSHOT`.
   `user-x`, `wrench`, `shield-alert` and other common application icons.
 - Icons for one application: `ShadwickSettings.registerIcons(URL)` reads a file of `name=<shapes>` lines and fails
   with the line number on a malformed one, `registerIcon(name, shapes)` adds one, and `getIcons()` lists them.
-  `SwIcon` looks in the application's icons first, then in `SwIcon.register`'s JVM-wide ones, then in the bundled ones.
+  `SwIcon` looks in the application's icons first, then in the bundled ones.
 - `SwAppLayout.newTopNavStart(id)`: content such as a breadcrumb at the start of the top bar, in the app name's place,
   after a vertical separator that hides along with the sidebar trigger. Without an override the top bar is unchanged.
   The "Collapses to icons" layout recipe now shows its breadcrumb there, as shadcn/ui's sidebar-07 block does.
@@ -35,8 +41,8 @@ Development continues on `0.3.0-SNAPSHOT`.
   fields such as a CSRF token, instead of the component's own form. Without a URL nothing changes.
 - Sizes for the buttons composed components own: `SwThemeToggle.setSize` (the icon sizes), `SwPopover.setTriggerSize`,
   `SwDropdown.setTriggerSize`, and on `SwDialog`, `SwSheet` and `SwConfirmDialog` `setTriggerSize` and
-  `setButtonSize` (Cancel and Confirm). `Sw.Behaviors.dropdownMenuLabel(true)` indents a menu label to line up with
-  items that start with an icon (`DropdownMenuLabelBehavior.setInset`).
+  `setButtonSize` (Cancel and Confirm). `Sw.Behaviors.dropdownMenuLabel()` returns a
+  `DropdownMenuLabelBehavior` whose `setInset(true)` indents the label to line up with items that start with an icon.
 - `SwFieldset.setLegendVariant(LegendVariant.LABEL)` draws a legend the size of a field label;
   `SwFileDropzone.setTitle` and `setBrowseLabel` give one dropzone its own texts; `SwCombobox.setShowTrigger(false)`
   (and `ComboboxBehavior.setShowTrigger`) leaves out a single combobox's chevron.

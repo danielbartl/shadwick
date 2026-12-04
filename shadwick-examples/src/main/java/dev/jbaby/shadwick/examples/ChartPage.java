@@ -996,7 +996,7 @@ public class ChartPage extends BasePage {
                                         .setCurve(ChartSeries.Curve.LINEAR))
                         .addSeries(
                                 ChartSeries.line("Previous", Month::mobile)
-                                        .setCurve(ChartSeries.Curve.STEP)));
+                                        .setCurve(ChartSeries.Curve.STEP_AFTER)));
     }
 
     private static SwChart<Month> chart(String id) {

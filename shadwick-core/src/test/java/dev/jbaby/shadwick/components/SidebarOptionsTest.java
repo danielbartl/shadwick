@@ -112,13 +112,13 @@ class SidebarOptionsTest {
     }
 
     @Test
-    void groupOptionsBelongToGroupsAndOldConstructorsStillWork() {
+    void groupOptionsBelongToGroupsAndOatsConstructorHasNoOptions() {
         MenuItem link = MenuItem.of("Inbox", WebPage.class);
         assertThatIllegalStateException().isThrownBy(() -> link.withCollapsible(false));
         assertThatIllegalStateException().isThrownBy(() -> link.withIconHidden(true));
         assertThatIllegalStateException().isThrownBy(() -> MenuItem.group("Team", link).withBadgeLabel("x"));
 
-        MenuItem old = new MenuItem(Model.of("Inbox"), WebPage.class, null, null, List.of(), null, List.of(), false);
+        MenuItem old = new MenuItem(Model.of("Inbox"), WebPage.class, null, null, List.of());
         assertThat(old.collapsible()).isTrue();
         assertThat(old.disabled()).isFalse();
         assertThat(old.size()).isNull();

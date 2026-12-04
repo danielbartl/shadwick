@@ -90,21 +90,9 @@ public record MenuItem(
         if (iconHidden && items.isEmpty()) throw new IllegalArgumentException("Only a group can be hidden in the icon strip");
     }
 
-    /** The 0.2.0 canonical constructor: an entry without the 0.3.0 options. */
-    public MenuItem(IModel<String> label, Class<? extends Page> pageClass, PageParameters parameters, IModel<?> badge,
-                    List<MenuItem> items, IModel<String> icon, List<MenuItem> children, boolean panelOnly) {
-        this(label, pageClass, parameters, badge, items, icon, children, panelOnly, false, null, null, null, false, true);
-    }
-
-    /** Existing Shadwick constructor; submenu children and panel-only placement are optional extensions. */
-    public MenuItem(IModel<String> label, Class<? extends Page> pageClass, PageParameters parameters,
-                    IModel<?> badge, List<MenuItem> items, IModel<String> icon) {
-        this(label, pageClass, parameters, badge, items, icon, List.of(), false);
-    }
-
-    /** Oat-compatible five-argument constructor; icons are an optional Shadwick extension. */
+    /** Wicket Oat's constructor: a link or group without icon, submenu or the options set by the {@code with…} methods. */
     public MenuItem(IModel<String> label, Class<? extends Page> pageClass, PageParameters parameters, IModel<?> badge, List<MenuItem> items) {
-        this(label, pageClass, parameters, badge, items, null);
+        this(label, pageClass, parameters, badge, items, null, List.of(), false, false, null, null, null, false, true);
     }
 
     /** Optional Lucide icon for this entry; a generic circle is used otherwise. */
@@ -117,7 +105,7 @@ public record MenuItem(
     public static MenuItem submenu(String label, MenuItem... children) { return submenu(Model.of(label), children); }
     public static MenuItem submenu(IModel<String> label, MenuItem... children) {
         if (children.length == 0) throw new IllegalArgumentException("A submenu needs at least one child");
-        return new MenuItem(label, null, null, null, List.of(), null, List.of(children), false);
+        return new MenuItem(label, null, null, null, List.of(), null, List.of(children), false, false, null, null, null, false, true);
     }
 
     /** Keep this entry's page link and put a separate native disclosure beside it. */

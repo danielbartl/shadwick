@@ -91,7 +91,7 @@ class SwChartAppearanceTest {
         assertThat(SwChart.naturalControls(new double[]{0, 9})[1]).containsExactly(6);
     }
     static Stream<Arguments> steps() {
-        return Stream.of(Arguments.of(ChartSeries.Curve.STEP, " H750 V0"), Arguments.of(ChartSeries.Curve.STEP_AFTER, " H750 V0"),
+        return Stream.of(Arguments.of(ChartSeries.Curve.STEP_AFTER, " H750 V0"),
                 Arguments.of(ChartSeries.Curve.STEP_BEFORE, " V0 H750"), Arguments.of(ChartSeries.Curve.STEP_MIDDLE, " H500 V0 H750"));
     }
     @ParameterizedTest @MethodSource("steps")

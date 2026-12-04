@@ -37,8 +37,8 @@ add(trigger, menu);
 ```
 
 Use one menu behavior per menu, with a native `type="button"` trigger. Other helpers are `dropdownMenuLabel()`
-(`dropdownMenuLabel(true)` indents it to line up with items that start with an icon or indicator, new in 0.3.0, not
-yet released),
+(`dropdownMenuLabel().setInset(true)` indents it to line up with items that start with an icon or indicator, new in
+0.3.0, not yet released),
 `dropdownMenuSeparator()`, `dropdownMenuGroup()` and `dropdownMenuShortcut()`. Give groups an accessible name.
 Shortcut text is a visual hint; it does not register a key binding. Use buttons or Wicket links for actionable rows,
 and native form controls for ordinary form fields (`SwDropdownChoice<T>` is the native select field).

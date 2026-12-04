@@ -81,8 +81,6 @@ CTOR public dev.jbaby.shadwick.behaviors.TooltipBehavior(org.apache.wicket.model
 CTOR public dev.jbaby.shadwick.components.MenuItem(java.lang.String,java.lang.Class<? extends org.apache.wicket.Page>)
 CTOR public dev.jbaby.shadwick.components.MenuItem(org.apache.wicket.model.IModel<java.lang.String>,java.lang.Class<? extends org.apache.wicket.Page>,org.apache.wicket.request.mapper.parameter.PageParameters)
 CTOR public dev.jbaby.shadwick.components.MenuItem(org.apache.wicket.model.IModel<java.lang.String>,java.lang.Class<? extends org.apache.wicket.Page>,org.apache.wicket.request.mapper.parameter.PageParameters,org.apache.wicket.model.IModel<?>,java.util.List<dev.jbaby.shadwick.components.MenuItem>)
-CTOR public dev.jbaby.shadwick.components.MenuItem(org.apache.wicket.model.IModel<java.lang.String>,java.lang.Class<? extends org.apache.wicket.Page>,org.apache.wicket.request.mapper.parameter.PageParameters,org.apache.wicket.model.IModel<?>,java.util.List<dev.jbaby.shadwick.components.MenuItem>,org.apache.wicket.model.IModel<java.lang.String>)
-CTOR public dev.jbaby.shadwick.components.MenuItem(org.apache.wicket.model.IModel<java.lang.String>,java.lang.Class<? extends org.apache.wicket.Page>,org.apache.wicket.request.mapper.parameter.PageParameters,org.apache.wicket.model.IModel<?>,java.util.List<dev.jbaby.shadwick.components.MenuItem>,org.apache.wicket.model.IModel<java.lang.String>,java.util.List<dev.jbaby.shadwick.components.MenuItem>,boolean)
 CTOR public dev.jbaby.shadwick.components.MenuItem(org.apache.wicket.model.IModel<java.lang.String>,java.lang.Class<? extends org.apache.wicket.Page>,org.apache.wicket.request.mapper.parameter.PageParameters,org.apache.wicket.model.IModel<?>,java.util.List<dev.jbaby.shadwick.components.MenuItem>,org.apache.wicket.model.IModel<java.lang.String>,java.util.List<dev.jbaby.shadwick.components.MenuItem>,boolean,boolean,org.apache.wicket.model.IModel<java.lang.String>,dev.jbaby.shadwick.components.MenuItem$Size,dev.jbaby.shadwick.components.MenuItem$Variant,boolean,boolean)
 CTOR public dev.jbaby.shadwick.components.SwAccordion(java.lang.String,org.apache.wicket.model.IModel<java.util.List<T>>)
 CTOR public dev.jbaby.shadwick.components.SwAccordion(java.lang.String,org.apache.wicket.model.IModel<java.util.List<T>>,boolean)
@@ -489,7 +487,7 @@ ENUM dev.jbaby.shadwick.behaviors.AttachmentBehavior$State [DONE, IDLE, UPLOADIN
 ENUM dev.jbaby.shadwick.behaviors.AttachmentControlBehavior$Kind [ACTION, TRIGGER]
 ENUM dev.jbaby.shadwick.behaviors.AttachmentGroupBehavior$Layout [ROW, GRID]
 ENUM dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant [DEFAULT, SECONDARY, OUTLINE, GHOST, DESTRUCTIVE, LINK]
-ENUM dev.jbaby.shadwick.behaviors.ButtonBehavior$Size [DEFAULT, SMALL, LARGE, ICON, EXTRA_SMALL, ICON_EXTRA_SMALL, ICON_SMALL, ICON_LARGE]
+ENUM dev.jbaby.shadwick.behaviors.ButtonBehavior$Size [EXTRA_SMALL, SMALL, DEFAULT, LARGE, ICON_EXTRA_SMALL, ICON_SMALL, ICON, ICON_LARGE]
 ENUM dev.jbaby.shadwick.behaviors.ButtonBehavior$Variant [DEFAULT, SECONDARY, OUTLINE, GHOST, DESTRUCTIVE, LINK]
 ENUM dev.jbaby.shadwick.behaviors.ButtonGroupBehavior$Orientation [HORIZONTAL, VERTICAL]
 ENUM dev.jbaby.shadwick.behaviors.CalendarBehavior$Caption [LABEL, DROPDOWN, DROPDOWN_MONTHS, DROPDOWN_YEARS]
@@ -540,7 +538,7 @@ ENUM dev.jbaby.shadwick.components.SwRadialProgress$Variant [DEFAULT, SECONDARY,
 ENUM dev.jbaby.shadwick.components.SwSheet$Side [START, END, TOP, BOTTOM]
 ENUM dev.jbaby.shadwick.components.SwThemeToggle$Presentation [MENU, BUTTON]
 ENUM dev.jbaby.shadwick.components.SwUserMenu$Placement [SIDEBAR, HEADER]
-ENUM dev.jbaby.shadwick.components.chart.ChartSeries$Curve [LINEAR, STEP, MONOTONE, NATURAL, STEP_BEFORE, STEP_AFTER, STEP_MIDDLE]
+ENUM dev.jbaby.shadwick.components.chart.ChartSeries$Curve [LINEAR, MONOTONE, NATURAL, STEP_BEFORE, STEP_AFTER, STEP_MIDDLE]
 ENUM dev.jbaby.shadwick.components.chart.ChartSeries$Type [BAR, LINE, AREA]
 ENUM dev.jbaby.shadwick.components.chart.ChartSeries$ValueLabels [NONE, LAST, HIGHEST_AND_LAST, ALL]
 ENUM dev.jbaby.shadwick.components.chart.ScatterSeries$Shape [CIRCLE, SQUARE, DIAMOND]
@@ -746,7 +744,6 @@ FIELD public static final dev.jbaby.shadwick.components.SwUserMenu$Placement dev
 FIELD public static final dev.jbaby.shadwick.components.chart.ChartSeries$Curve dev.jbaby.shadwick.components.chart.ChartSeries$Curve.LINEAR
 FIELD public static final dev.jbaby.shadwick.components.chart.ChartSeries$Curve dev.jbaby.shadwick.components.chart.ChartSeries$Curve.MONOTONE
 FIELD public static final dev.jbaby.shadwick.components.chart.ChartSeries$Curve dev.jbaby.shadwick.components.chart.ChartSeries$Curve.NATURAL
-FIELD public static final dev.jbaby.shadwick.components.chart.ChartSeries$Curve dev.jbaby.shadwick.components.chart.ChartSeries$Curve.STEP
 FIELD public static final dev.jbaby.shadwick.components.chart.ChartSeries$Curve dev.jbaby.shadwick.components.chart.ChartSeries$Curve.STEP_AFTER
 FIELD public static final dev.jbaby.shadwick.components.chart.ChartSeries$Curve dev.jbaby.shadwick.components.chart.ChartSeries$Curve.STEP_BEFORE
 FIELD public static final dev.jbaby.shadwick.components.chart.ChartSeries$Curve dev.jbaby.shadwick.components.chart.ChartSeries$Curve.STEP_MIDDLE
@@ -2141,7 +2138,7 @@ METHOD public static dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior dev.j
 METHOD public static dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior.radio(org.apache.wicket.model.IModel<java.lang.Boolean>)
 METHOD public static dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior$Variant dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior$Variant.valueOf(java.lang.String)
 METHOD public static dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior$Variant[] dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior$Variant.values()
-METHOD public static dev.jbaby.shadwick.behaviors.DropdownMenuLabelBehavior dev.jbaby.shadwick.Sw$Behaviors.dropdownMenuLabel(boolean)
+METHOD public static dev.jbaby.shadwick.behaviors.DropdownMenuLabelBehavior dev.jbaby.shadwick.Sw$Behaviors.dropdownMenuLabel()
 METHOD public static dev.jbaby.shadwick.behaviors.FeedbackToastsBehavior dev.jbaby.shadwick.Sw$Behaviors.feedbackToasts()
 METHOD public static dev.jbaby.shadwick.behaviors.FeedbackToastsBehavior dev.jbaby.shadwick.Sw$Behaviors.feedbackToasts(org.apache.wicket.feedback.IFeedbackMessageFilter)
 METHOD public static dev.jbaby.shadwick.behaviors.FieldGroupBehavior dev.jbaby.shadwick.Sw$Behaviors.fieldGroup()
@@ -2199,7 +2196,6 @@ METHOD public static dev.jbaby.shadwick.behaviors.StyledBehavior dev.jbaby.shadw
 METHOD public static dev.jbaby.shadwick.behaviors.StyledBehavior dev.jbaby.shadwick.Sw$Behaviors.breadcrumbSeparator()
 METHOD public static dev.jbaby.shadwick.behaviors.StyledBehavior dev.jbaby.shadwick.Sw$Behaviors.collapsibleContent()
 METHOD public static dev.jbaby.shadwick.behaviors.StyledBehavior dev.jbaby.shadwick.Sw$Behaviors.dropdownMenuGroup()
-METHOD public static dev.jbaby.shadwick.behaviors.StyledBehavior dev.jbaby.shadwick.Sw$Behaviors.dropdownMenuLabel()
 METHOD public static dev.jbaby.shadwick.behaviors.StyledBehavior dev.jbaby.shadwick.Sw$Behaviors.dropdownMenuSeparator()
 METHOD public static dev.jbaby.shadwick.behaviors.StyledBehavior dev.jbaby.shadwick.Sw$Behaviors.dropdownMenuShortcut()
 METHOD public static dev.jbaby.shadwick.behaviors.StyledBehavior dev.jbaby.shadwick.Sw$Behaviors.inputGroupInput()
@@ -2381,7 +2377,6 @@ METHOD public static void dev.jbaby.shadwick.behaviors.ToastBehavior.toast(org.a
 METHOD public static void dev.jbaby.shadwick.behaviors.ToastBehavior.toast(org.apache.wicket.core.request.handler.IPartialPageRequestHandler,java.lang.String,dev.jbaby.shadwick.behaviors.ToastBehavior$Variant)
 METHOD public static void dev.jbaby.shadwick.behaviors.ToastBehavior.toast(org.apache.wicket.core.request.handler.IPartialPageRequestHandler,java.lang.String,dev.jbaby.shadwick.behaviors.ToastBehavior$Variant,java.lang.String)
 METHOD public static void dev.jbaby.shadwick.behaviors.ToastBehavior.toast(org.apache.wicket.core.request.handler.IPartialPageRequestHandler,java.lang.String,dev.jbaby.shadwick.behaviors.ToastBehavior$Variant,java.lang.String,java.time.Duration)
-METHOD public static void dev.jbaby.shadwick.components.SwIcon.register(java.lang.String,java.lang.String)
 METHOD public static void dev.jbaby.shadwick.components.table.SwCsvExport.validateFileName(java.lang.String)
 METHOD public void dev.jbaby.shadwick.behaviors.AccordionBehavior.beforeRender(org.apache.wicket.Component)
 METHOD public void dev.jbaby.shadwick.behaviors.AccordionBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)

@@ -283,7 +283,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | `<sl:dropdown-menu-radio-group> type` | `button`, `submit`, `reset` | the caller's button | By design |  |
 | `<sl:dropdown-menu-radio-group> inset` | boolean | `DropdownMenuItemBehavior.setInset` | Same |  |
 | `<sl:dropdown-menu-radio-group> disabled` | boolean | `setEnabled(false)` (skipped by the arrow keys) | Same |  |
-| `<sl:dropdown-menu-label> inset` | boolean | `Sw.Behaviors.dropdownMenuLabel(true)` (0.3.0, O5) | Same |  |
+| `<sl:dropdown-menu-label> inset` | boolean | `Sw.Behaviors.dropdownMenuLabel().setInset(true)` (0.3.0, O5) | Same |  |
 
 ### Tooltip
 
