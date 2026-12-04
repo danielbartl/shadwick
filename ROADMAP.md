@@ -24,7 +24,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | O6 | Form details: legend as label, dropzone Browse label, combobox without chevron | Optional | S | — | Done |
 | O7 | Heading levels for overlay, empty-state and dropzone titles | Optional | S | A decision (see item) | Done |
 | O8 | Overlays open in a full page response | Optional | S | A decision (see item) | Done |
-| O9 | Tooltip alignment | Optional | S | — | Todo |
+| O9 | Tooltip alignment | Optional | S | — | Done |
 | O10 | Sidebar menu options | Optional | M | A decision (see item) | Todo |
 | O11 | Card header and footer borders | Optional | S | — | Todo |
 | L1 | KPI tile | Later | M | O4 | Todo |
@@ -340,12 +340,13 @@ along its side (`setPlacement` covers the side).
 
 Scope:
 
-- [ ] `TooltipBehavior.setAlign(Align)` (START, CENTER default, END), with the positioning in the existing popup CSS
-      and logical sides in RTL.
+- [x] `TooltipBehavior.setAlign(Align)` (START, CENTER default, END). The popup CSS already handled `data-align` for
+      tooltips; the script had hard-coded `center`. The arrow stays centred on the tooltip, as in Shadleaf.
 
 Done when:
 
-- [ ] Browser tests in all skins (LTR and RTL); docs, API baseline and `CHANGELOG.md`.
+- [x] Browser tests in all skins (LTR and RTL, `QuickParityBrowserTest`); docs, API baseline (additions only) and
+      `CHANGELOG.md`.
 
 ## O10 — Sidebar menu options
 

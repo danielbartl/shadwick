@@ -23,13 +23,13 @@ Some Shadleaf tables list a part's attributes under its neighbour's tag (for exa
 | --- | --- | --- | --- | --- | --- |
 | Actions | 2 | 8 | 3 | 1 | 0 |
 | Forms | 18 | 51 | 8 | 0 | 0 |
-| Overlays | 6 | 41 | 14 | 0 | 1 |
+| Overlays | 6 | 42 | 14 | 0 | 0 |
 | Feedback | 5 | 11 | 2 | 2 | 0 |
 | Data | 5 | 66 | 16 | 0 | 1 |
 | Application shell | 6 | 24 | 14 | 1 | 9 |
 | Disclosure | 3 | 14 | 3 | 0 | 0 |
 | Display | 7 | 17 | 5 | 1 | 2 |
-| **All** | **52** | **232** | **65** | **5** | **13** |
+| **All** | **52** | **233** | **65** | **5** | **12** |
 
 315 attributes in all. Pages without props of their own: Label, Textarea, Application shell, Site Header, Kbd.
 
@@ -292,7 +292,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | `<sl:tooltip> mode` | `description`, `label` | `TooltipBehavior.setMode` | Same |  |
 | `<sl:tooltip> delay` | number | `TooltipBehavior.setDelay(Duration)` | Same |  |
 | `<sl:tooltip-content> side` | `top`, `right`, `bottom`, `left` | `TooltipBehavior.setPlacement` (logical LEFT/RIGHT) | Same |  |
-| `<sl:tooltip-content> align` | `start`, `center`, `end` | — | Missing → O9 | tooltips are always centred |
+| `<sl:tooltip-content> align` | `start`, `center`, `end` | `TooltipBehavior.setAlign` (0.3.0, O9) | Same |  |
 
 ## Feedback
 

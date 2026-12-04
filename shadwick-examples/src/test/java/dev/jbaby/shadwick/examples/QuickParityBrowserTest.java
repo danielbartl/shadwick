@@ -71,6 +71,39 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
+    void aTooltipLinesUpWithItsTriggersStartOrEnd(String engine, String skin, String mode, int width) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            p.navigate(url("popups", skin, mode, "en-US"));
+            for (boolean rtl : List.of(false, true)) {
+                if (rtl) p.evaluate("document.documentElement.dir = 'rtl'");
+                for (String[] c : new String[][] {{"Archive finished projects", "Lined up with the start", "start"},
+                        {"Export the whole workspace", "Lined up with the end", "end"}}) {
+                    Locator button = p.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(c[0]));
+                    button.focus();
+                    Locator tip = p.locator(".sw-tooltip-content:popover-open", new Page.LocatorOptions().setHasText(c[1]));
+                    assertThat(tip).isVisible();
+                    assertThat(tip).hasAttribute("data-align", c[2]);
+                    settle(p);
+                    String box = "n => { const r = n.getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom]; }";
+                    @SuppressWarnings("unchecked") var b = (List<Number>) button.evaluate(box);
+                    @SuppressWarnings("unchecked") var t = (List<Number>) tip.evaluate(box);
+                    // Start is the left edge in a left-to-right page and the right edge in a right-to-left one
+                    boolean left = c[2].equals("start") != rtl;
+                    double edge = left ? t.get(0).doubleValue() - b.get(0).doubleValue() : t.get(1).doubleValue() - b.get(1).doubleValue();
+                    assertThat(Math.abs(edge)).as(c[2] + " edge" + (rtl ? " (rtl)" : "")).isLessThan(1.5);
+                    assertThat(t.get(2).doubleValue()).as("below the trigger").isGreaterThanOrEqualTo(b.get(3).doubleValue());
+                    if (!rtl) audit(p);
+                    p.keyboard().press("Escape");
+                    assertThat(tip).isHidden();
+                }
+            }
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @MethodSource("skins")
     void titlesTakeTheirHeadingLevelOrArePlainText(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {

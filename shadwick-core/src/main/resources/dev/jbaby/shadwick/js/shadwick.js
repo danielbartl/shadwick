@@ -646,9 +646,10 @@
         var text = source.getAttribute('data-sw-tooltip');
         var previous = tooltipStates.get(source);
         var placement = source.getAttribute('data-tooltip-placement') || 'top';
+        var align = source.getAttribute('data-tooltip-align') || 'center';
         var mode = source.getAttribute('data-tooltip-mode') || 'description';
         var delay = Math.max(0, Number(source.getAttribute('data-tooltip-delay') || 300));
-        if (previous && previous.text === text && previous.placement === placement && previous.mode === mode && previous.delay === delay) {
+        if (previous && previous.text === text && previous.placement === placement && previous.align === align && previous.mode === mode && previous.delay === delay) {
             source.removeAttribute('title');
             tooltipDescription(previous, true);
             return;
@@ -659,7 +660,7 @@
         do { tip.id = 'sw-tooltip-' + (++tooltipCounter); } while (document.getElementById(tip.id));
         tip.className = 'sw-tooltip-content' + (source.hasAttribute('data-sw-sidebar-hint') ? ' sw-sidebar-menu-tooltip' : '');
         tip.setAttribute('popover', 'manual'); tip.setAttribute('role', 'tooltip');
-        tip.setAttribute('data-side', placement); tip.setAttribute('data-align', 'center');
+        tip.setAttribute('data-side', placement); tip.setAttribute('data-align', align);
         if (mode === 'label') tip.setAttribute('aria-hidden', 'true');
         var label = document.createElement('span'); label.className = 'sw-tooltip-text'; label.textContent = text;
         var arrow = document.createElement('span'); arrow.className = 'sw-tooltip-arrow'; arrow.setAttribute('aria-hidden', 'true');
@@ -667,7 +668,7 @@
         // Preserve the theme/modal context, outside any label so its text cannot rename the control.
         var wrappingLabel = source.closest('label');
         (wrappingLabel ? wrappingLabel.parentNode : source.parentNode).appendChild(tip);
-        var state = {source: source, tip: tip, text: text, placement: placement, mode: mode, delay: delay,
+        var state = {source: source, tip: tip, text: text, placement: placement, align: align, mode: mode, delay: delay,
             showTimer: 0, hideTimer: 0, hovered: false, tipHovered: false, focused: false, dismissed: false};
         tooltipStates.set(source, state); tooltipOwners.set(tip, state);
         source.removeAttribute('title'); tooltipDescription(state, true);
@@ -866,7 +867,7 @@
             }
         });
     }).observe(document.documentElement, {subtree: true, childList: true, attributes: true,
-        attributeFilter: ['src', 'srcset', 'data-sw-indeterminate', 'data-sw-tooltip', 'data-tooltip-placement', 'data-tooltip-mode', 'data-tooltip-delay', 'aria-describedby']});
+        attributeFilter: ['src', 'srcset', 'data-sw-indeterminate', 'data-sw-tooltip', 'data-tooltip-placement', 'data-tooltip-align', 'data-tooltip-mode', 'data-tooltip-delay', 'aria-describedby']});
     scanAvatars(document);
 
     // Responsive sidebar: ordinary navigation on desktop, a modal-like native popover on mobile.

@@ -10,6 +10,9 @@ field.addToInput(new TooltipBehavior(Model.of("Use the public project name."))
 ```
 
 The API retains Oat's `Placement.TOP`/`BOTTOM`/`LEFT`/`RIGHT`; left/right follow the inline start/end in RTL.
+A tooltip is centred along that side. `setAlign(TooltipBehavior.Align.START)` or `END` lines it up with the trigger's
+start or end edge instead, which suits a wide trigger (new in 0.3.0, not yet released); start and end follow the text
+direction, and the arrow stays centred on the tooltip, as in Shadleaf.
 Tooltips contain escaped plain text and supplement an existing accessible name. Attach them to the actual focusable
 component, such as a field's input. `Mode.DESCRIPTION` preserves existing `aria-describedby` help/error references;
 `Mode.LABEL` visually repeats an existing name without adding a duplicate description, for example on an icon button

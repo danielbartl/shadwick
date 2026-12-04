@@ -211,6 +211,15 @@ public class PopupPage extends BasePage {
         disabled.add(Sw.Behaviors.tooltip("This is managed by your workspace."));
         disabled.setEnabled(false);
         add(disabled);
+        add(alignedTooltip("alignStart", "Archive finished projects", "Lined up with the start", TooltipBehavior.Align.START));
+        add(alignedTooltip("alignEnd", "Export the whole workspace", "Lined up with the end", TooltipBehavior.Align.END));
+    }
+
+    // A wide button whose tooltip lines up with its start or end edge rather than its centre
+    private static SwButton alignedTooltip(String id, String label, String hint, TooltipBehavior.Align align) {
+        SwButton button = SwButton.onClick(id, label, target -> {}).setVariant(ButtonBehavior.Variant.OUTLINE);
+        button.add(Sw.Behaviors.tooltip(hint).setPlacement(TooltipBehavior.Placement.BOTTOM).setAlign(align));
+        return button;
     }
 
     @Override

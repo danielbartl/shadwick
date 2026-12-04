@@ -20,11 +20,15 @@ import java.util.Objects;
 public class TooltipBehavior extends Behavior {
     /** LEFT and RIGHT follow the inline start/end, swapping on RTL pages. */
     public enum Placement { TOP, BOTTOM, LEFT, RIGHT }
+
+    /** How the tooltip lines up with its trigger along the placement's side; START and END follow the text direction. */
+    public enum Align { START, CENTER, END }
     /** LABEL repeats an existing name without adding a duplicate screen-reader description. */
     public enum Mode { DESCRIPTION, LABEL }
 
     private final IModel<String> label;
     private Placement placement = Placement.TOP;
+    private Align align = Align.CENTER;
     private Mode mode = Mode.DESCRIPTION;
     private Duration delay = Duration.ofMillis(300);
 
@@ -32,6 +36,8 @@ public class TooltipBehavior extends Behavior {
     public TooltipBehavior(IModel<String> label) { this.label = Objects.requireNonNull(label); }
 
     public TooltipBehavior setPlacement(Placement placement) { this.placement = Objects.requireNonNull(placement); return this; }
+    /** Lines the tooltip up with the trigger's start or end edge instead of its centre; the arrow stays centred, as in Shadleaf. */
+    public TooltipBehavior setAlign(Align align) { this.align = Objects.requireNonNull(align); return this; }
     public TooltipBehavior setMode(Mode mode) { this.mode = Objects.requireNonNull(mode); return this; }
     public TooltipBehavior setDelay(Duration delay) {
         Objects.requireNonNull(delay);
@@ -51,6 +57,8 @@ public class TooltipBehavior extends Behavior {
         tag.put("title", text);
         tag.put("data-sw-tooltip", text);
         tag.put("data-tooltip-placement", placement.name().toLowerCase(java.util.Locale.ROOT));
+        if (align != Align.CENTER) tag.put("data-tooltip-align", align.name().toLowerCase(java.util.Locale.ROOT));
+        else tag.remove("data-tooltip-align");
         tag.put("data-tooltip-delay", (int) delay.toMillis());
         tag.put("data-tooltip-mode", mode.name().toLowerCase(java.util.Locale.ROOT));
     }

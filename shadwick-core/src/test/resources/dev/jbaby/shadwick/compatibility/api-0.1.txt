@@ -520,6 +520,7 @@ ENUM dev.jbaby.shadwick.behaviors.ToastBehavior$Variant [DEFAULT, SUCCESS, INFO,
 ENUM dev.jbaby.shadwick.behaviors.ToggleBehavior$Size [DEFAULT, SMALL, LARGE]
 ENUM dev.jbaby.shadwick.behaviors.ToggleBehavior$Variant [DEFAULT, OUTLINE]
 ENUM dev.jbaby.shadwick.behaviors.ToggleGroupBehavior$Orientation [HORIZONTAL, VERTICAL]
+ENUM dev.jbaby.shadwick.behaviors.TooltipBehavior$Align [START, CENTER, END]
 ENUM dev.jbaby.shadwick.behaviors.TooltipBehavior$Mode [DESCRIPTION, LABEL]
 ENUM dev.jbaby.shadwick.behaviors.TooltipBehavior$Placement [TOP, BOTTOM, LEFT, RIGHT]
 ENUM dev.jbaby.shadwick.components.SwAvatar$Size [SMALL, DEFAULT, LARGE]
@@ -686,6 +687,9 @@ FIELD public static final dev.jbaby.shadwick.behaviors.ToggleBehavior$Variant de
 FIELD public static final dev.jbaby.shadwick.behaviors.ToggleBehavior$Variant dev.jbaby.shadwick.behaviors.ToggleBehavior$Variant.OUTLINE
 FIELD public static final dev.jbaby.shadwick.behaviors.ToggleGroupBehavior$Orientation dev.jbaby.shadwick.behaviors.ToggleGroupBehavior$Orientation.HORIZONTAL
 FIELD public static final dev.jbaby.shadwick.behaviors.ToggleGroupBehavior$Orientation dev.jbaby.shadwick.behaviors.ToggleGroupBehavior$Orientation.VERTICAL
+FIELD public static final dev.jbaby.shadwick.behaviors.TooltipBehavior$Align dev.jbaby.shadwick.behaviors.TooltipBehavior$Align.CENTER
+FIELD public static final dev.jbaby.shadwick.behaviors.TooltipBehavior$Align dev.jbaby.shadwick.behaviors.TooltipBehavior$Align.END
+FIELD public static final dev.jbaby.shadwick.behaviors.TooltipBehavior$Align dev.jbaby.shadwick.behaviors.TooltipBehavior$Align.START
 FIELD public static final dev.jbaby.shadwick.behaviors.TooltipBehavior$Mode dev.jbaby.shadwick.behaviors.TooltipBehavior$Mode.DESCRIPTION
 FIELD public static final dev.jbaby.shadwick.behaviors.TooltipBehavior$Mode dev.jbaby.shadwick.behaviors.TooltipBehavior$Mode.LABEL
 FIELD public static final dev.jbaby.shadwick.behaviors.TooltipBehavior$Placement dev.jbaby.shadwick.behaviors.TooltipBehavior$Placement.BOTTOM
@@ -1253,6 +1257,7 @@ METHOD public dev.jbaby.shadwick.behaviors.ToggleBehavior dev.jbaby.shadwick.beh
 METHOD public dev.jbaby.shadwick.behaviors.ToggleBehavior dev.jbaby.shadwick.behaviors.ToggleBehavior.setVariant(dev.jbaby.shadwick.behaviors.ToggleBehavior$Variant)
 METHOD public dev.jbaby.shadwick.behaviors.ToggleGroupBehavior dev.jbaby.shadwick.behaviors.ToggleGroupBehavior.setOrientation(dev.jbaby.shadwick.behaviors.ToggleGroupBehavior$Orientation)
 METHOD public dev.jbaby.shadwick.behaviors.ToggleGroupBehavior dev.jbaby.shadwick.behaviors.ToggleGroupBehavior.setSpacing(int)
+METHOD public dev.jbaby.shadwick.behaviors.TooltipBehavior dev.jbaby.shadwick.behaviors.TooltipBehavior.setAlign(dev.jbaby.shadwick.behaviors.TooltipBehavior$Align)
 METHOD public dev.jbaby.shadwick.behaviors.TooltipBehavior dev.jbaby.shadwick.behaviors.TooltipBehavior.setDelay(java.time.Duration)
 METHOD public dev.jbaby.shadwick.behaviors.TooltipBehavior dev.jbaby.shadwick.behaviors.TooltipBehavior.setMode(dev.jbaby.shadwick.behaviors.TooltipBehavior$Mode)
 METHOD public dev.jbaby.shadwick.behaviors.TooltipBehavior dev.jbaby.shadwick.behaviors.TooltipBehavior.setPlacement(dev.jbaby.shadwick.behaviors.TooltipBehavior$Placement)
@@ -2219,6 +2224,8 @@ METHOD public static dev.jbaby.shadwick.behaviors.ToggleGroupBehavior$Orientatio
 METHOD public static dev.jbaby.shadwick.behaviors.ToggleGroupBehavior$Orientation[] dev.jbaby.shadwick.behaviors.ToggleGroupBehavior$Orientation.values()
 METHOD public static dev.jbaby.shadwick.behaviors.TooltipBehavior dev.jbaby.shadwick.Sw$Behaviors.tooltip(java.lang.String)
 METHOD public static dev.jbaby.shadwick.behaviors.TooltipBehavior dev.jbaby.shadwick.Sw$Behaviors.tooltip(org.apache.wicket.model.IModel<java.lang.String>)
+METHOD public static dev.jbaby.shadwick.behaviors.TooltipBehavior$Align dev.jbaby.shadwick.behaviors.TooltipBehavior$Align.valueOf(java.lang.String)
+METHOD public static dev.jbaby.shadwick.behaviors.TooltipBehavior$Align[] dev.jbaby.shadwick.behaviors.TooltipBehavior$Align.values()
 METHOD public static dev.jbaby.shadwick.behaviors.TooltipBehavior$Mode dev.jbaby.shadwick.behaviors.TooltipBehavior$Mode.valueOf(java.lang.String)
 METHOD public static dev.jbaby.shadwick.behaviors.TooltipBehavior$Mode[] dev.jbaby.shadwick.behaviors.TooltipBehavior$Mode.values()
 METHOD public static dev.jbaby.shadwick.behaviors.TooltipBehavior$Placement dev.jbaby.shadwick.behaviors.TooltipBehavior$Placement.valueOf(java.lang.String)
@@ -2747,6 +2754,7 @@ TYPE public static final enum dev.jbaby.shadwick.behaviors.ToastBehavior$Variant
 TYPE public static final enum dev.jbaby.shadwick.behaviors.ToggleBehavior$Size extends java.lang.Enum<dev.jbaby.shadwick.behaviors.ToggleBehavior$Size> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.ToggleBehavior$Variant extends java.lang.Enum<dev.jbaby.shadwick.behaviors.ToggleBehavior$Variant> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.ToggleGroupBehavior$Orientation extends java.lang.Enum<dev.jbaby.shadwick.behaviors.ToggleGroupBehavior$Orientation> implements []
+TYPE public static final enum dev.jbaby.shadwick.behaviors.TooltipBehavior$Align extends java.lang.Enum<dev.jbaby.shadwick.behaviors.TooltipBehavior$Align> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.TooltipBehavior$Mode extends java.lang.Enum<dev.jbaby.shadwick.behaviors.TooltipBehavior$Mode> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.TooltipBehavior$Placement extends java.lang.Enum<dev.jbaby.shadwick.behaviors.TooltipBehavior$Placement> implements []
 TYPE public static final enum dev.jbaby.shadwick.components.SwAvatar$Size extends java.lang.Enum<dev.jbaby.shadwick.components.SwAvatar$Size> implements []

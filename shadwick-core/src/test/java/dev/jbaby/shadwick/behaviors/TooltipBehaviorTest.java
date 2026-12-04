@@ -38,6 +38,25 @@ class TooltipBehaviorTest {
         assertThat(tag.getAttribute("aria-describedby")).isNull();
     }
 
+    @Test void aTooltipIsCentredUnlessAlignedToTheTriggersStartOrEnd() {
+        Label label = new Label("hint", "Help");
+        TooltipBehavior tooltip = new TooltipBehavior("Details");
+        label.add(tooltip);
+        tester.startComponentInPage(label);
+        assertThat(tester.getTagByWicketId("hint").getAttribute("data-tooltip-align")).isNull();
+
+        assertThat(tooltip.setAlign(TooltipBehavior.Align.START)).isSameAs(tooltip);
+        tester.startComponentInPage(label);
+        assertThat(tester.getTagByWicketId("hint").getAttribute("data-tooltip-align")).isEqualTo("start");
+        tooltip.setAlign(TooltipBehavior.Align.END);
+        tester.startComponentInPage(label);
+        assertThat(tester.getTagByWicketId("hint").getAttribute("data-tooltip-align")).isEqualTo("end");
+        tooltip.setAlign(TooltipBehavior.Align.CENTER);
+        tester.startComponentInPage(label);
+        assertThat(tester.getTagByWicketId("hint").getAttribute("data-tooltip-align")).isNull();
+        assertThatNullPointerException().isThrownBy(() -> tooltip.setAlign(null));
+    }
+
     @ParameterizedTest @EnumSource(TooltipBehavior.Placement.class)
     void placementRetainsOatsTooltipApi(TooltipBehavior.Placement placement) {
         Label label = new Label("hint", "Help");
