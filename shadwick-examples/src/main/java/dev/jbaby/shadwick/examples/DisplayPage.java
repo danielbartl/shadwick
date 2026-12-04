@@ -111,6 +111,10 @@ public class DisplayPage extends BasePage {
                         .setHeadingLevel(null)
                         .setIcon("calendar")
                         .setBorder(false));
+        // Media shown as it is, here an avatar instead of an icon
+        add(
+                new SwEmptyState("mediaEmpty", "No messages from Ada yet", "Start a conversation to see it here.")
+                        .setMedia(new SwAvatar(SwEmptyState.MEDIA_ID, "AL")));
     }
 
     @Override

@@ -217,7 +217,7 @@ class DisplayComponentsTest {
         // The outline's container is transparent: the parts keep their paths under the panel
         tester.assertLabel("empty:title", "No projects");
         tester.assertLabel("empty:message", "Create your first project.");
-        tester.assertVisible("empty:media");
+        tester.assertVisible("empty:mediaFrame");
     }
 
     @Test
@@ -229,7 +229,7 @@ class DisplayComponentsTest {
         description.setObject("Create your first project.");
         tester.startComponentInPage(empty);
         tester.assertLabel("empty:message", "Create your first project.");
-        tester.assertVisible("empty:media");
+        tester.assertVisible("empty:mediaFrame");
     }
 
     @Test

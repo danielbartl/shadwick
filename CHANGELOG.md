@@ -51,6 +51,9 @@ Development continues on `0.3.0-SNAPSHOT`.
   popovers 2, the empty state an `<h3>`, the dropzone no heading).
 - `SwDialog.open()` (inherited by `SwSheet` and `SwConfirmDialog`) opens a dialog on the next full render, for a page
   that should arrive with it open, such as `/invoices?edit=42`; it needs JavaScript.
+- `SwEmptyState.setMedia(Component)` with `MEDIA_ID`: media other than an icon (an avatar, an illustration), shown as
+  it is without the icon's muted square.
+- `SwPagingNavigator.setSize(...)`: the text sizes for Previous and Next, the matching square size for page numbers.
 - `ShadwickSettings.setToastDuration(Duration)`: how long toasts without their own duration show (5 seconds by
   default); `ToastBehavior.validateDuration` checks a duration by the toast rules.
 - `SwButton.setLoading` and `SwSubmitButton.setLoading` (`IModel<Boolean>` or `boolean`): a button busy from the

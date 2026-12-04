@@ -800,6 +800,7 @@ FIELD public static final java.lang.String dev.jbaby.shadwick.components.SwDataT
 FIELD public static final java.lang.String dev.jbaby.shadwick.components.SwDescriptionList.VALUE_ID = "value"
 FIELD public static final java.lang.String dev.jbaby.shadwick.components.SwDialog.CONTENT_ID = "content"
 FIELD public static final java.lang.String dev.jbaby.shadwick.components.SwEmptyState.CONTENT_ID = "content"
+FIELD public static final java.lang.String dev.jbaby.shadwick.components.SwEmptyState.MEDIA_ID = "media"
 FIELD public static final java.lang.String dev.jbaby.shadwick.components.SwLazyLoadPanel.CONTENT_ID = "content"
 FIELD public static final java.lang.String dev.jbaby.shadwick.components.SwMasterDetail.DETAIL_ID = "detail"
 FIELD public static final java.lang.String dev.jbaby.shadwick.components.SwMasterDetail.MASTER_ID = "master"
@@ -1183,6 +1184,7 @@ METHOD public dev.jbaby.shadwick.behaviors.ButtonBehavior dev.jbaby.shadwick.beh
 METHOD public dev.jbaby.shadwick.behaviors.ButtonBehavior dev.jbaby.shadwick.behaviors.ButtonBehavior.setSize(org.apache.wicket.model.IModel<dev.jbaby.shadwick.behaviors.ButtonBehavior$Size>)
 METHOD public dev.jbaby.shadwick.behaviors.ButtonBehavior dev.jbaby.shadwick.behaviors.ButtonBehavior.setVariant(dev.jbaby.shadwick.behaviors.ButtonBehavior$Variant)
 METHOD public dev.jbaby.shadwick.behaviors.ButtonBehavior dev.jbaby.shadwick.behaviors.ButtonBehavior.setVariant(org.apache.wicket.model.IModel<dev.jbaby.shadwick.behaviors.ButtonBehavior$Variant>)
+METHOD public dev.jbaby.shadwick.behaviors.ButtonBehavior$Size dev.jbaby.shadwick.components.SwPagingNavigator.getSize()
 METHOD public dev.jbaby.shadwick.behaviors.ButtonGroupBehavior dev.jbaby.shadwick.behaviors.ButtonGroupBehavior.setLabel(java.lang.String)
 METHOD public dev.jbaby.shadwick.behaviors.ButtonGroupBehavior dev.jbaby.shadwick.behaviors.ButtonGroupBehavior.setLabel(org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public dev.jbaby.shadwick.behaviors.ButtonGroupBehavior dev.jbaby.shadwick.behaviors.ButtonGroupBehavior.setOrientation(dev.jbaby.shadwick.behaviors.ButtonGroupBehavior$Orientation)
@@ -1459,6 +1461,7 @@ METHOD public dev.jbaby.shadwick.components.SwEmptyState dev.jbaby.shadwick.comp
 METHOD public dev.jbaby.shadwick.components.SwEmptyState dev.jbaby.shadwick.components.SwEmptyState.setContent(org.apache.wicket.Component)
 METHOD public dev.jbaby.shadwick.components.SwEmptyState dev.jbaby.shadwick.components.SwEmptyState.setHeadingLevel(java.lang.Integer)
 METHOD public dev.jbaby.shadwick.components.SwEmptyState dev.jbaby.shadwick.components.SwEmptyState.setIcon(java.lang.String)
+METHOD public dev.jbaby.shadwick.components.SwEmptyState dev.jbaby.shadwick.components.SwEmptyState.setMedia(org.apache.wicket.Component)
 METHOD public dev.jbaby.shadwick.components.SwFieldset dev.jbaby.shadwick.components.SwFieldset.setDescription(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.SwFieldset dev.jbaby.shadwick.components.SwFieldset.setDescription(org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.SwFieldset dev.jbaby.shadwick.components.SwFieldset.setLegendVariant(dev.jbaby.shadwick.components.SwFieldset$LegendVariant)
@@ -1525,6 +1528,7 @@ METHOD public dev.jbaby.shadwick.components.SwPagingNavigator dev.jbaby.shadwick
 METHOD public dev.jbaby.shadwick.components.SwPagingNavigator dev.jbaby.shadwick.components.SwPagingNavigator.setLabel(org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.SwPagingNavigator dev.jbaby.shadwick.components.SwPagingNavigator.setPageUrl(dev.jbaby.shadwick.util.SerializableFunction<java.lang.Long, ? extends java.lang.CharSequence>)
 METHOD public dev.jbaby.shadwick.components.SwPagingNavigator dev.jbaby.shadwick.components.SwPagingNavigator.setSiblings(int)
+METHOD public dev.jbaby.shadwick.components.SwPagingNavigator dev.jbaby.shadwick.components.SwPagingNavigator.setSize(dev.jbaby.shadwick.behaviors.ButtonBehavior$Size)
 METHOD public dev.jbaby.shadwick.components.SwPopover dev.jbaby.shadwick.components.SwPopover.close(org.apache.wicket.core.request.handler.IPartialPageRequestHandler)
 METHOD public dev.jbaby.shadwick.components.SwPopover dev.jbaby.shadwick.components.SwPopover.setAlign(dev.jbaby.shadwick.components.SwPopover$Align)
 METHOD public dev.jbaby.shadwick.components.SwPopover dev.jbaby.shadwick.components.SwPopover.setContent(org.apache.wicket.Component)

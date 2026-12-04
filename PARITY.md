@@ -24,12 +24,12 @@ Some Shadleaf tables list a part's attributes under its neighbour's tag (for exa
 | Actions | 2 | 9 | 3 | 0 | 0 |
 | Forms | 18 | 51 | 8 | 0 | 0 |
 | Overlays | 6 | 42 | 14 | 0 | 0 |
-| Feedback | 5 | 12 | 2 | 1 | 0 |
-| Data | 5 | 66 | 16 | 0 | 1 |
+| Feedback | 5 | 13 | 2 | 0 | 0 |
+| Data | 5 | 67 | 16 | 0 | 0 |
 | Application shell | 6 | 34 | 14 | 0 | 0 |
 | Disclosure | 3 | 14 | 3 | 0 | 0 |
 | Display | 7 | 19 | 5 | 1 | 0 |
-| **All** | **52** | **247** | **65** | **2** | **1** |
+| **All** | **52** | **249** | **65** | **1** | **0** |
 
 315 attributes in all. Pages without props of their own: Label, Textarea, Application shell, Site Header, Kbd.
 
@@ -333,7 +333,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | Shadleaf | Values | Shadwick | Status | Note |
 | --- | --- | --- | --- | --- |
 | `<sl:empty> border` | boolean | `SwEmptyState.setBorder` (0.2.0) | Same |  |
-| `<sl:empty-header> variant` | `default`, `icon` | `SwEmptyState.setIcon` (icon variant) | Partial → L5 | no media other than an icon (e.g. an avatar) |
+| `<sl:empty-header> variant` | `default`, `icon` | `SwEmptyState.setMedia` (default, 0.3.0, L5) / `setIcon` (icon) | Same |  |
 | `<sl:empty-title> level` | `1`, `2`, `3`, `4`, `5`, `6` | `SwEmptyState.setHeadingLevel` (0.3.0, O7) | Same | default `<h3>`; `null` for a paragraph |
 
 ## Data
@@ -362,7 +362,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | `<sl:pagination> siblings` | number | `SwPagingNavigator.setSiblings` | Same |  |
 | `<sl:pagination> qualifier` | string | `TableQuery` qualifiers | Same |  |
 | `<sl:pagination-content> active` | boolean | set by the navigator | By design |  |
-| `<sl:pagination-content> size` | `xs`, `sm`, `default`, `lg`, `icon`, `icon-xs`, `icon-sm… | — | Missing → L5 | page links keep the icon size |
+| `<sl:pagination-content> size` | `xs`, `sm`, `default`, `lg`, `icon`, `icon-xs`, `icon-sm`, `icon-lg` | `SwPagingNavigator.setSize` (0.3.0, L5); `paginationLink().setSize` | Same | one size for all links: page numbers get the matching icon size |
 | `<sl:pagination-content> disabled` | boolean | set by the navigator | By design |  |
 | `<sl:pagination-previous> disabled` | boolean | set by the navigator | By design |  |
 | `<sl:pagination-next> disabled` | boolean | set by the navigator | By design |  |

@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.examples;
 
+import dev.jbaby.shadwick.behaviors.ButtonBehavior;
 import dev.jbaby.shadwick.components.*;
 
 import org.apache.wicket.markup.html.basic.Label;
@@ -103,6 +104,8 @@ public class PaginationPage extends BasePage {
         add(
                 new SwPagingNavigator("archive", archive)
                         .setSiblings(0)
+                        // Small links for a secondary list; page numbers stay square
+                        .setSize(ButtonBehavior.Size.SMALL)
                         .setLabel("Archive pages")
                         .setPageUrl(page -> urlFor(PaginationPage.class, archiveQuery.page(page))));
     }

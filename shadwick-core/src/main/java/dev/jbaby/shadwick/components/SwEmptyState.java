@@ -13,11 +13,13 @@ import org.apache.wicket.model.IModel;
 import org.apache.wicket.model.Model;
 
 /**
- * An empty state with title, optional description, icon and caller-supplied actions. A dashed outline marks out its
+ * An empty state with title, optional description, an icon or other media, and caller-supplied actions. A dashed outline marks out its
  * area by default; {@link #setBorder(boolean) setBorder(false)} leaves it out, for example inside a card or table.
  */
 public class SwEmptyState extends Panel {
     public static final String CONTENT_ID = "content";
+    /** The id of the component {@link #setMedia} takes. */
+    public static final String MEDIA_ID = "media";
     private final WebMarkupContainer media;
     private Integer headingLevel = 3;
     private boolean border = true;
@@ -51,16 +53,46 @@ public class SwEmptyState extends Panel {
                 setVisible(value != null && !value.toString().isBlank());
             }
         });
-        media = new WebMarkupContainer("media");
-        media.setVisible(false);
+        // The icon on a muted square, or the caller's media as it is
+        media = new WebMarkupContainer("mediaFrame") {
+            @Override
+            protected void onComponentTag(ComponentTag tag) {
+                super.onComponentTag(tag);
+                if (get("icon").isVisible()) tag.put("data-variant", "icon");
+            }
+
+            @Override
+            protected void onConfigure() {
+                super.onConfigure();
+                setVisible(get("icon").isVisible() || get(MEDIA_ID).isVisible());
+            }
+        };
         media.add(new WebMarkupContainer("icon").setVisible(false));
+        media.add(new WebMarkupContainer(MEDIA_ID).setVisible(false));
         add(media);
         add(new WebMarkupContainer(CONTENT_ID).setVisible(false));
     }
 
+    /** An icon on a muted square above the title; {@code null} for none. Replaces media set with {@link #setMedia}. */
     public SwEmptyState setIcon(String name) {
         media.addOrReplace(SwIcon.ofNullable("icon", name));
-        media.setVisible(name != null);
+        if (name != null) media.addOrReplace(new WebMarkupContainer(MEDIA_ID).setVisible(false));
+        return this;
+    }
+
+    /**
+     * Media above the title, shown as it is: an avatar, an illustration. The component must have id {@link #MEDIA_ID};
+     * it renders into a {@code <div>}, so use a Panel such as {@code SwAvatar} or a Fragment. {@code null} for none.
+     * Replaces an icon set with {@link #setIcon}.
+     */
+    public SwEmptyState setMedia(Component media) {
+        if (media != null) {
+            ComponentIds.forSlot(media, MEDIA_ID, "The empty state's media (SwEmptyState.MEDIA_ID)");
+            this.media.addOrReplace(media);
+            this.media.addOrReplace(new WebMarkupContainer("icon").setVisible(false));
+        } else {
+            this.media.addOrReplace(new WebMarkupContainer(MEDIA_ID).setVisible(false));
+        }
         return this;
     }
 

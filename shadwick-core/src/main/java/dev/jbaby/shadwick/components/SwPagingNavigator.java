@@ -28,6 +28,7 @@ public class SwPagingNavigator extends Panel {
     private final IPageable pageable;
     private final SwPagination<Entry> navigation;
     private int siblings = 1;
+    private ButtonBehavior.Size size = ButtonBehavior.Size.DEFAULT;
     private SerializableFunction<Long, ? extends CharSequence> pageUrl;
     public SwPagingNavigator(String id, IPageable pageable) {
         super(id); this.pageable = Objects.requireNonNull(pageable); setOutputMarkupId(true);
@@ -48,8 +49,8 @@ public class SwPagingNavigator extends Panel {
                 String suffix = previous || next ? entry.kind : "page-" + (entry.page + 1);
                 link.setMarkupId(SwPagingNavigator.this.getMarkupId() + "-" + suffix); link.setOutputMarkupId(true);
                 var appearance = new PaginationLinkBehavior().setCurrent((IModel<Boolean>) () -> !previous && !next && entry.page == current());
+                appearance.setSize(previous || next ? size : iconSize(size));
                 if (previous || next) {
-                    appearance.setSize(ButtonBehavior.Size.DEFAULT);
                     link.add(AttributeModifier.append("class", "sw-pagination-" + entry.kind));
                     link.add(AttributeModifier.replace("aria-label", getString("SwPagingNavigator." + entry.kind + "Label")));
                 } else link.add(AttributeModifier.replace("aria-label", getString("SwPagingNavigator.page", null, "Page") + " " + (entry.page + 1)));
@@ -72,6 +73,29 @@ public class SwPagingNavigator extends Panel {
         for (long page : PageWindow.pages(current(), pageable.getPageCount(), siblings)) entries.add(new Entry(page, page < 0 ? "ellipsis" : "page"));
         entries.add(new Entry(current() < last() ? current() + 1 : last(), "next")); return entries;
     }
+    /**
+     * The links' size: {@code EXTRA_SMALL}, {@code SMALL}, {@code DEFAULT} or {@code LARGE}. Previous and next take
+     * that size, the page numbers the square icon size of the same height.
+     */
+    public SwPagingNavigator setSize(ButtonBehavior.Size size) {
+        iconSize(Objects.requireNonNull(size, "size"));
+        this.size = size;
+        return this;
+    }
+
+    public ButtonBehavior.Size getSize() { return size; }
+
+    private static ButtonBehavior.Size iconSize(ButtonBehavior.Size size) {
+        return switch (size) {
+            case EXTRA_SMALL -> ButtonBehavior.Size.ICON_EXTRA_SMALL;
+            case SMALL -> ButtonBehavior.Size.ICON_SMALL;
+            case DEFAULT -> ButtonBehavior.Size.ICON;
+            case LARGE -> ButtonBehavior.Size.ICON_LARGE;
+            default -> throw new IllegalArgumentException("A paging navigator takes a text size (EXTRA_SMALL, SMALL,"
+                    + " DEFAULT or LARGE); its page numbers get the matching icon size, not " + size);
+        };
+    }
+
     public SwPagingNavigator setSiblings(int siblings) {
         PageWindow.pages(0, 1, siblings); this.siblings = siblings; return this;
     }

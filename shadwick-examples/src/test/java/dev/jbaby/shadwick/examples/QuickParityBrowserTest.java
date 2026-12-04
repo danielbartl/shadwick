@@ -108,6 +108,37 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
+    void emptyStatesShowMediaAsItIsAndPagersTakeASize(String engine, String skin, String mode, int width) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            String height = "n => n.getBoundingClientRect().height";
+            p.navigate(url("display", skin, mode, "en-US"));
+            Locator media = p.locator(".sw-empty").filter(new Locator.FilterOptions().setHasText("No messages from Ada yet")).locator(".sw-empty-media");
+            assertThat(media).not().hasAttribute("data-variant", Pattern.compile(".*"));
+            assertThat(media.locator(".sw-avatar")).isVisible();
+            // No muted square behind the avatar, unlike the icon variant
+            assertThat(media.evaluate("n => getComputedStyle(n).backgroundColor")).isIn("rgba(0, 0, 0, 0)", "transparent");
+            Locator icon = p.locator(".sw-empty").filter(new Locator.FilterOptions().setHasText("No projects yet")).locator(".sw-empty-media");
+            assertThat(icon).hasAttribute("data-variant", "icon");
+            audit(p);
+
+            p.navigate(url("pagination", skin, mode, "en-US"));
+            Locator archive = p.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Archive pages"));
+            Locator projects = p.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Project pages"));
+            Locator smallNext = archive.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Go to next page"));
+            Locator smallPage = archive.locator("[aria-current=page]");
+            assertThat(smallNext).hasAttribute("data-size", "sm");
+            assertThat(smallPage).hasAttribute("data-size", "icon-sm");
+            assertThat(Math.abs(number(smallNext, height) - number(smallPage, height))).as("one height for all small links").isLessThan(1.0);
+            assertThat(number(smallPage, height)).as("small below default").isLessThan(number(projects.locator("[aria-current=page]"), height));
+            assertThat(number(smallPage, "n => Math.abs(n.getBoundingClientRect().width - n.getBoundingClientRect().height)")).as("page numbers stay square").isLessThan(1.0);
+            audit(p);
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @MethodSource("skins")
     void cardHeadersAndFootersCanDrawADividingLine(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {

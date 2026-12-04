@@ -31,7 +31,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | L2 | Chat / messaging family | Later | L | A design spike (see item) | Todo |
 | L3 | Full Lucide icon module | Later | M | N1 | Todo |
 | L4 | Toast default duration and a render-time loading button | Later | S | A decision (see item) | Done |
-| L5 | Empty-state media and pagination link size | Later | XS | — | Todo |
+| L5 | Empty-state media and pagination link size | Later | XS | — | Done |
 
 ## Rules for every item
 
@@ -490,12 +490,16 @@ as it is (an avatar, an illustration). Shadleaf's pagination links take a size; 
 
 Scope:
 
-- [ ] `SwEmptyState.setMedia(Component)` (MEDIA_ID) beside `setIcon`.
-- [ ] A size for `SwPagingNavigator`'s links.
+- [x] `SwEmptyState.setMedia(Component)` (MEDIA_ID) beside `setIcon`; the skins already styled media without
+      `data-variant` (Shadleaf's default variant), so no CSS change.
+- [x] `SwPagingNavigator.setSize(EXTRA_SMALL/SMALL/DEFAULT/LARGE)`: Previous/Next take that size, page numbers the
+      matching icon size (Shadleaf sizes only the page links; one size keeps all links the same height). Caller-built
+      pagination already had `paginationLink().setSize`.
 
 Done when:
 
-- [ ] Tests, docs, API baseline and `CHANGELOG.md`.
+- [x] Tests (`EmptyMediaAndPagerSizeTest`, a `QuickParityBrowserTest` case in all skins), docs, API baseline and
+      `CHANGELOG.md`.
 
 ## Out of scope
 

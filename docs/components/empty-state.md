@@ -11,7 +11,7 @@ add(new SwEmptyState("empty", "No projects yet", "Create one to get started.").s
 ```
 
 The title and message accept strings or models. A blank message hides its description; `setIcon(null)` hides
-media. A dashed outline marks out the empty state's area by default; `setBorder(false)` leaves it out where a card,
+the icon. A dashed outline marks out the empty state's area by default; `setBorder(false)` leaves it out where a card,
 table or panel already frames it. Use `setContent(component)` with `SwEmptyState.CONTENT_ID` for a panel/fragment containing real actions.
 The component rejects an incorrect slot ID. Give action buttons visible names and place the empty-state title in an appropriate page context. The component does not create a project or decide when a list
 is empty; visibility and callbacks belong to the application. `SwDataTable.setEmptyState(...)` accepts custom
@@ -24,3 +24,19 @@ empty content for a filtered table.
 The title is an `<h3>` by default. `setHeadingLevel(2)` makes it an `<h2>` (any level 1 to 6) to fit the page's
 outline, and `setHeadingLevel(null)` a paragraph, for an empty state inside a card or a table that isn't a section of
 its own. It looks the same whatever its element.
+
+## Media other than an icon
+
+> **New in 0.3.0, not yet released.** `setMedia` isn't in 0.2.0; there an empty state shows only an icon.
+
+`setIcon` puts an icon on a muted square. `setMedia(component)` shows other media as it is, such as an avatar or an
+illustration, without the square:
+
+```java
+add(new SwEmptyState("empty", "No messages from Ada yet", "Start a conversation to see it here.")
+        .setMedia(new SwAvatar(SwEmptyState.MEDIA_ID, "AL")));
+```
+
+The component needs the id `SwEmptyState.MEDIA_ID` and renders into a `<div>`, so use a panel such as `SwAvatar` or a
+fragment (for an image, a fragment with an `<img>`). Media and an icon replace each other; `setMedia(null)` removes
+the media. Decorative media needs no text alternative; describe meaningful pictures for screen readers.

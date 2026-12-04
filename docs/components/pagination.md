@@ -4,6 +4,9 @@
 and ellipses. A gap of one page displays that page. `setSiblings(0..10)` controls the bounded window, without allocating
 one item per page. Current links have `aria-current="page"`; disabled links lose their href/tab stop and retain a
 named link role. Labels/messages are component resources, and `setLabel(String/model)` distinguishes multiple navigators.
+`setSize(ButtonBehavior.Size.SMALL)` (or `EXTRA_SMALL`, `LARGE`; new in 0.3.0, not yet released) sizes the links:
+Previous and Next take that size, the page numbers the square icon size of the same height. Ordinary page links take
+a size through `paginationLink().setSize(...)`.
 
 ```java
 var query = new TableQuery(parameters);
