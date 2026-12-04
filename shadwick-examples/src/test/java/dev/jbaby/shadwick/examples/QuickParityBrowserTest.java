@@ -71,6 +71,31 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
+    void cardHeadersAndFootersCanDrawADividingLine(String engine, String skin, String mode, int width) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            p.navigate(url("display", skin, mode, "en-US"));
+            Locator bordered = p.locator("article.sw-card").filter(new Locator.FilterOptions().setHas(p.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Billing"))));
+            Locator plain = p.locator("article.sw-card").filter(new Locator.FilterOptions().setHas(p.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Your workspace"))));
+            Locator header = bordered.locator(".sw-card-header");
+            assertThat(number(header, "n => parseFloat(getComputedStyle(n).borderBottomWidth)")).as("header line").isGreaterThanOrEqualTo(1);
+            assertThat(number(header, "n => parseFloat(getComputedStyle(n).paddingBottom)")).as("space above the header line").isGreaterThan(8);
+            assertThat(number(plain.locator(".sw-card-header"), "n => parseFloat(getComputedStyle(n).borderBottomWidth)")).as("no line by default").isZero();
+            assertThat(number(plain.locator(".sw-card-header"), "n => parseFloat(getComputedStyle(n).paddingBottom)")).as("no extra space by default").isZero();
+            Locator footer = bordered.locator(".sw-card-footer");
+            assertThat(number(footer, "n => parseFloat(getComputedStyle(n).borderTopWidth)")).as("footer line").isGreaterThanOrEqualTo(1);
+            assertThat(number(footer, "n => parseFloat(getComputedStyle(n).paddingTop)")).as("space below the footer line").isGreaterThan(8);
+            if (!List.of("lyra", "nova").contains(skin)) {
+                // lyra and nova draw a line above every footer
+                assertThat(number(plain.locator(".sw-card-footer"), "n => parseFloat(getComputedStyle(n).borderTopWidth)")).as("no footer line by default").isZero();
+            }
+            audit(p);
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @MethodSource("skins")
     void sidebarEntriesTakeASizeALookAndCanBeDisabledOrGrouped(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {

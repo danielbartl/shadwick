@@ -51,6 +51,8 @@ Development continues on `0.3.0-SNAPSHOT`.
   popovers 2, the empty state an `<h3>`, the dropzone no heading).
 - `SwDialog.open()` (inherited by `SwSheet` and `SwConfirmDialog`) opens a dialog on the next full render, for a page
   that should arrive with it open, such as `/invoices?edit=42`; it needs JavaScript.
+- Card header and footer lines: `data-border` on `sw-card-header` / `sw-card-footer` draws a dividing line with
+  matching spacing. Every skin has drawn it since 0.1.0; it is now documented and tested.
 - Sidebar entry options on `MenuItem`: `withSize`, `withVariant(OUTLINE)`, `withDisabled`, `withBadgeLabel`, and for
   groups `withCollapsible(false)` and `withIconHidden`; `SwSidebar.setSize` (and `SwAppLayout.sidebarSize()`) for every
   entry without its own size; `SwSidebarTrigger.setVariant` and `setSize`.

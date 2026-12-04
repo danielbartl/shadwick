@@ -28,8 +28,8 @@ Some Shadleaf tables list a part's attributes under its neighbour's tag (for exa
 | Data | 5 | 66 | 16 | 0 | 1 |
 | Application shell | 6 | 34 | 14 | 0 | 0 |
 | Disclosure | 3 | 14 | 3 | 0 | 0 |
-| Display | 7 | 17 | 5 | 1 | 2 |
-| **All** | **52** | **243** | **65** | **4** | **3** |
+| Display | 7 | 19 | 5 | 1 | 0 |
+| **All** | **52** | **245** | **65** | **4** | **1** |
 
 315 attributes in all. Pages without props of their own: Label, Textarea, Application shell, Site Header, Kbd.
 
@@ -565,9 +565,9 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | Shadleaf | Values | Shadwick | Status | Note |
 | --- | --- | --- | --- | --- |
 | `<sl:card> size` | `default`, `sm` | `CardBehavior.Size` | Same |  |
-| `<sl:card-header> border` | boolean | — | Missing → O11 | no skin draws a header border |
+| `<sl:card-header> border` | boolean | `data-border` on `sw-card-header` (documented in 0.3.0, O11) | Same |  |
 | `<sl:card-title> level` | `1`, `2`, `3`, `4`, `5`, `6` | caller markup (any heading) | By design |  |
-| `<sl:card-description> border` | boolean | — | Missing → O11 | no footer border either; Shadleaf lists the footer's attribute under this tag |
+| `<sl:card-description> border` | boolean | `data-border` on `sw-card-footer` (documented in 0.3.0, O11) | Same | Shadleaf lists the footer's attribute under this tag |
 
 ### Attachment
 

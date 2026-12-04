@@ -26,7 +26,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | O8 | Overlays open in a full page response | Optional | S | A decision (see item) | Done |
 | O9 | Tooltip alignment | Optional | S | — | Done |
 | O10 | Sidebar menu options | Optional | M | A decision (see item) | Done |
-| O11 | Card header and footer borders | Optional | S | — | Todo |
+| O11 | Card header and footer borders | Optional | S | — | Done |
 | L1 | KPI tile | Later | M | O4 | Todo |
 | L2 | Chat / messaging family | Later | L | A design spike (see item) | Todo |
 | L3 | Full Lucide icon module | Later | M | N1 | Todo |
@@ -378,16 +378,19 @@ Done when:
 
 Need: Optional · Size: S · From [PARITY.md](PARITY.md)
 
-Shadleaf's card header and footer take `border`: a dividing line with matching spacing. No Shadwick skin draws one.
+Shadleaf's card header and footer take `border`: a dividing line with matching spacing.
+
+Re-checked (2026-12-04): all nine skins have drawn it since 0.1.0 (`data-border:` rules ported from Shadleaf); it was
+only undocumented and untested, so the parity audit missed it.
 
 Scope:
 
-- [ ] A border option for `sw-card-header` and `sw-card-footer` (a data attribute on the caller's markup, set by a
-      behavior or `CardBehavior`), with the CSS from Shadleaf in all nine skins.
+- [x] `data-border` on the caller's `sw-card-header` / `sw-card-footer` markup (no Java API needed: the parts are the
+      caller's markup). No CSS change; lyra and nova draw every footer's line anyway, as in Shadleaf.
 
 Done when:
 
-- [ ] Browser check in all skins; docs and `CHANGELOG.md`.
+- [x] Browser check in all skins (`QuickParityBrowserTest`), a bordered card on `/display`, docs and `CHANGELOG.md`.
 
 ## L1 — KPI tile
 

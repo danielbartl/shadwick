@@ -34,6 +34,7 @@ public class DisplayPage extends BasePage {
     private void addCardsAndBadges() {
         add(new SwCard("card"));
         add(new SwCard("smallCard").setSize(CardBehavior.Size.SMALL));
+        add(new SwCard("borderedCard"));
         add(
                 new ListView<>("badges", List.of(BadgeBehavior.Variant.values())) {
 
