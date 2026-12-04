@@ -354,13 +354,21 @@ Identity display, menu placements and native sign-in/sign-out integration.
 
 ### Theming
 
-Color tokens, appearance preferences and embedded bundles.
+Themes, color tokens, light and dark mode, and embedded bundles.
 
 [Theming](docs/guides/theming.md)
 
-#### Light, Dark and System preferences
+#### Light, Dark and System mode
 
-[Browser appearance preferences](docs/guides/theming.md#light-dark-and-system-preferences).
+[Light and dark mode](docs/guides/theming.md#light-dark-and-system-mode).
+
+#### Themes
+
+[Application themes, chosen per user](docs/guides/theming.md#themes).
+
+#### Status colours
+
+[Success, info and warning colours](docs/guides/theming.md#status-colours).
 
 #### Embedded styles
 

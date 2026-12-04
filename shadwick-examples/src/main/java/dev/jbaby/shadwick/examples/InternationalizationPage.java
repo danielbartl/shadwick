@@ -1,8 +1,8 @@
 package dev.jbaby.shadwick.examples;
 
 import dev.jbaby.shadwick.Sw;
-import dev.jbaby.shadwick.ThemeMode;
-import dev.jbaby.shadwick.behaviors.ThemeBehavior;
+import dev.jbaby.shadwick.Mode;
+import dev.jbaby.shadwick.behaviors.ModeBehavior;
 import dev.jbaby.shadwick.behaviors.ToastBehavior;
 import dev.jbaby.shadwick.components.*;
 import dev.jbaby.shadwick.components.form.*;
@@ -106,10 +106,10 @@ public class InternationalizationPage extends BasePage {
         add(new SwDialog("dialog", "A localized dialog").setTrigger("Open dialog"));
         var themePreview = new WebMarkupContainer("themePreview");
         themePreview.add(
-                new ThemeBehavior()
+                new ModeBehavior()
                         .setRememberChoice(false)
-                        .setDefaultMode(Appearance.isDark() ? ThemeMode.DARK : ThemeMode.LIGHT));
-        themePreview.add(new SwThemeToggle("theme").setTarget(themePreview));
+                        .setDefaultMode(Appearance.isDark() ? Mode.DARK : Mode.LIGHT));
+        themePreview.add(new SwModeToggle("theme").setTarget(themePreview));
         add(themePreview);
     }
 

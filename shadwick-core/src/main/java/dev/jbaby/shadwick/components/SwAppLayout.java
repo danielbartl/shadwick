@@ -4,7 +4,7 @@ import dev.jbaby.shadwick.behaviors.SidebarBehavior;
 import dev.jbaby.shadwick.behaviors.SeparatorBehavior;
 import dev.jbaby.shadwick.behaviors.SidebarProviderBehavior;
 import dev.jbaby.shadwick.behaviors.StyledBehavior;
-import dev.jbaby.shadwick.behaviors.ThemeBehavior;
+import dev.jbaby.shadwick.behaviors.ModeBehavior;
 import dev.jbaby.shadwick.util.ComponentIds;
 
 import org.apache.wicket.AttributeModifier;
@@ -61,8 +61,8 @@ public abstract class SwAppLayout extends WebPage {
         html.add(
                 AttributeModifier.replace(
                         "lang", (IModel<String>) () -> getLocale().toLanguageTag()));
-        ThemeBehavior theme = newThemeBehavior();
-        if (theme != null) html.add(theme);
+        ModeBehavior mode = newModeBehavior();
+        if (mode != null) html.add(mode);
         add(html, new Label("appTitle", appTitleModel()));
     }
 
@@ -168,8 +168,8 @@ public abstract class SwAppLayout extends WebPage {
     }
 
     /** Return null to keep application-owned server appearance instead of browser preferences. */
-    protected ThemeBehavior newThemeBehavior() {
-        return new ThemeBehavior();
+    protected ModeBehavior newModeBehavior() {
+        return new ModeBehavior();
     }
 
     /**
@@ -191,7 +191,7 @@ public abstract class SwAppLayout extends WebPage {
     }
 
     protected Component newTopNavExtra(String id) {
-        return new SwThemeToggle(id);
+        return new SwModeToggle(id);
     }
 
     protected Component newSidebarHeader(String id) {

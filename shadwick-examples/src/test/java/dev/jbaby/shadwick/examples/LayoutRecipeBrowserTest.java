@@ -67,7 +67,7 @@ class LayoutRecipeBrowserTest {
                 .setColorScheme(mode.equals("dark") ? ColorScheme.DARK : ColorScheme.LIGHT);
         try (var context = (engine.equals("chromium") ? chromium : firefox).newContext(options); var p = context.newPage()) {
             // The visitor's saved theme choice, which the theme script applies before the page is painted
-            context.addInitScript("try { localStorage.setItem('shadwick-theme', '" + mode + "'); } catch (e) {}");
+            context.addInitScript("try { localStorage.setItem('shadwick-mode', '" + mode + "'); } catch (e) {}");
             var errors = new ArrayList<String>();
             p.onPageError(errors::add);
             p.onConsoleMessage(m -> { if (m.type().equals("error")) errors.add(m.text()); });

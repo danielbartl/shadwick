@@ -23,7 +23,7 @@
     syncToastTheme();
   }
   function updateDescription() {
-    const automatic = window.ShadwickTheme && ShadwickTheme.getMode(preview) === 'system';
+    const automatic = window.ShadwickMode && ShadwickMode.getMode(preview) === 'system';
     document.querySelector('#preview-description').textContent = `${skinSelect.selectedOptions[0].textContent} · ${automatic ? 'System · ' : ''}${preview.classList.contains('dark') ? 'Dark' : 'Light'}`;
   }
   document.querySelector('.demo-submit').disabled = false;
@@ -79,7 +79,7 @@
       notify('This skin could not load. Please try again.');
     }
   });
-  document.addEventListener('sw-theme-change', event => {
+  document.addEventListener('sw-mode-change', event => {
     if (event.target !== preview) return;
     [dialog, confirmation, sheet, attachmentPreview, invoicePreview].forEach(overlay => overlay.classList.toggle('dark', event.detail.dark));
     syncToastTheme();

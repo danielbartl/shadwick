@@ -50,12 +50,12 @@ Some Shadleaf tables list a part's attributes under its neighbour's tag (for exa
 
 | Shadleaf | Values | Shadwick | Status | Note |
 | --- | --- | --- | --- | --- |
-| `<sl:theme-toggle> as` | `menu`, `button` | `SwThemeToggle.setPresentation(MENU/BUTTON)` | Same |  |
+| `<sl:theme-toggle> as` | `menu`, `button` | `SwModeToggle.setPresentation(MENU/BUTTON)` | Same |  |
 | `<sl:theme-toggle> id` | string | Wicket markup ids | By design |  |
-| `<sl:theme-toggle> variant` | `default`, `outline`, `ghost`, `destructive`, `secondary… | `SwThemeToggle.setVariant` | Same |  |
-| `<sl:theme-toggle> size` | `icon`, `icon-xs`, `icon-sm`, `icon-lg` | `SwThemeToggle.setSize` (icon sizes; 0.3.0, O5) | Same |  |
-| `<sl:theme-toggle> side` | `top`, `right`, `bottom`, `left` | `SwThemeToggle.setSide` | Same |  |
-| `<sl:theme-toggle> align` | `start`, `center`, `end` | `SwThemeToggle.setAlign` | Same |  |
+| `<sl:theme-toggle> variant` | `default`, `outline`, `ghost`, `destructive`, `secondary… | `SwModeToggle.setVariant` | Same |  |
+| `<sl:theme-toggle> size` | `icon`, `icon-xs`, `icon-sm`, `icon-lg` | `SwModeToggle.setSize` (icon sizes; 0.3.0, O5) | Same |  |
+| `<sl:theme-toggle> side` | `top`, `right`, `bottom`, `left` | `SwModeToggle.setSide` | Same |  |
+| `<sl:theme-toggle> align` | `start`, `center`, `end` | `SwModeToggle.setAlign` | Same |  |
 
 ## Forms
 

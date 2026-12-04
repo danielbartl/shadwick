@@ -540,10 +540,10 @@ class QuickParityBrowserTest {
             var errors = errors(p);
             String height = "n => n.getBoundingClientRect().height";
 
-            p.navigate(url("theme", skin, mode, "en-US"));
-            Locator small = p.locator("#theme-secondary .sw-button[data-size='icon-sm']");
+            p.navigate(url("mode", skin, mode, "en-US"));
+            Locator small = p.locator("#mode-secondary .sw-button[data-size='icon-sm']");
             assertThat(small).hasCount(1);
-            assertThat(number(small, height)).as("icon-sm theme toggle below icon").isLessThan(number(p.locator("#theme-primary .sw-button[data-size='icon']"), height));
+            assertThat(number(small, height)).as("icon-sm theme toggle below icon").isLessThan(number(p.locator("#mode-primary .sw-button[data-size='icon']"), height));
 
             p.navigate(url("menus", skin, mode, "en-US"));
             Locator format = p.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Export as"));

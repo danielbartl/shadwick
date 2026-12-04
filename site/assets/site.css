@@ -366,7 +366,7 @@ body {
   gap:1px
 }
 
-.mode-control .sw-theme-toggle-trigger {
+.mode-control .sw-mode-toggle-trigger {
   display:grid;
   place-items:center;
   border-radius:4px;
@@ -374,12 +374,12 @@ body {
   color:#7b8474
 }
 
-.mode-control .sw-theme-toggle-trigger svg {
+.mode-control .sw-mode-toggle-trigger svg {
   width:14px;
   height:14px
 }
 
-.mode-control .sw-theme-toggle-trigger[aria-pressed=true] {
+.mode-control .sw-mode-toggle-trigger[aria-pressed=true] {
   color:#294b36;
   background:#fff;
   box-shadow:0 1px 3px #1c3b2618
@@ -1653,7 +1653,7 @@ body {
   color:#a1b294
 }
 
-.mode-control .sw-theme-toggle-trigger {
+.mode-control .sw-mode-toggle-trigger {
   min-width:28px;
   min-height:28px
 }

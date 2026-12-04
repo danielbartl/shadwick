@@ -378,11 +378,11 @@ public class StudioPage extends SwAppLayout {
     }
 
     @Override
-    protected ThemeBehavior newThemeBehavior() {
-        ThemeBehavior theme = new ThemeBehavior().setStorageKey("clover-studio-theme");
+    protected ModeBehavior newModeBehavior() {
+        ModeBehavior theme = new ModeBehavior().setStorageKey("clover-studio-theme");
         String mode = getPageParameters().get("mode").toString("");
         if (mode.equals("light") || mode.equals("dark"))
-            theme.setDefaultMode(mode.equals("dark") ? ThemeMode.DARK : ThemeMode.LIGHT)
+            theme.setDefaultMode(mode.equals("dark") ? Mode.DARK : Mode.LIGHT)
                     .setRememberChoice(false);
         return theme;
     }
@@ -820,7 +820,7 @@ public class StudioPage extends SwAppLayout {
         protected void onInitialize() {
             super.onInitialize();
             setOutputMarkupId(true);
-            add(new SwThemeToggle("theme"));
+            add(new SwModeToggle("theme"));
             Model<Skin> skin = Model.of(ShadwickSettings.get().getCurrentSkin());
             Model<String> language = Model.of(getLocale().getLanguage());
             Form<Void> form =

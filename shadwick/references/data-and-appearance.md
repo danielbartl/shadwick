@@ -24,7 +24,7 @@ change rather than appending arbitrary stylesheet URLs to each control callback.
 
 Standalone and embedded bundles have different reset expectations. Keep an existing application's host CSS and
 select its bundle deliberately. Light/dark appearance is separate from the nine skin geometries; use
-`ThemeBehavior`/`SwThemeToggle` where browser preferences are desired. Avoid inline style overrides for routine
+`ModeBehavior`/`SwModeToggle` where browser preferences are desired. Avoid inline style overrides for routine
 component variants and retain the strict CSP.
 
 Read [skins](https://danielbartl.github.io/shadwick/docs/guides/skins/index.md) and

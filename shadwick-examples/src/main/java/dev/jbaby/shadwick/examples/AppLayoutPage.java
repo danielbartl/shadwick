@@ -3,11 +3,11 @@ package dev.jbaby.shadwick.examples;
 import dev.jbaby.shadwick.ShadwickSettings;
 import dev.jbaby.shadwick.Skin;
 import dev.jbaby.shadwick.Sw;
-import dev.jbaby.shadwick.ThemeMode;
+import dev.jbaby.shadwick.Mode;
 import dev.jbaby.shadwick.behaviors.ButtonBehavior;
 import dev.jbaby.shadwick.behaviors.SidebarBehavior;
 import dev.jbaby.shadwick.behaviors.SidebarProviderBehavior;
-import dev.jbaby.shadwick.behaviors.ThemeBehavior;
+import dev.jbaby.shadwick.behaviors.ModeBehavior;
 import dev.jbaby.shadwick.components.MenuItem;
 import dev.jbaby.shadwick.components.SwAppLayout;
 import dev.jbaby.shadwick.components.SwButton;
@@ -124,11 +124,11 @@ public class AppLayoutPage extends SwAppLayout {
     }
 
     @Override
-    protected ThemeBehavior newThemeBehavior() {
-        ThemeBehavior theme = new ThemeBehavior().setStorageKey("shadwick-example-theme");
+    protected ModeBehavior newModeBehavior() {
+        ModeBehavior theme = new ModeBehavior().setStorageKey("shadwick-example-theme");
         String mode = getPageParameters().get("mode").toString();
-        if ("dark".equals(mode)) theme.setDefaultMode(ThemeMode.DARK);
-        if ("light".equals(mode)) theme.setDefaultMode(ThemeMode.LIGHT);
+        if ("dark".equals(mode)) theme.setDefaultMode(Mode.DARK);
+        if ("light".equals(mode)) theme.setDefaultMode(Mode.LIGHT);
         return theme;
     }
 

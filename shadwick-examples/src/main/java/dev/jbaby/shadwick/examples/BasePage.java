@@ -4,7 +4,7 @@ import dev.jbaby.shadwick.ShadwickSettings;
 import dev.jbaby.shadwick.Skin;
 import dev.jbaby.shadwick.Sw;
 import dev.jbaby.shadwick.behaviors.ButtonBehavior;
-import dev.jbaby.shadwick.behaviors.ThemeBehavior;
+import dev.jbaby.shadwick.behaviors.ModeBehavior;
 
 import org.apache.wicket.AttributeModifier;
 import org.apache.wicket.Page;
@@ -50,7 +50,7 @@ public abstract class BasePage extends WebPage {
     @Override
     protected void onInitialize() {
         super.onInitialize();
-        ThemeBehavior theme = newThemeBehavior(getPageParameters());
+        ModeBehavior theme = newModeBehavior(getPageParameters());
         addDocument(theme);
         addNavigation();
         addExampleInformation();
@@ -76,7 +76,7 @@ public abstract class BasePage extends WebPage {
         }
     }
 
-    private void addDocument(ThemeBehavior theme) {
+    private void addDocument(ModeBehavior theme) {
         add(
                 new org.apache.wicket.markup.html.WebMarkupContainer("favicon")
                         .add(
@@ -139,7 +139,7 @@ public abstract class BasePage extends WebPage {
                         .setVisible(getClass() != HomePage.class));
     }
 
-    private void addAppearanceControls(ThemeBehavior theme) {
+    private void addAppearanceControls(ModeBehavior theme) {
         for (Skin skin : Skin.values()) {
             add(switchLink(skin.id(), "skin", skin.id(), () -> currentSkin() == skin));
         }
@@ -248,7 +248,7 @@ public abstract class BasePage extends WebPage {
     }
 
     /** Opt in to the browser preference demo; other showcases keep server reference modes. */
-    protected ThemeBehavior newThemeBehavior(PageParameters parameters) {
+    protected ModeBehavior newModeBehavior(PageParameters parameters) {
         return null;
     }
 

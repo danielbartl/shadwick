@@ -94,11 +94,11 @@ previously expanded sidebar. Layout selection is transient and the no-script pre
 Account menus in the sidebar and header share a transient demo state. My account/Settings focus the corresponding
 preview fields; Sign out/Sign in switch the preview state locally without contacting an authentication service.
 
-The appearance menu uses the core `SwThemeToggle` anatomy and `ShadwickTheme` runtime. It explicitly targets
-`#component-preview`, whose theme root defaults to Light and uses `data-sw-theme-remember="false"`. It ignores and
+The appearance menu uses the core `SwModeToggle` anatomy and `ShadwickMode` runtime. It explicitly targets
+`#component-preview`, whose theme root defaults to Light and uses `data-sw-mode-remember="false"`. It ignores and
 does not write a visitor's stored application preference. System follows the operating system; reloading resets
-the preview to Light. The host stays ivory. The external `theme.js` loads before styles; the preview's
-`sw-theme-change` event mirrors the resolved appearance onto dialogs, sheets and the toast viewport. The toolbar's
+the preview to Light. The host stays ivory. The external `mode.js` loads before styles; the preview's
+`sw-mode-change` event mirrors the resolved appearance onto dialogs, sheets and the toast viewport. The toolbar's
 icon reflects its targeted preview, even though the toolbar sits outside that root. With scripting disabled the
 appearance control hides. Check all three choices in all skins, including OS changes while System is selected.
 

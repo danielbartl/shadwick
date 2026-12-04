@@ -29,7 +29,7 @@ hooks run in `onInitialize`, after the subclass constructor has initialized its 
 typography belong to the application.
 
 Override `appTitleModel()` for the document title (`SwAppLayout.title` by default; the name resource is
-`SwAppLayout.name`). `newTopNavExtra(id)` supplies header actions such as a panel containing a theme toggle and
+`SwAppLayout.name`). `newTopNavExtra(id)` supplies header actions such as a panel containing a mode toggle and
 header `SwUserMenu`. `newSidebarHeader(id)` supplies branding, and `newSidebarFooter(id)` supplies a footer such as
 `SwUserMenu`; use the supplied IDs. In header placement, sidebar header/footer slots are mobile-only.
 
@@ -70,7 +70,7 @@ start the trail at a root level, such as the application or team, so every page 
 instead of pushing the end actions away; on narrow screens, `setMaxItems` collapses middle levels into a menu.
 
 `sidebarVariant()`, `sidebarCollapsible()` and `sidebarSize()` (new in 0.3.0, not yet released) select the appearance; `newSidebarProviderBehavior()` configures the
-cookie, initial state or disabled persistence. `newThemeBehavior()` configures appearance or returns null for
+cookie, initial state or disabled persistence. `newModeBehavior()` configures appearance or returns null for
 application-owned appearance; also replace the default theme control if the app supplies another. `newSidebar(id)`
 can replace the composed sidebar. `newMenuLink`, `newMenuIcon`, `isCurrentPage`, `isAuthorized`, `newMenuAction` and
 `newGroupAction` expose the same hooks on the base page. Default route matching uses the exact page class and supplied

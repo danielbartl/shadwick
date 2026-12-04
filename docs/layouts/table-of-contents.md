@@ -7,7 +7,7 @@ right-to-left one (`Side.END`). Its entries are links to the page's sections, an
 header. On a desktop the trigger hides it (`Collapsible.OFFCANVAS`); on a phone it opens it as a panel.
 
 This layout is built on a plain `WebPage` from the parts `SwAppLayout` uses: `SwSkipLink`, the sidebar provider,
-`SwSidebar`, `SwSiteHeader`, `SwSidebarTrigger` and `SwThemeToggle`. Start from it when a frame doesn't fit
+`SwSidebar`, `SwSiteHeader`, `SwSidebarTrigger` and `SwModeToggle`. Start from it when a frame doesn't fit
 `SwAppLayout`'s.
 
 [Open it live](https://shadwick-production.up.railway.app/recipes/table-of-contents) · runs in the examples application, in every skin.
@@ -25,13 +25,13 @@ package dev.jbaby.shadwick.examples;
 
 import dev.jbaby.shadwick.Sw;
 import dev.jbaby.shadwick.behaviors.SidebarBehavior;
-import dev.jbaby.shadwick.behaviors.ThemeBehavior;
+import dev.jbaby.shadwick.behaviors.ModeBehavior;
 import dev.jbaby.shadwick.components.MenuItem;
 import dev.jbaby.shadwick.components.SwSidebar;
 import dev.jbaby.shadwick.components.SwSidebarTrigger;
 import dev.jbaby.shadwick.components.SwSiteHeader;
 import dev.jbaby.shadwick.components.SwSkipLink;
-import dev.jbaby.shadwick.components.SwThemeToggle;
+import dev.jbaby.shadwick.components.SwModeToggle;
 
 import org.apache.wicket.AttributeModifier;
 import org.apache.wicket.Component;
@@ -75,7 +75,7 @@ public abstract class TableOfContentsLayout extends WebPage {
         super.onInitialize();
         TransparentWebMarkupContainer html = new TransparentWebMarkupContainer("html");
         html.add(AttributeModifier.replace("lang", (IModel<String>) () -> getLocale().toLanguageTag()));
-        html.add(new ThemeBehavior());
+        html.add(new ModeBehavior());
         add(html, new Label("documentTitle", title() + " · Field guide"));
 
         TransparentWebMarkupContainer main = new TransparentWebMarkupContainer("main");
@@ -91,7 +91,7 @@ public abstract class TableOfContentsLayout extends WebPage {
         inset.add(Sw.Behaviors.sidebarInset());
         provider.add(inset);
         SwSiteHeader header = new SwSiteHeader("header");
-        header.add(new Label("name", "Field guide"), new SwThemeToggle("theme"), new SwSidebarTrigger("trigger", contents));
+        header.add(new Label("name", "Field guide"), new SwModeToggle("theme"), new SwSidebarTrigger("trigger", contents));
         inset.add(header, main);
         main.add(new Label("title", title()));
     }

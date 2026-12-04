@@ -5,9 +5,13 @@ import org.apache.wicket.MetaDataKey;
 
 import java.io.Serializable;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Application-wide Shadwick settings, returned by {@link Shadwick#install}:
@@ -22,8 +26,8 @@ public class ShadwickSettings implements Serializable {
     private static final MetaDataKey<ShadwickSettings> KEY = new MetaDataKey<>() {};
 
     private Skin skin = Skin.VEGA;
-    private ThemeMode defaultThemeMode = ThemeMode.SYSTEM;
-    private String themeStorageKey = "shadwick-theme";
+    private Mode defaultMode = Mode.SYSTEM;
+    private String modeStorageKey = "shadwick-mode";
     private Bundle bundle = Bundle.STANDALONE;
     private SkinStore skinStore;
     private boolean addResources = true;
@@ -33,6 +37,10 @@ public class ShadwickSettings implements Serializable {
     private int visibleToasts = dev.jbaby.shadwick.behaviors.ToastBehavior.DEFAULT_VISIBLE_TOASTS;
     private java.time.Duration toastDuration = dev.jbaby.shadwick.behaviors.ToastBehavior.DEFAULT_DURATION;
     private boolean toastRichColors;
+    private Theme defaultTheme;
+    // Replaced as a whole, so renders read it without a lock
+    private volatile List<Theme> themes = List.of();
+    private ThemeStore themeStore;
     // Replaced as a whole on registration, so renders read it without a lock
     private volatile Map<String, String> icons = Map.of();
 
@@ -58,11 +66,11 @@ public class ShadwickSettings implements Serializable {
     }
 
     /** Fallback color preference before a visitor chooses; SYSTEM by default. */
-    public ThemeMode getDefaultThemeMode() { return defaultThemeMode; }
-    public ShadwickSettings setDefaultThemeMode(ThemeMode mode) { defaultThemeMode = Objects.requireNonNull(mode); return this; }
-    public String getThemeStorageKey() { return themeStorageKey; }
-    public ShadwickSettings setThemeStorageKey(String key) {
-        themeStorageKey = dev.jbaby.shadwick.behaviors.ThemeBehavior.validateStorageKey(key); return this;
+    public Mode getDefaultMode() { return defaultMode; }
+    public ShadwickSettings setDefaultMode(Mode mode) { defaultMode = Objects.requireNonNull(mode); return this; }
+    public String getModeStorageKey() { return modeStorageKey; }
+    public ShadwickSettings setModeStorageKey(String key) {
+        modeStorageKey = dev.jbaby.shadwick.behaviors.ModeBehavior.validateStorageKey(key); return this;
     }
 
     /** Where toasts appear; BOTTOM_END by default. Start and end follow the text direction. */
@@ -142,7 +150,7 @@ public class ShadwickSettings implements Serializable {
                     + "Shadwick.install(this).setSkinStore(...), e.g. one that keeps it in the session.");
         }
         skinStore.save(skin);
-        Shadwick.skinChanged();
+        Shadwick.lookChanged();
         return this;
     }
 
@@ -157,6 +165,109 @@ public class ShadwickSettings implements Serializable {
      */
     public ShadwickSettings setSkinStore(SkinStore skinStore) {
         this.skinStore = skinStore;
+        return this;
+    }
+
+    /** The theme for users who haven't chosen one, or {@code null} (the default) for Shadwick's own tokens. */
+    public Theme getDefaultTheme() {
+        return defaultTheme;
+    }
+
+    /**
+     * The theme every page is rendered with, unless the {@link #setThemeStore theme store} has another one; {@code null}
+     * for none. Its stylesheet comes right after the skin's, on every page.
+     */
+    public ShadwickSettings setDefaultTheme(Theme theme) {
+        this.defaultTheme = theme;
+        return this;
+    }
+
+    /** The themes users can choose from, besides the default one. */
+    public List<Theme> getThemes() {
+        return themes;
+    }
+
+    /**
+     * Makes a theme selectable, for {@link #setCurrentTheme(Theme)}.
+     *
+     * @throws IllegalArgumentException if another theme has the same name
+     */
+    public ShadwickSettings addTheme(Theme theme) {
+        Objects.requireNonNull(theme, "theme");
+        List<Theme> added = new ArrayList<>(themes);
+        if (!added.contains(theme)) {
+            added.add(theme);
+        }
+        return setThemes(added);
+    }
+
+    /**
+     * Replaces the selectable themes.
+     *
+     * @throws IllegalArgumentException if two themes have the same name
+     */
+    public ShadwickSettings setThemes(List<Theme> themes) {
+        List<Theme> copy = List.copyOf(themes);
+        Set<String> names = new HashSet<>();
+        for (Theme theme : copy) {
+            if (!names.add(theme.name())) {
+                throw new IllegalArgumentException("Two themes are named \"" + theme.name() + "\"");
+            }
+        }
+        this.themes = copy;
+        return this;
+    }
+
+    /** The selectable theme, or the default one, with the given name; {@code null} if there is none. */
+    public Theme findTheme(String name) {
+        for (Theme theme : themes) {
+            if (theme.name().equals(name)) {
+                return theme;
+            }
+        }
+        return defaultTheme != null && defaultTheme.name().equals(name) ? defaultTheme : null;
+    }
+
+    /**
+     * The theme of the current user: the {@link #getThemeStore() store}'s, or else the default one. A stored name no
+     * theme has any more (a theme the application dropped) falls back to the default.
+     */
+    public Theme getCurrentTheme() {
+        String stored = themeStore != null ? themeStore.load() : null;
+        Theme theme = stored != null ? findTheme(stored) : null;
+        return theme != null ? theme : defaultTheme;
+    }
+
+    /**
+     * Switches the current user to another theme, kept by the {@link #setThemeStore theme store}; {@code null} goes back
+     * to the default. As with skins, a page shows it once it renders as a whole again, so an Ajax update never mixes
+     * two themes.
+     *
+     * @throws IllegalStateException if there is no theme store
+     * @throws IllegalArgumentException if the theme is neither selectable ({@link #addTheme}) nor the default
+     */
+    public ShadwickSettings setCurrentTheme(Theme theme) {
+        if (themeStore == null) {
+            throw new IllegalStateException("Switching a user's theme needs a ThemeStore to keep it: "
+                    + "Shadwick.install(this).setThemeStore(...), e.g. one that keeps it in the session.");
+        }
+        if (theme != null && !theme.equals(findTheme(theme.name()))) {
+            throw new IllegalArgumentException("The theme \"" + theme.name()
+                    + "\" isn't selectable: add it with Shadwick.install(this).addTheme(...)");
+        }
+        themeStore.save(theme != null ? theme.name() : null);
+        Shadwick.lookChanged();
+        return this;
+    }
+
+    /** The store of the users' themes, or {@code null} if there is none (the default). */
+    public ThemeStore getThemeStore() {
+        return themeStore;
+    }
+
+    /** Where each user's theme is kept; {@code null} for none, so every page has the default theme. */
+    public ShadwickSettings setThemeStore(ThemeStore themeStore) {
+        this.themeStore = themeStore;
         return this;
     }
 

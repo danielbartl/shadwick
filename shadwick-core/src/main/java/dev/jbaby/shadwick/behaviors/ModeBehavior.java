@@ -2,7 +2,7 @@ package dev.jbaby.shadwick.behaviors;
 
 import dev.jbaby.shadwick.Shadwick;
 import dev.jbaby.shadwick.ShadwickSettings;
-import dev.jbaby.shadwick.ThemeMode;
+import dev.jbaby.shadwick.Mode;
 import org.apache.wicket.Component;
 import org.apache.wicket.behavior.Behavior;
 import org.apache.wicket.markup.ComponentTag;
@@ -17,14 +17,14 @@ import java.util.stream.Collectors;
  * A separate preview container can own an independent preference and opt out of storage.
  * Configuration is a fallback, not the browser's current choice; no session or server callback is needed.
  */
-public class ThemeBehavior extends Behavior {
-    private ThemeMode defaultMode;
+public class ModeBehavior extends Behavior {
+    private Mode defaultMode;
     private String storageKey;
     private boolean rememberChoice = true;
 
-    public ThemeBehavior setDefaultMode(ThemeMode mode) { defaultMode = Objects.requireNonNull(mode); return this; }
-    public ThemeBehavior setStorageKey(String key) { storageKey = validateStorageKey(key); return this; }
-    public ThemeBehavior setRememberChoice(boolean remember) { rememberChoice = remember; return this; }
+    public ModeBehavior setDefaultMode(Mode mode) { defaultMode = Objects.requireNonNull(mode); return this; }
+    public ModeBehavior setStorageKey(String key) { storageKey = validateStorageKey(key); return this; }
+    public ModeBehavior setRememberChoice(boolean remember) { rememberChoice = remember; return this; }
 
     public static String validateStorageKey(String key) {
         if (key == null || !key.matches("[A-Za-z0-9_.:-]{1,128}")) {
@@ -36,20 +36,20 @@ public class ThemeBehavior extends Behavior {
     @Override public void onComponentTag(Component component, ComponentTag tag) {
         super.onComponentTag(component, tag);
         ShadwickSettings settings = ShadwickSettings.get();
-        ThemeMode mode = defaultMode != null ? defaultMode : settings.getDefaultThemeMode();
-        tag.put("data-sw-theme-root", "");
-        tag.put("data-sw-theme-default", mode.id());
-        tag.put("data-sw-theme-storage-key", storageKey != null ? storageKey : settings.getThemeStorageKey());
-        tag.put("data-sw-theme-remember", String.valueOf(rememberChoice));
+        Mode mode = defaultMode != null ? defaultMode : settings.getDefaultMode();
+        tag.put("data-sw-mode-root", "");
+        tag.put("data-sw-mode-default", mode.id());
+        tag.put("data-sw-mode-storage-key", storageKey != null ? storageKey : settings.getModeStorageKey());
+        tag.put("data-sw-mode-remember", String.valueOf(rememberChoice));
         String classes = Objects.toString(tag.getAttribute("class"), "");
         String rest = Arrays.stream(classes.split("\\s+")).filter(value -> !value.isBlank() && !value.equals("dark"))
                 .collect(Collectors.joining(" "));
-        if (mode == ThemeMode.DARK) rest = (rest + " dark").trim();
+        if (mode == Mode.DARK) rest = (rest + " dark").trim();
         if (rest.isEmpty()) tag.remove("class"); else tag.put("class", rest);
     }
 
     @Override public void renderHead(Component component, IHeaderResponse response) {
-        Shadwick.renderThemeScript(response);
+        Shadwick.renderModeScript(response);
         Shadwick.renderResources(response);
     }
 }

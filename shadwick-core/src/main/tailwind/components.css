@@ -43,7 +43,7 @@
 @import "./components/sidebar.css";
 @import "./components/app-layout.css";
 @import "./components/user-menu.css";
-@import "./components/theme-toggle.css";
+@import "./components/mode-toggle.css";
 
 @import "./components/tabs.css";
 @import "./components/accordion.css";

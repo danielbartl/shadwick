@@ -22,6 +22,17 @@ Development continues on `0.3.0-SNAPSHOT`.
   - The charts' named number formats moved from `SwChart.ValueFormat` to the top-level
     `dev.jbaby.shadwick.components.ValueFormat`, which stat cards share: replace `SwChart.ValueFormat.X` with
     `ValueFormat.X` and import it. The constants and their output are unchanged.
+  - Light and dark are now the *mode*, so that *theme* can mean a colour theme (below), as in Wicket Oat and Shadleaf:
+    rename `ThemeBehavior` to `ModeBehavior`, `ThemeMode` to `Mode`, `SwThemeToggle` to `SwModeToggle` (and its
+    resource keys `SwThemeToggle.*` to `SwModeToggle.*`), `Sw.Behaviors.theme()` to `mode()`,
+    `SwAppLayout.newThemeBehavior()` to `newModeBehavior()`, `setDefaultThemeMode` to `setDefaultMode`,
+    `setThemeStorageKey` to `setModeStorageKey`, `Shadwick.THEME_JS`/`renderThemeScript` to `MODE_JS`/
+    `renderModeScript`. In the browser: `ShadwickTheme` is `ShadwickMode`, the event `sw-theme-change` is
+    `sw-mode-change`, the attributes `data-sw-theme-*` are `data-sw-mode-*`, the classes `sw-theme-toggle*` are
+    `sw-mode-toggle*` and the script is `js/mode.js`. The default storage key is `shadwick-mode` (was
+    `shadwick-theme`): visitors choose their mode once more, unless you keep `setModeStorageKey("shadwick-theme")`.
+    The toggle's English label is "Appearance" (was "Theme"), and so in the other languages but German, which already
+    said "Darstellung".
   - `ButtonBehavior.Size` lists its constants from small to large (`EXTRA_SMALL`, `SMALL`, `DEFAULT`, `LARGE`, then
     the icon sizes); code that relies on their ordinals or `values()` order sees the new order.
 - Feedback in status colours: `SwFeedbackPanel` shows `warn()`, `success()` and `info()` messages as warning, success
@@ -86,6 +97,10 @@ Development continues on `0.3.0-SNAPSHOT`.
   with `ValueFormat` or a currency, `setChange(percent[, higherIsBetter])` as a badge with a sign and a trending icon
   (green when the change goes the good way, red when it goes the bad way), `setTrend` as a sparkline, `setHint`,
   `setHeadingLevel` and the tag's own content at the bottom. `ValueFormat.format(value, locale, currency)` is public for your own labels.
+- Themes: `Shadwick.install(this).setDefaultTheme(theme)` adds a stylesheet that sets shadcn's tokens (and rules of
+  its own) right after the skin's, on every page and with either bundle. `Theme` is a name, a label and a
+  `ResourceReference`; `addTheme`, `setThemes` and `findTheme` make others selectable, and a `ThemeStore` with
+  `setCurrentTheme` lets each user choose one, kept for the page's Ajax updates like the skin.
 - Status colours, as in Shadleaf 1.2.0: the tokens `--success`, `--info` and `--warning` next to `--destructive`, with
   parts mixed from them that keep text at 4.5:1 and icons at 3:1 in any shadcn theme (`--success-text`, `-icon`,
   `-bg`, `-border`, …, and `--error-*` from `--destructive`). `BadgeBehavior.Variant` and `AlertBehavior.Variant`

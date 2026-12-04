@@ -51,7 +51,7 @@ class ShowcaseBrowserTest {
     // WCAG 2.2 A and AA, as axe-core tags its rules
     private static final List<String> WCAG = List.of("wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa");
 
-    private static final List<String> PAGES = List.of("components", "internationalization", "status-controls", "advanced-tables", "buttons", "form", "inputs", "choices", "selections", "custom-select", "combobox", "calendar", "month-view", "charts", "dates", "groups", "uploads", "dialog", "overlays", "popups", "menus", "toasts", "shell", "sidebar", "user-menu", "demo-sign-in", "theme", "layouts", "header-layout", "disclosure", "attachments", "data", "invoice", "tables", "pagination", "display", "feedback");
+    private static final List<String> PAGES = List.of("components", "internationalization", "status-controls", "advanced-tables", "buttons", "form", "inputs", "choices", "selections", "custom-select", "combobox", "calendar", "month-view", "charts", "dates", "groups", "uploads", "dialog", "overlays", "popups", "menus", "toasts", "shell", "sidebar", "user-menu", "demo-sign-in", "mode", "layouts", "header-layout", "disclosure", "attachments", "data", "invoice", "tables", "pagination", "display", "feedback");
     private static final List<String> SKINS = browserSkins();
 
     private static List<String> browserSkins() {
@@ -2251,141 +2251,141 @@ class ShowcaseBrowserTest {
         });
     }
 
-    private void chooseTheme(Page tab, String root, String mode) {
+    private void chooseMode(Page tab, String root, String mode) {
         tab.locator("#" + root + " [popovertarget]").click();
         settleAnimations(tab);
-        tab.locator("#" + root + " [data-sw-theme-choice=" + mode + "]").click();
+        tab.locator("#" + root + " [data-sw-mode-choice=" + mode + "]").click();
         assertThat(tab.locator("#" + root + " [popover]")).isHidden();
     }
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void themeControlsChooseWithTheKeyboardAndStayInSync(String skin, String mode) {
-        check("theme", skin, mode, tab -> {
-            Locator trigger = tab.locator("#theme-primary [popovertarget]"), button = tab.locator("#theme-button button");
+    void modeControlsChooseWithTheKeyboardAndStayInSync(String skin, String mode) {
+        check("mode", skin, mode, tab -> {
+            Locator trigger = tab.locator("#mode-primary [popovertarget]"), button = tab.locator("#mode-button button");
             trigger.focus(); tab.keyboard().press("ArrowDown");
-            assertThat(tab.locator("#theme-primary [data-sw-theme-choice=light]")).isFocused();
+            assertThat(tab.locator("#mode-primary [data-sw-mode-choice=light]")).isFocused();
             assertThat(describe(new AxeBuilder(tab).withTags(WCAG).analyze().getViolations())).isEmpty();
             tab.keyboard().press("ArrowDown"); tab.keyboard().press("Enter");
-            assertThat(tab.locator("html")).hasAttribute("data-sw-theme-mode", "dark");
+            assertThat(tab.locator("html")).hasAttribute("data-sw-mode-mode", "dark");
             assertThat(button).hasAttribute("aria-pressed", "true");
             assertThat(trigger).isFocused();
-            assertThat(tab.locator("[data-sw-theme-choice=dark][aria-checked=true]")).hasCount(2);
-            assertThat(tab.evaluate("() => localStorage.getItem('shadwick-example-theme')")).isEqualTo("dark");
+            assertThat(tab.locator("[data-sw-mode-choice=dark][aria-checked=true]")).hasCount(2);
+            assertThat(tab.evaluate("() => localStorage.getItem('shadwick-example-mode')")).isEqualTo("dark");
             button.focus(); tab.keyboard().press("Space");
             assertThat(button).hasAttribute("aria-pressed", "false");
-            assertThat(tab.locator("[data-sw-theme-choice=light][aria-checked=true]")).hasCount(2);
-            chooseTheme(tab, "theme-secondary", "system");
-            assertThat(tab.evaluate("() => localStorage.getItem('shadwick-example-theme')")).isEqualTo("system");
-            assertThat(tab.locator("[data-sw-theme-choice=system][aria-checked=true]")).hasCount(2);
+            assertThat(tab.locator("[data-sw-mode-choice=light][aria-checked=true]")).hasCount(2);
+            chooseMode(tab, "mode-secondary", "system");
+            assertThat(tab.evaluate("() => localStorage.getItem('shadwick-example-mode')")).isEqualTo("system");
+            assertThat(tab.locator("[data-sw-mode-choice=system][aria-checked=true]")).hasCount(2);
         });
     }
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void themeSystemChangesCrossTabsAndPrintingKeepThePreference(String skin, String mode) {
-        check("theme", skin, mode, tab -> {
-            chooseTheme(tab, "theme-primary", "system");
+    void modeSystemChangesCrossTabsAndPrintingKeepThePreference(String skin, String mode) {
+        check("mode", skin, mode, tab -> {
+            chooseMode(tab, "mode-primary", "system");
             tab.emulateMedia(new Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT));
-            assertThat(tab.locator("html")).hasAttribute("data-sw-theme-resolved", "light");
+            assertThat(tab.locator("html")).hasAttribute("data-sw-mode-resolved", "light");
             tab.emulateMedia(new Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK));
-            assertThat(tab.locator("html")).hasAttribute("data-sw-theme-resolved", "dark");
-            chooseTheme(tab, "theme-primary", "light");
+            assertThat(tab.locator("html")).hasAttribute("data-sw-mode-resolved", "dark");
+            chooseMode(tab, "mode-primary", "light");
             tab.emulateMedia(new Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT));
             tab.emulateMedia(new Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK));
-            assertThat(tab.locator("html")).hasAttribute("data-sw-theme-resolved", "light");
+            assertThat(tab.locator("html")).hasAttribute("data-sw-mode-resolved", "light");
             try (Page other = tab.context().newPage()) {
-                other.navigate(url("theme", skin, mode));
-                assertThat(other.locator("html")).hasAttribute("data-sw-theme-mode", "light");
-                chooseTheme(other, "theme-primary", "dark");
-                assertThat(tab.locator("html")).hasAttribute("data-sw-theme-mode", "dark");
-                assertThat(tab.locator("#theme-button button")).hasAttribute("aria-pressed", "true");
+                other.navigate(url("mode", skin, mode));
+                assertThat(other.locator("html")).hasAttribute("data-sw-mode-mode", "light");
+                chooseMode(other, "mode-primary", "dark");
+                assertThat(tab.locator("html")).hasAttribute("data-sw-mode-mode", "dark");
+                assertThat(tab.locator("#mode-button button")).hasAttribute("aria-pressed", "true");
                 tab.evaluate("() => window.dispatchEvent(new Event('beforeprint'))");
-                assertThat(tab.locator("html")).hasAttribute("data-sw-theme-resolved", "light");
-                assertThat(tab.locator("html")).hasAttribute("data-sw-theme-mode", "dark");
+                assertThat(tab.locator("html")).hasAttribute("data-sw-mode-resolved", "light");
+                assertThat(tab.locator("html")).hasAttribute("data-sw-mode-mode", "dark");
                 tab.evaluate("() => window.dispatchEvent(new Event('afterprint'))");
-                assertThat(tab.locator("html")).hasAttribute("data-sw-theme-resolved", "dark");
+                assertThat(tab.locator("html")).hasAttribute("data-sw-mode-resolved", "dark");
                 other.evaluate("() => localStorage.clear()");
-                assertThat(tab.locator("html")).hasAttribute("data-sw-theme-mode", mode);
+                assertThat(tab.locator("html")).hasAttribute("data-sw-mode-mode", mode);
             }
         });
     }
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void themeAppliesBeforeBodyParsingAndSurvivesAjaxNavigationAndHistory(String skin, String mode) {
-        check("theme", skin, mode, tab -> {
-            chooseTheme(tab, "theme-primary", "dark");
+    void modeAppliesBeforeBodyParsingAndSurvivesAjaxNavigationAndHistory(String skin, String mode) {
+        check("mode", skin, mode, tab -> {
+            chooseMode(tab, "mode-primary", "dark");
             tab.addInitScript("new MutationObserver((records, observer) => { if(document.body) { window.themeAtBody=document.documentElement.classList.contains('dark'); observer.disconnect(); } }).observe(document,{childList:true,subtree:true}); requestAnimationFrame(function capture(){if(!document.body){requestAnimationFrame(capture);return;}window.themeAtFrame=document.documentElement.classList.contains('dark');});");
             tab.reload();
             tab.waitForFunction("() => window.themeAtFrame !== undefined");
             assertThat(tab.evaluate("() => window.themeAtBody")).isEqualTo(true);
             assertThat(tab.evaluate("() => window.themeAtFrame")).isEqualTo(true);
-            tab.locator("#theme-primary [popovertarget]").click();
-            tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Refresh theme controls").setExact(true)).click();
-            assertThat(tab.locator(".sw-theme-toggle[data-sw-theme-ready]")).hasCount(3);
-            assertThat(tab.locator("[data-sw-theme-choice=dark][aria-checked=true]")).hasCount(2);
-            assertThat(tab.locator("#theme-primary [popover]")).isHidden();
+            tab.locator("#mode-primary [popovertarget]").click();
+            tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Refresh mode controls").setExact(true)).click();
+            assertThat(tab.locator(".sw-mode-toggle[data-sw-mode-ready]")).hasCount(3);
+            assertThat(tab.locator("[data-sw-mode-choice=dark][aria-checked=true]")).hasCount(2);
+            assertThat(tab.locator("#mode-primary [popover]")).isHidden();
             tab.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Open the other view").setExact(true)).click();
-            assertThat(tab.locator("html")).hasAttribute("data-sw-theme-mode", "dark");
-            chooseTheme(tab, "theme-primary", "light"); tab.goBack();
-            assertThat(tab.locator("html")).hasAttribute("data-sw-theme-mode", "light");
-            tab.evaluate("() => { localStorage.setItem('shadwick-example-theme','system'); window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})); }");
-            assertThat(tab.locator("html")).hasAttribute("data-sw-theme-mode", "system");
+            assertThat(tab.locator("html")).hasAttribute("data-sw-mode-mode", "dark");
+            chooseMode(tab, "mode-primary", "light"); tab.goBack();
+            assertThat(tab.locator("html")).hasAttribute("data-sw-mode-mode", "light");
+            tab.evaluate("() => { localStorage.setItem('shadwick-example-mode','system'); window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})); }");
+            assertThat(tab.locator("html")).hasAttribute("data-sw-mode-mode", "system");
         });
     }
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void themeStorageFailuresKeepAnInPageChoiceAndInvalidValuesUseTheDefault(String skin, String mode) {
-        check("theme", skin, mode, tab -> {
-            tab.evaluate("() => localStorage.setItem('shadwick-example-theme','not-a-mode')");
-            tab.reload(); assertThat(tab.locator("html")).hasAttribute("data-sw-theme-mode", mode);
+    void modeStorageFailuresKeepAnInPageChoiceAndInvalidValuesUseTheDefault(String skin, String mode) {
+        check("mode", skin, mode, tab -> {
+            tab.evaluate("() => localStorage.setItem('shadwick-example-mode','not-a-mode')");
+            tab.reload(); assertThat(tab.locator("html")).hasAttribute("data-sw-mode-mode", mode);
             tab.addInitScript("Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Storage unavailable','SecurityError');}});");
             tab.reload();
-            chooseTheme(tab, "theme-primary", "dark");
-            assertThat(tab.locator("#theme-button button")).hasAttribute("aria-pressed", "true");
+            chooseMode(tab, "mode-primary", "dark");
+            assertThat(tab.locator("#mode-button button")).hasAttribute("aria-pressed", "true");
             tab.emulateMedia(new Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT));
-            assertThat(tab.locator("html")).hasAttribute("data-sw-theme-resolved", "dark");
-            chooseTheme(tab, "theme-primary", "system");
-            assertThat(tab.locator("html")).hasAttribute("data-sw-theme-resolved", "light");
+            assertThat(tab.locator("html")).hasAttribute("data-sw-mode-resolved", "dark");
+            chooseMode(tab, "mode-primary", "system");
+            assertThat(tab.locator("html")).hasAttribute("data-sw-mode-resolved", "light");
             tab.emulateMedia(new Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK));
-            assertThat(tab.locator("html")).hasAttribute("data-sw-theme-resolved", "dark");
+            assertThat(tab.locator("html")).hasAttribute("data-sw-mode-resolved", "dark");
         });
     }
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void themeWithoutJavaScriptHidesControlsAndRetainsNativeNavigation(String skin, String mode) {
-        check("theme", skin, mode, new Browser.NewContextOptions().setJavaScriptEnabled(false).setViewportSize(390, 800), tab -> {
-            assertThat(tab.locator("#theme-primary [popovertarget]")).isHidden();
-            assertThat(tab.locator("#theme-button button")).isHidden();
+    void modeWithoutJavaScriptHidesControlsAndRetainsNativeNavigation(String skin, String mode) {
+        check("mode", skin, mode, new Browser.NewContextOptions().setJavaScriptEnabled(false).setViewportSize(390, 800), tab -> {
+            assertThat(tab.locator("#mode-primary [popovertarget]")).isHidden();
+            assertThat(tab.locator("#mode-button button")).isHidden();
             tab.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Open the other view").setExact(true)).click();
-            assertThat(tab.locator("#theme-primary [popovertarget]")).isHidden();
+            assertThat(tab.locator("#mode-primary [popovertarget]")).isHidden();
             assertThat(tab.locator("html")).hasClass(mode.equals("dark") ? "dark" : "");
         });
     }
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void themeForcedColorsRtlAndSmallScreensKeepTheMenuUsable(String skin, String mode) {
-        check("theme", skin, mode, new Browser.NewContextOptions().setViewportSize(320, 700), tab -> {
+    void modeForcedColorsRtlAndSmallScreensKeepTheMenuUsable(String skin, String mode) {
+        check("mode", skin, mode, new Browser.NewContextOptions().setViewportSize(320, 700), tab -> {
             tab.locator("html").evaluate("n => n.dir='rtl'");
             tab.emulateMedia(new Page.EmulateMediaOptions().setForcedColors(ForcedColors.ACTIVE)
                     .setReducedMotion(com.microsoft.playwright.options.ReducedMotion.REDUCE));
-            Locator trigger = tab.locator("#theme-primary [popovertarget]");
+            Locator trigger = tab.locator("#mode-primary [popovertarget]");
             trigger.focus(); tab.keyboard().press("ArrowDown");
-            Locator light = tab.locator("#theme-primary [data-sw-theme-choice=light]");
+            Locator light = tab.locator("#mode-primary [data-sw-mode-choice=light]");
             assertThat(light).isFocused(); assertThat(light).hasCSS("outline-style", "solid");
             tab.keyboard().press("ArrowDown"); tab.keyboard().press("Enter");
-            assertThat(tab.locator("html")).hasAttribute("data-sw-theme-mode", "dark");
-            assertThat(trigger.locator(".sw-theme-toggle-dark")).isVisible();
-            assertThat(trigger.locator(".sw-theme-toggle-light")).isHidden();
+            assertThat(tab.locator("html")).hasAttribute("data-sw-mode-mode", "dark");
+            assertThat(trigger.locator(".sw-mode-toggle-dark")).isVisible();
+            assertThat(trigger.locator(".sw-mode-toggle-light")).isHidden();
             trigger.click();
-            Locator chosen = tab.locator("#theme-primary [data-sw-theme-choice=dark]");
+            Locator chosen = tab.locator("#mode-primary [data-sw-mode-choice=dark]");
             assertThat(chosen).hasAttribute("aria-checked", "true");
             assertThat((String) chosen.evaluate("n => getComputedStyle(n,'::after').display")).isNotEqualTo("none");
-            tab.screenshot(new Page.ScreenshotOptions().setPath(Path.of("/tmp/shadwick-theme-" + skin + "-" + mode + ".png")));
+            tab.screenshot(new Page.ScreenshotOptions().setPath(Path.of("/tmp/shadwick-mode-" + skin + "-" + mode + ".png")));
             tab.keyboard().press("Escape");
             assertThat((Boolean) tab.evaluate("() => document.documentElement.scrollWidth <= innerWidth")).isTrue();
             tab.emulateMedia(new Page.EmulateMediaOptions().setForcedColors(ForcedColors.NONE));

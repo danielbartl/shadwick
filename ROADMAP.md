@@ -33,7 +33,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | L4 | Toast default duration and a render-time loading button | Later | S | A decision (see item) | Done |
 | L5 | Empty-state media and pagination link size | Later | XS | — | Done |
 | T1 | Status colours: tokens and variants | Needed | M | — | Done |
-| T2 | Application themes: a theme stylesheet setting and store | Needed | S | T1 | Todo |
+| T2 | Application themes: a theme stylesheet setting and store | Needed | S | T1 | Done |
 | T3 | Styling hooks as documented API | Needed | M | — | Todo |
 | T4 | Theming guide (the customization ladder) and example themes | Needed | M | T1–T3 | Todo |
 | S1 | Collapsible panel variant; progress look against Shadleaf 1.2.0 | Optional | XS | — | Todo |
@@ -584,11 +584,24 @@ the same variants as `Sw.toast` (an error is `error`, no longer `destructive`).
 
 ### T2 — Application themes: a theme stylesheet setting and store
 
-- [ ] `Shadwick.install(this).setTheme(ResourceReference)`: one stylesheet added after the skin's bundle on every
-      page (nonce, both bundles, Ajax keeps the page's theme like the skin); `null` for none.
-- [ ] Optional per-user choice like skins: named themes (`setThemes(Map<String, ResourceReference>)` or similar),
-      a `ThemeStore`, `setCurrentTheme`; decide the exact API before coding. Light/dark stays "mode" in the docs.
-- [ ] Tests: order after the bundle, CSP nonce, store round trip, serialization.
+Status: **Done** (2026-12-04).
+
+Checked against HEAD (2026-12-04): Wicket Oat's themes are an `OatTheme(value, label, icon)` record with
+`setDefaultTheme`, `addTheme`/`setThemes`/`findTheme`, a name-keeping `OatThemeStore` and `OatThemeSwitcher`;
+Shadwick used "theme" for light/dark in ~170 places.
+
+Decided (maintainer, 2026-12-04): light/dark becomes the *mode* (breaking rename: `ModeBehavior`, `Mode`,
+`SwModeToggle`, `Sw.Behaviors.mode()`, `setDefaultMode`, `setModeStorageKey`, `ShadwickMode`, `sw-mode-*`), so
+"theme" means a colour theme as in Oat and Shadleaf; a theme is Oat's shape, `Theme(name, label, stylesheet)`, with a
+name-keeping `ThemeStore` and no bundled store; themes are independent of skins; no library switcher yet (the examples
+get one in T4). The toggle's label became "Appearance".
+
+- [x] `setDefaultTheme(Theme)`: the stylesheet is rendered right after the skin's in `Shadwick.renderResources` (every
+      page, both bundles, nonce; components add it with the skin when `setAddResources(false)`); `null` for none.
+- [x] `addTheme`, `setThemes`, `findTheme`, `ThemeStore`, `getCurrentTheme`/`setCurrentTheme`, `Theme.current()`; a page
+      keeps its skin and theme for Ajax updates (one `Look` in page metadata).
+- [x] Tests (`ShadwickTest`): order after the bundle, nonce, embedded bundle, store round trip and fallback, Ajax,
+      serialization, validation. Docs (theming guide), `CHANGELOG.md`, API baseline.
 
 ### T3 — Styling hooks as documented API
 

@@ -10,7 +10,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 class ShadwickTest {
 
@@ -162,6 +164,135 @@ class ShadwickTest {
         assertThatIllegalStateException()
                 .isThrownBy(() -> ShadwickSettings.get(tester.getApplication()).setCurrentSkin(Skin.LYRA))
                 .withMessageContaining("setSkinStore");
+    }
+
+    /** A theme store holding one theme name for every request, as a session would for one user. */
+    private static ThemeStore memoryThemeStore() {
+        return new ThemeStore() {
+            private String name;
+
+            @Override
+            public String load() {
+                return name;
+            }
+
+            @Override
+            public void save(String name) {
+                this.name = name;
+            }
+        };
+    }
+
+    @Test
+    void withoutAThemeOnlyTheSkinsStylesheetIsAdded() {
+        assertThat(ShadwickSettings.get(tester.getApplication()).getDefaultTheme()).isNull();
+        tester.startPage(PlainPage.class);
+        assertThat(tester.getLastResponseAsString()).contains("shadwick-vega").doesNotContain("themes/");
+    }
+
+    @Test
+    void theDefaultThemesStylesheetComesRightAfterTheSkinsWithTheNonce() {
+        ShadwickSettings.get(tester.getApplication()).setDefaultTheme(ThemeSwitchPage.FERN);
+        tester.startPage(ButtonPage.class);
+
+        String html = tester.getLastResponseAsString();
+        assertThat(html).containsOnlyOnce("themes/fern").containsOnlyOnce("shadwick-vega");
+        assertThat(html.indexOf("themes/fern")).isGreaterThan(html.indexOf("shadwick-vega"));
+        assertThat(html).containsPattern("<link [^>]*themes/fern[^>]*nonce=\"[^\"]+\"");
+        assertThat(tester.getLastResponse().getHeader("Content-Security-Policy")).doesNotContain("unsafe-inline");
+    }
+
+    @Test
+    void theThemeComesWithTheEmbeddedBundleAndWhereAComponentAddsTheStylesheet() {
+        ShadwickSettings.get(tester.getApplication()).setDefaultTheme(ThemeSwitchPage.FERN)
+                .setBundle(Bundle.EMBEDDED).setAddResources(false);
+        tester.startPage(PlainPage.class);
+        assertThat(tester.getLastResponseAsString()).doesNotContain("themes/fern");
+
+        tester.startPage(ButtonPage.class);
+        String html = tester.getLastResponseAsString();
+        assertThat(html).containsOnlyOnce("shadwick-vega-embedded").containsOnlyOnce("themes/fern");
+        assertThat(html.indexOf("themes/fern")).isGreaterThan(html.indexOf("shadwick-vega-embedded"));
+    }
+
+    @Test
+    void theThemeStoreChoosesTheThemePerUser() {
+        ShadwickSettings settings = ShadwickSettings.get(tester.getApplication())
+                .setDefaultTheme(ThemeSwitchPage.FERN).addTheme(ThemeSwitchPage.OCEAN).setThemeStore(memoryThemeStore());
+        tester.startPage(PlainPage.class);
+        assertThat(tester.getLastResponseAsString()).contains("themes/fern").doesNotContain("themes/ocean");
+
+        settings.getThemeStore().save("ocean");
+        tester.startPage(PlainPage.class);
+        assertThat(tester.getLastResponseAsString()).contains("themes/ocean").doesNotContain("themes/fern");
+        assertThat(settings.getCurrentTheme()).isEqualTo(ThemeSwitchPage.OCEAN);
+
+        // A name no theme has any more falls back to the default
+        settings.getThemeStore().save("retired");
+        assertThat(settings.getCurrentTheme()).isEqualTo(ThemeSwitchPage.FERN);
+        tester.startPage(PlainPage.class);
+        assertThat(tester.getLastResponseAsString()).contains("themes/fern");
+
+        // null goes back to the default
+        settings.setCurrentTheme(ThemeSwitchPage.OCEAN).setCurrentTheme(null);
+        assertThat(settings.getThemeStore().load()).isNull();
+        assertThat(settings.getCurrentTheme()).isEqualTo(ThemeSwitchPage.FERN);
+    }
+
+    @Test
+    void anAjaxUpdateKeepsTheThemeThePageWasRenderedWith() {
+        ShadwickSettings.get(tester.getApplication()).setDefaultTheme(ThemeSwitchPage.FERN)
+                .addTheme(ThemeSwitchPage.OCEAN).setThemeStore(memoryThemeStore());
+        ThemeSwitchPage page = tester.startPage(ThemeSwitchPage.class);
+        assertThat(tester.getLastResponseAsString()).contains("themes/fern");
+
+        tester.clickLink("switch");
+        tester.assertComponentOnAjaxResponse("switch");
+        assertThat(tester.getLastResponseAsString()).doesNotContain("themes/ocean");
+
+        tester.startPage(page);
+        assertThat(tester.getLastResponseAsString()).contains("themes/ocean").doesNotContain("themes/fern");
+
+        // The page keeps its theme with it when it is stored
+        var bytes = new java.io.ByteArrayOutputStream();
+        try (var out = new java.io.ObjectOutputStream(bytes)) {
+            out.writeObject(page);
+        } catch (java.io.IOException e) {
+            throw new AssertionError(e);
+        }
+        assertThat(bytes.size()).isPositive();
+    }
+
+    @Test
+    void switchingTheThemeNeedsAStoreAndASelectableTheme() {
+        ShadwickSettings settings = ShadwickSettings.get(tester.getApplication());
+        tester.startPage(PlainPage.class);
+        assertThatIllegalStateException().isThrownBy(() -> settings.setCurrentTheme(ThemeSwitchPage.OCEAN))
+                .withMessageContaining("setThemeStore");
+
+        settings.setThemeStore(memoryThemeStore());
+        assertThatIllegalArgumentException().isThrownBy(() -> settings.setCurrentTheme(ThemeSwitchPage.OCEAN))
+                .withMessageContaining("addTheme");
+        Theme impostor = new Theme("ocean", "Other ocean", ThemeSwitchPage.FERN.stylesheet());
+        settings.addTheme(ThemeSwitchPage.OCEAN).addTheme(ThemeSwitchPage.OCEAN);
+        assertThat(settings.getThemes()).containsExactly(ThemeSwitchPage.OCEAN);
+        assertThatIllegalArgumentException().isThrownBy(() -> settings.setCurrentTheme(impostor));
+        assertThatIllegalArgumentException().isThrownBy(() -> settings.addTheme(impostor)).withMessageContaining("ocean");
+        assertThat(settings.findTheme("ocean")).isEqualTo(ThemeSwitchPage.OCEAN);
+        assertThat(settings.findTheme("fern")).isNull();
+        settings.setDefaultTheme(ThemeSwitchPage.FERN);
+        assertThat(settings.findTheme("fern")).isEqualTo(ThemeSwitchPage.FERN);
+    }
+
+    @Test
+    void aThemeHasAPlainNameALabelAndAStylesheet() {
+        var css = ThemeSwitchPage.FERN.stylesheet();
+        assertThat(new Theme("brand-2", "Brand", css).name()).isEqualTo("brand-2");
+        for (String bad : new String[] {"Brand", "brand theme", "-brand", "brand-", "", "brand_2"}) {
+            assertThatIllegalArgumentException().as(bad).isThrownBy(() -> new Theme(bad, "Brand", css));
+        }
+        assertThatIllegalArgumentException().isThrownBy(() -> new Theme("brand", " ", css));
+        assertThatNullPointerException().isThrownBy(() -> new Theme("brand", "Brand", null));
     }
 
     @Test

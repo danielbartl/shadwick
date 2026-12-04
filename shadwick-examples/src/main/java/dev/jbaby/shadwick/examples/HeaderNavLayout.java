@@ -3,7 +3,7 @@ package dev.jbaby.shadwick.examples;
 import dev.jbaby.shadwick.behaviors.SidebarBehavior;
 import dev.jbaby.shadwick.components.MenuItem;
 import dev.jbaby.shadwick.components.SwAppLayout;
-import dev.jbaby.shadwick.components.SwThemeToggle;
+import dev.jbaby.shadwick.components.SwModeToggle;
 import dev.jbaby.shadwick.components.SwUserMenu;
 
 import org.apache.wicket.Component;
@@ -67,7 +67,7 @@ public abstract class HeaderNavLayout extends SwAppLayout {
         SwUserMenu user = new SwUserMenu("user", Model.of("Lin Wei")).setDetail("lin@example.com")
                 .setPlacement(SwUserMenu.Placement.HEADER);
         user.addLink("Settings", getClass(), new PageParameters().set("view", "settings"));
-        actions.add(new SwThemeToggle("theme"), user);
+        actions.add(new SwModeToggle("theme"), user);
         return actions;
     }
 

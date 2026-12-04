@@ -80,14 +80,16 @@
     "slug": "guides/theming",
     "title": "Theming",
     "group": "Getting started",
-    "description": "Color tokens, appearance preferences and embedded bundles.",
+    "description": "Themes, color tokens, light and dark mode, and embedded bundles.",
     "apis": [
-      "shadwick-core/src/main/java/dev/jbaby/shadwick/ThemeMode.java",
-      "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/ThemeBehavior.java",
-      "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwThemeToggle.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/Theme.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/ThemeStore.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/Mode.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/ModeBehavior.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwModeToggle.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/Bundle.java"
     ],
-    "example": "ThemePage"
+    "example": "ModePage"
   },
   {
     "slug": "guides/internationalization",

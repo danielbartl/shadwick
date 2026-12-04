@@ -35,7 +35,7 @@ await cp(path.resolve(css, '../js/chart.js'), path.join(output, 'assets/chart.js
 await cp(path.resolve(css, '../js/calendar.js'), path.join(output, 'assets/calendar.js'));
 await cp(path.resolve(css, '../js/combobox.js'), path.join(output, 'assets/combobox.js'));
 await cp(path.resolve(css, '../js/select.js'), path.join(output, 'assets/select.js'));
-await cp(path.resolve(css, '../js/theme.js'), path.join(output, 'assets/theme.js'));
+await cp(path.resolve(css, '../js/mode.js'), path.join(output, 'assets/mode.js'));
 await cp(path.resolve(root, '../NOTICE'), path.join(output, 'NOTICE.txt'));
 await cp(path.resolve(root, '../LICENSE'), path.join(output, 'LICENSE.txt'));
 await cp(path.resolve(css, '../fonts/balsamiq-sans'), path.join(output, 'fonts/balsamiq-sans'), {recursive: true});

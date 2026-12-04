@@ -106,7 +106,7 @@ public final class Sw {
             return new ButtonBehavior(variant);
         }
 
-        public static dev.jbaby.shadwick.behaviors.ThemeBehavior theme() { return new dev.jbaby.shadwick.behaviors.ThemeBehavior(); }
+        public static dev.jbaby.shadwick.behaviors.ModeBehavior mode() { return new dev.jbaby.shadwick.behaviors.ModeBehavior(); }
         public static SidebarBehavior sidebar() { return new SidebarBehavior(); }
         public static dev.jbaby.shadwick.behaviors.AttachmentBehavior attachment() { return new dev.jbaby.shadwick.behaviors.AttachmentBehavior(); }
         public static dev.jbaby.shadwick.behaviors.AttachmentGroupBehavior attachmentGroup() { return new dev.jbaby.shadwick.behaviors.AttachmentGroupBehavior(); }

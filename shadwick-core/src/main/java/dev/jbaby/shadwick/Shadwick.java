@@ -27,11 +27,19 @@ public final class Shadwick {
 
     private static final Map<Skin, Map<Bundle, CssResourceReference>> CSS = new EnumMap<>(Skin.class);
 
-    /** The skin of the page this request renders, worked out once. */
-    private static final MetaDataKey<Skin> REQUEST_SKIN = new MetaDataKey<>() {};
+    /** The skin and theme of the page this request renders, worked out once. */
+    private static final MetaDataKey<Look> REQUEST_LOOK = new MetaDataKey<>() {};
 
-    /** The skin a page was last rendered with as a whole, which its Ajax updates keep. */
-    private static final MetaDataKey<Skin> PAGE_SKIN = new MetaDataKey<>() {};
+    /** The skin and theme a page was last rendered with as a whole, which its Ajax updates keep. */
+    private static final MetaDataKey<Look> PAGE_LOOK = new MetaDataKey<>() {};
+
+    /** A page's skin and its theme, or {@code null} for none. */
+    private record Look(Skin skin, Theme theme) implements java.io.Serializable {
+        static Look current() {
+            ShadwickSettings settings = ShadwickSettings.get();
+            return new Look(settings.getCurrentSkin(), settings.getCurrentTheme());
+        }
+    }
 
     static {
         for (Skin skin : Skin.values()) {
@@ -51,17 +59,18 @@ public final class Shadwick {
     public static final JavaScriptResourceReference SHADWICK_JS = new JavaScriptResourceReference(Shadwick.class, "js/shadwick.js");
 
     /** Parser-blocking color-preference bootstrap; priority puts it before styles and the page body. */
-    public static final JavaScriptResourceReference THEME_JS = new JavaScriptResourceReference(Shadwick.class, "js/theme.js");
+    public static final JavaScriptResourceReference MODE_JS = new JavaScriptResourceReference(Shadwick.class, "js/mode.js");
 
-    public static void renderThemeScript(IHeaderResponse response) {
-        response.render(new PriorityHeaderItem(JavaScriptHeaderItem.forReference(THEME_JS)));
+    public static void renderModeScript(IHeaderResponse response) {
+        response.render(new PriorityHeaderItem(JavaScriptHeaderItem.forReference(MODE_JS)));
     }
 
     private Shadwick() {
     }
 
     /**
-     * Installs Shadwick into the given application: adds the stylesheet of the configured skin to every page. Nothing
+     * Installs Shadwick into the given application: adds the stylesheet of the configured skin, and of the theme if
+     * there is one, to every page. Nothing
      * is added to Wicket's strict, nonce-based Content Security Policy, as Shadwick renders no inline scripts, event
      * handlers or style attributes. Avatar pictures follow the application's image policy; no external sources,
      * fonts or data: URLs are added to the policy.
@@ -84,51 +93,56 @@ public final class Shadwick {
     }
 
     /**
-     * Renders the stylesheet of the page's skin. {@link #install} does this on every page, and every Shadwick
-     * component or behavior on the pages it renders on; Wicket adds it once.
+     * Renders the stylesheet of the page's skin and, right after it, its theme's. {@link #install} does this on every
+     * page, and every Shadwick component or behavior on the pages it renders on; Wicket adds each once.
      */
     public static void renderResources(IHeaderResponse response) {
-        response.render(CssHeaderItem.forReference(css(pageSkin(), ShadwickSettings.get().getBundle())));
+        Look look = pageLook();
+        response.render(CssHeaderItem.forReference(css(look.skin(), ShadwickSettings.get().getBundle())));
+        if (look.theme() != null) {
+            response.render(CssHeaderItem.forReference(look.theme().stylesheet()));
+        }
     }
 
     /**
-     * The skin of the page being rendered, worked out once per request: the current user's skin when the page renders
-     * as a whole, and the one it was rendered with for an Ajax update, whose stylesheet the browser has already.
+     * The skin and theme of the page being rendered, worked out once per request: the current user's when the page
+     * renders as a whole, and the ones it was rendered with for an Ajax update, whose stylesheets the browser has
+     * already.
      */
-    private static Skin pageSkin() {
+    private static Look pageLook() {
         RequestCycle cycle = RequestCycle.get();
         if (cycle == null) {
-            return ShadwickSettings.get().getCurrentSkin();
+            return Look.current();
         }
-        Skin skin = cycle.getMetaData(REQUEST_SKIN);
-        if (skin == null) {
-            skin = resolvePageSkin(cycle);
-            cycle.setMetaData(REQUEST_SKIN, skin);
+        Look look = cycle.getMetaData(REQUEST_LOOK);
+        if (look == null) {
+            look = resolvePageLook(cycle);
+            cycle.setMetaData(REQUEST_LOOK, look);
         }
-        return skin;
+        return look;
     }
 
-    private static Skin resolvePageSkin(RequestCycle cycle) {
+    private static Look resolvePageLook(RequestCycle cycle) {
         Page page = cycle.getActiveRequestHandler() instanceof IPageRequestHandler handler
                 && handler.isPageInstanceCreated() && handler.getPage() instanceof Page p ? p : null;
         if (page != null && cycle.find(AjaxRequestTarget.class).isPresent()) {
-            Skin rendered = page.getMetaData(PAGE_SKIN);
+            Look rendered = page.getMetaData(PAGE_LOOK);
             if (rendered != null) {
                 return rendered;
             }
         }
-        Skin current = ShadwickSettings.get().getCurrentSkin();
+        Look current = Look.current();
         if (page != null) {
-            page.setMetaData(PAGE_SKIN, current);
+            page.setMetaData(PAGE_LOOK, current);
         }
         return current;
     }
 
-    /** Forgets the skin worked out for this request, after the user switched to another one in it. */
-    static void skinChanged() {
+    /** Forgets the skin and theme worked out for this request, after the user switched to another one in it. */
+    static void lookChanged() {
         RequestCycle cycle = RequestCycle.get();
         if (cycle != null) {
-            cycle.setMetaData(REQUEST_SKIN, null);
+            cycle.setMetaData(REQUEST_LOOK, null);
         }
     }
 

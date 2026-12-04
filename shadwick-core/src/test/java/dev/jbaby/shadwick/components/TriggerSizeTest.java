@@ -40,19 +40,19 @@ class TriggerSizeTest {
 
     @Test
     void aThemeToggleTakesTheIconSizesOnly() {
-        tester.startComponentInPage(new SwThemeToggle("theme"));
+        tester.startComponentInPage(new SwModeToggle("theme"));
         assertThat(size("trigger")).isEqualTo("icon");
 
-        tester.startComponentInPage(new SwThemeToggle("theme").setSize(ButtonBehavior.Size.ICON_SMALL));
+        tester.startComponentInPage(new SwModeToggle("theme").setSize(ButtonBehavior.Size.ICON_SMALL));
         assertThat(size("trigger")).isEqualTo("icon-sm");
-        tester.startComponentInPage(new SwThemeToggle("theme").setPresentation(SwThemeToggle.Presentation.BUTTON)
+        tester.startComponentInPage(new SwModeToggle("theme").setPresentation(SwModeToggle.Presentation.BUTTON)
                 .setSize(ButtonBehavior.Size.ICON_LARGE));
         assertThat(size("button")).isEqualTo("icon-lg");
 
         for (ButtonBehavior.Size text : List.of(ButtonBehavior.Size.DEFAULT, ButtonBehavior.Size.SMALL, ButtonBehavior.Size.LARGE)) {
-            assertThatIllegalArgumentException().isThrownBy(() -> new SwThemeToggle("theme").setSize(text));
+            assertThatIllegalArgumentException().isThrownBy(() -> new SwModeToggle("theme").setSize(text));
         }
-        assertThatIllegalArgumentException().isThrownBy(() -> new SwThemeToggle("theme").setSize(null));
+        assertThatIllegalArgumentException().isThrownBy(() -> new SwModeToggle("theme").setSize(null));
     }
 
     @Test

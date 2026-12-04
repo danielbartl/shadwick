@@ -1,0 +1,12 @@
+/* Mode-toggle (Shadleaf's theme toggle) structure adapted from Shadleaf (Apache-2.0, see NOTICE). Button/menu identity comes from the skins. */
+@layer components {
+  .sw-mode-toggle { @apply contents; }
+  .sw-mode-toggle:not([data-sw-mode-ready]) { @apply invisible; }
+  .sw-mode-toggle-light { @apply block; }
+  .sw-mode-toggle-dark { @apply hidden; }
+  .sw-mode-toggle[data-sw-mode-dark='true'] .sw-mode-toggle-light { @apply hidden; }
+  .sw-mode-toggle[data-sw-mode-dark='true'] .sw-mode-toggle-dark { @apply block; }
+  [data-sw-mode-root] { color-scheme: light; }
+  [data-sw-mode-root].dark { color-scheme: dark; }
+  @media (scripting: none), print { .sw-mode-toggle { display: none !important; } }
+}

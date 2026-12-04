@@ -160,9 +160,9 @@ body {
 
 .ex-sidebar-body > .ex-lead { margin-block: .5rem 1.5rem; }
 
-.ex-theme-demo-header { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.5rem; border-bottom:1px solid var(--border); }
-.ex-theme-demo-header h2 { font-weight:600; }
-.ex-theme-demo-field { display:grid; gap:.5rem; margin-top:1.5rem; font-size:.875rem; }
+.ex-mode-demo-header { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.5rem; border-bottom:1px solid var(--border); }
+.ex-mode-demo-header h2 { font-weight:600; }
+.ex-mode-demo-field { display:grid; gap:.5rem; margin-top:1.5rem; font-size:.875rem; }
 .ex-disclosure-panel { display:grid; gap:1rem; border:1px solid var(--border); padding:1.25rem; }
 .ex-disclosure-panel h3 { font-weight:600; }
 .ex-disclosure-panel .sw-tabs { margin-top:1rem; }

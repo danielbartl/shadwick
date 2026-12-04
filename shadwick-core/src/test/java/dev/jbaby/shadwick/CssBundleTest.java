@@ -207,7 +207,7 @@ class CssBundleTest {
             assertThat(css).contains(".sw-table", ".sw-table-container", ".sw-table-sort", ".sw-table-footer", ".sw-pagination", ".sw-pagination-content", "--sw-table-scrolled");
             assertThat(css).contains(".sw-attachment", ".sw-attachment-trigger", ".sw-attachment-group", "sw-attachment-shimmer", "sw-attachment-scroll-fade");
             assertThat(css).contains(".sw-tabs-list", ".sw-tabs-trigger", ".sw-tabs-content", ".sw-accordion-trigger", ".sw-collapsible-trigger", "--sw-accordion-duration");
-            assertThat(css).contains(".sw-theme-toggle", ".sw-theme-toggle-dark", ".sw-theme-toggle-light", "color-scheme:");
+            assertThat(css).contains(".sw-mode-toggle", ".sw-mode-toggle-dark", ".sw-mode-toggle-light", "color-scheme:");
             assertThat(css).contains(".sw-user-menu", ".sw-user-menu-label", ".sw-user-menu-text", ".sw-user-menu-trigger");
             assertThat(css).contains(".sw-toaster", ".sw-toast-title", ".sw-toast-description", ".sw-toast-close");
             assertThat(css).doesNotContain("-webkit-text-size-adjust", "font-synthesis", "@layer theme {")
