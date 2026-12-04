@@ -1,72 +1,59 @@
 # Theming
 
-Shadwick uses shadcn/ui's CSS variables (`--background`, `--primary`, `--radius`, …), so any shadcn theme, from the
-[theme generator](https://ui.shadcn.com/themes) or [tweakcn](https://tweakcn.com), drops in unchanged: redefine the
-variables in your own stylesheet, or register it as a [theme](#themes) so Shadwick loads it on every page. Dark mode
-is `class="dark"` on `<html>`.
+Shadwick's look can be changed at several levels. Start with the first step below and go further only as far as you
+need: each step reaches more, and the later ones leave more for you to keep up to date.
 
-Shadwick keeps three things apart:
+| Step | Changes | With |
+|---|---|---|
+| [Options](#options) | One component: its variant, size or layout | Setters and enums in Java |
+| [Your own classes and attributes](#your-own-classes-and-attributes) | One component on one page | `class` and `data-*` in the template, and your CSS |
+| [Themes](#themes) | Colours, font and corner radius everywhere | shadcn's tokens in a theme stylesheet |
+| [Skins](#skins) | Shapes everywhere: radius, spacing, type sizes, focus rings | `setSkin(Skin.…)` |
+| [Restyling components](#restyling-components) | One component everywhere | CSS rules against its styling hooks |
+| [Your own markup](#your-own-markup) | A component's structure | A subclass with its own template |
 
-- the **skin** sets the shapes: radius, spacing, type sizes, focus rings ([skins](skins.md));
-- the **theme** sets the colours, the font and the radius base through shadcn's tokens;
-- the **mode** is light, dark or the system's choice, which each visitor picks.
+The skin, the theme and the [mode](mode.md) (light, dark or the system's) are independent, and every combination
+works. Shadwick uses shadcn/ui's CSS variables (`--background`, `--primary`, `--radius`, …), so any shadcn theme, from
+the [theme generator](https://ui.shadcn.com/themes) or [tweakcn](https://tweakcn.com), drops in unchanged.
 
-Every combination works.
+> **Changed in 0.3.0, not yet released.** Light, dark and system mode has its own guide now:
+> [Light, dark and system mode](mode.md).
 
-## Light, Dark and System mode
+Why no step needs `!important`: Shadwick's tokens sit in a cascade layer (`base`) and its component rules in another
+(`components`). CSS outside any layer, which is what your stylesheets and themes are unless they say otherwise, wins
+over every layer, whatever its specificity and wherever it loads. Tailwind utilities from your own build win as well:
+their `utilities` layer comes after `components`.
 
-> **Changed in 0.3.0, not yet released.** Light and dark are now the *mode*, so that *theme* can mean a colour theme
-> as in Wicket Oat and Shadleaf. In 0.2.0 the same API was named after themes: `ThemeBehavior`, `ThemeMode`,
-> `SwThemeToggle`, `Sw.Behaviors.theme()`, `setDefaultThemeMode`, `setThemeStorageKey`, the `ShadwickTheme` script
-> object and the `sw-theme-change` event.
+## Options
 
-Add `ModeBehavior` to the page's `<html>` container in your base page, then place `SwModeToggle` wherever a visitor
-can choose an appearance. The default menu offers Light, Dark and System; the optional button switches light/dark.
-The browser owns the preference, so switching needs no Ajax request or Wicket session:
+Most changes need no CSS. Components and behaviors take their variant, size and layout as Java options, each
+component guide lists them, and every skin and theme styles them:
 
 ```java
-// Application startup: defaults are SYSTEM and "shadwick-mode".
-Shadwick.install(this).setDefaultMode(Mode.SYSTEM).setModeStorageKey("my-app-mode");
-
-// Base page, with <html wicket:id="html"> in its markup.
-TransparentWebMarkupContainer html = new TransparentWebMarkupContainer("html");
-html.add(Sw.Behaviors.mode());
-add(html);
-add(new SwModeToggle("appearance")); // <div wicket:id="appearance"></div>
-add(new SwModeToggle("darkMode").setPresentation(SwModeToggle.Presentation.BUTTON));
+add(SwButton.onClick("archive", "Archive", target -> archive(target))
+        .setVariant(ButtonBehavior.Variant.OUTLINE)
+        .setSize(ButtonBehavior.Size.SMALL));
+add(new SwBadge("state", "Paid", BadgeBehavior.Variant.SUCCESS));
 ```
 
-The root behavior loads an external, parser-blocking priority script before the styles and body, applying the saved
-or system preference before first paint. Keep it on every page that should follow the preference. A toggle alone
-can initialize the document interactively, but does not provide the early root configuration. No inline scripts,
-event handlers or style attributes are added, and Wicket's strict CSP stays unchanged.
+An option renders as an attribute, such as `data-variant="outline"`, which is also what the later steps can select.
 
-> **New in 0.3.0, not yet released.** `SwModeToggle.setSize` isn't in 0.2.0; there the control is always `ICON`.
+## Your own classes and attributes
 
-`Mode.LIGHT`, `DARK` and `SYSTEM` describe appearance independently of the skin and the theme. The default menu uses the existing native popover menu, with arrow keys, Home/End, typeahead, Escape and
-focus return. Its selected item has `aria-checked`; the simple button uses `aria-pressed` for resolved dark mode.
-All controls for the root stay synchronized, including after Ajax replacement. Use `setLabel(String/IModel)`,
-`setVariant`, `setSize`, `setSide` and `setAlign` to customize a control; `getTrigger()` and `getMenu()` expose its parts.
-`setSize` takes one of the square icon sizes (`ButtonBehavior.Size.ICON_EXTRA_SMALL`, `ICON_SMALL`, `ICON` by default,
-`ICON_LARGE`); other sizes are refused, as the control holds only an icon. The
-default labels are resources `SwModeToggle.label`, `.darkMode`, `.light`, `.dark` and `.system`.
+A component keeps the classes and attributes its tag has in your template, and a behavior adds its own class to them.
+Style them in your stylesheet, or with Tailwind utilities from your own build:
 
-The storage key contains `light`, `dark` or explicitly `system`; a missing or invalid value uses the configured
-fallback. Storing System explicitly lets it override an application's Light/Dark fallback. System follows operating
-system changes; explicit choices stay fixed. Changes synchronize across tabs with the same origin/key and are
-restored on reload, full navigation and browser history restoration. If storage is blocked, the current page still
-follows the visitor's choice. Printing temporarily resolves to light without changing the preference. With JavaScript
-disabled, controls hide and the server fallback remains usable (System renders light).
+```html
+<a wicket:id="archive" class="toolbar-action" data-testid="archive"></a>
+```
 
-`ModeBehavior.setDefaultMode` and `.setStorageKey` override application defaults for one root. A preview on a light
-host can use its own container with `setRememberChoice(false)` and a toggle's `setTarget(container)`; this keeps the
-preview independent and stores nothing. The landing studio uses this setup and mirrors its state onto overlays and
-notifications. The enclosing landing page keeps its own appearance.
+```css
+.toolbar-action {
+  min-inline-size: 8rem;
+}
+```
 
-For application scripts, `ShadwickMode.getMode()`, `.isDark()`, `.setMode('system')` and `.refresh()` work on the
-document root; an optional final argument selects a root element or its ID. A bubbling `sw-mode-change` event on the
-root carries `{mode, dark, rootId}`. These browser preferences are not stored on the server. The **Light & dark mode** showcase (`/mode`) demonstrates persistence, synchronized controls, Ajax refresh and navigation;
-other showcase pages keep their URL-based light/dark reference views.
+Your rule wins over the button's, as above, and changes only this one button.
 
 ## Themes
 
@@ -93,40 +80,36 @@ Register it at startup. A `Theme` has a name (lowercase letters, digits and dash
 stylesheet: a CSS file next to a class, as here, or a `UrlResourceReference` to one your application serves:
 
 ```java
-public static final Theme FERN = new Theme("fern", "Fern", new CssResourceReference(App.class, "themes/fern.css"));
+public static final Theme HARBOR =
+        new Theme("harbor", "Harbor", new CssResourceReference(App.class, "themes/harbor.css"));
 
-Shadwick.install(this).setDefaultTheme(FERN);
+Shadwick.install(this).setDefaultTheme(HARBOR);
 ```
 
-Shadwick's tokens sit in a cascade layer, so the theme's unlayered rules win without `!important`, in the standalone
-and the embedded bundle alike. Set a value in `.dark` for every token you change in `:root`, or dark mode keeps your
-light colour. The stylesheet is an ordinary `<link>` with Wicket's nonce, so the strict CSP stays as it is; fonts from
-another host need that host in the policy, or serve the font files yourself next to the stylesheet.
+The theme's rules win over Shadwick's tokens in the standalone and the embedded bundle alike. Set a value in `.dark`
+for every token you change in `:root`, or dark mode keeps your light colour. The stylesheet is an ordinary `<link>`
+with Wicket's nonce, so the strict Content-Security-Policy stays as it is.
 
-### Restyling components
+### Fonts and radius
 
-Tokens change every component at once. To change one component, a theme selects its styling hooks: the `sw-` classes
-of its parts and the `data-*` and `aria-*` attributes for its props and states. Each component guide lists them in a
-"Styling hooks" section, generated from Shadwick's own CSS; [buttons](../components/buttons.md#styling-hooks) is an
-example.
+`--font-sans` sets the text font of the standalone bundle. The embedded bundle takes the font of your page, so set it
+on your own page there. The sketch skin keeps its hand-drawn font with any theme. `--radius` is the base of the
+skin's corner radii; skins with square corners, such as lyra and sera, keep them square.
 
-```css
-.sw-button[data-variant='outline'] {
-  border-width: 2px;
-}
-.sw-badge[data-variant='success'] {
-  text-transform: uppercase;
-}
-.sw-card-header[data-border] {
-  background: var(--muted);
-}
-```
+The default Content-Security-Policy allows fonts only from your own application. A font from the visitor's system
+needs nothing: `--font-sans: ui-serif, Georgia, serif;`. To use a web font, put the font files next to the theme's
+stylesheet and load them with `@font-face` and a relative `url(...)`, or allow the font host in your policy.
 
-Props come from the component's options in Java (`ButtonBehavior.Variant.OUTLINE` writes `data-variant="outline"`);
-states change while the page is used (`aria-expanded`, `aria-invalid`) or with the data, such as a calendar's
-`data-today`. The hooks are API, like the Java classes: a release renames or removes one only as a change listed in
-the changelog, so a theme keeps working across updates. Shadwick's rules are in the `components` cascade layer, so a
-theme's unlayered rules win at any specificity. Other markup inside a component is not a hook and may change.
+### The example themes
+
+The showcase's [Themes page](https://shadwick-production.up.railway.app/themes) has three themes, one for each way a
+theme can go, with their stylesheets in the
+[examples app](https://github.com/danielbartl/shadwick/tree/main/shadwick-examples/src/main/resources/dev/jbaby/shadwick/examples/themes):
+
+- **Harbor** sets tokens only: navy and slate colours and rounder corners.
+- **Paper** sets tokens made for the sera skin: warm paper, ink-brown text and a serif font from the system.
+- **Console** sets tokens and adds rules of its own against the [styling hooks](#restyling-components): a monospace
+  font, a green accent, capital labels, square badges, heavier card frames and a bar on every alert.
 
 ### Letting users choose
 
@@ -135,8 +118,8 @@ the session, a cookie or the user's profile:
 
 ```java
 Shadwick.install(this)
-        .setDefaultTheme(FERN)
-        .addTheme(ORCHARD)
+        .setDefaultTheme(HARBOR)
+        .addTheme(CONSOLE)
         .setThemeStore(new SessionThemeStore()); // your own ThemeStore
 ```
 
@@ -153,7 +136,7 @@ public class SessionThemeStore implements ThemeStore {
 }
 ```
 
-`ShadwickSettings.get().setCurrentTheme(ORCHARD)` switches the current user, and `setCurrentTheme(null)` goes back to
+`ShadwickSettings.get().setCurrentTheme(CONSOLE)` switches the current user, and `setCurrentTheme(null)` goes back to
 the default. `Theme.current()` is the current user's theme, `getThemes()` lists the selectable ones for a switcher,
 and `findTheme(name)` finds one by name. As with skins, a page shows a new theme when it renders as a whole again: an
 Ajax update keeps the stylesheets the browser already has, so re-render the page (`setResponsePage(getPage())`) after
@@ -182,6 +165,80 @@ sets none of them still gets readable text (at least 4.5:1) and icons (at least 
 `--success-text`, `-icon`, `-bg`, `-border`, `-description` and `-close`, the same for `info` and `warning`, and
 `--error-*` from `--destructive`. Override one part to change only that part.
 
+## Skins
+
+A skin sets the shapes of every component: corner radius, spacing, type sizes and focus rings, from vega's defaults to
+lyra's square, compact look and sera's editorial spacing. Pick one at startup, or let each user choose with a
+`SkinStore`:
+
+```java
+Shadwick.install(this).setSkin(Skin.SERA);
+```
+
+[Skins](skins.md) shows all nine. A theme can be made for a skin, as the showcase's Paper is for sera, but the two stay
+independent: register and choose them separately, and a theme still works with every other skin.
+
+## Restyling components
+
+> **New in 0.3.0, not yet released.** The styling hooks became documented API in 0.3.0.
+
+Tokens change every component at once. To change one component everywhere, a theme or your own stylesheet selects
+its styling hooks: the `sw-` classes of its parts and the `data-*` and `aria-*` attributes for its props and states.
+Each component guide lists them in a "Styling hooks" section, generated from Shadwick's own CSS;
+[buttons](../components/buttons.md#styling-hooks) is an example.
+
+```css
+.sw-button[data-variant='outline'] {
+  border-width: 2px;
+}
+.sw-badge[data-variant='success'] {
+  text-transform: uppercase;
+}
+.sw-card-header[data-border] {
+  background: var(--muted);
+}
+```
+
+Props come from the component's options in Java (`ButtonBehavior.Variant.OUTLINE` writes `data-variant="outline"`);
+states change while the page is used (`aria-expanded`, `aria-invalid`) or with the data, such as a calendar's
+`data-today`. The hooks are API, like the Java classes: a release renames or removes one only as a change listed in
+the changelog, so a theme keeps working across updates. Shadwick's rules are in the `components` cascade layer, so a
+theme's unlayered rules win at any specificity. Other markup inside a component is not a hook and may change.
+
+## Your own markup
+
+When a component's structure has to change, not just its look, subclass it and give the subclass its own template.
+Wicket looks for a template next to the subclass first. Copy the original's (each guide links its source), keep every
+`wicket:id` and keep the `sw-` classes, so that the component's Java and the styling hooks still apply. This empty
+state puts its icon beside the text:
+
+```java
+public class InlineEmptyState extends SwEmptyState {
+    public InlineEmptyState(String id, String title, String message) {
+        super(id, title, message);
+    }
+}
+```
+
+```html
+<!-- InlineEmptyState.html, next to InlineEmptyState.java -->
+<wicket:panel xmlns:wicket="http://wicket.apache.org">
+    <div wicket:id="empty" class="sw-empty inline-empty">
+        <div wicket:id="mediaFrame" class="sw-empty-media"><svg wicket:id="icon"></svg><div wicket:id="media"></div></div>
+        <div class="sw-empty-header">
+            <h3 wicket:id="title" class="sw-empty-title"></h3>
+            <p wicket:id="message" class="sw-empty-description"></p>
+        </div>
+        <div class="sw-empty-content"><div wicket:id="content"></div></div>
+    </div>
+</wicket:panel>
+```
+
+For several layouts of one subclass, override `getVariation()` to return, say, `"compact"`, and add
+`InlineEmptyState_compact.html`. The copy is yours to keep up to date: when a release adds a part to the original
+template, it says so under "Changed", and Wicket reports the missing `wicket:id` when your page renders. Prefer the
+earlier steps where they do the job.
+
 ## Embedded styles
 
 If your application supplies its own reset and page styles (for example, its own Tailwind build), use the embedded
@@ -192,18 +249,3 @@ Shadwick.install(this).setSkin(Skin.LYRA).setBundle(Bundle.EMBEDDED);
 ```
 
 Configure the bundle at application startup. The default is `Bundle.STANDALONE`.
-
-<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
-## Styling hooks
-
-The classes and attributes your own CSS can select to restyle the components in this guide, in a
-[theme](theming.md#themes) or your own stylesheet. Props are set by the component's options, states by the browser or
-Shadwick's scripts. The hooks are API: a release renames or removes one only as a listed change.
-
-| Part | Props | States |
-|---|---|---|
-| `sw-mode-toggle` |  | `data-sw-mode-dark` (`true`) |
-| `sw-mode-toggle-dark` |  |  |
-| `sw-mode-toggle-light` |  |  |
-| Any element |  | `data-sw-mode-root` |
-<!-- /styling-hooks -->

@@ -14,7 +14,7 @@ bound to your models, and the browser's own elements do the rest.
 - **The tokens.** Shadwick uses shadcn/ui's CSS variables unprefixed (`--background`, `--primary`, `--ring`,
   `--radius`, the chart and sidebar colors) on `:root` and `.dark`. A theme from shadcn/ui's theme page or tweakcn
   drops in unchanged; see [Theming](theming.md).
-- **Dark mode.** `class="dark"` on `<html>`, set by [`ModeBehavior`](theming.md) from the visitor's choice, or by you.
+- **Dark mode.** `class="dark"` on `<html>`, set by [`ModeBehavior`](mode.md) from the visitor's choice, or by you.
 - **Variants and sizes.** A button has shadcn/ui's `default`, `outline`, `ghost`, `destructive`, `secondary` and
   `link` variants and its sizes; a badge and an alert have their own sets. They are enums per component:
   `ButtonBehavior.Variant.OUTLINE`, `ButtonBehavior.Size.ICON_SMALL`.

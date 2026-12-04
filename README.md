@@ -354,13 +354,13 @@ Identity display, menu placements and native sign-in/sign-out integration.
 
 ### Theming
 
-Themes, color tokens, light and dark mode, and embedded bundles.
+Customize step by step: options, your own classes, themes and tokens, skins, styling hooks and your own markup.
 
 [Theming](docs/guides/theming.md)
 
 #### Light, Dark and System mode
 
-[Light and dark mode](docs/guides/theming.md#light-dark-and-system-mode).
+[Light, dark and system mode](docs/guides/mode.md).
 
 #### Themes
 
@@ -369,6 +369,10 @@ Themes, color tokens, light and dark mode, and embedded bundles.
 #### Status colours
 
 [Success, info and warning colours](docs/guides/theming.md#status-colours).
+
+#### Restyling components
+
+[Styling hooks: the classes and attributes your CSS can select](docs/guides/theming.md#restyling-components).
 
 #### Embedded styles
 

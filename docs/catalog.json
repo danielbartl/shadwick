@@ -80,14 +80,23 @@
     "slug": "guides/theming",
     "title": "Theming",
     "group": "Getting started",
-    "description": "Themes, color tokens, light and dark mode, and embedded bundles.",
+    "description": "Customize step by step: options, your own classes, themes and tokens, skins, styling hooks and your own markup.",
     "apis": [
       "shadwick-core/src/main/java/dev/jbaby/shadwick/Theme.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/ThemeStore.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/Bundle.java"
+    ],
+    "example": "ThemesPage"
+  },
+  {
+    "slug": "guides/mode",
+    "title": "Light, dark and system mode",
+    "group": "Getting started",
+    "description": "Let each visitor choose a light, dark or their system's appearance, applied before the first paint.",
+    "apis": [
       "shadwick-core/src/main/java/dev/jbaby/shadwick/Mode.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/ModeBehavior.java",
-      "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwModeToggle.java",
-      "shadwick-core/src/main/java/dev/jbaby/shadwick/Bundle.java"
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwModeToggle.java"
     ],
     "hooks": ["sw-mode-toggle", "[data-sw-mode-"],
     "example": "ModePage"

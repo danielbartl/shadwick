@@ -56,7 +56,7 @@ class ExamplesPagesTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"HomePage", "InternationalizationPage", "StatusControlsPage", "AdvancedTablePage", "ButtonPage", "ButtonGroupPage", "FormPage", "FormCompletionPage", "InputPage", "ChoicePage", "SelectPage", "CustomSelectPage", "ComboboxPage", "TagInputPage", "CalendarPage", "MonthViewPage", "ChartPage", "DateTimePage", "GroupPage", "UploadPage", "DialogPage", "OverlayPage", "PopupPage", "MenuPage", "ToastPage", "ShellPage", "SidebarPage", "ModePage", "AppLayoutPage", "HeaderLayoutPage", "DisclosurePage", "StepsPage", "AttachmentPage", "DataTablePage", "InvoicePage", "TablePage", "PaginationPage", "UserMenuPage", "UserSignInPage", "DisplayPage", "AvatarGroupPage", "RecordDisplayPage", "LazyLoadPage", "FeedbackPage", "LayoutHelpersPage", "StatCardPage"})
+    @ValueSource(strings = {"HomePage", "InternationalizationPage", "StatusControlsPage", "AdvancedTablePage", "ButtonPage", "ButtonGroupPage", "FormPage", "FormCompletionPage", "InputPage", "ChoicePage", "SelectPage", "CustomSelectPage", "ComboboxPage", "TagInputPage", "CalendarPage", "MonthViewPage", "ChartPage", "DateTimePage", "GroupPage", "UploadPage", "DialogPage", "OverlayPage", "PopupPage", "MenuPage", "ToastPage", "ShellPage", "SidebarPage", "ModePage", "AppLayoutPage", "HeaderLayoutPage", "DisclosurePage", "StepsPage", "AttachmentPage", "DataTablePage", "InvoicePage", "TablePage", "PaginationPage", "UserMenuPage", "UserSignInPage", "DisplayPage", "AvatarGroupPage", "RecordDisplayPage", "LazyLoadPage", "FeedbackPage", "LayoutHelpersPage", "StatCardPage", "ThemesPage"})
     void everyPageRendersInTheDefaultSkinWithoutInlineStylesOrHandlers(String name) throws ClassNotFoundException {
         tester.startPage(page(name));
 
@@ -77,6 +77,38 @@ class ExamplesPagesTest {
 
         tester.startPage(FormPage.class);
         assertThat(html()).contains("shadwick-" + skin).doesNotContain("shadwick-vega");
+    }
+
+    @Test
+    void theThemeSwitcherLoadsTheThemeAfterTheSkinForTheSession() {
+        tester.startPage(ButtonPage.class, new PageParameters().set("theme", "console").set("skin", "lyra"));
+        assertThat(html()).containsPattern("css/shadwick-lyra[^\"]*\\.css[\\s\\S]*themes/console[^\"]*\\.css");
+        assertThat(tester.getTagByWicketId("console").getAttribute("aria-current")).isEqualTo("true");
+        assertThat(tester.getTagByWicketId("themeDefault").getAttribute("aria-current")).isNull();
+
+        tester.startPage(FormPage.class);
+        assertThat(html()).contains("themes/console").doesNotContain("themes/harbor");
+
+        tester.startPage(ThemesPage.class, new PageParameters().set("theme", "unknown"));
+        assertThat(html()).contains("themes/console");
+        tester.startPage(ThemesPage.class, new PageParameters().set("theme", "default"));
+        assertThat(html()).doesNotContain("themes/");
+        assertThat(tester.getTagByWicketId("themeDefault").getAttribute("aria-current")).isEqualTo("true");
+    }
+
+    @Test
+    void theThemesPageLinksEachThemeAndPaperWithSera() {
+        tester.startPage(ThemesPage.class, new PageParameters().set("theme", "paper").set("mode", "dark"));
+        assertThat(html()).contains("themes/paper");
+        assertThat(TagTester.createTagsByAttribute(html(), "wicket:id", "use", false)).extracting(TagTester::getValue)
+                .containsExactly("Use Harbor", "In use", "Use Console");
+        var withSera = TagTester.createTagsByAttribute(html(), "wicket:id", "withSera", false);
+        assertThat(withSera).singleElement().satisfies(link -> assertThat(link.getAttribute("href"))
+                .contains("theme=paper").contains("skin=sera").contains("mode=dark"));
+        assertThat(html()).doesNotContain("style=").doesNotContainPattern("\\son[a-z]+=");
+
+        tester.executeAjaxEvent("form:save", "click");
+        assertThat(tester.getLastResponseAsString()).contains("Saved Spring release.");
     }
 
     @Test

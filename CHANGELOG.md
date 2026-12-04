@@ -109,6 +109,9 @@ Development continues on `0.3.0-SNAPSHOT`.
 - Styling hooks: each component guide lists the `sw-` classes and the `data-*`/`aria-*` attributes (props and states,
   with their values) that your CSS can select to restyle it, generated from Shadwick's CSS. They are now API: a release
   renames or removes one only as a change listed here. The theming guide shows how a theme restyles a component.
+- The theming guide is now the customization ladder: options, your own classes and attributes, themes, skins, rules
+  against the styling hooks and your own markup (a subclass with its own template). Light, dark and system mode has
+  its own guide. The showcase has three example themes (Harbor, Paper and Console) with a switcher next to the skins.
 
 ## 0.2.0 — 2026-11-17
 

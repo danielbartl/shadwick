@@ -874,4 +874,43 @@ class QuickParityBrowserTest {
             assertThat(errors).isEmpty();
         }
     }
+
+    @ParameterizedTest @MethodSource("skins")
+    void exampleThemesRestyleTheComponentsAndPassAxe(String engine, String skin, String mode, int width) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            Locator primary = p.locator("[data-testid=buttons] > .sw-button").first();
+            String background = "n => getComputedStyle(n).backgroundColor";
+            p.navigate(url("themes", skin, mode, "en-US") + "&theme=default");
+            assertThat(p.locator("link[href*='themes/']")).hasCount(0);
+            String plain = (String) primary.evaluate(background);
+            for (String theme : List.of("harbor", "paper", "console")) {
+                p.navigate(url("themes", skin, mode, "en-US") + "&theme=" + theme);
+                assertThat(p.locator("link[href*='themes/" + theme + "']")).hasCount(1);
+                assertThat(p.evaluate("t => { const links = [...document.querySelectorAll('link[rel=stylesheet]')].map(l => l.href);"
+                        + " return links.findIndex(h => h.includes('css/shadwick-')) < links.findIndex(h => h.includes('themes/' + t)); }", theme))
+                        .as("the theme loads after the skin").isEqualTo(true);
+                assertThat(primary.evaluate(background)).as(theme + " colours the primary button").isNotEqualTo(plain);
+                assertThat(p.locator("a[aria-current=true]").filter(new Locator.FilterOptions().setHasText("In use"))).hasCount(1);
+                String font = (String) p.evaluate("getComputedStyle(document.body).fontFamily");
+                if (skin.equals("sketch")) {
+                    assertThat(font).as("sketch keeps its own font").contains("Balsamiq");
+                } else if (!theme.equals("harbor")) {
+                    assertThat(font).contains(theme.equals("paper") ? "serif" : "monospace");
+                }
+                if (theme.equals("console")) {
+                    Locator badge = p.locator("[data-testid=badges] > .sw-badge").first();
+                    assertThat(primary).hasCSS("text-transform", "uppercase");
+                    assertThat(badge).hasCSS("border-top-left-radius", "0px");
+                    assertThat(p.locator(".sw-alert").first()).hasCSS("border-inline-start-width", "4px");
+                    assertThat(p.locator("#theme-choice .sw-card").first()).hasCSS("box-shadow", java.util.regex.Pattern.compile(".*2px.*"));
+                }
+                audit(p);
+                p.screenshot(new Page.ScreenshotOptions().setFullPage(true)
+                        .setPath(Path.of("target/theme-screenshots", engine + "-" + skin + "-" + theme + "-" + mode + ".png")));
+            }
+            assertThat(errors).isEmpty();
+        }
+    }
 }

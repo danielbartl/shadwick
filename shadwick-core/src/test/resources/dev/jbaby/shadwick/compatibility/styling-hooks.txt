@@ -732,8 +732,8 @@ components/wizard .sw-wizard-footer
 components/wizard .sw-wizard-form
 components/wizard .sw-wizard-next
 components/wizard .sw-wizard-step
-guides/theming .sw-mode-toggle
-guides/theming .sw-mode-toggle [data-sw-mode-dark] state true
-guides/theming .sw-mode-toggle-dark
-guides/theming .sw-mode-toggle-light
-guides/theming [data-sw-mode-root] state
+guides/mode .sw-mode-toggle
+guides/mode .sw-mode-toggle [data-sw-mode-dark] state true
+guides/mode .sw-mode-toggle-dark
+guides/mode .sw-mode-toggle-light
+guides/mode [data-sw-mode-root] state

@@ -47,10 +47,12 @@ public class ExamplesApplication extends WebApplication {
         // tags would be the children of the pages' grid layouts
         getMarkupSettings().setStripWicketTags(true);
 
-        // The skin is vega for every page, unless a visitor picked another one with the
-        // skin switcher: kept in the session, so visitors don't change each other's.
-        // Wicket's strict, nonce-based Content Security Policy stays as it is.
+        // The skin is vega for every page and there is no theme, unless a visitor picked
+        // others with the switchers: kept in the session, so visitors don't change each
+        // other's. Wicket's strict, nonce-based Content Security Policy stays as it is.
         Shadwick.install(this)
-                .setSkinStore(new SessionSkinStore());
+                .setSkinStore(new SessionSkinStore())
+                .setThemes(ExampleThemes.ALL)
+                .setThemeStore(new SessionThemeStore());
     }
 }

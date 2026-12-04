@@ -27,8 +27,9 @@ select its bundle deliberately. Light/dark appearance is separate from the nine 
 `ModeBehavior`/`SwModeToggle` where browser preferences are desired. Avoid inline style overrides for routine
 component variants and retain the strict CSP.
 
-Read [skins](https://danielbartl.github.io/shadwick/docs/guides/skins/index.md) and
-[theming](https://danielbartl.github.io/shadwick/docs/guides/theming/index.md) before implementing preference changes.
+Read [skins](https://danielbartl.github.io/shadwick/docs/guides/skins/index.md),
+[theming](https://danielbartl.github.io/shadwick/docs/guides/theming/index.md) and
+[mode](https://danielbartl.github.io/shadwick/docs/guides/mode/index.md) before implementing preference changes.
 
 ## Locale and accessibility
 

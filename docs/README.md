@@ -22,7 +22,8 @@ record details, timelines, lazy panels, tags, avatar groups and process steps. S
 - [Agent guidance](guides/agent-guidance.md) — Use the portable coding skill, working templates and machine-readable guides.
 - [Clover Studio](guides/clover-studio.md) — Run the connected agency workspace and try the project-to-payment journey.
 - [Skins](guides/skins.md) — Choose from nine geometries with shared light and dark color tokens.
-- [Theming](guides/theming.md) — Themes, color tokens, light and dark mode, and embedded bundles.
+- [Theming](guides/theming.md) — Customize step by step: options, your own classes, themes and tokens, skins, styling hooks and your own markup.
+- [Light, dark and system mode](guides/mode.md) — Let each visitor choose a light, dark or their system's appearance.
 - [Internationalization](guides/internationalization.md) — Use nine message languages, regional formats and Wicket resource overrides.
 - [Accessibility](guides/accessibility.md) — Naming, keyboard use, feedback, native fallbacks and application content.
 

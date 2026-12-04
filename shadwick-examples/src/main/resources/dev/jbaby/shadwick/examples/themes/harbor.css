@@ -1,0 +1,71 @@
+/*
+  Harbor, an example theme for the Shadwick showcase: tokens only. Navy and slate colours and rounder corners; every
+  skin keeps its own shapes. A theme is loaded right after the skin's stylesheet, and its unlayered rules win over
+  Shadwick's tokens, which sit in a cascade layer.
+*/
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.99 0.004 240);
+  --foreground: oklch(0.21 0.035 258);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.035 258);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.035 258);
+  --primary: oklch(0.38 0.11 258);
+  --primary-foreground: oklch(0.985 0.005 240);
+  --secondary: oklch(0.95 0.014 245);
+  --secondary-foreground: oklch(0.28 0.06 258);
+  --muted: oklch(0.96 0.01 245);
+  --muted-foreground: oklch(0.49 0.035 255);
+  --accent: oklch(0.94 0.022 240);
+  --accent-foreground: oklch(0.28 0.06 258);
+  --border: oklch(0.9 0.016 245);
+  --input: oklch(0.88 0.018 245);
+  --ring: oklch(0.55 0.12 255);
+  --chart-1: oklch(0.45 0.13 258);
+  --chart-2: oklch(0.6 0.11 215);
+  --chart-3: oklch(0.72 0.09 195);
+  --chart-4: oklch(0.55 0.07 280);
+  --chart-5: oklch(0.8 0.06 240);
+  --sidebar: oklch(0.97 0.008 245);
+  --sidebar-foreground: oklch(0.21 0.035 258);
+  --sidebar-primary: oklch(0.38 0.11 258);
+  --sidebar-primary-foreground: oklch(0.985 0.005 240);
+  --sidebar-accent: oklch(0.93 0.022 240);
+  --sidebar-accent-foreground: oklch(0.28 0.06 258);
+  --sidebar-border: oklch(0.9 0.016 245);
+  --sidebar-ring: oklch(0.55 0.12 255);
+}
+
+.dark {
+  --background: oklch(0.17 0.025 258);
+  --foreground: oklch(0.96 0.01 240);
+  --card: oklch(0.21 0.03 258);
+  --card-foreground: oklch(0.96 0.01 240);
+  --popover: oklch(0.21 0.03 258);
+  --popover-foreground: oklch(0.96 0.01 240);
+  --primary: oklch(0.8 0.09 240);
+  --primary-foreground: oklch(0.2 0.045 258);
+  --secondary: oklch(0.28 0.035 258);
+  --secondary-foreground: oklch(0.96 0.01 240);
+  --muted: oklch(0.27 0.03 258);
+  --muted-foreground: oklch(0.74 0.03 245);
+  --accent: oklch(0.3 0.04 255);
+  --accent-foreground: oklch(0.96 0.01 240);
+  --border: oklch(0.85 0.04 245 / 14%);
+  --input: oklch(0.85 0.04 245 / 18%);
+  --ring: oklch(0.62 0.1 245);
+  --chart-1: oklch(0.7 0.13 250);
+  --chart-2: oklch(0.72 0.1 210);
+  --chart-3: oklch(0.8 0.08 190);
+  --chart-4: oklch(0.65 0.1 285);
+  --chart-5: oklch(0.86 0.05 240);
+  --sidebar: oklch(0.2 0.03 258);
+  --sidebar-foreground: oklch(0.96 0.01 240);
+  --sidebar-primary: oklch(0.8 0.09 240);
+  --sidebar-primary-foreground: oklch(0.2 0.045 258);
+  --sidebar-accent: oklch(0.3 0.04 255);
+  --sidebar-accent-foreground: oklch(0.96 0.01 240);
+  --sidebar-border: oklch(0.85 0.04 245 / 14%);
+  --sidebar-ring: oklch(0.62 0.1 245);
+}

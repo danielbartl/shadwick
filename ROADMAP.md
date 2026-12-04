@@ -34,8 +34,8 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | L5 | Empty-state media and pagination link size | Later | XS | — | Done |
 | T1 | Status colours: tokens and variants | Needed | M | — | Done |
 | T2 | Application themes: a theme stylesheet setting and store | Needed | S | T1 | Done |
-| T3 | Styling hooks as documented API | Needed | M | — | Todo |
-| T4 | Theming guide (the customization ladder) and example themes | Needed | M | T1–T3 | Todo |
+| T3 | Styling hooks as documented API | Needed | M | — | Done |
+| T4 | Theming guide (the customization ladder) and example themes | Needed | M | T1–T3 | Done |
 | S1 | Collapsible panel variant; progress look against Shadleaf 1.2.0 | Optional | XS | — | Todo |
 | S2 | Code block | Optional | S | — | Todo |
 | S3 | Item family | Optional | M | — | Todo |
@@ -551,7 +551,8 @@ Checked against HEAD (2026-12-04): Shadwick's tokens sit in `@layer base` and it
 so an application's unlayered CSS already wins in any load order; `--font-sans` is overridable in the standalone
 bundle (the embedded one inherits the host's font); the theming guide says shadcn and tweakcn themes drop in. Missing:
 status tokens, a way to load a theme stylesheet (apps never add `<link>` tags), documented styling hooks, the ladder as
-a guide, and example themes. "Theme" already names light/dark in Shadwick (`ThemeBehavior`, `SwThemeToggle`).
+a guide, and example themes. "Theme" then named light/dark in Shadwick (`ThemeBehavior`, `SwThemeToggle`); T2
+renamed that to mode.
 
 Decided (maintainer, 2026-12-04): a theme setting plus an optional per-user store, like skins; styling hooks
 generated and checked by an approval test; two or three original example themes with a switcher in the examples app;
@@ -621,12 +622,20 @@ dead sketch selector (`.sw-month-view-day-:where(...)`), now removed.
 
 ### T4 — Theming guide and example themes
 
-- [ ] Rewrite `docs/guides/theming.md` as the ladder for Wicket: setters, your own attributes and classes in the
+Status: **Done** (2026-12-04).
+
+- [x] Rewrite `docs/guides/theming.md` as the ladder for Wicket: setters, your own attributes and classes in the
       templates, token overrides (with a `.dark` block, fonts, radius, status colours), a skin, your own CSS rules
       against the styling hooks, your own markup (Wicket markup variations or a subclass). Cascade layers explain why
       no `!important` is needed. Note that the default CSP blocks remote fonts: self-host them or allow the host.
-- [ ] Two or three original themes in the examples app (tokens only; tokens with a skin; tokens with their own
+- [x] Two or three original themes in the examples app (tokens only; tokens with a skin; tokens with their own
       rules), switchable next to the skin switcher, checked in light and dark with axe.
+
+Decided (user, 2026-12-04): the theme switcher sits in the showcase header next to the skins (`?theme=`, kept in the
+session) plus a `/themes` page; Clover Studio keeps its own green branding. Three themes: Harbor (tokens only), Paper
+(tokens made for sera, serif system font) and Console (monospace, green, rules against the hooks). Themes stay
+independent of skins: the `/themes` page offers "Try it with sera". The mode API reference moved to its own guide,
+`docs/guides/mode.md`. Themes use system fonts (no font files); the guide explains self-hosting.
 
 ### S1 — Collapsible panel variant; progress look
 

@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -25,6 +26,7 @@ import java.util.TreeMap;
 import java.util.function.ToIntFunction;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -132,6 +134,13 @@ class StylingHooksTest {
         }
         assertThat(outdated).as("Guides whose \"Styling hooks\" section is out of date: run with -Dshadwick.hooks.update=true")
                 .isEmpty();
+        try (Stream<Path> files = Files.walk(DOCS)) {
+            assertThat(files.filter(file -> file.toString().endsWith(".md"))
+                    .filter(file -> !guides.containsKey(DOCS.relativize(file).toString().replace('\\', '/').replaceAll("\\.md$", "")))
+                    .filter(file -> readFile(file).contains(START)).map(Path::toString).toList())
+                    .as("Generated \"Styling hooks\" sections in guides that claim no hooks in docs/catalog.json: remove them")
+                    .isEmpty();
+        }
     }
 
     @Test
@@ -273,6 +282,14 @@ class StylingHooksTest {
         try (InputStream in = Shadwick.class.getResourceAsStream(name)) {
             assertThat(in).as(name + " on the classpath").isNotNull();
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+
+    private static String readFile(Path file) {
+        try {
+            return Files.readString(file);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 }

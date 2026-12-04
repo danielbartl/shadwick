@@ -2,6 +2,7 @@ package dev.jbaby.shadwick.examples;
 
 import dev.jbaby.shadwick.ShadwickSettings;
 import dev.jbaby.shadwick.Skin;
+import dev.jbaby.shadwick.Theme;
 import dev.jbaby.shadwick.Sw;
 import dev.jbaby.shadwick.behaviors.ButtonBehavior;
 import dev.jbaby.shadwick.behaviors.ModeBehavior;
@@ -27,8 +28,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The showcase's layout: a header with the pages, skin, light/dark and language controls.
- * Preferences are page parameters ({@code ?skin=lyra}, {@code ?mode=dark}, {@code ?lang=de}), kept
+ * The showcase's layout: a header with the pages, skin, theme, light/dark and language controls.
+ * Preferences are page parameters ({@code ?skin=lyra}, {@code ?theme=harbor}, {@code ?mode=dark}, {@code ?lang=de}), kept
  * in the session once picked, so every page can be opened in any skin and mode by its URL. Two
  * windows of one browser share the session: compare skins side by side in two browsers (or a
  * private window).
@@ -69,6 +70,12 @@ public abstract class BasePage extends WebPage {
             if (candidate.id().equals(skin)) {
                 ShadwickSettings.get().setCurrentSkin(candidate);
             }
+        }
+        String theme = parameters.get("theme").toOptionalString();
+        if ("default".equals(theme)) {
+            ShadwickSettings.get().setCurrentTheme(null);
+        } else if (theme != null && ShadwickSettings.get().findTheme(theme) != null) {
+            ShadwickSettings.get().setCurrentTheme(ShadwickSettings.get().findTheme(theme));
         }
         String mode = parameters.get("mode").toOptionalString();
         if ("dark".equals(mode) || "light".equals(mode)) {
@@ -142,6 +149,10 @@ public abstract class BasePage extends WebPage {
     private void addAppearanceControls(ModeBehavior theme) {
         for (Skin skin : Skin.values()) {
             add(switchLink(skin.id(), "skin", skin.id(), () -> currentSkin() == skin));
+        }
+        add(switchLink("themeDefault", "theme", "default", () -> Theme.current() == null));
+        for (Theme option : ExampleThemes.ALL) {
+            add(switchLink(option.name(), "theme", option.name(), () -> option.equals(Theme.current())));
         }
         add(new TransparentWebMarkupContainer("modeLinks").setVisible(theme == null));
         add(switchLink("light", "mode", "light", () -> !Appearance.isDark()));

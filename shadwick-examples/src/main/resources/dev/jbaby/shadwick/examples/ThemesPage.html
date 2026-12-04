@@ -1,0 +1,51 @@
+<wicket:extend xmlns:wicket="http://wicket.apache.org">
+<div><h1 class="ex-title">Themes</h1><p class="ex-lead">A theme sets the colours, the font and the corner radius through shadcn's tokens, and can restyle components with rules of its own. Pick one here or under Appearance &amp; language: it stays for this visit, on every page, in every skin and in light and dark mode.</p></div>
+
+<section id="theme-choice" class="ex-section" aria-labelledby="choice-heading"><h2 id="choice-heading">Three example themes</h2>
+  <div class="sw-grid">
+    <article wicket:id="themes" class="sw-card">
+      <div class="sw-card-header"><h3 wicket:id="label" class="sw-card-title">Harbor</h3><p wicket:id="step" class="sw-card-description">Tokens only</p></div>
+      <div class="sw-card-content"><p wicket:id="description">Description</p></div>
+      <div class="sw-card-footer sw-hstack" data-gap="sm"><a wicket:id="use">Use</a><a wicket:id="withSera">Try it with sera</a></div>
+    </article>
+  </div>
+  <p class="sw-muted">Without a theme, Shadwick uses shadcn's neutral colours. <a wicket:id="useDefault">Use the default</a></p>
+</section>
+
+<section id="sampler" class="ex-section" aria-labelledby="sampler-heading"><h2 id="sampler-heading">Components in the current theme</h2>
+  <div class="sw-vstack" data-gap="lg">
+    <div class="sw-hstack" data-gap="sm" data-testid="buttons">
+      <button type="button" class="sw-button">Primary</button>
+      <button type="button" class="sw-button" data-variant="secondary">Secondary</button>
+      <button type="button" class="sw-button" data-variant="outline">Outline</button>
+      <button type="button" class="sw-button" data-variant="ghost">Ghost</button>
+      <button type="button" class="sw-button" data-variant="destructive">Delete</button>
+      <a href="#theme-choice" class="sw-button" data-variant="link">Link</a>
+    </div>
+    <div class="sw-hstack" data-gap="sm" data-testid="badges">
+      <span class="sw-badge">Default</span>
+      <span class="sw-badge" data-variant="secondary">Secondary</span>
+      <span class="sw-badge" data-variant="outline">Outline</span>
+      <span class="sw-badge" data-variant="success">Paid</span>
+      <span class="sw-badge" data-variant="info">New</span>
+      <span class="sw-badge" data-variant="warning">Due soon</span>
+      <span class="sw-badge" data-variant="destructive">Overdue</span>
+    </div>
+    <div class="sw-grid" data-min="lg">
+      <div class="sw-vstack" data-gap="sm">
+        <div wicket:id="note"></div><div wicket:id="success"></div><div wicket:id="warning"></div><div wicket:id="destructive"></div>
+      </div>
+      <div class="sw-card">
+        <div class="sw-card-header"><h3 class="sw-card-title">Release settings</h3><p class="sw-card-description">A form with the theme's inputs, focus ring and primary button.</p></div>
+        <form wicket:id="form" class="sw-card-content sw-vstack">
+          <div wicket:id="name"></div>
+          <div wicket:id="notify"></div>
+          <div wicket:id="publish"></div>
+          <progress wicket:id="progress"></progress>
+          <div class="sw-hstack"><button wicket:id="save"></button><p wicket:id="receipt" role="status"></p></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+</wicket:extend>
