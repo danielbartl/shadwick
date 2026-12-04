@@ -55,6 +55,8 @@ with the reason. The dropzone never submits by itself.
 The dropzone's title and Browse button come from the resources `SwFileDropzone.title`, `SwFileDropzone.browse` and
 `SwFileDropzone.browse.one` (a single file). `setTitle("Drop photos of the site here")` and
 `setBrowseLabel("Choose photos")` (strings or models) give one dropzone its own texts; `null` restores the resources.
+The title is plain text; `setHeadingLevel(3)` makes it a heading of that level (1 to 6), which screen reader users can
+jump to.
 
 ### Grid and image previews
 

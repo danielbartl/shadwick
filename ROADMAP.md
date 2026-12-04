@@ -22,7 +22,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | O4 | Layout helpers | Optional | M | A decision (see item) | Todo |
 | O5 | Sizes for composed triggers, and inset menu labels | Optional | S | — | Done |
 | O6 | Form details: legend as label, dropzone Browse label, combobox without chevron | Optional | S | — | Done |
-| O7 | Heading levels for overlay, empty-state and dropzone titles | Optional | S | A decision (see item) | Todo |
+| O7 | Heading levels for overlay, empty-state and dropzone titles | Optional | S | A decision (see item) | Done |
 | O8 | Overlays open in a full page response | Optional | S | A decision (see item) | Todo |
 | O9 | Tooltip alignment | Optional | S | — | Todo |
 | O10 | Sidebar menu options | Optional | M | A decision (see item) | Todo |
@@ -301,13 +301,14 @@ on the dropzone. `SwFormErrors.setHeadingLevel` and `SwAccordion.setHeadingLevel
 
 Scope:
 
-- [ ] Decide: one `setHeadingLevel(Integer)` on each component (null = today's markup), or leave popover and
-      empty state as they are.
-- [ ] Implement it for the chosen components, keeping 0.2.0 markup by default.
+- [x] Decided: `setHeadingLevel(Integer)` on all of them (`SwDialog`, inherited by `SwSheet` and `SwConfirmDialog`;
+      `SwPopover`, `SwEmptyState`, `SwFileDropzone`), 1 to 6, `null` for plain text; defaults unchanged.
+- [x] Implemented, keeping 0.2.0 markup by default. The empty state changes its real element (`<hN>` or `<p>`).
 
 Done when:
 
-- [ ] Tests cover each level and the default; docs, API baseline and `CHANGELOG.md` are updated.
+- [x] Tests cover each level and the default (`HeadingLevelTest`, `QuickParityBrowserTest` in all skins); docs, API
+      baseline (additions only) and `CHANGELOG.md` are updated.
 
 ## O8 — Overlays open in a full page response
 

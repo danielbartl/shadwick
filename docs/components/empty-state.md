@@ -18,3 +18,9 @@ is empty; visibility and callbacks belong to the application. `SwDataTable.setEm
 empty content for a filtered table.
 
 > **New in 0.2.0.** `setBorder`; in 0.1.0 every empty state has the dashed outline.
+
+> **New in 0.3.0, not yet released.** `setHeadingLevel` isn't in 0.2.0; there the title is always an `<h3>`.
+
+The title is an `<h3>` by default. `setHeadingLevel(2)` makes it an `<h2>` (any level 1 to 6) to fit the page's
+outline, and `setHeadingLevel(null)` a paragraph, for an empty state inside a card or a table that isn't a section of
+its own. It looks the same whatever its element.

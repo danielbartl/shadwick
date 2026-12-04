@@ -35,6 +35,7 @@ public class SwPopover extends Panel {
     private final Label title;
     private final Label description;
     private final ButtonBehavior triggerButton = new ButtonBehavior(ButtonBehavior.Variant.OUTLINE);
+    private Integer headingLevel = 2;
     private Side side = Side.BOTTOM;
     private Align align = Align.CENTER;
 
@@ -66,6 +67,19 @@ public class SwPopover extends Panel {
         add(trigger);
 
         title = optionalLabel("title");
+        title.add(new org.apache.wicket.behavior.Behavior() {
+            // The markup makes the title a level-2 heading; this sets another level or removes both attributes
+            @Override
+            public void onComponentTag(Component component, org.apache.wicket.markup.ComponentTag tag) {
+                if (headingLevel != null) {
+                    tag.put("role", "heading");
+                    tag.put("aria-level", headingLevel);
+                } else {
+                    tag.remove("role");
+                    tag.remove("aria-level");
+                }
+            }
+        });
         description = optionalLabel("description");
         WebMarkupContainer header = new WebMarkupContainer("header") {
             @Override protected void onConfigure() {
@@ -106,6 +120,12 @@ public class SwPopover extends Panel {
     public SwPopover setSide(Side side) { this.side = Objects.requireNonNull(side); return this; }
     public SwPopover setAlign(Align align) { this.align = Objects.requireNonNull(align); return this; }
     public SwPopover setTriggerVariant(ButtonBehavior.Variant variant) { triggerButton.setVariant(variant); return this; }
+    /** The title's heading level, 1 to 6; {@code 2} by default. {@code null} makes it plain text (it still names the popover). */
+    public SwPopover setHeadingLevel(Integer level) {
+        if (level != null && (level < 1 || level > 6)) throw new IllegalArgumentException("A heading level is 1 to 6, not " + level);
+        this.headingLevel = level;
+        return this;
+    }
     /** The size of the button that opens the popover; {@code DEFAULT} by default. */
     public SwPopover setTriggerSize(ButtonBehavior.Size size) { triggerButton.setSize(Objects.requireNonNull(size)); return this; }
 

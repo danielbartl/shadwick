@@ -37,6 +37,9 @@ Development continues on `0.3.0-SNAPSHOT`.
 - `SwFieldset.setLegendVariant(LegendVariant.LABEL)` draws a legend the size of a field label;
   `SwFileDropzone.setTitle` and `setBrowseLabel` give one dropzone its own texts; `SwCombobox.setShowTrigger(false)`
   (and `ComboboxBehavior.setShowTrigger`) leaves out a single combobox's chevron.
+- `setHeadingLevel(Integer)` on `SwDialog` (inherited by `SwSheet` and `SwConfirmDialog`), `SwPopover`, `SwEmptyState` and
+  `SwFileDropzone`: the title's heading level, 1 to 6, or `null` for plain text. Defaults are unchanged (dialogs and
+  popovers 2, the empty state an `<h3>`, the dropzone no heading).
 
 ## 0.2.0 — 2026-11-17
 

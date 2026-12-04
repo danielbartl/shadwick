@@ -106,6 +106,8 @@ public class DisplayPage extends BasePage {
         // Inside a card or a table, leave out the dashed outline
         add(
                 new SwEmptyState("plainEmpty", "Nothing scheduled", "Your week is clear.")
+                        // Inside a card, not a section of the page: a paragraph, not a heading
+                        .setHeadingLevel(null)
                         .setIcon("calendar")
                         .setBorder(false));
     }

@@ -19,6 +19,7 @@ import org.apache.wicket.model.Model;
 public class SwEmptyState extends Panel {
     public static final String CONTENT_ID = "content";
     private final WebMarkupContainer media;
+    private Integer headingLevel = 3;
     private boolean border = true;
 
     public SwEmptyState(String id, String title) { this(id, title, null); }
@@ -34,7 +35,14 @@ public class SwEmptyState extends Panel {
                 else tag.remove("data-border");
             }
         });
-        add(new Label("title", title));
+        // The title's own element: <h3> by default, another heading level, or a paragraph
+        add(new Label("title", title) {
+            @Override
+            protected void onComponentTag(ComponentTag tag) {
+                super.onComponentTag(tag);
+                tag.setName(headingLevel != null ? "h" + headingLevel : "p");
+            }
+        });
         add(new Label("message", message) {
             @Override
             protected void onConfigure() {
@@ -53,6 +61,18 @@ public class SwEmptyState extends Panel {
     public SwEmptyState setIcon(String name) {
         media.addOrReplace(SwIcon.ofNullable("icon", name));
         media.setVisible(name != null);
+        return this;
+    }
+
+    /**
+     * The title's heading level, 1 to 6: an {@code <h3>} by default, the element of that level otherwise; {@code null}
+     * makes it a paragraph, for an empty state that isn't a section of the page.
+     */
+    public SwEmptyState setHeadingLevel(Integer level) {
+        if (level != null && (level < 1 || level > 6)) {
+            throw new IllegalArgumentException("A heading level is 1 to 6, not " + level);
+        }
+        this.headingLevel = level;
         return this;
     }
 

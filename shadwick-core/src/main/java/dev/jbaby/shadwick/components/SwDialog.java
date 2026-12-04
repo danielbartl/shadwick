@@ -112,6 +112,7 @@ public class SwDialog extends Panel {
     private final AjaxButton confirm;
     private IModel<String> description;
     private boolean open;
+    private Integer headingLevel = 2;
 
     /** Set by {@link #open}, so a dialog reopened in {@link #onConfirm} isn't closed after it. */
     private boolean reopened;
@@ -278,8 +279,29 @@ public class SwDialog extends Panel {
     private Label newTitle(IModel<String> title) {
         Label component = new Label("title", title);
         component.setOutputMarkupId(true);
+        component.add(new org.apache.wicket.behavior.Behavior() {
+            // The markup makes the title a level-2 heading; this sets another level or removes both attributes
+            @Override
+            public void onComponentTag(Component component, org.apache.wicket.markup.ComponentTag tag) {
+                if (headingLevel != null) {
+                    tag.put("role", "heading");
+                    tag.put("aria-level", headingLevel);
+                } else {
+                    tag.remove("role");
+                    tag.remove("aria-level");
+                }
+            }
+        });
         return component;
     }
+
+    private static Integer headingLevel(Integer level) {
+        if (level != null && (level < 1 || level > 6)) {
+            throw new IllegalArgumentException("A heading level is 1 to 6, not " + level);
+        }
+        return level;
+    }
+
 
     private Label newDescription() {
         Label component =
@@ -619,6 +641,15 @@ public class SwDialog extends Panel {
     /** The variant of the button that opens the dialog; {@code OUTLINE} by default. */
     public SwDialog setTriggerVariant(ButtonBehavior.Variant variant) {
         triggerButton.setVariant(Objects.requireNonNull(variant));
+        return this;
+    }
+
+    /**
+     * The title's heading level, 1 to 6; {@code 2} by default, as a dialog starts an outline of its own. {@code null}
+     * makes it plain text (the dialog is still named by it).
+     */
+    public SwDialog setHeadingLevel(Integer level) {
+        this.headingLevel = headingLevel(level);
         return this;
     }
 

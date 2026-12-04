@@ -35,6 +35,7 @@ public class SwFileDropzone extends BaseSwFileUpload<SwFileDropzone> {
     private boolean previews;
     private IModel<String> title;
     private IModel<String> browseLabel;
+    private Integer headingLevel;
 
     /**
      * Label looked up by {@code id} in the {@code .properties} files, model inherited
@@ -84,7 +85,10 @@ public class SwFileDropzone extends BaseSwFileUpload<SwFileDropzone> {
                 setVisible(previews);
             }
         });
-        add(new Label("title", (IModel<String>) () -> textOr(title, "SwFileDropzone.title")));
+        Label titleLabel = new Label("title", (IModel<String>) () -> textOr(title, "SwFileDropzone.title"));
+        titleLabel.add(AttributeModifier.replace("role", (IModel<String>) () -> headingLevel != null ? "heading" : null));
+        titleLabel.add(AttributeModifier.replace("aria-level", (IModel<String>) () -> headingLevel != null ? headingLevel.toString() : null));
+        add(titleLabel);
         Label browse = new Label("browse", (IModel<String>) () -> textOr(browseLabel, isMultiple()
                 ? "SwFileDropzone.browse" : "SwFileDropzone.browse.one"));
         browse.add(AttributeModifier.replace("for", (IModel<String>) () -> getInput().getMarkupId()));
@@ -104,6 +108,13 @@ public class SwFileDropzone extends BaseSwFileUpload<SwFileDropzone> {
 
     public SwFileDropzone setTitle(IModel<String> title) {
         this.title = title;
+        return this;
+    }
+
+    /** Makes the title a heading of this level (1 to 6); {@code null}, the default, keeps it plain text. */
+    public SwFileDropzone setHeadingLevel(Integer level) {
+        if (level != null && (level < 1 || level > 6)) throw new IllegalArgumentException("A heading level is 1 to 6, not " + level);
+        this.headingLevel = level;
         return this;
     }
 

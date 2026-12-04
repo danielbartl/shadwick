@@ -26,6 +26,10 @@ request.
 footer (`DEFAULT`, `EXTRA_SMALL`, `SMALL` or `LARGE`; they hold text, so the square icon sizes are refused).
 `SwSheet` and `SwConfirmDialog` inherit both.
 
+The title is a level-2 heading, as a dialog starts an outline of its own. `setHeadingLevel(Integer)` (new in 0.3.0, not
+yet released; inherited by `SwSheet` and `SwConfirmDialog`) sets another level, 1 to 6, or `null` for plain text; the
+title still names the dialog either way.
+
 After a failed Confirm, a Shadwick field shows its input's first error in place, keeping the focus and what was typed.
 Any other error - on the form or the dialog, on a field itself rather than its input, or a second one on the same
 input - re-renders the form, so a feedback panel or an `SwFormErrors` summary in the content can show it. Session

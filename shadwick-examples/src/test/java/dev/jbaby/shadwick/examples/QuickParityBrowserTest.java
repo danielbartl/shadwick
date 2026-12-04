@@ -71,6 +71,36 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
+    void titlesTakeTheirHeadingLevelOrArePlainText(String engine, String skin, String mode, int width) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            p.navigate(url("display", skin, mode, "en-US"));
+            Locator heading = p.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("No projects yet").setLevel(3));
+            assertThat(heading).isVisible();
+            Locator plain = p.locator("p.sw-empty-title", new Page.LocatorOptions().setHasText("Nothing scheduled"));
+            assertThat(plain).isVisible();
+            assertThat(p.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Nothing scheduled"))).hasCount(0);
+            String look = "n => { const s = getComputedStyle(n); return s.fontSize + ' ' + s.fontWeight + ' ' + s.lineHeight; }";
+            assertThat(plain.evaluate(look)).as("a paragraph title looks like a heading one").isEqualTo(heading.evaluate(look));
+            audit(p);
+
+            p.navigate(url("uploads", skin, mode, "en-US"));
+            assertThat(p.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Drop photos of the site here").setLevel(3))).isVisible();
+
+            p.navigate(url("popups", skin, mode, "en-US"));
+            p.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Quick edit")).click();
+            p.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Visibility details")).click();
+            Locator nested = p.getByRole(AriaRole.DIALOG, new Page.GetByRoleOptions().setName("Workspace visibility"));
+            assertThat(nested).isVisible();
+            assertThat(nested.getByRole(AriaRole.HEADING)).hasCount(0);
+            settle(p);
+            audit(p);
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @MethodSource("skins")
     void aLegendCanLookLikeALabelADropzoneHasItsOwnTextsAndAComboboxCanDropItsChevron(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {

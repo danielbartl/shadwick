@@ -158,6 +158,7 @@ public class SwConfirmDialog extends SwDialog {
     @Override public SwConfirmDialog setTrigger(IModel<String> label) { super.setTrigger(label); return this; }
     @Override public SwConfirmDialog setTriggerVariant(ButtonBehavior.Variant variant) { super.setTriggerVariant(variant); return this; }
     @Override public SwConfirmDialog setTriggerSize(ButtonBehavior.Size size) { super.setTriggerSize(size); return this; }
+    @Override public SwConfirmDialog setHeadingLevel(Integer level) { super.setHeadingLevel(level); return this; }
     @Override public SwConfirmDialog setButtonSize(ButtonBehavior.Size size) { super.setButtonSize(size); return this; }
     @Override public SwConfirmDialog open(AjaxRequestTarget target) { super.open(target); return this; }
     @Override public SwConfirmDialog open(Component content, AjaxRequestTarget target) { super.open(content, target); return this; }

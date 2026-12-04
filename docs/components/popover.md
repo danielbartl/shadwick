@@ -14,7 +14,9 @@ add(filters); // <div wicket:id="filters"></div>
 The factory receives `SwPopover.CONTENT_ID`. `getTrigger()` exposes the native button for attributes or behaviors;
 `setTriggerVariant(...)` changes its default `OUTLINE` appearance and `setTriggerSize(...)` its size (new in 0.3.0, not
 yet released). `setContent(...)` can replace the content later.
-The optional title names the panel; without it, the trigger label supplies its accessible name. Titles, descriptions
+The optional title names the panel; without it, the trigger label supplies its accessible name. The title is a
+level-2 heading; `setHeadingLevel(Integer)` (new in 0.3.0, not yet released) sets another level, 1 to 6, or `null`
+for plain text, as suits a small popover. Titles, descriptions
 and trigger labels accept models.
 
 The button opens it without a request. Focus moves to its first control (or the panel for informational content),

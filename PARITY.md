@@ -22,14 +22,14 @@ Some Shadleaf tables list a part's attributes under its neighbour's tag (for exa
 | Family | Components | Same | By design | Partial | Missing |
 | --- | --- | --- | --- | --- | --- |
 | Actions | 2 | 8 | 3 | 1 | 0 |
-| Forms | 18 | 50 | 8 | 0 | 1 |
-| Overlays | 6 | 34 | 14 | 7 | 1 |
-| Feedback | 5 | 10 | 2 | 3 | 0 |
+| Forms | 18 | 51 | 8 | 0 | 0 |
+| Overlays | 6 | 38 | 14 | 3 | 1 |
+| Feedback | 5 | 11 | 2 | 2 | 0 |
 | Data | 5 | 66 | 16 | 0 | 1 |
 | Application shell | 6 | 24 | 14 | 1 | 9 |
 | Disclosure | 3 | 14 | 3 | 0 | 0 |
 | Display | 7 | 17 | 5 | 1 | 2 |
-| **All** | **52** | **223** | **65** | **13** | **14** |
+| **All** | **52** | **229** | **65** | **8** | **13** |
 
 315 attributes in all. Pages without props of their own: Label, Textarea, Application shell, Site Header, Kbd.
 
@@ -201,7 +201,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | `<sl:file-upload> multiple` | boolean | `setMultiple` | Same |  |
 | `<sl:file-upload> accept` | string | `setAccept` | Same |  |
 | `<sl:file-upload> max-size` | string | `setMaxFileSize(Bytes)` | Same |  |
-| `<sl:file-upload> level` | number | — | Missing → O7 | the dropzone title is never a heading |
+| `<sl:file-upload> level` | number | `SwFileDropzone.setHeadingLevel` (0.3.0, O7) | Same |  |
 | `<sl:file-upload> previews` | boolean | `SwFileDropzone.setPreviews` (0.2.0) | Same |  |
 | `<sl:file-upload> layout` | `list`, `grid` | `SwFileDropzone.setLayout` (0.2.0) | Same |  |
 | `<sl:file-upload> browse-label` | string | `SwFileDropzone.setBrowseLabel` (0.3.0, O6); resources by default | Same |  |
@@ -215,7 +215,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | `<sl:dialog> id` | string | Wicket markup ids; `open(target)`/`close(target)` | By design |  |
 | `<sl:dialog> open` | boolean | `open(target)` over Ajax | Partial → O8 | no way to render it open in a full page response |
 | `<sl:dialog> show-close-button` | boolean | `setCloseButton` | Same |  |
-| `<sl:dialog-header> level` | `1`, `2`, `3`, `4`, `5`, `6` | title is `aria-level="2"` | Partial → O7 | fixed level |
+| `<sl:dialog-header> level` | `1`, `2`, `3`, `4`, `5`, `6` | `SwDialog.setHeadingLevel` (0.3.0, O7) | Same |  |
 | `<sl:dialog-description> load-error` | `toast`, `inline` | Ajax error handling | By design | htmx-specific |
 | `<sl:dialog-footer> show-close-button` | boolean | footer Cancel (`setCancelLabel`, `setFooterVisible`) | Same |  |
 
@@ -227,7 +227,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | `<sl:alert-dialog> size` | `default`, `sm` | `SwConfirmDialog.setSize` (0.2.0) | Same |  |
 | `<sl:alert-dialog> open` | boolean | `open(target)` over Ajax | Partial → O8 | no way to render it open in a full page response |
 | `<sl:alert-dialog-header> variant` | `default`, `destructive` | `setIconVariant` (0.2.0) | Same |  |
-| `<sl:alert-dialog-title> level` | `1`, `2`, `3`, `4`, `5`, `6` | title is `aria-level="2"` | Partial → O7 | fixed level |
+| `<sl:alert-dialog-title> level` | `1`, `2`, `3`, `4`, `5`, `6` | `SwConfirmDialog.setHeadingLevel` (0.3.0, O7) | Same |  |
 | `<sl:alert-dialog-description> variant` | `default`, `outline`, `ghost`, `destructive`, `secondary… | `setConfirmVariant` | Same | Shadleaf lists the action button's attributes under this tag |
 | `<sl:alert-dialog-description> size` | `xs`, `sm`, `default`, `lg` | `setButtonSize` (0.3.0, O5) | Same | Shadleaf lists the action button's attributes under this tag |
 
@@ -239,7 +239,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | `<sl:sheet> side` | `top`, `right`, `bottom`, `left` | `SwSheet.setSide(START/END/TOP/BOTTOM)` | Same |  |
 | `<sl:sheet> open` | boolean | `open(target)` over Ajax | Partial → O8 | no way to render it open in a full page response |
 | `<sl:sheet> show-close-button` | boolean | `setCloseButton` | Same |  |
-| `<sl:sheet-header> level` | `1`, `2`, `3`, `4`, `5`, `6` | title is `aria-level="2"` | Partial → O7 | fixed level |
+| `<sl:sheet-header> level` | `1`, `2`, `3`, `4`, `5`, `6` | `SwSheet.setHeadingLevel` (0.3.0, O7) | Same |  |
 | `<sl:sheet-description> load-error` | `toast`, `inline` | Ajax error handling | By design | htmx-specific |
 | `<sl:sheet-footer> show-close-button` | boolean | footer Cancel | Same |  |
 
@@ -252,7 +252,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | `<sl:popover-trigger> size` | `xs`, `sm`, `default`, `lg`, `icon`, `icon-xs`, `icon-sm… | `SwPopover.setTriggerSize` (0.3.0, O5) | Same |  |
 | `<sl:popover-content> side` | `top`, `right`, `bottom`, `left` | `SwPopover.setSide` | Same |  |
 | `<sl:popover-content> align` | `start`, `center`, `end` | `SwPopover.setAlign` | Same |  |
-| `<sl:popover-header> level` | `1`, `2`, `3`, `4`, `5`, `6` | title is `aria-level="2"` | Partial → O7 | fixed level; Shadleaf's default is no heading |
+| `<sl:popover-header> level` | `1`, `2`, `3`, `4`, `5`, `6` | `SwPopover.setHeadingLevel` (0.3.0, O7) | Same | default level 2; `null` for Shadleaf's plain title |
 | `<sl:popover-description> sl-popover-close` | the popover, or anything inside it (it bubbles) | `SwPopover.close(target)` | Same | an event in Shadleaf's table |
 | `<sl:popover-description> toggle` | the popover (the browser's own) | native `toggle` event | Same | an event in Shadleaf's table |
 
@@ -334,7 +334,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | --- | --- | --- | --- | --- |
 | `<sl:empty> border` | boolean | `SwEmptyState.setBorder` (0.2.0) | Same |  |
 | `<sl:empty-header> variant` | `default`, `icon` | `SwEmptyState.setIcon` (icon variant) | Partial → L5 | no media other than an icon (e.g. an avatar) |
-| `<sl:empty-title> level` | `1`, `2`, `3`, `4`, `5`, `6` | title is an `<h3>` | Partial → O7 | fixed level |
+| `<sl:empty-title> level` | `1`, `2`, `3`, `4`, `5`, `6` | `SwEmptyState.setHeadingLevel` (0.3.0, O7) | Same | default `<h3>`; `null` for a paragraph |
 
 ## Data
 
