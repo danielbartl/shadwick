@@ -1145,8 +1145,7 @@
     @apply text-[0.8rem] font-normal text-muted-foreground;
   }
 
-  .sw-month-view-day-link,
-  .sw-month-view-day-:where([class^='sw-'], [class*=' sw-']) {
+  .sw-month-view-day-link {
     @apply sketch-shape-sm border-2 border-foreground/40 text-sm font-normal text-foreground;
   }
 

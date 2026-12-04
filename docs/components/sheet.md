@@ -26,3 +26,25 @@ close. Re-rendering an open sheet keeps it modal. Invalid fields update in place
 input is cleared when it closes. Native modality handles the inert background and focus return. The **Overlays**
 showcase (`/overlays`) covers confirmations, follow-up questions, nested overlays and all four sheet edges. The landing
 page previews a confirmation and an end sheet as browser-only demos.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-sheet` | `data-side` (`bottom`, `end`, `start`, `top`) | `data-sw-instant` |
+| `sw-sheet-body` |  |  |
+| `sw-sheet-body-content` |  |  |
+| `sw-sheet-body-loading` |  |  |
+| `sw-sheet-body-spinner` |  |  |
+| `sw-sheet-close` |  |  |
+| `sw-sheet-description` |  |  |
+| `sw-sheet-footer` |  |  |
+| `sw-sheet-form` |  |  |
+| `sw-sheet-header` |  |  |
+| `sw-sheet-title` |  |  |
+<!-- /styling-hooks -->

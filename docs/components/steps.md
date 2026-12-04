@@ -81,3 +81,23 @@ density and marker shape. Sera uses square markers and Sketch retains its irregu
 Forced colors preserve explicit outlines, completed fills and a heavier current border. Print styles retain
 text, marker borders and connectors without depending on background printing. There is no animation, new
 runtime or dependency; completed selection uses Wicket’s existing Ajax support and strict CSP.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-step` |  | `data-state` (`current`, `done`) |
+| `sw-step-action` |  |  |
+| `sw-step-content` |  |  |
+| `sw-step-link` |  |  |
+| `sw-step-number` |  |  |
+| `sw-step-status` |  |  |
+| `sw-step-title` |  |  |
+| `sw-steps` |  |  |
+| `sw-steps-shell` |  |  |
+<!-- /styling-hooks -->

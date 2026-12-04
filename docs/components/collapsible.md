@@ -24,3 +24,18 @@ The **Tabs & disclosures** showcase (`/disclosure`) includes bookmarkable tabs, 
 single/multiple accordions, disabled sections, fragment links and Ajax refreshes. The landing studio's Actions/Details
 tabs preview all three families. Lazy server-created tab panels through Wicket's `ITab`/`AjaxTabbedPanel` remain a
 separate integration. The data-table module now supplies `wicket-extensions`, so the dependency is available for that future work.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-collapsible` |  | `data-disabled` |
+| `sw-collapsible-content` |  |  |
+| `sw-collapsible-icon` |  |  |
+| `sw-collapsible-trigger` | `data-size` (`default`, `icon`, `icon-lg`, `icon-sm`, `icon-xs`, `lg`, `sm`, `xs`) |  |
+<!-- /styling-hooks -->

@@ -153,3 +153,45 @@ This is a row of navigation links, with no hover dropdown navigation widget. Use
 entries or groups that belong only in the mobile panel. Caller-owned parts use `data-panel-only` on the element.
 `INSET` makes the page a card below the header; the other variants leave it plain. The row keeps the page within its
 viewport when links overflow, including keyboard focus moving to a scrolled link.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-sidebar` | `data-collapsible` (`icon`), `data-panel-only`, `data-placement` (`header`), `data-side` (`right`), `data-variant` (`floating`, `inset`) |  |
+| `sw-sidebar-close` |  |  |
+| `sw-sidebar-content` |  |  |
+| `sw-sidebar-footer` |  |  |
+| `sw-sidebar-group` | `data-icon-hidden` |  |
+| `sw-sidebar-group-action` |  |  |
+| `sw-sidebar-group-collapsible` |  |  |
+| `sw-sidebar-group-content` |  |  |
+| `sw-sidebar-group-label` |  |  |
+| `sw-sidebar-group-label-chevron` |  |  |
+| `sw-sidebar-header` |  |  |
+| `sw-sidebar-inset` |  |  |
+| `sw-sidebar-menu` |  |  |
+| `sw-sidebar-menu-action` | `data-show-on-hover` | `aria-expanded` (`true`) |
+| `sw-sidebar-menu-badge` |  |  |
+| `sw-sidebar-menu-button` | `data-size` (`lg`, `sm`), `data-variant` (`outline`) | `aria-current` (`page`, `true`), `aria-disabled` (`true`), `aria-expanded` (`true`), `aria-haspopup` (`menu`) |
+| `sw-sidebar-menu-button-chevron` |  |  |
+| `sw-sidebar-menu-button-label` |  |  |
+| `sw-sidebar-menu-collapsible` |  |  |
+| `sw-sidebar-menu-item` |  |  |
+| `sw-sidebar-menu-sub` |  |  |
+| `sw-sidebar-menu-sub-button` | `data-size` (`sm`) | `aria-current` (`page`, `true`), `aria-disabled` (`true`) |
+| `sw-sidebar-menu-sub-button-label` |  |  |
+| `sw-sidebar-menu-sub-collapsible` |  |  |
+| `sw-sidebar-menu-sub-item` |  |  |
+| `sw-sidebar-menu-sub-toggle-icon` |  |  |
+| `sw-sidebar-menu-tooltip` |  |  |
+| `sw-sidebar-provider` |  | `data-state` (`collapsed`, `expanded`) |
+| `sw-sidebar-separator` |  |  |
+| `sw-sidebar-trigger` |  |  |
+| `sw-sidebar-trigger-icon` |  |  |
+<!-- /styling-hooks -->

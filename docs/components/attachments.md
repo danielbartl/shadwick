@@ -63,3 +63,24 @@ caller-owned part markup uses `sw-attachment-media`, `-content`, `-title`, `-des
 The `/attachments` showcase includes working downloads, a native image preview, row/grid groups, sizes, image fallbacks,
 Ajax removal/restoration and a server-rendered status cycle. The landing studio includes a downloadable illustration
 with a preview dialog using the actual embedded CSS and runtime.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-attachment` | `data-orientation` (`vertical`), `data-size` (`sm`, `xs`), `data-width` (`full`) | `data-state` (`error`, `idle`, `processing`, `uploading`) |
+| `sw-attachment-action` | `data-size` (`icon`) |  |
+| `sw-attachment-actions` |  |  |
+| `sw-attachment-content` |  |  |
+| `sw-attachment-description` |  |  |
+| `sw-attachment-group` | `data-layout` (`grid`) |  |
+| `sw-attachment-image` |  | `data-status` (`error`, `loading`) |
+| `sw-attachment-media` | `data-variant` (`image`) |  |
+| `sw-attachment-title` |  |  |
+| `sw-attachment-trigger` |  |  |
+<!-- /styling-hooks -->

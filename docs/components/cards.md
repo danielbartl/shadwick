@@ -49,3 +49,21 @@ line and the text, as in Shadleaf:
 
 The attribute needs no value. In lyra and nova every footer already has a line, so there it changes nothing on the
 footer. To switch it from Java, add `AttributeModifier.replace("data-border", "")` to a header or footer component.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-card` | `data-size` (`default`, `sm`) |  |
+| `sw-card-action` |  |  |
+| `sw-card-content` |  |  |
+| `sw-card-description` |  |  |
+| `sw-card-footer` | `data-border` |  |
+| `sw-card-header` | `data-border` |  |
+| `sw-card-title` |  |  |
+<!-- /styling-hooks -->

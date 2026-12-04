@@ -42,3 +42,17 @@ form.add(new SwDropdownChoice<>("sort", Model.ofList(List.of("Newest", "Oldest",
 ```
 
 A list box (`SwListMultipleChoice`) has no size: its height comes from the rows it shows (`setMaxRows`).
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-native-select` |  | `aria-invalid` (`true`) |
+| `sw-native-select-icon` |  |  |
+| `sw-native-select-wrapper` | `data-size` (`default`, `sm`) |  |
+<!-- /styling-hooks -->

@@ -29,3 +29,28 @@ when it is inside a day link. Without either setting, cells can contain their ow
 `setNavSize(DEFAULT/ICON_XS/ICON_SM/ICON/ICON_LG)` configure the view. The locale supplies week numbering and
 localized names; navigation/day links stop at years 1–9999. Pass the user's current date explicitly when it differs
 from the server's. The **Month view** showcase (`/month-view`) covers bookmarkable/independent months and Ajax.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-month-view` | `data-nav-size` (`icon`, `icon-lg`, `icon-sm`, `icon-xs`) |  |
+| `sw-month-view-caption` |  |  |
+| `sw-month-view-day` |  | `data-outside`, `data-today` |
+| `sw-month-view-day-body` |  |  |
+| `sw-month-view-day-content` |  |  |
+| `sw-month-view-day-link` |  |  |
+| `sw-month-view-day-number` |  |  |
+| `sw-month-view-grid` |  |  |
+| `sw-month-view-nav` |  |  |
+| `sw-month-view-nav-button` |  | `aria-disabled` (`true`) |
+| `sw-month-view-sr-only` |  |  |
+| `sw-month-view-week-number` |  |  |
+| `sw-month-view-week-number-header` |  |  |
+| `sw-month-view-weekday` |  |  |
+<!-- /styling-hooks -->

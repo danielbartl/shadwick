@@ -69,3 +69,25 @@ and links keep their own actions. Rich groups should have a separate group name,
 The **Groups** showcase (`/groups`) demonstrates normal and Ajax submissions, immediate keyboard-driven formatting,
 joined and vertical groups, icon-only and disabled toggles, validation, datalists, textareas, and a custom group with
 Clear and Ajax replacement actions.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-input-group` |  |  |
+| `sw-input-group-addon` | `data-align` (`block-end`, `block-start`, `inline-end`, `inline-start`), `data-border` (`bottom`, `top`) |  |
+| `sw-input-group-button` |  |  |
+| `sw-input-group-input` |  |  |
+| `sw-input-group-text` |  |  |
+| `sw-input-group-textarea` |  |  |
+| `sw-toggle` | `data-size` (`default`, `lg`, `sm`), `data-variant` (`outline`) |  |
+| `sw-toggle-caption-hidden` |  |  |
+| `sw-toggle-group` | `data-orientation` (`vertical`), `data-spacing` (`0`, `1`, `3`, `4`) |  |
+| `sw-toggle-group-item` | `data-variant` (`outline`) |  |
+| `sw-toggle-input` |  |  |
+<!-- /styling-hooks -->

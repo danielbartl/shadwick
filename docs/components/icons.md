@@ -82,3 +82,15 @@ them like Lucide: a 24×24 view box with strokes, no fill. Shadwick supplies the
 `stroke="currentColor"`, a stroke width of 2 and round caps and joins, so give only the drawing elements (`path`,
 `circle`, `rect`, `line`, `polyline`, `polygon`, `ellipse`). Icons copied from Lucide are under the ISC license:
 keep its copyright notice with your application, for example in your own `NOTICE` file.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-icon` |  |  |
+<!-- /styling-hooks -->

@@ -40,3 +40,25 @@ The `/tables`, `/data`, `/advanced-tables`, `/invoice` and `/pagination` showcas
 columns, stateful/bookmarkable navigation, row CRUD, selection and independent pagers. The landing studio uses the
 actual embedded table/pagination CSS with transient browser-only sample interactions; Wicket owns data operations
 in a consuming application.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-pagination` |  |  |
+| `sw-pagination-content` |  |  |
+| `sw-pagination-ellipsis` |  |  |
+| `sw-pagination-ellipsis-label` |  |  |
+| `sw-pagination-next` |  |  |
+| `sw-pagination-next-text` |  |  |
+| `sw-pagination-previous` |  |  |
+| `sw-pagination-previous-text` |  |  |
+| `sw-pagination-size` |  |  |
+| `sw-pagination-size-label` |  |  |
+| `sw-pagination-summary` |  |  |
+<!-- /styling-hooks -->

@@ -120,3 +120,20 @@ and `regionLabel`. `duration: 0` keeps the message. No inline styles or client f
 The **Toasts** showcase (`/toasts`) covers all variants, timing, plain text, Ajax replacement, full-page scripts and
 modal context. The landing page uses the library's toast runtime for its demo notifications. Existing
 `FeedbackToastsBehavior` continues to handle Wicket messages and fences, with persistent, manually dismissed toasts.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-toast` | `data-variant` (`error`, `info`, `success`, `warning`) | `data-behind`, `data-hidden` |
+| `sw-toast-close` |  |  |
+| `sw-toast-content` |  |  |
+| `sw-toast-description` |  |  |
+| `sw-toast-title` |  |  |
+| `sw-toaster` | `data-position`, `data-rich-colors`, `data-stacked` | `data-expanded`, `data-fallback` |
+<!-- /styling-hooks -->

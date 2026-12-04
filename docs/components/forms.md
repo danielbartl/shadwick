@@ -173,3 +173,23 @@ the focus on load skips past the page's heading, so keep it for a form that is t
 over Ajax. `setHeadingLevel(...)` makes the title a heading screen reader users can jump to, and `setTitle(...)`
 replaces it. As a `SwFeedbackPanel` fenced to the form, it takes these messages from other feedback panels and toasts,
 and refreshes itself in Ajax responses without `target.add(...)`.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-field` | `data-orientation` (`horizontal`, `responsive`) | `data-invalid` (`true`) |
+| `sw-field-content` |  |  |
+| `sw-field-description` |  |  |
+| `sw-field-error` |  |  |
+| `sw-field-group` |  |  |
+| `sw-field-label` |  |  |
+| `sw-form-errors` |  |  |
+| `sw-form-errors-list` |  |  |
+| `sw-label` |  |  |
+<!-- /styling-hooks -->

@@ -605,11 +605,19 @@ get one in T4). The toggle's label became "Appearance".
 
 ### T3 — Styling hooks as documented API
 
-- [ ] Per component: its parts (`sw-*` classes), props (`data-*` attributes such as `data-variant`, `data-size`) and
+Status: **Done** (2026-12-04).
+
+- [x] Per component: its parts (`sw-*` classes), props (`data-*` attributes such as `data-variant`, `data-size`) and
       states (native and ARIA attributes, `data-sw-*`), generated from the CSS and markup into a "Styling hooks"
       section of each component guide.
-- [ ] An approval test fails when a hook is added, renamed or removed until the generated list is updated, so a
+- [x] An approval test fails when a hook is added, renamed or removed until the generated list is updated, so a
       change is deliberate; renames are breaking and go under "Changed".
+
+Decided (user, 2026-12-04): the hooks come from Shadwick's compiled CSS (every skin and bundle), not from a hand-kept
+list; an approved list (`styling-hooks.txt`, `-Dshadwick.hooks.update=true`) plus generated guide sections; grouped
+as parts, props and states; every listed hook is API (no exclusion list). Guides claim class prefixes through
+`hooks` in `docs/catalog.json`; `StylingHooksTest` keeps the explicit list of state attributes. The scan found one
+dead sketch selector (`.sw-month-view-day-:where(...)`), now removed.
 
 ### T4 — Theming guide and example themes
 

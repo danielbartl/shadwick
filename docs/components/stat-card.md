@@ -65,6 +65,22 @@ fall is good, pass `setChange(model, false)`.
 All models are read on every render and detached with the card. To refresh figures over Ajax, add their container to
 the target. The `/stat-cards` example does that.
 
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-stat-card-change` |  |  |
+| `sw-stat-card-footer` |  |  |
+| `sw-stat-card-hint` |  |  |
+| `sw-stat-card-trend` |  |  |
+| `sw-stat-card-value` |  |  |
+<!-- /styling-hooks -->
+
 ## Coming from Wicket Oat
 
 `OatStatCard` becomes `SwStatCard` with the same constructor, `setChange(percent)`, `setChange(percent,

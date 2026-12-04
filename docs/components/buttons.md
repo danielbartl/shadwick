@@ -50,3 +50,16 @@ it belongs to, is not enlarged, nor a notification's close button, whose list sc
 `ICON_LARGE` is large enough as it is.
 
 For connected actions or a primary action with alternatives, see [button groups and split buttons](button-groups.md).
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-button` | `data-icon` (`inline-start`), `data-size` (`default`, `icon`, `icon-lg`, `icon-sm`, `icon-xs`, `lg`, `sm`, `xs`), `data-variant` (`default`, `destructive`, `ghost`, `link`, `outline`, `secondary`) | `aria-disabled` (`true`), `aria-expanded` (`true`), `aria-invalid` (`true`), `data-empty`, `data-sw-busy` (`true`) |
+| `sw-button-icon` |  |  |
+<!-- /styling-hooks -->

@@ -77,3 +77,39 @@ attributes and validate the shared rules; behavior-only applications must enforc
 `DateRange.contains(date)` handles open ends. The **Calendar & date picker** showcase (`/calendar`) demonstrates
 all four fields, normal/live/Ajax validation, month/year selection, week numbers, reset and overlays. The landing
 studio includes an inline catch-up calendar and a date picker in its project dialog.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-calendar` |  | `aria-invalid` (`true`), `data-enhanced` |
+| `sw-calendar-caption` |  |  |
+| `sw-calendar-day` |  | `data-range-end`, `data-range-middle`, `data-range-start`, `data-today` |
+| `sw-calendar-day-button` |  | `data-disabled`, `data-outside`, `data-range-middle`, `data-selected`, `data-today` |
+| `sw-calendar-dropdown` |  |  |
+| `sw-calendar-dropdown-label` |  |  |
+| `sw-calendar-dropdowns` |  |  |
+| `sw-calendar-grid` |  |  |
+| `sw-calendar-inputs` |  |  |
+| `sw-calendar-month` |  |  |
+| `sw-calendar-months` |  |  |
+| `sw-calendar-nav` |  |  |
+| `sw-calendar-nav-button` |  |  |
+| `sw-calendar-select` |  |  |
+| `sw-calendar-sr-only` |  |  |
+| `sw-calendar-status` |  |  |
+| `sw-calendar-week` |  |  |
+| `sw-calendar-week-number` |  |  |
+| `sw-calendar-week-number-header` |  |  |
+| `sw-calendar-weekday` |  |  |
+| `sw-calendar-weekdays` |  |  |
+| `sw-date-picker` |  | `data-native` |
+| `sw-date-picker-content` |  |  |
+| `sw-date-picker-trigger` |  |  |
+| `sw-date-picker-value` |  |  |
+<!-- /styling-hooks -->

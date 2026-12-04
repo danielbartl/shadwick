@@ -838,3 +838,145 @@ measurements and a single report. **Refresh workload matrix** updates team rows,
 range and palette together.
 This implementation does not include every Recharts option: gradients, brushes, arbitrary tooltip/legend content and further
 chart families remain separate work.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-calendar-heatmap` |  |  |
+| `sw-calendar-heatmap-month` |  |  |
+| `sw-chart` |  |  |
+| `sw-chart-area` |  |  |
+| `sw-chart-bar` |  |  |
+| `sw-chart-baseline` |  |  |
+| `sw-chart-category` |  |  |
+| `sw-chart-container` | `data-orientation` (`horizontal`), `data-y-axis` (`false`) |  |
+| `sw-chart-data` |  |  |
+| `sw-chart-dot` |  |  |
+| `sw-chart-empty` |  |  |
+| `sw-chart-grid` |  |  |
+| `sw-chart-hit` |  | `data-active` |
+| `sw-chart-legend-content` | `data-align` (`end`, `start`), `data-position` (`top`) |  |
+| `sw-chart-legend-indicator` | `data-dashed` |  |
+| `sw-chart-legend-item` |  |  |
+| `sw-chart-line` |  |  |
+| `sw-chart-native-bars` | `data-native-dir` (`ltr`, `rtl`) |  |
+| `sw-chart-plot` | `data-orientation` (`horizontal`), `data-tooltip-cursor` (`false`) |  |
+| `sw-chart-reference-band` |  |  |
+| `sw-chart-reference-indicator` | `data-dashed`, `data-kind` (`band`) |  |
+| `sw-chart-reference-item` |  |  |
+| `sw-chart-reference-line` |  |  |
+| `sw-chart-reference-name` |  |  |
+| `sw-chart-reference-overlay` |  |  |
+| `sw-chart-reference-value` |  |  |
+| `sw-chart-references` |  |  |
+| `sw-chart-row` |  |  |
+| `sw-chart-row-svg` |  |  |
+| `sw-chart-series-1` |  |  |
+| `sw-chart-series-2` |  |  |
+| `sw-chart-series-3` |  |  |
+| `sw-chart-series-4` |  |  |
+| `sw-chart-series-5` |  |  |
+| `sw-chart-skeleton` |  |  |
+| `sw-chart-sr-only` |  |  |
+| `sw-chart-svg` |  |  |
+| `sw-chart-table-scroll` |  |  |
+| `sw-chart-title` |  |  |
+| `sw-chart-tooltip-content` |  |  |
+| `sw-chart-tooltip-indicator` | `data-dashed`, `data-indicator` (`dashed`, `line`) |  |
+| `sw-chart-tooltip-item` |  |  |
+| `sw-chart-tooltip-items` |  |  |
+| `sw-chart-tooltip-label` |  |  |
+| `sw-chart-tooltip-name` |  |  |
+| `sw-chart-tooltip-value` |  |  |
+| `sw-chart-value-axis` |  |  |
+| `sw-chart-value-label` | `data-priority` (`1`) | `data-collided` |
+| `sw-chart-value-labels` | `data-label-dir` (`ltr`, `rtl`) |  |
+| `sw-chart-x-axis` | `data-native-hidden` | `data-axis-enhanced`, `data-tick-hidden` |
+| `sw-chart-y-axis` |  |  |
+| `sw-donut-center` |  |  |
+| `sw-donut-legend` |  |  |
+| `sw-donut-legend-item` |  | `data-active` |
+| `sw-donut-name` |  |  |
+| `sw-donut-note` |  |  |
+| `sw-donut-plot` |  |  |
+| `sw-donut-segment` |  | `data-active` |
+| `sw-donut-share` |  |  |
+| `sw-donut-svg` |  |  |
+| `sw-donut-total` | `data-size` (`medium`, `small`) |  |
+| `sw-donut-total-label` |  |  |
+| `sw-donut-track` |  |  |
+| `sw-donut-value` |  |  |
+| `sw-heatmap-bands` |  |  |
+| `sw-heatmap-base` |  |  |
+| `sw-heatmap-cell` |  | `data-active`, `data-heatmap-enhanced`, `data-outside` |
+| `sw-heatmap-content` |  |  |
+| `sw-heatmap-fill` |  |  |
+| `sw-heatmap-level-0` |  |  |
+| `sw-heatmap-level-1` |  |  |
+| `sw-heatmap-level-2` |  |  |
+| `sw-heatmap-level-3` |  |  |
+| `sw-heatmap-level-4` |  |  |
+| `sw-heatmap-matrix` |  |  |
+| `sw-heatmap-missing` |  |  |
+| `sw-heatmap-missing-key` |  |  |
+| `sw-heatmap-missing-mark` |  |  |
+| `sw-heatmap-plot` |  |  |
+| `sw-heatmap-scale-title` |  |  |
+| `sw-heatmap-swatch` |  |  |
+| `sw-heatmap-tile` |  |  |
+| `sw-heatmap-tooltip` |  |  |
+| `sw-heatmap-value` | `data-values` (`false`) |  |
+| `sw-pie-segment` |  | `data-active` |
+| `sw-pie-track` |  |  |
+| `sw-radar-area` |  |  |
+| `sw-radar-dimension` |  | `data-active` |
+| `sw-radar-dimensions` |  |  |
+| `sw-radar-dot` |  |  |
+| `sw-radar-grid` |  |  |
+| `sw-radar-index` |  |  |
+| `sw-radar-labels` | `data-radar-dir` (`ltr`, `rtl`) |  |
+| `sw-radar-line` |  |  |
+| `sw-radar-name` |  |  |
+| `sw-radar-number` |  |  |
+| `sw-radar-plot` |  |  |
+| `sw-radar-points` |  |  |
+| `sw-radar-scale` |  |  |
+| `sw-radar-spoke` |  |  |
+| `sw-radar-svg` |  |  |
+| `sw-radial-bar` |  |  |
+| `sw-radial-hit` |  | `data-active` |
+| `sw-radial-legend` |  |  |
+| `sw-radial-legend-item` |  | `data-active` |
+| `sw-radial-name` |  |  |
+| `sw-radial-plot` |  |  |
+| `sw-radial-scale` |  |  |
+| `sw-radial-svg` |  |  |
+| `sw-radial-track` |  |  |
+| `sw-radial-value` |  |  |
+| `sw-scatter-grid-svg` |  |  |
+| `sw-scatter-hit` |  |  |
+| `sw-scatter-legend-mark` |  |  |
+| `sw-scatter-mark` |  | `data-active` |
+| `sw-scatter-plot` |  |  |
+| `sw-scatter-point` |  |  |
+| `sw-scatter-points` |  |  |
+| `sw-scatter-surface` |  |  |
+| `sw-scatter-x-axis` |  | `data-axis-enhanced`, `data-tick-hidden` |
+| `sw-scatter-x-label` |  |  |
+| `sw-scatter-y-axis` |  |  |
+| `sw-scatter-y-label` |  |  |
+| `sw-sparkline` |  |  |
+| `sw-sparkline-area` |  |  |
+| `sw-sparkline-last` |  |  |
+| `sw-sparkline-line` |  |  |
+| `sw-sparkline-line-svg` |  |  |
+| `sw-sparkline-point` |  |  |
+| `sw-sparkline-points-svg` |  |  |
+| Any element | `data-chart-index` | `data-chart-key-enhanced` |
+<!-- /styling-hooks -->

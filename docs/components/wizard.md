@@ -61,3 +61,19 @@ with the next step. `onNext` and `onFinish` then receive `null` for their target
 to it. The finished-step links need JavaScript and show as plain text without it; Back still works.
 
 Don't put a wizard inside another form: a form inside a form isn't HTML, so only Ajax could submit it.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-wizard-finish` |  |  |
+| `sw-wizard-footer` |  |  |
+| `sw-wizard-form` |  |  |
+| `sw-wizard-next` |  |  |
+| `sw-wizard-step` |  |  |
+<!-- /styling-hooks -->

@@ -31,3 +31,19 @@ Supply `setLabel(...)`, `aria-label`, `aria-labelledby` or a native associated l
 control and does not need a tab stop. Native progress works without JavaScript; radial progress is server-rendered
 SVG. Unknown-state animation respects reduced motion. To change a reading over Ajax, update its model and refresh
 the containing output-ID component; Shadwick does not poll a background task for you.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-progress` | `data-variant` (`destructive`, `secondary`) |  |
+| `sw-radial-progress` | `data-variant` (`destructive`, `secondary`) | `data-indeterminate` (`true`) |
+| `sw-radial-progress-text` |  |  |
+| `sw-radial-progress-track` |  |  |
+| `sw-radial-progress-value` |  |  |
+<!-- /styling-hooks -->

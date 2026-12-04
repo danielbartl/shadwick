@@ -63,3 +63,16 @@ screen readers, follows logical text direction and avoids splitting individual r
 type, border weight and spacing use the existing theme tokens.
 
 For the accompanying account history, see [Timelines](timeline.md).
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-description-list` |  |  |
+| `sw-description-list-item` |  |  |
+<!-- /styling-hooks -->

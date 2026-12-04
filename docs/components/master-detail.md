@@ -34,3 +34,18 @@ add(inbox);
 
 The panes are plain containers, so the list can be anything - a navigation list, a table, cards - and so can the
 details.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-master-detail` |  | `data-showing` (`detail`) |
+| `sw-master-detail-back` |  |  |
+| `sw-master-detail-detail` |  |  |
+| `sw-master-detail-master` |  |  |
+<!-- /styling-hooks -->

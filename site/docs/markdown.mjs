@@ -57,7 +57,7 @@ export function renderMarkdown(source, {resolveLink = value => value, omitTitle 
   while (index < lines.length) {
     const line = lines[index];
     if (!line.trim()) { index++; continue; }
-    if (/^<!-- snippet: [\w./-]+ -->$/.test(line)) { index++; continue; }
+    if (/^<!-- (?:snippet: [\w./-]+|styling-hooks: [^>]*|\/styling-hooks) -->$/.test(line)) { index++; continue; }
     if (line.startsWith('```')) {
       const lang = line.slice(3).trim(); const body = []; index++;
       while (index < lines.length && lines[index] !== '```') body.push(lines[index++]);

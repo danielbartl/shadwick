@@ -64,3 +64,17 @@ Ordinary single-input fields retain their existing in-place Ajax feedback behavi
 Use `getInput()` for validators over the combined value and `getInput().get("childId")` for a particular control.
 Factories, models, child components and callbacks must support Wicket page serialization. For a reusable
 application input, keep its Java and matching `.html` resource together.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-custom-field` |  |  |
+| `sw-field-legend` | `data-variant` (`label`, `legend`) |  |
+| `sw-field-set` |  | `data-invalid` (`true`) |
+<!-- /styling-hooks -->

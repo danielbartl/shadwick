@@ -45,3 +45,21 @@ SwConfirmDialog remove = new SwConfirmDialog("remove")
 
 `null` restores the default size and variant, and `setIcon(null)` removes the icon. On a 320-pixel phone the small
 dialog keeps a margin at each side.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-alert-dialog` | `data-size` (`sm`) | `data-sw-instant` |
+| `sw-alert-dialog-description` |  |  |
+| `sw-alert-dialog-footer` |  |  |
+| `sw-alert-dialog-form` |  |  |
+| `sw-alert-dialog-header` |  |  |
+| `sw-alert-dialog-media` | `data-variant` (`destructive`) |  |
+| `sw-alert-dialog-title` |  |  |
+<!-- /styling-hooks -->

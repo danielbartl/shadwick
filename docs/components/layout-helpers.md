@@ -76,6 +76,22 @@ The helpers are ordinary component rules in Shadwick's `components` cascade laye
 Tailwind utilities override them: `<div class="sw-vstack gap-10">` gets Tailwind's gap. They also work in the
 [embedded bundle](../guides/installation.md).
 
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-grid` | `data-gap` (`lg`, `sm`), `data-min` (`lg`, `sm`) |  |
+| `sw-hstack` | `data-gap` (`lg`, `sm`), `data-justify` (`between`, `center`, `end`) |  |
+| `sw-muted` |  |  |
+| `sw-numeric` |  |  |
+| `sw-vstack` | `data-gap` (`lg`, `sm`), `data-justify` (`between`, `center`, `end`) |  |
+<!-- /styling-hooks -->
+
 ## Coming from Wicket Oat
 
 `Oat.Behaviors.hstack()` and `vstack()` keep their names: `Sw.Behaviors.hstack()` and `vstack()`. Oat's 12-column

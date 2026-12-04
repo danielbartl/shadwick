@@ -89,6 +89,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwModeToggle.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/Bundle.java"
     ],
+    "hooks": ["sw-mode-toggle", "[data-sw-mode-"],
     "example": "ModePage"
   },
   {
@@ -121,6 +122,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwSubmitButton.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/ButtonBehavior.java"
     ],
+    "hooks": ["sw-button"],
     "example": "ButtonPage"
   },
   {
@@ -133,6 +135,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwSplitButton.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/ButtonGroupBehavior.java"
     ],
+    "hooks": ["sw-button-group", "sw-split-button"],
     "example": "ButtonGroupPage"
   },
   {
@@ -143,6 +146,7 @@
     "apis": [
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/AjaxBusyBehavior.java"
     ],
+    "hooks": ["sw-busy"],
     "example": "StatusControlsPage"
   },
   {
@@ -154,6 +158,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/ToastBehavior.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/Sw.java"
     ],
+    "hooks": ["sw-toast", "sw-toaster"],
     "example": "ToastPage"
   },
   {
@@ -167,6 +172,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/form/NotShownInlineFilter.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/form/ShowsErrorsInline.java"
     ],
+    "hooks": ["sw-feedback-list"],
     "example": "FeedbackPage"
   },
   {
@@ -181,6 +187,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/FieldGroupBehavior.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwFormErrors.java"
     ],
+    "hooks": ["sw-field", "sw-form-errors", "sw-label"],
     "example": "FormPage"
   },
   {
@@ -198,6 +205,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/form/SwTextArea.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/form/SwNumberField.java"
     ],
+    "hooks": ["sw-input", "sw-textarea"],
     "example": "InputPage"
   },
   {
@@ -209,6 +217,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwFieldset.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/form/SwCustomField.java"
     ],
+    "hooks": ["sw-field-set", "sw-field-legend", "sw-custom-field"],
     "example": "FormCompletionPage"
   },
   {
@@ -231,6 +240,7 @@
     "apis": [
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/form/SwRangeField.java"
     ],
+    "hooks": ["sw-range-input"],
     "example": "FormCompletionPage"
   },
   {
@@ -242,6 +252,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/form/SwDropdownChoice.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/form/SwListMultipleChoice.java"
     ],
+    "hooks": ["sw-native-select"],
     "example": "SelectPage"
   },
   {
@@ -253,6 +264,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/form/SwSelect.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/SelectBehavior.java"
     ],
+    "hooks": ["sw-select"],
     "example": "CustomSelectPage"
   },
   {
@@ -265,6 +277,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/form/SwMultiCombobox.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/ComboboxBehavior.java"
     ],
+    "hooks": ["sw-combobox"],
     "example": "ComboboxPage"
   },
   {
@@ -276,6 +289,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/form/SwTagInput.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/TagInputBehavior.java"
     ],
+    "hooks": ["sw-tag-input"],
     "example": "TagInputPage"
   },
   {
@@ -307,6 +321,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/InputGroupAddonBehavior.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/InputGroupButtonBehavior.java"
     ],
+    "hooks": ["sw-toggle", "sw-input-group"],
     "example": "GroupPage"
   },
   {
@@ -321,6 +336,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/form/SwCheckBoxMultipleChoice.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/SwitchBehavior.java"
     ],
+    "hooks": ["sw-checkbox", "sw-radio-group", "sw-switch"],
     "example": "ChoicePage"
   },
   {
@@ -333,6 +349,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/form/SwFileDropzone.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/form/BaseSwFileUpload.java"
     ],
+    "hooks": ["sw-file-upload"],
     "example": "UploadPage"
   },
   {
@@ -344,6 +361,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwRating.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/form/SwRatingField.java"
     ],
+    "hooks": ["sw-rating"],
     "example": "StatusControlsPage"
   },
   {
@@ -354,6 +372,7 @@
     "apis": [
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwWizard.java"
     ],
+    "hooks": ["sw-wizard"],
     "example": "WorkflowPage"
   },
   {
@@ -371,6 +390,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/form/DisabledDates.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/CalendarBehavior.java"
     ],
+    "hooks": ["sw-calendar", "sw-date-picker"],
     "example": "CalendarPage"
   },
   {
@@ -381,6 +401,7 @@
     "apis": [
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwMonthView.java"
     ],
+    "hooks": ["sw-month-view"],
     "example": "MonthViewPage"
   },
   {
@@ -403,6 +424,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/chart/SwDonutChart.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/chart/SwSparkline.java"
     ],
+    "hooks": ["sw-chart", "sw-donut", "sw-pie", "sw-radar", "sw-radial", "sw-scatter", "sw-heatmap", "sw-sparkline", "sw-calendar-heatmap", "[data-chart-"],
     "example": "ChartPage"
   },
   {
@@ -414,6 +436,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwTable.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/TableBehavior.java"
     ],
+    "hooks": ["sw-table", "sw-table-container"],
     "example": "TablePage"
   },
   {
@@ -434,6 +457,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/TableQuery.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwQueryParameters.java"
     ],
+    "hooks": ["sw-data-table", "sw-table-actions", "sw-table-align", "sw-table-bar", "sw-table-bulk-actions", "sw-table-column", "sw-table-empty", "sw-table-footer", "sw-table-head", "sw-table-row-details", "sw-table-select", "sw-table-selection-count", "sw-table-sort", "sw-table-toolbar", "sw-table-tools"],
     "example": "DataTablePage"
   },
   {
@@ -446,6 +470,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/table/SwRowDetailsColumn.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/table/SwEditableColumn.java"
     ],
+    "hooks": ["sw-table-details", "sw-table-edit-controls", "sw-table-editable", "sw-table-editing", "sw-table-empty-value"],
     "example": "AdvancedTablePage"
   },
   {
@@ -461,6 +486,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/PaginationBehavior.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/PaginationLinkBehavior.java"
     ],
+    "hooks": ["sw-pagination"],
     "example": "PaginationPage"
   },
   {
@@ -473,6 +499,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwRadialProgress.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/ProgressBehavior.java"
     ],
+    "hooks": ["sw-progress", "sw-radial-progress"],
     "example": "StatusControlsPage"
   },
   {
@@ -484,6 +511,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwMeter.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/MeterBehavior.java"
     ],
+    "hooks": ["sw-meter"],
     "example": "StatusControlsPage"
   },
   {
@@ -494,6 +522,7 @@
     "apis": [
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwFilter.java"
     ],
+    "hooks": ["sw-filter"],
     "example": "WorkflowPage"
   },
   {
@@ -504,6 +533,7 @@
     "apis": [
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwLoadMoreList.java"
     ],
+    "hooks": ["sw-load-more"],
     "example": "CollectionsPage"
   },
   {
@@ -514,6 +544,7 @@
     "apis": [
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwCrud.java"
     ],
+    "hooks": ["sw-crud"],
     "example": "CollectionsPage"
   },
   {
@@ -524,6 +555,7 @@
     "apis": [
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwDialog.java"
     ],
+    "hooks": ["sw-dialog"],
     "example": "DialogPage"
   },
   {
@@ -534,6 +566,7 @@
     "apis": [
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwConfirmDialog.java"
     ],
+    "hooks": ["sw-alert-dialog"],
     "example": "OverlayPage"
   },
   {
@@ -544,6 +577,7 @@
     "apis": [
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwSheet.java"
     ],
+    "hooks": ["sw-sheet"],
     "example": "OverlayPage"
   },
   {
@@ -554,6 +588,7 @@
     "apis": [
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwPopover.java"
     ],
+    "hooks": ["sw-popover"],
     "example": "PopupPage"
   },
   {
@@ -564,6 +599,7 @@
     "apis": [
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/TooltipBehavior.java"
     ],
+    "hooks": ["sw-tooltip"],
     "example": "PopupPage"
   },
   {
@@ -576,6 +612,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/DropdownMenuBehavior.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/DropdownMenuItemBehavior.java"
     ],
+    "hooks": ["sw-dropdown"],
     "example": "MenuPage"
   },
   {
@@ -587,6 +624,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/StackBehavior.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/GridBehavior.java"
     ],
+    "hooks": ["sw-hstack", "sw-vstack", "sw-grid", "sw-muted", "sw-numeric"],
     "example": "LayoutHelpersPage"
   },
   {
@@ -602,6 +640,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/BreadcrumbBehavior.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/SkipLinkBehavior.java"
     ],
+    "hooks": ["sw-site-header", "sw-skip-link", "sw-breadcrumb"],
     "example": "ShellPage"
   },
   {
@@ -617,6 +656,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/SidebarTriggerBehavior.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/SidebarActionBehavior.java"
     ],
+    "hooks": ["sw-sidebar"],
     "example": "SidebarPage"
   },
   {
@@ -628,6 +668,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwAppLayout.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/MenuItem.java"
     ],
+    "hooks": ["sw-app-layout", "sw-app-name"],
     "example": "AppLayoutPage"
   },
   {
@@ -638,6 +679,7 @@
     "apis": [
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwUserMenu.java"
     ],
+    "hooks": ["sw-user-menu"],
     "example": "UserMenuPage"
   },
   {
@@ -649,6 +691,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwTabs.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/TabsBehavior.java"
     ],
+    "hooks": ["sw-tabs"],
     "example": "DisclosurePage"
   },
   {
@@ -661,6 +704,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/AccordionBehavior.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/DisclosureTriggerBehavior.java"
     ],
+    "hooks": ["sw-accordion"],
     "example": "DisclosurePage"
   },
   {
@@ -672,6 +716,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwCollapsible.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/CollapsibleBehavior.java"
     ],
+    "hooks": ["sw-collapsible"],
     "example": "DisclosurePage"
   },
   {
@@ -682,6 +727,7 @@
     "apis": [
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwMasterDetail.java"
     ],
+    "hooks": ["sw-master-detail"],
     "example": "WorkflowPage"
   },
   {
@@ -751,6 +797,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwCard.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/CardBehavior.java"
     ],
+    "hooks": ["sw-card"],
     "example": "DisplayPage"
   },
   {
@@ -762,6 +809,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwDescriptionList.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/DescriptionListBehavior.java"
     ],
+    "hooks": ["sw-description-list"],
     "example": "RecordDisplayPage"
   },
   {
@@ -774,6 +822,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/TimelineBehavior.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/TimelineEventBehavior.java"
     ],
+    "hooks": ["sw-timeline"],
     "example": "RecordDisplayPage"
   },
   {
@@ -784,6 +833,7 @@
     "apis": [
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwSteps.java"
     ],
+    "hooks": ["sw-steps", "sw-step"],
     "example": "StepsPage"
   },
   {
@@ -795,6 +845,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwBadge.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/BadgeBehavior.java"
     ],
+    "hooks": ["sw-badge"],
     "example": "DisplayPage"
   },
   {
@@ -806,6 +857,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwAlert.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/AlertBehavior.java"
     ],
+    "hooks": ["sw-alert"],
     "example": "FeedbackPage"
   },
   {
@@ -817,6 +869,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwStatCard.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/ValueFormat.java"
     ],
+    "hooks": ["sw-stat-card"],
     "example": "StatCardPage"
   },
   {
@@ -829,6 +882,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwAvatarGroup.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/AvatarGroupBehavior.java"
     ],
+    "hooks": ["sw-avatar"],
     "example": "AvatarGroupPage"
   },
   {
@@ -840,6 +894,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwIcon.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/ShadwickSettings.java"
     ],
+    "hooks": ["sw-icon"],
     "example": "DisplayPage"
   },
   {
@@ -853,6 +908,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/SkeletonBehavior.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/SpinnerBehavior.java"
     ],
+    "hooks": ["sw-skeleton", "sw-spinner"],
     "example": "DisplayPage"
   },
   {
@@ -863,6 +919,7 @@
     "apis": [
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwLazyLoadPanel.java"
     ],
+    "hooks": ["sw-lazy-load"],
     "example": "LazyLoadPage"
   },
   {
@@ -873,6 +930,7 @@
     "apis": [
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwEmptyState.java"
     ],
+    "hooks": ["sw-empty"],
     "example": "DisplayPage"
   },
   {
@@ -884,6 +942,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwSeparator.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/SeparatorBehavior.java"
     ],
+    "hooks": ["sw-separator"],
     "example": "DisplayPage"
   },
   {
@@ -894,6 +953,7 @@
     "apis": [
       "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwKbd.java"
     ],
+    "hooks": ["sw-kbd"],
     "example": "DisplayPage"
   },
   {
@@ -908,6 +968,7 @@
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/AttachmentGroupBehavior.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/AttachmentControlBehavior.java"
     ],
+    "hooks": ["sw-attachment"],
     "example": "AttachmentPage"
   }
 ]

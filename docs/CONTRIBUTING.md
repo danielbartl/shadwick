@@ -167,6 +167,27 @@ Malformed tags and links must be fixed rather than disabling doclint. The `relea
 artifacts; the separate `central` profile signs and stages them. Follow [release preparation](guides/releases.md)
 for the manual workflow, required credentials and local bundle dry run.
 
+## Styling hooks
+
+`StylingHooksTest` reads Shadwick's compiled CSS in every skin and bundle and lists what it selects: each `sw-`
+class, and each `data-*` and `aria-*` attribute with its exact values. That list is API for applications' CSS and is
+kept in `shadwick-core/src/test/resources/dev/jbaby/shadwick/compatibility/styling-hooks.txt`. The test also writes
+it into each guide's generated "Styling hooks" section, between the `styling-hooks` comments; don't edit those by
+hand. A class belongs to the guide whose `hooks` prefix in `docs/catalog.json` is the longest match, and the test
+fails for a class that no guide claims. Attributes are states when `StylingHooksTest` lists them as such (`aria-*`,
+`data-sw-*`, conditions such as `data-today`), and props otherwise.
+
+After a CSS change, review the list's diff. Additions are free; a removed or renamed hook breaks applications' CSS
+and goes under "Changed" in `CHANGELOG.md` with what to change. Then regenerate the list and the guides from the
+repository root:
+
+```sh
+./mvnw -B -pl shadwick-core -am test -Dtest=StylingHooksTest -Dsurefire.failIfNoSpecifiedTests=false -Dshadwick.hooks.update=true
+git diff -- shadwick-core/src/test/resources/dev/jbaby/shadwick/compatibility/styling-hooks.txt docs
+```
+
+As with the API baseline, keep the update flag out of CI and normal test commands.
+
 ## Agent resources
 
 The same build writes `llms.txt` from `catalog.json` and publishes every guide at its HTML directory's

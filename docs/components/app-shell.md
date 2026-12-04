@@ -80,3 +80,26 @@ moves focus to the content, and the next Tab continues from there. Forced colors
 The **App shell** showcase (`/shell`) covers composition, real breadcrumb navigation, Ajax updates, empty trails,
 long labels, RTL and keyboard access. Every showcase page now has the skip link; the landing studio uses the same
 header/breadcrumb styles and a focusable native skip target.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-breadcrumb` |  |  |
+| `sw-breadcrumb-ellipsis` |  |  |
+| `sw-breadcrumb-ellipsis-trigger` |  |  |
+| `sw-breadcrumb-item` |  |  |
+| `sw-breadcrumb-link` |  |  |
+| `sw-breadcrumb-list` |  |  |
+| `sw-breadcrumb-page` |  |  |
+| `sw-breadcrumb-separator` |  |  |
+| `sw-breadcrumb-separator-icon` |  |  |
+| `sw-site-header` | `data-inset` (`true`) |  |
+| `sw-site-header-end` |  |  |
+| `sw-skip-link` |  |  |
+<!-- /styling-hooks -->

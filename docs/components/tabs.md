@@ -47,3 +47,18 @@ inactive enabled panels use `hidden="until-found"`: find-in-page or a fragment l
 nested panels too, in supporting browsers. A non-bubbling `sw-tabs-show` event fires on a newly shown panel, not at
 initialization. Disabled panels stay plainly hidden. Hidden-panel geometry remains zero even with host panel styles.
 `Sw.Behaviors.tabs()` adds the same runtime/style to caller-owned markup with its own IDs, ARIA and initial state.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-tabs` | `data-orientation` (`vertical`) |  |
+| `sw-tabs-content` |  |  |
+| `sw-tabs-list` | `data-variant` (`line`) |  |
+| `sw-tabs-trigger` |  | `aria-disabled` (`true`), `aria-selected` (`true`) |
+<!-- /styling-hooks -->

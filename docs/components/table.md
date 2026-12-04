@@ -25,3 +25,16 @@ and return to normal flow in print. For a table on a card, set `--sw-table-bg: v
 A wide table scrolls inside its wrapper. Focusable cell content scrolls into view with Tab. For a text-only report,
 a named wrapper with `tabindex="0"` gives explicit cross-browser keyboard access; the `/tables` showcase does this
 for its wide quarterly report. `Sw.Behaviors.table()` styles existing Wicket table components with the same options.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-table` | `data-align` (`center`, `end`), `data-size` (`sm`), `data-sticky` (`first-column`) | `data-sw-first-column` |
+| `sw-table-container` |  |  |
+<!-- /styling-hooks -->

@@ -66,3 +66,18 @@ public class CustomerFields extends Panel {
 `getDataTable()`, `getEditor()` and `getConfirmDialog()` give the parts for their other options, such as a column
 chooser or CSV export. Reading, sorting and paging work without JavaScript; creating, editing and deleting need it.
 `onSave` and `onDelete` own persistence, authorization and concurrency. Don't put a CRUD inside another form.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-crud-new` |  |  |
+| `sw-crud-search` |  |  |
+| `sw-crud-status` |  |  |
+| `sw-crud-toolbar` |  |  |
+<!-- /styling-hooks -->

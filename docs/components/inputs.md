@@ -27,3 +27,16 @@ Native email, URL and number controls may perform browser validation before a su
 uses `novalidate` on its forms so it can demonstrate Wicket's inline server errors, normal submission and Ajax focus
 preservation. After an invalid Ajax submit the password stays in the existing browser input without being sent back
 in the response; a full page render leaves it blank.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-input` |  | `aria-invalid` (`true`) |
+| `sw-textarea` |  | `aria-invalid` (`true`) |
+<!-- /styling-hooks -->

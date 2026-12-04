@@ -26,3 +26,18 @@ in visible text or an interactive popover.
 
 The **Popovers & tooltips** showcase (`/popups`) covers forms, nested panels, reactive hints, label mode, touch and
 positioning. The landing page uses the same library script for its Java badge popover and preview-control hints.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-tooltip` |  |  |
+| `sw-tooltip-arrow` |  |  |
+| `sw-tooltip-content` | `data-align` (`center`, `end`, `start`), `data-side` (`bottom`, `left`, `right`, `top`) | `data-placed` (`bottom`, `left`, `right`, `top`), `data-sw-instant` |
+| `sw-tooltip-text` |  |  |
+<!-- /styling-hooks -->

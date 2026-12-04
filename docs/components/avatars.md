@@ -85,3 +85,20 @@ For a fixed cluster, attach `AvatarGroupBehavior` through `Sw.Behaviors.avatarGr
 member the `sw-avatar-group-item` class. Place a normal `SwAvatar` or named link/button inside each wrapper.
 The behavior supports the same `setSize(...)` and detachable `setLabel(...)`; population and model ownership
 remain with your components. Keep the root’s HTML list/group semantics consistent with its member markup.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-avatar` | `data-size` (`default`, `lg`, `sm`) |  |
+| `sw-avatar-fallback` | `data-initials` |  |
+| `sw-avatar-group` | `data-size` (`lg`, `sm`) |  |
+| `sw-avatar-group-count` |  |  |
+| `sw-avatar-group-item` |  |  |
+| `sw-avatar-image` |  |  |
+<!-- /styling-hooks -->

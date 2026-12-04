@@ -52,3 +52,23 @@ Shadwick's script sets the property when the page loads and after every Ajax upd
 as mixed. The model is read on every render. A click clears the mixed state, as on any checkbox, and the box submits
 only checked or unchecked: recompute the mixed state on the server and re-render the box (for example from the
 children's `AjaxFormComponentUpdatingBehavior`) when the group changes. The Choices page has a working "select all".
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-checkbox` |  | `aria-invalid` (`true`) |
+| `sw-checkbox-group` | `data-orientation` (`horizontal`, `vertical`) |  |
+| `sw-checkbox-indeterminate-indicator` |  |  |
+| `sw-checkbox-indicator` |  |  |
+| `sw-checkbox-option` |  |  |
+| `sw-checkbox-wrapper` |  |  |
+| `sw-radio-group` | `data-orientation` (`horizontal`, `vertical`) |  |
+| `sw-radio-group-item` |  | `aria-invalid` (`true`) |
+| `sw-switch` | `data-size` (`default`, `sm`) | `aria-invalid` (`true`) |
+<!-- /styling-hooks -->

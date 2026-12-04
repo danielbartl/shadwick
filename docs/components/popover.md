@@ -28,3 +28,19 @@ Popover API browsers without CSS anchor positioning show a viewport panel instea
 Re-render `getContent()` to update an open popover; replacing the entire `SwPopover` resets it to closed. A content
 panel may own a Wicket `Form` and `SwSubmitButton`, including normal inline field feedback. After applying changes,
 call `filters.close(target)` to dismiss it and return focus when focus was inside it. Open state stays in the browser.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-popover` |  |  |
+| `sw-popover-content` | `data-align` (`center`, `end`, `start`), `data-side` (`bottom`, `left`, `right`, `top`) |  |
+| `sw-popover-description` |  |  |
+| `sw-popover-header` |  |  |
+| `sw-popover-title` |  |  |
+<!-- /styling-hooks -->

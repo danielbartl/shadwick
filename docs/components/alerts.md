@@ -29,3 +29,17 @@ The colour supports the message; the text still has to say what happened. Keep u
 an actionable correction when possible. An alert does not validate a form or update itself: for Wicket feedback
 messages and automatic Ajax refresh, use [feedback](./feedback.md). Keep important outcomes on the page even when
 you also show a [toast](./toasts.md).
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-alert` | `data-variant` (`destructive`, `info`, `success`, `warning`) |  |
+| `sw-alert-description` |  |  |
+| `sw-alert-title` |  |  |
+<!-- /styling-hooks -->

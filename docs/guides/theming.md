@@ -103,6 +103,31 @@ and the embedded bundle alike. Set a value in `.dark` for every token you change
 light colour. The stylesheet is an ordinary `<link>` with Wicket's nonce, so the strict CSP stays as it is; fonts from
 another host need that host in the policy, or serve the font files yourself next to the stylesheet.
 
+### Restyling components
+
+Tokens change every component at once. To change one component, a theme selects its styling hooks: the `sw-` classes
+of its parts and the `data-*` and `aria-*` attributes for its props and states. Each component guide lists them in a
+"Styling hooks" section, generated from Shadwick's own CSS; [buttons](../components/buttons.md#styling-hooks) is an
+example.
+
+```css
+.sw-button[data-variant='outline'] {
+  border-width: 2px;
+}
+.sw-badge[data-variant='success'] {
+  text-transform: uppercase;
+}
+.sw-card-header[data-border] {
+  background: var(--muted);
+}
+```
+
+Props come from the component's options in Java (`ButtonBehavior.Variant.OUTLINE` writes `data-variant="outline"`);
+states change while the page is used (`aria-expanded`, `aria-invalid`) or with the data, such as a calendar's
+`data-today`. The hooks are API, like the Java classes: a release renames or removes one only as a change listed in
+the changelog, so a theme keeps working across updates. Shadwick's rules are in the `components` cascade layer, so a
+theme's unlayered rules win at any specificity. Other markup inside a component is not a hook and may change.
+
 ### Letting users choose
 
 To let each user pick a theme, register the others and give Shadwick a `ThemeStore`. It keeps the theme's name, in
@@ -167,3 +192,18 @@ Shadwick.install(this).setSkin(Skin.LYRA).setBundle(Bundle.EMBEDDED);
 ```
 
 Configure the bundle at application startup. The default is `Bundle.STANDALONE`.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle the components in this guide, in a
+[theme](theming.md#themes) or your own stylesheet. Props are set by the component's options, states by the browser or
+Shadwick's scripts. The hooks are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-mode-toggle` |  | `data-sw-mode-dark` (`true`) |
+| `sw-mode-toggle-dark` |  |  |
+| `sw-mode-toggle-light` |  |  |
+| Any element |  | `data-sw-mode-root` |
+<!-- /styling-hooks -->

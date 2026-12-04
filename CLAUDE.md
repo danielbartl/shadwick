@@ -13,10 +13,11 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
   `v0.1.0` / `v0.2.0` and GitHub releases. Never retag, restage or republish them.
 - `main` is **0.3.0-SNAPSHOT** / SCM HEAD. Next work is planned in `ROADMAP.md` (gaps from the HelpDesk port
   planning: app icon registry, SwAppLayout top-bar start slot, small native select, …). Follow its rules.
-  Checkpoint (2026-12-04, all committed locally): N1, N2, O1–O11, L1, L4, L5, T1 and T2 done, plus the usability cleanup
-  (1df8de4). Batch checks passed after L5 (QuickParity 441, Showcase vega+sketch 833); O4, L1, T1 and T2 are checked with
+  Checkpoint (2026-12-04, all committed locally): N1, N2, O1–O11, L1, L4, L5, T1, T2 and T3 done, plus the usability cleanup
+  (1df8de4). Batch checks passed after L5 (QuickParity 441, Showcase vega+sketch 833); O4, L1, T1, T2 and T3 are checked with
   QuickParity only, so Showcase runs again at the end of the batch. Shadleaf 1.2.0 and application themes
-  were added to the roadmap (T1–T4, S1–S4); next: T3 (styling hooks), then T4, S1–S4, L2, L3. `PARITY.md` (Shadleaf 1.1.0, 315 attributes) is updated as
+  were added to the roadmap (T1–T4, S1–S4); next: T4 (theming guide + example themes),
+  then S1–S4, L2, L3. `PARITY.md` (Shadleaf 1.1.0, 315 attributes) is updated as
   items close (edit its rows by hand; the generator was a session-scratchpad script).
 - Open: one local release build once dropped `.sw-checkbox:focus-visible{border-color:var(--ring)}` from
   `shadwick-maia-embedded.min.css`; later builds/CI were identical. Possibly a race in the parallel CSS build
@@ -255,6 +256,11 @@ rules that are easy to break.
   -close` (and `--error-*` from `--destructive`) in `tokens.css`, Shadleaf's oklab mixes. Status rules copy each skin's
   destructive rule with the status tokens. Feedback levels map to variants (`SwFeedbackPanel.getVariant`); feedback
   toasts use `Sw.toast`'s variants (no `destructive` toast). Rich toasts: app-wide `setToastRichColors`.
+- **Styling hooks (T3, 2026-12-04):** `StylingHooksTest` derives every `sw-` class and selected `data-*`/`aria-*`
+  attribute (+ exact values) from the compiled CSS; approved list `compatibility/styling-hooks.txt` and the guides'
+  generated sections (between `<!-- styling-hooks -->` markers; the site renderer skips them) are rewritten only with
+  `-Dshadwick.hooks.update=true`. New CSS classes need a guide prefix in `docs/catalog.json` `hooks`; new state
+  attributes go into the test's `STATES`. A removed/renamed hook is breaking (Changed).
 - **Breaking changes:** see Working agreements. Done so far (2026-12-04): `MenuItem` got six record components
   (O10) and lost its 6/8-argument constructors; `SwIcon.register`, `Curve.STEP` and `dropdownMenuLabel(boolean)` were
   removed; `SwChart.ValueFormat` became `components.ValueFormat` (L1); `ButtonBehavior.Size` is ordered small to large. All listed under Changed in `CHANGELOG.md`.

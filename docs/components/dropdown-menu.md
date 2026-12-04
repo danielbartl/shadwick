@@ -56,3 +56,24 @@ Placement, viewport limits, reduced motion and forced colors use the shared popu
 
 The **Menus** showcase (`/menus`) covers Ajax actions/replacement, empty lists, checked choices, links,
 confirmations and menus inside a sheet. The landing page's **Project actions** menu uses the same library script.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-dropdown` |  |  |
+| `sw-dropdown-menu-checkbox-item` | `data-inset` | `aria-checked` (`true`), `aria-disabled` (`true`) |
+| `sw-dropdown-menu-content` | `data-align` (`center`, `end`, `start`), `data-side` (`bottom`, `left`, `right`, `top`) |  |
+| `sw-dropdown-menu-item` | `data-inset`, `data-variant` (`destructive`) | `aria-disabled` (`true`) |
+| `sw-dropdown-menu-label` | `data-inset` |  |
+| `sw-dropdown-menu-radio-item` | `data-inset` | `aria-checked` (`true`), `aria-disabled` (`true`) |
+| `sw-dropdown-menu-separator` |  |  |
+| `sw-dropdown-menu-shortcut` |  |  |
+| `sw-dropdown-menu-text` |  |  |
+| `sw-dropdown-menu-trigger` |  |  |
+<!-- /styling-hooks -->

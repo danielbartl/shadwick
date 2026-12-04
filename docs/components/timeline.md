@@ -65,3 +65,20 @@ accepts a fixed or model-backed variant and detaches its model. Use `sw-timeline
 `sw-timeline-time` and `sw-timeline-description` for its text parts. Supply your own valid `datetime` values.
 
 Pair a history with [Description lists](description-list.md) for the record’s current state.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-timeline` |  |  |
+| `sw-timeline-description` |  |  |
+| `sw-timeline-event` | `data-variant` (`destructive`, `outline`, `secondary`) |  |
+| `sw-timeline-heading` |  |  |
+| `sw-timeline-time` |  |  |
+| `sw-timeline-title` |  |  |
+<!-- /styling-hooks -->

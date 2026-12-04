@@ -89,3 +89,18 @@ in standalone and embedded bundles under the existing strict CSP. It adds no dep
 requests of its own. The low-level `TagInputBehavior(input)` / `Sw.Behaviors.tagInput(input)` can enhance an
 application-owned wrapper containing that input as a direct HTML child; its converter, label, hint and validation
 remain application-owned. See [Compatibility](../guides/compatibility.md) for the browser baseline.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-tag-input` |  | `data-enhanced` |
+| `sw-tag-input-instructions` |  |  |
+| `sw-tag-input-native` |  |  |
+| `sw-tag-input-status` |  |  |
+<!-- /styling-hooks -->

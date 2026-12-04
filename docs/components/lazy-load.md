@@ -90,3 +90,18 @@ All nine skins reuse their existing skeletons, reduced-motion and forced-color r
 the existing strict CSP; this component adds no client runtime, inline styles, external requests or dependency.
 See [Skeletons and spinners](loading.md), [Wicket integration](../guides/wicket-integration.md) and
 [Compatibility](../guides/compatibility.md) for the underlying contracts.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-lazy-load` |  |  |
+| `sw-lazy-load-native` |  |  |
+| `sw-lazy-load-placeholder` |  |  |
+| `sw-lazy-load-status` |  |  |
+<!-- /styling-hooks -->

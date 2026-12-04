@@ -75,3 +75,25 @@ at `/demo-sign-out` with a session token.
 Labels are Wicket resources: `SwUserMenu.account`, `SwUserMenu.signIn`, `SwUserMenu.signOut` and `SwUserMenu.unnamed`.
 The **User menu** showcase (`/user-menu`) demonstrates both placements, Ajax name/picture changes and a session-backed
 demo sign-in/out flow. The landing studio previews the same anatomy with browser-only demo actions.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-user-menu` | `data-placement` (`header`) |  |
+| `sw-user-menu-avatar` |  |  |
+| `sw-user-menu-chevron` |  |  |
+| `sw-user-menu-content` |  |  |
+| `sw-user-menu-detail` |  |  |
+| `sw-user-menu-dropdown` |  |  |
+| `sw-user-menu-label` |  |  |
+| `sw-user-menu-name` |  |  |
+| `sw-user-menu-sign-in` |  |  |
+| `sw-user-menu-text` |  |  |
+| `sw-user-menu-trigger` |  |  |
+<!-- /styling-hooks -->

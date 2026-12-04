@@ -123,3 +123,22 @@ showcase (`/uploads`) covers native and Ajax submissions, a single-file picker, 
 request limits, drag/drop/removal, a photo grid with previews and progress (with a slow server to show processing and
 Cancel) and a disabled dropzone. Its receipts keep only escaped filenames and byte counts;
 file content is discarded. The landing-page reference-file demo selects a local file without uploading it.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-file-upload` | `data-layout` (`grid`) | `data-dragging`, `data-sw-remove-file`, `data-uploading` (`processing`, `sending`) |
+| `sw-file-upload-browse` |  |  |
+| `sw-file-upload-cancel` |  |  |
+| `sw-file-upload-dropzone` |  |  |
+| `sw-file-upload-input` |  |  |
+| `sw-file-upload-item` |  |  |
+| `sw-file-upload-list` |  |  |
+| `sw-file-upload-status` |  |  |
+<!-- /styling-hooks -->

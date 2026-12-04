@@ -98,3 +98,18 @@ submit button inside a group, as above. A reset button remains a native `type="r
 Groups require no JavaScript. Native links, submit buttons and reset buttons retain their normal behavior without
 script. The split menu’s native popover can open in supporting browsers without script; executing its Ajax commands
 requires JavaScript. No additional runtime, dependency, inline styles or CSP exceptions are introduced.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-button-group` | `data-orientation` (`vertical`) |  |
+| `sw-button-group-item` |  |  |
+| `sw-split-button` |  |  |
+| `sw-split-button-trigger` |  |  |
+<!-- /styling-hooks -->

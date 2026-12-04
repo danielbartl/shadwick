@@ -38,3 +38,8 @@ test('simple lists and notes preserve their content',()=>{
   const html=renderMarkdown('- One\n- Two\n\n> A useful **note**.').html;
   assert(html.includes('<ul><li>One</li><li>Two</li></ul>'));assert(html.includes('class="docs-callout"'));assert(html.includes('<strong>note</strong>'));
 });
+test('generated styling hooks markers are not rendered',()=>{
+  const html=renderMarkdown('<!-- styling-hooks: generated from Shadwick\'s CSS by StylingHooksTest -->\n## Styling hooks\n\n| Part | Props | States |\n|---|---|---|\n| `sw-a` |  |  |\n<!-- /styling-hooks -->\n').html;
+  assert(!html.includes('&lt;!--'));assert(!html.includes('StylingHooksTest'));assert(html.includes('<code>sw-a</code>'));
+  assert.throws(()=>renderMarkdown('<!-- other -->\n'),/Unsupported Markdown block/);
+});

@@ -106,6 +106,9 @@ Development continues on `0.3.0-SNAPSHOT`.
   `-bg`, `-border`, …, and `--error-*` from `--destructive`). `BadgeBehavior.Variant` and `AlertBehavior.Variant`
   gain `SUCCESS`, `INFO` and `WARNING`. `ShadwickSettings.setToastRichColors(true)` colours a whole success, info,
   warning or error toast (Sonner's `richColors`).
+- Styling hooks: each component guide lists the `sw-` classes and the `data-*`/`aria-*` attributes (props and states,
+  with their values) that your CSS can select to restyle it, generated from Shadwick's CSS. They are now API: a release
+  renames or removes one only as a change listed here. The theming guide shows how a theme restyles a component.
 
 ## 0.2.0 — 2026-11-17
 

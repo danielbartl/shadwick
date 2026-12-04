@@ -134,3 +134,33 @@ formContainer.add(new SwQueryParameters("params", query.forSearch("q", "status")
 Bind that form to a `WebMarkupContainer` with an action pointing at the page's bookmarkable route. These are native
 query field names; Wicket form-processing field names are a different API. The `/data` showcase includes the complete
 form, URL and provider setup, plus an Ajax mode whose toolbar parameters follow its current sort/size.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-data-table` |  |  |
+| `sw-table-actions` |  |  |
+| `sw-table-align-center` |  |  |
+| `sw-table-align-end` |  |  |
+| `sw-table-bar` |  |  |
+| `sw-table-bulk-actions` |  |  |
+| `sw-table-column-hidden` |  |  |
+| `sw-table-column-label` |  |  |
+| `sw-table-empty` |  |  |
+| `sw-table-footer` |  |  |
+| `sw-table-footer-controls` |  |  |
+| `sw-table-head` | `data-align` (`center`, `end`) |  |
+| `sw-table-row-details` |  |  |
+| `sw-table-select` |  |  |
+| `sw-table-select-all` |  |  |
+| `sw-table-selection-count` |  |  |
+| `sw-table-sort` |  |  |
+| `sw-table-toolbar` |  |  |
+| `sw-table-tools` |  |  |
+<!-- /styling-hooks -->

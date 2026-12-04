@@ -36,3 +36,19 @@ add(feed);
 Loaded items stay in the page, so a load-more list suits hundreds of items. For more, or when users jump around, page
 with a [data table](data-table.md) or [pagination](pagination.md) instead. Items added or removed between loads shift
 the batches, as with any offset paging.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-load-more` |  |  |
+| `sw-load-more-batch` |  |  |
+| `sw-load-more-count` |  |  |
+| `sw-load-more-list` |  |  |
+| `sw-load-more-status` |  |  |
+<!-- /styling-hooks -->

@@ -85,3 +85,20 @@ Details, column choices, standalone inline forms and CSV downloads have native f
 target is **null** on a native submit. Inline forms nested in an outer Wicket form require JavaScript and use
 `NestedFormButtonBehavior` plus a default button to scope Enter to the cell. Selection and bulk actions continue
 to use Ajax. The `/advanced-tables` showcase combines these APIs with filters, locked rows and pagination.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-table-details-button` |  | `aria-expanded` (`true`) |
+| `sw-table-details-toggle` |  |  |
+| `sw-table-edit-controls` |  |  |
+| `sw-table-editable` |  | `aria-disabled` (`true`) |
+| `sw-table-editing` |  |  |
+| `sw-table-empty-value` |  |  |
+<!-- /styling-hooks -->

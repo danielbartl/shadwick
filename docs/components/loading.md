@@ -21,3 +21,16 @@ Your application owns async work and refresh scheduling. Replace a loading regio
 [busy controls](./busy-controls.md), which guard repeated activation and restore the action after completion.
 
 For deferred server-rendered content with these skeletons and Wicket’s shared timer, use [lazy-loaded panels](lazy-load.md).
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-skeleton` | `data-shape` (`box`, `circle`, `line`) |  |
+| `sw-spinner` | `data-size` (`lg`, `sm`) |  |
+<!-- /styling-hooks -->

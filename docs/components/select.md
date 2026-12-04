@@ -53,3 +53,24 @@ with an associated label. Use `sw-select-item`, `sw-select-group`, `sw-select-se
 option bodies. The **Custom select** showcase (`/custom-select`) covers normal/Ajax validation, immediate updates,
 reset, changing choices, groups/icons, a disabled field and a longer list. The landing studio previews plan selection
 using the actual component CSS/runtime.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-select` |  | `aria-invalid` (`true`), `data-placeholder` |
+| `sw-select-content` | `data-align` (`center`, `end`, `start`), `data-side` (`bottom`, `left`, `right`, `top`) |  |
+| `sw-select-group` |  |  |
+| `sw-select-icon` |  |  |
+| `sw-select-item` |  | `aria-disabled` (`true`), `aria-selected` (`true`), `data-active` |
+| `sw-select-item-indicator` |  |  |
+| `sw-select-label` |  |  |
+| `sw-select-separator` |  |  |
+| `sw-select-value` |  |  |
+| `sw-select-wrapper` | `data-size` (`default`, `sm`) | `data-enhanced` |
+<!-- /styling-hooks -->

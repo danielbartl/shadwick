@@ -31,3 +31,21 @@ Give the editable field a visible question/label; use its description for instru
 Native radio keyboard navigation works without JavaScript. Keep the rating's meaning in text when context matters,
 such as an average based on a particular number of reviews. The display uses SVG outlines and shared forced-color
 and reduced-motion behavior. Refresh the component over Ajax when its application model changes.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-rating` |  | `data-fill` (`empty`, `half`) |
+| `sw-rating-fill` |  |  |
+| `sw-rating-input` |  |  |
+| `sw-rating-option` |  |  |
+| `sw-rating-outline` |  |  |
+| `sw-rating-radio` |  |  |
+| `sw-rating-text` |  |  |
+<!-- /styling-hooks -->

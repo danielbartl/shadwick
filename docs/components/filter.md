@@ -31,3 +31,15 @@ add(SwFilter.onChange("status", status, Model.ofList(List.of(Status.values())),
 
 Without JavaScript an **Apply** button (`SwFilter.apply`) shows next to the chips: it submits the choice, and the page
 renders again with the list filtered. `onChange` is only for Ajax.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-filter` |  |  |
+<!-- /styling-hooks -->

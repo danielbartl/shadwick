@@ -97,3 +97,32 @@ separator?, icon?}`; icons are optional drawing-only SVG, sanitized before inser
 a native single/multiple select, with only initially rendered choices available. The **Combobox** showcase
 (`/combobox`) exercises local/server choices, validation, reset, live replacement and overlays; the landing
 studio includes a searchable multiple-team picker using the actual CSS/runtime.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-combobox` | `data-multiple` | `data-enhanced` |
+| `sw-combobox-chip` |  |  |
+| `sw-combobox-chip-label` |  |  |
+| `sw-combobox-chip-remove` |  |  |
+| `sw-combobox-clear` |  |  |
+| `sw-combobox-content` | `data-align` (`center`, `end`, `start`), `data-side` (`bottom`, `left`, `right`, `top`) |  |
+| `sw-combobox-control` |  |  |
+| `sw-combobox-empty` |  |  |
+| `sw-combobox-icon` |  |  |
+| `sw-combobox-input` |  |  |
+| `sw-combobox-item` |  | `aria-disabled` (`true`), `aria-selected` (`true`), `data-active` |
+| `sw-combobox-item-indicator` |  |  |
+| `sw-combobox-label` |  |  |
+| `sw-combobox-list` |  |  |
+| `sw-combobox-select` |  | `aria-invalid` (`true`) |
+| `sw-combobox-separator` |  |  |
+| `sw-combobox-status` |  |  |
+| `sw-combobox-trigger` |  |  |
+<!-- /styling-hooks -->

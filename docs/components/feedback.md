@@ -19,3 +19,15 @@ same variants, render message text safely and remain until dismissed.
 > toast colours its whole text; now each level has its [status colour](../guides/theming.md#status-colours), and an
 > error toast looks like `Sw.toast(..., ERROR)`. Panel filters and fences work as with Wicket's `FencedFeedbackPanel`; a fenced panel reserves its
 container's messages even while hidden. Set up the fences when constructing the page.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-feedback-list` |  |  |
+<!-- /styling-hooks -->

@@ -40,3 +40,20 @@ add(new SwEmptyState("empty", "No messages from Ada yet", "Start a conversation 
 The component needs the id `SwEmptyState.MEDIA_ID` and renders into a `<div>`, so use a panel such as `SwAvatar` or a
 fragment (for an image, a fragment with an `<img>`). Media and an icon replace each other; `setMedia(null)` removes
 the media. Decorative media needs no text alternative; describe meaningful pictures for screen readers.
+
+<!-- styling-hooks: generated from Shadwick's CSS by StylingHooksTest -->
+## Styling hooks
+
+The classes and attributes your own CSS can select to restyle this component, in a [theme](../guides/theming.md#themes)
+or your own stylesheet. Props are set by the component's options, states by the browser or Shadwick's scripts. The hooks
+are API: a release renames or removes one only as a listed change.
+
+| Part | Props | States |
+|---|---|---|
+| `sw-empty` | `data-border` |  |
+| `sw-empty-content` |  |  |
+| `sw-empty-description` |  |  |
+| `sw-empty-header` |  |  |
+| `sw-empty-media` | `data-variant` (`icon`) |  |
+| `sw-empty-title` |  |  |
+<!-- /styling-hooks -->
