@@ -66,7 +66,9 @@ public class SidebarPage extends BasePage {
         List<MenuItem> items =
                 List.of(
                         entry("Overview", "house", parameters),
-                        entry("Inbox", "mail", parameters).withBadge(unread),
+                        entry("Inbox", "mail", parameters)
+                                .withBadge(unread)
+                                .withBadgeLabel(() -> unread.getObject() + " unread messages"),
                         MenuItem.group(
                                 "Workspace",
                                 entry("Projects", "folder", parameters),
@@ -75,7 +77,18 @@ public class SidebarPage extends BasePage {
                         MenuItem.group(
                                 "Manage",
                                 entry("Settings", "settings", parameters),
-                                entry("Help & resources", "circle-help", parameters)));
+                                entry("Help & resources", "circle-help", parameters)),
+                        // Always open, and left out of the icon strip; a small entry and one not open yet
+                        MenuItem.group(
+                                        "Projects",
+                                        entry("Website relaunch", "folder", parameters)
+                                                .withSize(MenuItem.Size.SMALL),
+                                        entry("Archive", "archive", parameters).withDisabled(true))
+                                .withCollapsible(false)
+                                .withIconHidden(true),
+                        entry("Upgrade plan", "sparkles", parameters)
+                                .withSize(MenuItem.Size.LARGE)
+                                .withVariant(MenuItem.Variant.OUTLINE));
         SwSidebar sidebar =
                 new SwSidebar("sidebar", Model.ofList(items)) {
 

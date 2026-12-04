@@ -11,7 +11,24 @@ public class SwSidebarTrigger extends Panel {
     public SwSidebarTrigger(String id, Component sidebar) {
         super(id);
         add(new SidebarTriggerBehavior(sidebar));
-        add(new ButtonBehavior(ButtonBehavior.Variant.GHOST).setSize(ButtonBehavior.Size.ICON));
+        add(button);
+    }
+
+    private final ButtonBehavior button = new ButtonBehavior(ButtonBehavior.Variant.GHOST).setSize(ButtonBehavior.Size.ICON);
+
+    /** The trigger's look; {@code GHOST} by default. */
+    public SwSidebarTrigger setVariant(ButtonBehavior.Variant variant) {
+        button.setVariant(java.util.Objects.requireNonNull(variant));
+        return this;
+    }
+
+    /** One of the square icon sizes; {@code ICON} by default. */
+    public SwSidebarTrigger setSize(ButtonBehavior.Size size) {
+        if (size == null || size.value() == null || !size.value().startsWith("icon")) {
+            throw new IllegalArgumentException("A sidebar trigger is an icon button: use one of the ICON sizes, not " + size);
+        }
+        button.setSize(size);
+        return this;
     }
     @Override protected void onComponentTag(ComponentTag tag) { checkComponentTag(tag, "button"); super.onComponentTag(tag); }
 }

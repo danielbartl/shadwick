@@ -25,7 +25,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | O7 | Heading levels for overlay, empty-state and dropzone titles | Optional | S | A decision (see item) | Done |
 | O8 | Overlays open in a full page response | Optional | S | A decision (see item) | Done |
 | O9 | Tooltip alignment | Optional | S | — | Done |
-| O10 | Sidebar menu options | Optional | M | A decision (see item) | Todo |
+| O10 | Sidebar menu options | Optional | M | A decision (see item) | Done |
 | O11 | Card header and footer borders | Optional | S | — | Todo |
 | L1 | KPI tile | Later | M | O4 | Todo |
 | L2 | Chat / messaging family | Later | L | A design spike (see item) | Todo |
@@ -359,14 +359,18 @@ The sidebar has most of Shadleaf's structure, but not these options: the trigger
 
 Scope:
 
-- [ ] Decide which belong on `MenuItem` (a new record component would change its public canonical constructor,
-      which is why `SwSidebar.setGroupsOpen` was added instead; prefer `with…` methods) and which on `SwSidebar`.
-- [ ] Implement the chosen ones, with CSS in all nine skins where needed.
+- [x] Decided (2026-12-04): the maintainer accepts breaking changes for now and wants the most usable API, so the
+      "additive only" rule is waived for this item. Per-entry options are `MenuItem` record components with `with…`
+      methods (`withSize`, `withVariant`, `withDisabled`, `withBadgeLabel`, `withCollapsible`, `withIconHidden`); the
+      old constructors remain; record patterns over `MenuItem` break (CHANGELOG "Changed"). `SwSidebar.setSize` /
+      `SwAppLayout.sidebarSize()` set a default size; `SwSidebarTrigger.setVariant` / `setSize`.
+- [x] All eight options implemented. The skins already styled sizes, the outline variant, disabled entries and
+      icon-hidden groups; only a non-collapsible group's label needed one structural rule (no chevron).
 
 Done when:
 
-- [ ] Default markup is unchanged; core and browser tests (icon rail, phone panel), docs, API baseline and
-      `CHANGELOG.md`.
+- [x] Default markup is unchanged; core (`SidebarOptionsTest`) and browser tests (`QuickParityBrowserTest`: icon rail,
+      phone panel, all skins; `LayoutRecipeBrowserTest`), docs, API baseline and `CHANGELOG.md`.
 
 ## O11 — Card header and footer borders
 

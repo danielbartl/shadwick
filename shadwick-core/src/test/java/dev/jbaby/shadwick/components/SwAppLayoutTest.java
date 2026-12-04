@@ -155,7 +155,9 @@ class SwAppLayoutTest {
     @Test void aSectionPageKeepsItsOwnLinkAndHasANamedSiblingDisclosure() {
         tester.startPage(LayoutPage.class, new PageParameters().set("view", "billing"));
         assertThat(tags("aria-current", "page")).singleElement().satisfies(tag -> assertThat(tag.getValue()).contains("Billing"));
-        var summaries = tags("wicket:id", "summary");
+        // The submenus' summaries (a group's heading is a summary too)
+        var summaries = tags("wicket:id", "summary").stream()
+                .filter(tag -> !tag.getAttribute("class").contains("sw-sidebar-group-label")).toList();
         assertThat(summaries.get(0).getAttribute("aria-label")).isNull();
         assertThat(summaries.get(1).getAttribute("aria-label")).isEqualTo("Settings pages");
         assertThat(html()).contains("view=settings", "sw-sidebar-menu-sub-collapsible");

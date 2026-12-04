@@ -491,6 +491,11 @@
     @apply flex shrink-0 items-center;
   }
 
+  /* A group that doesn't collapse (MenuItem.withCollapsible(false)): its label is plain text, without a chevron. */
+  div.sw-sidebar-group-label > .sw-sidebar-group-label-chevron {
+    @apply hidden;
+  }
+
   .sw-sidebar-group-content {
     @apply w-full;
   }

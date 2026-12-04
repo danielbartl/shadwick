@@ -12,6 +12,9 @@ Development continues on `0.3.0-SNAPSHOT`.
   different elements.
 - Inset dropdown menu items now line up with the text of items that start with an icon in every skin. In lyra, nova,
   rhea and sera the inset was 2–4 pixels off (lyra and rhea 28 → 32 px, nova 28 → 30 px, sera 38 → 36 px).
+- `MenuItem` has six more record components for the new sidebar options (below). Its constructors and factories work
+  as before, but record patterns over `MenuItem` need the new components. This is the one deliberate break with 0.2.0's
+  API in 0.3.0.
 - In lyra and sketch a legend drawn as a label (`SwCustomField`'s, and `SwFieldset`'s with `LegendVariant.LABEL`) now
   has a field label's normal weight, not the section legend's heavier one.
 
@@ -42,6 +45,9 @@ Development continues on `0.3.0-SNAPSHOT`.
   popovers 2, the empty state an `<h3>`, the dropzone no heading).
 - `SwDialog.open()` (inherited by `SwSheet` and `SwConfirmDialog`) opens a dialog on the next full render, for a page
   that should arrive with it open, such as `/invoices?edit=42`; it needs JavaScript.
+- Sidebar entry options on `MenuItem`: `withSize`, `withVariant(OUTLINE)`, `withDisabled`, `withBadgeLabel`, and for
+  groups `withCollapsible(false)` and `withIconHidden`; `SwSidebar.setSize` (and `SwAppLayout.sidebarSize()`) for every
+  entry without its own size; `SwSidebarTrigger.setVariant` and `setSize`.
 - `TooltipBehavior.setAlign(Align.START/END)` lines a tooltip up with its trigger's start or end edge instead of its
   centre.
 

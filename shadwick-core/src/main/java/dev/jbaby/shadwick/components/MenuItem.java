@@ -35,6 +35,12 @@ import java.util.Objects;
  * @param icon the optional Lucide name model (a Shadwick extension)
  * @param children leaf links in a submenu, distinct from a labelled group
  * @param panelOnly whether this entry is only shown in the mobile panel
+ * @param disabled whether this link is shown but can't be followed ({@link #withDisabled})
+ * @param badgeLabel what a screen reader says for the badge, or {@code null} for its visible text ({@link #withBadgeLabel})
+ * @param size this entry's height, or {@code null} for the sidebar's ({@link #withSize}, {@link SwSidebar#setSize})
+ * @param variant this entry's look, or {@code null} for the default ({@link #withVariant})
+ * @param iconHidden whether this group is left out while the sidebar is collapsed to icons ({@link #withIconHidden})
+ * @param collapsible whether this group opens and closes; {@code true} unless set ({@link #withCollapsible})
  */
 public record MenuItem(
         IModel<String> label,
@@ -44,8 +50,20 @@ public record MenuItem(
         List<MenuItem> items,
         IModel<String> icon,
         List<MenuItem> children,
-        boolean panelOnly
+        boolean panelOnly,
+        boolean disabled,
+        IModel<String> badgeLabel,
+        Size size,
+        Variant variant,
+        boolean iconHidden,
+        boolean collapsible
 ) implements Serializable {
+
+    /** A menu button's height: {@code SMALL} for a dense list, {@code LARGE} for an entry with two lines of text. */
+    public enum Size { SMALL, DEFAULT, LARGE }
+
+    /** A menu button's look: {@code OUTLINE} adds a background and a border. */
+    public enum Variant { DEFAULT, OUTLINE }
 
     public MenuItem {
         Objects.requireNonNull(label, "label");
@@ -68,6 +86,14 @@ public record MenuItem(
             throw new IllegalArgumentException("Submenu children must be leaf page links");
         }
         if (pageClass == null && badge != null) throw new IllegalArgumentException("Only page links can have badges");
+        if (!collapsible && items.isEmpty()) throw new IllegalArgumentException("Only a group can be left open for good");
+        if (iconHidden && items.isEmpty()) throw new IllegalArgumentException("Only a group can be hidden in the icon strip");
+    }
+
+    /** The 0.2.0 canonical constructor: an entry without the 0.3.0 options. */
+    public MenuItem(IModel<String> label, Class<? extends Page> pageClass, PageParameters parameters, IModel<?> badge,
+                    List<MenuItem> items, IModel<String> icon, List<MenuItem> children, boolean panelOnly) {
+        this(label, pageClass, parameters, badge, items, icon, children, panelOnly, false, null, null, null, false, true);
     }
 
     /** Existing Shadwick constructor; submenu children and panel-only placement are optional extensions. */
@@ -83,7 +109,9 @@ public record MenuItem(
 
     /** Optional Lucide icon for this entry; a generic circle is used otherwise. */
     public MenuItem withIcon(String icon) { return withIcon(Model.of(icon)); }
-    public MenuItem withIcon(IModel<String> icon) { return new MenuItem(label, pageClass, parameters, badge, items, icon, children, panelOnly); }
+    public MenuItem withIcon(IModel<String> icon) {
+        return new MenuItem(label, pageClass, parameters, badge, items, icon, children, panelOnly, disabled, badgeLabel, size, variant, iconHidden, collapsible);
+    }
 
     /** A native disclosure whose summary opens a list of page links, rather than navigating itself. */
     public static MenuItem submenu(String label, MenuItem... children) { return submenu(Model.of(label), children); }
@@ -96,11 +124,49 @@ public record MenuItem(
     public MenuItem withChildren(MenuItem... children) {
         if (isGroup()) throw new IllegalStateException("A labelled group already has entries");
         if (children.length == 0) throw new IllegalArgumentException("A submenu needs at least one child");
-        return new MenuItem(label, pageClass, parameters, badge, items, icon, List.of(children), panelOnly);
+        return new MenuItem(label, pageClass, parameters, badge, items, icon, List.of(children), panelOnly, disabled, badgeLabel, size, variant, iconHidden, collapsible);
     }
 
     public MenuItem withPanelOnly(boolean panelOnly) {
-        return new MenuItem(label, pageClass, parameters, badge, items, icon, children, panelOnly);
+        return new MenuItem(label, pageClass, parameters, badge, items, icon, children, panelOnly, disabled, badgeLabel, size, variant, iconHidden, collapsible);
+    }
+
+    /**
+     * A link shown but not followed, for a page the user will be able to open later: it has no {@code href}, isn't in
+     * the tab order and is drawn faded. Leave out pages the user may never open instead (see {@code isAuthorized}).
+     */
+    public MenuItem withDisabled(boolean disabled) {
+        return new MenuItem(label, pageClass, parameters, badge, items, icon, children, panelOnly, disabled, badgeLabel, size, variant, iconHidden, collapsible);
+    }
+
+    /** What a screen reader says for the badge instead of its visible text, e.g. "12 unread messages" for "12". */
+    public MenuItem withBadgeLabel(String label) { return withBadgeLabel(label != null ? Model.of(label) : null); }
+
+    public MenuItem withBadgeLabel(IModel<String> badgeLabel) {
+        if (pageClass == null) throw new IllegalStateException("Only links have badges, not groups");
+        return new MenuItem(label, pageClass, parameters, badge, items, icon, children, panelOnly, disabled, badgeLabel, size, variant, iconHidden, collapsible);
+    }
+
+    /** This entry's height, overriding the sidebar's ({@link SwSidebar#setSize}); {@code null} uses the sidebar's. */
+    public MenuItem withSize(Size size) {
+        return new MenuItem(label, pageClass, parameters, badge, items, icon, children, panelOnly, disabled, badgeLabel, size, variant, iconHidden, collapsible);
+    }
+
+    /** This entry's look; {@code OUTLINE} adds a background and a border. Top-level entries only. */
+    public MenuItem withVariant(Variant variant) {
+        return new MenuItem(label, pageClass, parameters, badge, items, icon, children, panelOnly, disabled, badgeLabel, size, variant, iconHidden, collapsible);
+    }
+
+    /** Leaves this group out while the sidebar is collapsed to a strip of icons, e.g. a group of projects. */
+    public MenuItem withIconHidden(boolean iconHidden) {
+        if (!isGroup()) throw new IllegalStateException("Only a group can be hidden in the icon strip");
+        return new MenuItem(label, pageClass, parameters, badge, items, icon, children, panelOnly, disabled, badgeLabel, size, variant, iconHidden, collapsible);
+    }
+
+    /** {@code false} shows this group's heading as a plain label with its entries always visible. */
+    public MenuItem withCollapsible(boolean collapsible) {
+        if (!isGroup()) throw new IllegalStateException("Only a group opens and closes");
+        return new MenuItem(label, pageClass, parameters, badge, items, icon, children, panelOnly, disabled, badgeLabel, size, variant, iconHidden, collapsible);
     }
 
     public boolean isSubmenu() { return !children.isEmpty(); }
@@ -157,7 +223,7 @@ public record MenuItem(
         if (pageClass == null) {
             throw new IllegalStateException("Only links have badges, not groups");
         }
-        return new MenuItem(label, pageClass, parameters, badge, items, icon, children, panelOnly);
+        return new MenuItem(label, pageClass, parameters, badge, items, icon, children, panelOnly, disabled, badgeLabel, size, variant, iconHidden, collapsible);
     }
 
     /** This link with a fixed badge after its label, e.g. "New". */

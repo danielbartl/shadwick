@@ -83,6 +83,7 @@ CTOR public dev.jbaby.shadwick.components.MenuItem(org.apache.wicket.model.IMode
 CTOR public dev.jbaby.shadwick.components.MenuItem(org.apache.wicket.model.IModel<java.lang.String>,java.lang.Class<? extends org.apache.wicket.Page>,org.apache.wicket.request.mapper.parameter.PageParameters,org.apache.wicket.model.IModel<?>,java.util.List<dev.jbaby.shadwick.components.MenuItem>)
 CTOR public dev.jbaby.shadwick.components.MenuItem(org.apache.wicket.model.IModel<java.lang.String>,java.lang.Class<? extends org.apache.wicket.Page>,org.apache.wicket.request.mapper.parameter.PageParameters,org.apache.wicket.model.IModel<?>,java.util.List<dev.jbaby.shadwick.components.MenuItem>,org.apache.wicket.model.IModel<java.lang.String>)
 CTOR public dev.jbaby.shadwick.components.MenuItem(org.apache.wicket.model.IModel<java.lang.String>,java.lang.Class<? extends org.apache.wicket.Page>,org.apache.wicket.request.mapper.parameter.PageParameters,org.apache.wicket.model.IModel<?>,java.util.List<dev.jbaby.shadwick.components.MenuItem>,org.apache.wicket.model.IModel<java.lang.String>,java.util.List<dev.jbaby.shadwick.components.MenuItem>,boolean)
+CTOR public dev.jbaby.shadwick.components.MenuItem(org.apache.wicket.model.IModel<java.lang.String>,java.lang.Class<? extends org.apache.wicket.Page>,org.apache.wicket.request.mapper.parameter.PageParameters,org.apache.wicket.model.IModel<?>,java.util.List<dev.jbaby.shadwick.components.MenuItem>,org.apache.wicket.model.IModel<java.lang.String>,java.util.List<dev.jbaby.shadwick.components.MenuItem>,boolean,boolean,org.apache.wicket.model.IModel<java.lang.String>,dev.jbaby.shadwick.components.MenuItem$Size,dev.jbaby.shadwick.components.MenuItem$Variant,boolean,boolean)
 CTOR public dev.jbaby.shadwick.components.SwAccordion(java.lang.String,org.apache.wicket.model.IModel<java.util.List<T>>)
 CTOR public dev.jbaby.shadwick.components.SwAccordion(java.lang.String,org.apache.wicket.model.IModel<java.util.List<T>>,boolean)
 CTOR public dev.jbaby.shadwick.components.SwAlert(java.lang.String)
@@ -523,6 +524,8 @@ ENUM dev.jbaby.shadwick.behaviors.ToggleGroupBehavior$Orientation [HORIZONTAL, V
 ENUM dev.jbaby.shadwick.behaviors.TooltipBehavior$Align [START, CENTER, END]
 ENUM dev.jbaby.shadwick.behaviors.TooltipBehavior$Mode [DESCRIPTION, LABEL]
 ENUM dev.jbaby.shadwick.behaviors.TooltipBehavior$Placement [TOP, BOTTOM, LEFT, RIGHT]
+ENUM dev.jbaby.shadwick.components.MenuItem$Size [SMALL, DEFAULT, LARGE]
+ENUM dev.jbaby.shadwick.components.MenuItem$Variant [DEFAULT, OUTLINE]
 ENUM dev.jbaby.shadwick.components.SwAvatar$Size [SMALL, DEFAULT, LARGE]
 ENUM dev.jbaby.shadwick.components.SwAvatarGroup$Size [SMALL, DEFAULT, LARGE]
 ENUM dev.jbaby.shadwick.components.SwConfirmDialog$IconVariant [DEFAULT, DESTRUCTIVE]
@@ -696,6 +699,11 @@ FIELD public static final dev.jbaby.shadwick.behaviors.TooltipBehavior$Placement
 FIELD public static final dev.jbaby.shadwick.behaviors.TooltipBehavior$Placement dev.jbaby.shadwick.behaviors.TooltipBehavior$Placement.LEFT
 FIELD public static final dev.jbaby.shadwick.behaviors.TooltipBehavior$Placement dev.jbaby.shadwick.behaviors.TooltipBehavior$Placement.RIGHT
 FIELD public static final dev.jbaby.shadwick.behaviors.TooltipBehavior$Placement dev.jbaby.shadwick.behaviors.TooltipBehavior$Placement.TOP
+FIELD public static final dev.jbaby.shadwick.components.MenuItem$Size dev.jbaby.shadwick.components.MenuItem$Size.DEFAULT
+FIELD public static final dev.jbaby.shadwick.components.MenuItem$Size dev.jbaby.shadwick.components.MenuItem$Size.LARGE
+FIELD public static final dev.jbaby.shadwick.components.MenuItem$Size dev.jbaby.shadwick.components.MenuItem$Size.SMALL
+FIELD public static final dev.jbaby.shadwick.components.MenuItem$Variant dev.jbaby.shadwick.components.MenuItem$Variant.DEFAULT
+FIELD public static final dev.jbaby.shadwick.components.MenuItem$Variant dev.jbaby.shadwick.components.MenuItem$Variant.OUTLINE
 FIELD public static final dev.jbaby.shadwick.components.SwAvatar$Size dev.jbaby.shadwick.components.SwAvatar$Size.DEFAULT
 FIELD public static final dev.jbaby.shadwick.components.SwAvatar$Size dev.jbaby.shadwick.components.SwAvatar$Size.LARGE
 FIELD public static final dev.jbaby.shadwick.components.SwAvatar$Size dev.jbaby.shadwick.components.SwAvatar$Size.SMALL
@@ -843,6 +851,7 @@ METHOD protected dev.jbaby.shadwick.behaviors.SidebarBehavior$Placement dev.jbab
 METHOD protected dev.jbaby.shadwick.behaviors.SidebarBehavior$Variant dev.jbaby.shadwick.components.SwAppLayout.sidebarVariant()
 METHOD protected dev.jbaby.shadwick.behaviors.SidebarProviderBehavior dev.jbaby.shadwick.components.SwAppLayout.newSidebarProviderBehavior()
 METHOD protected dev.jbaby.shadwick.behaviors.ThemeBehavior dev.jbaby.shadwick.components.SwAppLayout.newThemeBehavior()
+METHOD protected dev.jbaby.shadwick.components.MenuItem$Size dev.jbaby.shadwick.components.SwAppLayout.sidebarSize()
 METHOD protected dev.jbaby.shadwick.components.SwSidebar dev.jbaby.shadwick.components.SwAppLayout.newSidebar(java.lang.String)
 METHOD protected dev.jbaby.shadwick.components.form.Html5TextField<java.lang.String> dev.jbaby.shadwick.components.form.SwMonthField.newInput(java.lang.String,org.apache.wicket.model.IModel<java.lang.String>)
 METHOD protected dev.jbaby.shadwick.components.form.Html5TextField<java.lang.String> dev.jbaby.shadwick.components.form.SwSearchField.newInput(java.lang.String,org.apache.wicket.model.IModel<java.lang.String>)
@@ -1099,6 +1108,9 @@ METHOD public boolean dev.jbaby.shadwick.behaviors.CalendarBehavior.allows(dev.j
 METHOD public boolean dev.jbaby.shadwick.behaviors.CalendarBehavior.allows(java.time.LocalDate)
 METHOD public boolean dev.jbaby.shadwick.behaviors.CalendarBehavior.isReadOnly()
 METHOD public boolean dev.jbaby.shadwick.behaviors.CollapsibleBehavior.isOpen()
+METHOD public boolean dev.jbaby.shadwick.components.MenuItem.collapsible()
+METHOD public boolean dev.jbaby.shadwick.components.MenuItem.disabled()
+METHOD public boolean dev.jbaby.shadwick.components.MenuItem.iconHidden()
 METHOD public boolean dev.jbaby.shadwick.components.MenuItem.isGroup()
 METHOD public boolean dev.jbaby.shadwick.components.MenuItem.isSubmenu()
 METHOD public boolean dev.jbaby.shadwick.components.MenuItem.panelOnly()
@@ -1263,10 +1275,20 @@ METHOD public dev.jbaby.shadwick.behaviors.TooltipBehavior dev.jbaby.shadwick.be
 METHOD public dev.jbaby.shadwick.behaviors.TooltipBehavior dev.jbaby.shadwick.behaviors.TooltipBehavior.setPlacement(dev.jbaby.shadwick.behaviors.TooltipBehavior$Placement)
 METHOD public dev.jbaby.shadwick.components.MenuItem dev.jbaby.shadwick.components.MenuItem.withBadge(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.MenuItem dev.jbaby.shadwick.components.MenuItem.withBadge(org.apache.wicket.model.IModel<?>)
+METHOD public dev.jbaby.shadwick.components.MenuItem dev.jbaby.shadwick.components.MenuItem.withBadgeLabel(java.lang.String)
+METHOD public dev.jbaby.shadwick.components.MenuItem dev.jbaby.shadwick.components.MenuItem.withBadgeLabel(org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.MenuItem dev.jbaby.shadwick.components.MenuItem.withChildren(dev.jbaby.shadwick.components.MenuItem...)
+METHOD public dev.jbaby.shadwick.components.MenuItem dev.jbaby.shadwick.components.MenuItem.withCollapsible(boolean)
+METHOD public dev.jbaby.shadwick.components.MenuItem dev.jbaby.shadwick.components.MenuItem.withDisabled(boolean)
 METHOD public dev.jbaby.shadwick.components.MenuItem dev.jbaby.shadwick.components.MenuItem.withIcon(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.MenuItem dev.jbaby.shadwick.components.MenuItem.withIcon(org.apache.wicket.model.IModel<java.lang.String>)
+METHOD public dev.jbaby.shadwick.components.MenuItem dev.jbaby.shadwick.components.MenuItem.withIconHidden(boolean)
 METHOD public dev.jbaby.shadwick.components.MenuItem dev.jbaby.shadwick.components.MenuItem.withPanelOnly(boolean)
+METHOD public dev.jbaby.shadwick.components.MenuItem dev.jbaby.shadwick.components.MenuItem.withSize(dev.jbaby.shadwick.components.MenuItem$Size)
+METHOD public dev.jbaby.shadwick.components.MenuItem dev.jbaby.shadwick.components.MenuItem.withVariant(dev.jbaby.shadwick.components.MenuItem$Variant)
+METHOD public dev.jbaby.shadwick.components.MenuItem$Size dev.jbaby.shadwick.components.MenuItem.size()
+METHOD public dev.jbaby.shadwick.components.MenuItem$Size dev.jbaby.shadwick.components.SwSidebar.getSize()
+METHOD public dev.jbaby.shadwick.components.MenuItem$Variant dev.jbaby.shadwick.components.MenuItem.variant()
 METHOD public dev.jbaby.shadwick.components.SwAccordion<T> dev.jbaby.shadwick.components.SwAccordion.setExclusive(boolean)
 METHOD public dev.jbaby.shadwick.components.SwAccordion<T> dev.jbaby.shadwick.components.SwAccordion.setHeadingLevel(int)
 METHOD public dev.jbaby.shadwick.components.SwAccordion<T> dev.jbaby.shadwick.components.SwAccordion.setOpenItems(int...)
@@ -1552,7 +1574,10 @@ METHOD public dev.jbaby.shadwick.components.SwSidebar dev.jbaby.shadwick.compone
 METHOD public dev.jbaby.shadwick.components.SwSidebar dev.jbaby.shadwick.components.SwSidebar.setLabel(org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.SwSidebar dev.jbaby.shadwick.components.SwSidebar.setPlacement(dev.jbaby.shadwick.behaviors.SidebarBehavior$Placement)
 METHOD public dev.jbaby.shadwick.components.SwSidebar dev.jbaby.shadwick.components.SwSidebar.setSide(dev.jbaby.shadwick.behaviors.SidebarBehavior$Side)
+METHOD public dev.jbaby.shadwick.components.SwSidebar dev.jbaby.shadwick.components.SwSidebar.setSize(dev.jbaby.shadwick.components.MenuItem$Size)
 METHOD public dev.jbaby.shadwick.components.SwSidebar dev.jbaby.shadwick.components.SwSidebar.setVariant(dev.jbaby.shadwick.behaviors.SidebarBehavior$Variant)
+METHOD public dev.jbaby.shadwick.components.SwSidebarTrigger dev.jbaby.shadwick.components.SwSidebarTrigger.setSize(dev.jbaby.shadwick.behaviors.ButtonBehavior$Size)
+METHOD public dev.jbaby.shadwick.components.SwSidebarTrigger dev.jbaby.shadwick.components.SwSidebarTrigger.setVariant(dev.jbaby.shadwick.behaviors.ButtonBehavior$Variant)
 METHOD public dev.jbaby.shadwick.components.SwSiteHeader dev.jbaby.shadwick.components.SwAppLayout.getTopNav()
 METHOD public dev.jbaby.shadwick.components.SwSiteHeader dev.jbaby.shadwick.components.SwSiteHeader.setInset(boolean)
 METHOD public dev.jbaby.shadwick.components.SwSkipLink dev.jbaby.shadwick.components.SwSkipLink.setLabel(java.lang.String)
@@ -1988,6 +2013,7 @@ METHOD public org.apache.wicket.model.IModel<? extends java.util.Collection<?>> 
 METHOD public org.apache.wicket.model.IModel<? extends java.util.Collection<?>> dev.jbaby.shadwick.components.table.SwSelectionColumn.getSelection()
 METHOD public org.apache.wicket.model.IModel<?> dev.jbaby.shadwick.components.MenuItem.badge()
 METHOD public org.apache.wicket.model.IModel<T> dev.jbaby.shadwick.components.SwMasterDetail.getSelection()
+METHOD public org.apache.wicket.model.IModel<java.lang.String> dev.jbaby.shadwick.components.MenuItem.badgeLabel()
 METHOD public org.apache.wicket.model.IModel<java.lang.String> dev.jbaby.shadwick.components.MenuItem.icon()
 METHOD public org.apache.wicket.model.IModel<java.lang.String> dev.jbaby.shadwick.components.MenuItem.label()
 METHOD public org.apache.wicket.model.IModel<java.lang.String> dev.jbaby.shadwick.components.SwFieldset.getLegend()
@@ -2239,6 +2265,10 @@ METHOD public static dev.jbaby.shadwick.components.MenuItem dev.jbaby.shadwick.c
 METHOD public static dev.jbaby.shadwick.components.MenuItem dev.jbaby.shadwick.components.MenuItem.of(org.apache.wicket.model.IModel<java.lang.String>,java.lang.Class<? extends org.apache.wicket.Page>,org.apache.wicket.request.mapper.parameter.PageParameters)
 METHOD public static dev.jbaby.shadwick.components.MenuItem dev.jbaby.shadwick.components.MenuItem.submenu(java.lang.String,dev.jbaby.shadwick.components.MenuItem...)
 METHOD public static dev.jbaby.shadwick.components.MenuItem dev.jbaby.shadwick.components.MenuItem.submenu(org.apache.wicket.model.IModel<java.lang.String>,dev.jbaby.shadwick.components.MenuItem...)
+METHOD public static dev.jbaby.shadwick.components.MenuItem$Size dev.jbaby.shadwick.components.MenuItem$Size.valueOf(java.lang.String)
+METHOD public static dev.jbaby.shadwick.components.MenuItem$Size[] dev.jbaby.shadwick.components.MenuItem$Size.values()
+METHOD public static dev.jbaby.shadwick.components.MenuItem$Variant dev.jbaby.shadwick.components.MenuItem$Variant.valueOf(java.lang.String)
+METHOD public static dev.jbaby.shadwick.components.MenuItem$Variant[] dev.jbaby.shadwick.components.MenuItem$Variant.values()
 METHOD public static dev.jbaby.shadwick.components.SwAvatar dev.jbaby.shadwick.components.SwAvatar.initials(java.lang.String,org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public static dev.jbaby.shadwick.components.SwAvatar$Size dev.jbaby.shadwick.components.SwAvatar$Size.valueOf(java.lang.String)
 METHOD public static dev.jbaby.shadwick.components.SwAvatar$Size[] dev.jbaby.shadwick.components.SwAvatar$Size.values()
@@ -2501,7 +2531,7 @@ METHOD public void dev.jbaby.shadwick.components.table.SwRowDetailsColumn.popula
 METHOD public void dev.jbaby.shadwick.components.table.SwRowDetailsColumn.setExpanded(T,boolean)
 METHOD public void dev.jbaby.shadwick.components.table.SwSelectionColumn.detach()
 METHOD public void dev.jbaby.shadwick.components.table.SwSelectionColumn.populateItem(org.apache.wicket.markup.repeater.Item<org.apache.wicket.extensions.markup.html.repeater.data.grid.ICellPopulator<T>>,java.lang.String,org.apache.wicket.model.IModel<T>)
-RECORD dev.jbaby.shadwick.components.MenuItem [org.apache.wicket.model.IModel label, java.lang.Class pageClass, org.apache.wicket.request.mapper.parameter.PageParameters parameters, org.apache.wicket.model.IModel badge, java.util.List items, org.apache.wicket.model.IModel icon, java.util.List children, boolean panelOnly]
+RECORD dev.jbaby.shadwick.components.MenuItem [org.apache.wicket.model.IModel label, java.lang.Class pageClass, org.apache.wicket.request.mapper.parameter.PageParameters parameters, org.apache.wicket.model.IModel badge, java.util.List items, org.apache.wicket.model.IModel icon, java.util.List children, boolean panelOnly, boolean disabled, org.apache.wicket.model.IModel badgeLabel, dev.jbaby.shadwick.components.MenuItem$Size size, dev.jbaby.shadwick.components.MenuItem$Variant variant, boolean iconHidden, boolean collapsible]
 RECORD dev.jbaby.shadwick.components.SwMonthView$Day [java.time.LocalDate date, java.lang.String label, boolean outside, boolean today]
 RECORD dev.jbaby.shadwick.components.form.DateRange [java.time.LocalDate from, java.time.LocalDate to]
 TYPE public abstract class dev.jbaby.shadwick.components.SwAccordion<T> extends org.apache.wicket.markup.html.list.ListView<T> implements []
@@ -2757,6 +2787,8 @@ TYPE public static final enum dev.jbaby.shadwick.behaviors.ToggleGroupBehavior$O
 TYPE public static final enum dev.jbaby.shadwick.behaviors.TooltipBehavior$Align extends java.lang.Enum<dev.jbaby.shadwick.behaviors.TooltipBehavior$Align> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.TooltipBehavior$Mode extends java.lang.Enum<dev.jbaby.shadwick.behaviors.TooltipBehavior$Mode> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.TooltipBehavior$Placement extends java.lang.Enum<dev.jbaby.shadwick.behaviors.TooltipBehavior$Placement> implements []
+TYPE public static final enum dev.jbaby.shadwick.components.MenuItem$Size extends java.lang.Enum<dev.jbaby.shadwick.components.MenuItem$Size> implements []
+TYPE public static final enum dev.jbaby.shadwick.components.MenuItem$Variant extends java.lang.Enum<dev.jbaby.shadwick.components.MenuItem$Variant> implements []
 TYPE public static final enum dev.jbaby.shadwick.components.SwAvatar$Size extends java.lang.Enum<dev.jbaby.shadwick.components.SwAvatar$Size> implements []
 TYPE public static final enum dev.jbaby.shadwick.components.SwAvatarGroup$Size extends java.lang.Enum<dev.jbaby.shadwick.components.SwAvatarGroup$Size> implements []
 TYPE public static final enum dev.jbaby.shadwick.components.SwConfirmDialog$IconVariant extends java.lang.Enum<dev.jbaby.shadwick.components.SwConfirmDialog$IconVariant> implements []

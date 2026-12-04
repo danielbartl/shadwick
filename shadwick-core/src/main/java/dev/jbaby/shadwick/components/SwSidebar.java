@@ -7,7 +7,9 @@ import dev.jbaby.shadwick.behaviors.SidebarActionBehavior;
 import dev.jbaby.shadwick.behaviors.TooltipBehavior;
 import org.apache.wicket.AttributeModifier;
 import org.apache.wicket.Component;
+import org.apache.wicket.behavior.Behavior;
 import org.apache.wicket.markup.ComponentTag;
+import org.apache.wicket.markup.html.TransparentWebMarkupContainer;
 import org.apache.wicket.markup.html.WebMarkupContainer;
 import org.apache.wicket.markup.html.basic.Label;
 import org.apache.wicket.markup.html.link.AbstractLink;
@@ -35,6 +37,7 @@ public class SwSidebar extends Panel {
 
     private final SidebarBehavior appearance = new SidebarBehavior();
     private boolean groupsOpen;
+    private MenuItem.Size size;
     private final WebMarkupContainer menu = new WebMarkupContainer("menu");
     private IModel<String> label;
 
@@ -82,12 +85,12 @@ public class SwSidebar extends Panel {
         MenuItem entry = item.getModelObject();
         item.add(AttributeModifier.replace("data-panel-only", entry.panelOnly() ? "" : null));
         if (entry.isGroup() && allowGroup) {
-            item.add(absent("link"), absent("menuBadge"), absent("submenu"), absent("action"));
+            item.add(absent("link"), absent("menuBadge"), absent("badgeLabel"), absent("submenu"), absent("action"));
             item.add(newMenuGroup("group", entry));
         } else {
             IModel<String> text = OncePerRequestModel.of(entry.label());
             if (entry.pageClass() != null) populateMenuLink(item, text, false);
-            else item.add(absent("link"), absent("menuBadge"));
+            else item.add(absent("link"), absent("menuBadge"), absent("badgeLabel"));
             item.add(entry.isSubmenu() ? new Submenu("submenu", entry, text) : absent("submenu"));
             Component action = entry.isSubmenu() ? absent("action") : newMenuAction("action", entry);
             action.add(new SidebarActionBehavior(SidebarActionBehavior.Kind.MENU));
@@ -101,12 +104,21 @@ public class SwSidebar extends Panel {
         WebMarkupContainer container = new WebMarkupContainer(id);
         WebMarkupContainer details = new WebMarkupContainer("details");
         container.add(details);
+        if (group.iconHidden()) container.add(AttributeModifier.replace("data-icon-hidden", ""));
+        // Transparent, so the label and icon keep their paths directly under "details"
+        WebMarkupContainer summary = new TransparentWebMarkupContainer("summary");
+        details.add(summary);
         Label label = new Label("label", OncePerRequestModel.of(group.label()));
         label.setOutputMarkupId(true);
         container.add(AttributeModifier.replace("aria-labelledby", (IModel<String>) () -> label.getMarkupId()));
         details.add(label, new SwIcon("groupIcon", group.icon() != null ? group.icon() : Model.of("folder")));
         details.add(AttributeModifier.replace("open", (IModel<String>) () ->
                 groupsOpen || group.items().stream().anyMatch(this::containsCurrent) ? "open" : null));
+        if (!group.collapsible()) {
+            // A plain heading over always visible entries, rather than a native disclosure
+            details.add(renamed("div", "sw-sidebar-group-content"));
+            summary.add(renamed("div", null));
+        }
         details.add(new ListView<>("groupItems", Model.ofList(group.items())) {
             @Override
             protected void populateItem(ListItem<MenuItem> item) {
@@ -119,12 +131,42 @@ public class SwSidebar extends Panel {
         return container;
     }
 
+    // Turns a disclosure part into a plain element, after the markup's own attributes
+    private static Behavior renamed(String tagName, String cssClass) {
+        return new Behavior() {
+            @Override
+            public void onComponentTag(Component component, ComponentTag tag) {
+                tag.setName(tagName);
+                tag.remove("open");
+                if (cssClass != null) tag.put("class", cssClass);
+            }
+        };
+    }
+
+    // The entry's own size, or the sidebar's; sub-items have only a small size
+    private String sizeOf(MenuItem entry, boolean sub) {
+        MenuItem.Size chosen = entry.size() != null ? entry.size() : size;
+        if (chosen == MenuItem.Size.SMALL) return "sm";
+        return chosen == MenuItem.Size.LARGE && !sub ? "lg" : null;
+    }
+
+    private void addLook(Component button, MenuItem entry, boolean sub) {
+        button.add(AttributeModifier.replace("data-size", (IModel<String>) () -> sizeOf(entry, sub)));
+        if (!sub && entry.variant() == MenuItem.Variant.OUTLINE) button.add(AttributeModifier.replace("data-variant", "outline"));
+    }
+
     private void populateMenuLink(ListItem<MenuItem> item, IModel<String> text, boolean sub) {
         MenuItem entry = item.getModelObject();
         AbstractLink link = newMenuLink("link", entry);
         if (sub) link.add(AttributeModifier.replace("class", "sw-sidebar-menu-sub-button"));
         link.add(new Label("label", text), newMenuIcon("icon", entry));
-        link.add(AttributeModifier.replace("aria-current", (IModel<String>) () -> isCurrentPage(entry) ? "page" : null));
+        addLook(link, entry, sub);
+        if (entry.disabled()) {
+            // No href (Wicket's own disabled link), out of the tab order, announced as unavailable
+            link.setEnabled(false);
+            link.add(AttributeModifier.replace("aria-disabled", "true"), AttributeModifier.replace("tabindex", "-1"));
+        }
+        link.add(AttributeModifier.replace("aria-current", (IModel<String>) () -> !entry.disabled() && isCurrentPage(entry) ? "page" : null));
         link.add(AttributeModifier.replace("data-sw-sidebar-hint", ""));
         link.add(new TooltipBehavior(text).setMode(TooltipBehavior.Mode.LABEL).setPlacement(TooltipBehavior.Placement.RIGHT));
         Label badge = new Label("menuBadge", entry.badge() != null ? entry.badge() : new Model<>()) {
@@ -137,11 +179,23 @@ public class SwSidebar extends Panel {
             }
         };
         badge.setOutputMarkupId(true);
+        // With a label, screen readers hear it in place of the badge's own text
+        Label badgeLabel = new Label("badgeLabel", entry.badgeLabel() != null ? entry.badgeLabel() : new Model<>()) {
+            @Override
+            protected void onConfigure() {
+                super.onConfigure();
+                badge.configure();
+                setVisible(entry.badgeLabel() != null && badge.isVisible());
+            }
+        };
+        badgeLabel.setOutputMarkupId(true);
+        badge.add(AttributeModifier.replace("aria-hidden", (IModel<String>) () -> entry.badgeLabel() != null ? "true" : null));
         link.add(AttributeModifier.replace("aria-describedby", (IModel<String>) () -> {
             badge.configure();
-            return badge.isVisible() ? badge.getMarkupId() : null;
+            if (!badge.isVisible()) return null;
+            return entry.badgeLabel() != null ? badgeLabel.getMarkupId() : badge.getMarkupId();
         }));
-        item.add(link, badge);
+        item.add(link, badge, badgeLabel);
         item.setVisible(isAuthorized(entry));
     }
 
@@ -159,6 +213,7 @@ public class SwSidebar extends Panel {
             add(AttributeModifier.replace("open", (IModel<String>) () -> containsCurrent(entry) ? "open" : null));
             WebMarkupContainer summary = new WebMarkupContainer("summary");
             summary.add(AttributeModifier.append("class", linked ? "sw-sidebar-menu-action" : "sw-sidebar-menu-button"));
+            if (!linked) addLook(summary, entry, false);
             summary.add(AttributeModifier.replace("aria-label", linked
                     ? new StringResourceModel("SwSidebar.pages", SwSidebar.this).setParameters(text) : null));
             summary.add(new Label("label", text).setVisible(!linked));
@@ -224,6 +279,18 @@ public class SwSidebar extends Panel {
     }
 
     public boolean isGroupsOpen() { return groupsOpen; }
+
+    /**
+     * The height of every entry without its own ({@link MenuItem#withSize}): {@code SMALL} for a dense list,
+     * {@code LARGE} for entries with two lines; {@code null} or {@code DEFAULT} for the usual one. Sub-menu entries
+     * take only the small size.
+     */
+    public SwSidebar setSize(MenuItem.Size size) {
+        this.size = size;
+        return this;
+    }
+
+    public MenuItem.Size getSize() { return size; }
 
     public SwSidebar setLabel(String label) {
         return setLabel(Model.of(label));

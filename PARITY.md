@@ -26,10 +26,10 @@ Some Shadleaf tables list a part's attributes under its neighbour's tag (for exa
 | Overlays | 6 | 42 | 14 | 0 | 0 |
 | Feedback | 5 | 11 | 2 | 2 | 0 |
 | Data | 5 | 66 | 16 | 0 | 1 |
-| Application shell | 6 | 24 | 14 | 1 | 9 |
+| Application shell | 6 | 34 | 14 | 0 | 0 |
 | Disclosure | 3 | 14 | 3 | 0 | 0 |
 | Display | 7 | 17 | 5 | 1 | 2 |
-| **All** | **52** | **233** | **65** | **5** | **12** |
+| **All** | **52** | **243** | **65** | **4** | **3** |
 
 315 attributes in all. Pages without props of their own: Label, Textarea, Application shell, Site Header, Kbd.
 
@@ -464,16 +464,16 @@ No props of its own: every attribute passes through. A guide page, not a compone
 | `<sl:sidebar> variant` | `sidebar`, `floating`, `inset` | `setVariant` | Same |  |
 | `<sl:sidebar> collapsible` | `offcanvas`, `icon`, `none` | `setCollapsible` | Same |  |
 | `<sl:sidebar-trigger> for` | string | `new SwSidebarTrigger(id, sidebar)` | By design |  |
-| `<sl:sidebar-trigger> variant` | `default`, `outline`, `ghost`, `destructive`, `secondary… | — | Missing → O10 | always ghost |
-| `<sl:sidebar-trigger> size` | `icon`, `icon-xs`, `icon-sm`, `icon-lg` | — | Missing → O10 | always icon-sm |
+| `<sl:sidebar-trigger> variant` | `default`, `outline`, `ghost`, `destructive`, | `SwSidebarTrigger.setVariant` (0.3.0, O10) | Same |  |
+| `<sl:sidebar-trigger> size` | `icon`, `icon-xs`, `icon-sm`, `icon-lg` | `SwSidebarTrigger.setSize` (0.3.0, O10) | Same |  |
 | `<sl:sidebar-inset> id` | string | Wicket markup ids; `SwSkipLink` target | By design |  |
 | `<sl:sidebar-header> panel-only` | boolean | `data-panel-only` (as `SwAppLayout` sets it in header placement) | Same |  |
 | `<sl:sidebar-content> panel-only` | boolean | `MenuItem.withPanelOnly` | Same |  |
 | `<sl:sidebar-separator> id` | string | Wicket markup ids | By design | Shadleaf lists the group's attributes under this tag |
 | `<sl:sidebar-separator> panel-only` | boolean | `MenuItem.withPanelOnly` on the group | Same |  |
-| `<sl:sidebar-separator> collapsible` | boolean | groups are always native `details` | Partial → O10 | no plain (always open) group |
+| `<sl:sidebar-separator> collapsible` | boolean | `MenuItem.withCollapsible` (0.3.0, O10) | Same |  |
 | `<sl:sidebar-separator> open` | boolean | open around the current page; `setGroupsOpen` | Same |  |
-| `<sl:sidebar-separator> icon-hidden` | boolean | — | Missing → O10 | every group shows in the icon rail |
+| `<sl:sidebar-separator> icon-hidden` | boolean | `MenuItem.withIconHidden` (0.3.0, O10) | Same |  |
 | `<sl:sidebar-group-label> as` | `button`, `a` | `newGroupAction` | Same | group action |
 | `<sl:sidebar-group-label> type` | `button`, `submit`, `reset` | the caller's button | By design |  |
 | `<sl:sidebar-group-content> id` | string | Wicket markup ids | By design | Shadleaf lists the menu item's attributes under this tag |
@@ -482,22 +482,22 @@ No props of its own: every attribute passes through. A guide page, not a compone
 | `<sl:sidebar-group-content> panel-only` | boolean | `MenuItem.withPanelOnly` | Same |  |
 | `<sl:sidebar-menu-button> as` | `a`, `button` | links; actions via `newMenuAction` | By design |  |
 | `<sl:sidebar-menu-button> active` | boolean | `isCurrentPage` (`aria-current`) | Same |  |
-| `<sl:sidebar-menu-button> variant` | `default`, `outline` | — | Missing → O10 | no outline menu button |
-| `<sl:sidebar-menu-button> size` | `default`, `sm`, `lg` | — | Missing → O10 | one height; `SwUserMenu`/switchers use `data-size="lg"` in markup |
+| `<sl:sidebar-menu-button> variant` | `default`, `outline` | `MenuItem.withVariant` (0.3.0, O10) | Same |  |
+| `<sl:sidebar-menu-button> size` | `default`, `sm`, `lg` | `MenuItem.withSize`, `SwSidebar.setSize` (0.3.0, O10) | Same |  |
 | `<sl:sidebar-menu-button> type` | `button`, `submit`, `reset` | the caller's button | By design |  |
-| `<sl:sidebar-menu-button> disabled` | boolean | — | Missing → O10 | `MenuItem` has no disabled state (only authorization hides) |
+| `<sl:sidebar-menu-button> disabled` | boolean | `MenuItem.withDisabled` (0.3.0, O10) | Same |  |
 | `<sl:sidebar-menu-button> tooltip` | string | automatic label tooltips in the icon rail | Same |  |
 | `<sl:sidebar-menu-action> as` | `button`, `a` | `newMenuAction` returns any component | By design |  |
 | `<sl:sidebar-menu-action> type` | `button`, `submit`, `reset` | the caller's button | By design |  |
 | `<sl:sidebar-menu-action> show-on-hover` | boolean | `SidebarActionBehavior.setShowOnHover` | Same |  |
-| `<sl:sidebar-menu-badge> label` | string | — | Missing → O10 | the badge's visible text is all a screen reader hears |
+| `<sl:sidebar-menu-badge> label` | string | `MenuItem.withBadgeLabel` (0.3.0, O10) | Same |  |
 | `<sl:sidebar-menu-sub> collapsible` | boolean | `MenuItem.withChildren` (sibling disclosure) | Same |  |
 | `<sl:sidebar-menu-sub> open` | boolean | open around the current page | Same |  |
 | `<sl:sidebar-menu-sub-item> as` | `a`, `button` | links | By design |  |
 | `<sl:sidebar-menu-sub-item> active` | boolean | `isCurrentPage` | Same |  |
-| `<sl:sidebar-menu-sub-item> size` | `sm`, `md` | — | Missing → O10 | one text size |
+| `<sl:sidebar-menu-sub-item> size` | `sm`, `md` | `MenuItem.withSize(SMALL)` (0.3.0, O10) | Same |  |
 | `<sl:sidebar-menu-sub-item> type` | `button`, `submit`, `reset` | the caller's button | By design |  |
-| `<sl:sidebar-menu-sub-item> disabled` | boolean | — | Missing → O10 | as for menu buttons |
+| `<sl:sidebar-menu-sub-item> disabled` | boolean | `MenuItem.withDisabled` (0.3.0, O10) | Same |  |
 
 ### Site Header
 

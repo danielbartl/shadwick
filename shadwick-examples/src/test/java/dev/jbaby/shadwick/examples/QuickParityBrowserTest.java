@@ -71,6 +71,55 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
+    void sidebarEntriesTakeASizeALookAndCanBeDisabledOrGrouped(String engine, String skin, String mode, int width) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            p.navigate(url("sidebar", skin, mode, "en-US"));
+            Locator nav = p.locator("nav.sw-sidebar");
+            if (width < 1000) {
+                // On a phone the same entries are in the panel, the icon-hidden group too
+                p.locator(".sw-sidebar-trigger").click();
+                assertThat(nav).isVisible();
+                settle(p);
+            }
+            String height = "n => n.getBoundingClientRect().height";
+            Locator small = nav.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Website relaunch"));
+            Locator usual = nav.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Overview"));
+            Locator large = nav.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Upgrade plan"));
+            assertThat(number(small, height)).as("sm below default").isLessThan(number(usual, height));
+            assertThat(number(large, height)).as("lg above default").isGreaterThan(number(usual, height));
+            assertThat(large).hasAttribute("data-variant", "outline");
+
+            Locator archive = nav.locator("a[aria-disabled=true]");
+            assertThat(archive).hasText("Archive");
+            assertThat(archive).not().hasAttribute("href", Pattern.compile(".*"));
+            assertThat(archive.evaluate("n => n.tabIndex")).isEqualTo(-1);
+
+            Locator inbox = nav.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Inbox"));
+            assertThat(inbox).hasAccessibleDescription(Pattern.compile("^\\d+ unread messages$"));
+
+            Locator projects = nav.locator(".sw-sidebar-group[data-icon-hidden]");
+            assertThat(projects.locator("details, summary")).hasCount(0);
+            assertThat(projects.locator("div.sw-sidebar-group-label")).hasText("Projects");
+            assertThat(small).isVisible();
+            audit(p);
+
+            if (width >= 1000) {
+                // Collapsed to icons: the Projects group is left out, the other groups stay
+                p.locator(".sw-sidebar-trigger").click();
+                assertThat(p.locator(".sw-sidebar-provider")).hasAttribute("data-state", "collapsed");
+                p.waitForFunction("() => document.querySelector('nav.sw-sidebar').getBoundingClientRect().width < 80");
+                assertThat(projects).isHidden();
+                assertThat(nav.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Settings"))).isVisible();
+                p.locator(".sw-sidebar-trigger").click();
+                assertThat(projects).isVisible();
+            }
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @MethodSource("skins")
     void aTooltipLinesUpWithItsTriggersStartOrEnd(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {

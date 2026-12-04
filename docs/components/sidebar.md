@@ -54,6 +54,36 @@ navigation that should show all its links; in an `SwAppLayout`, override `sideba
 
 > **New in 0.2.0.** `SwSidebar.setGroupsOpen` and `SwAppLayout.sidebarGroupsOpen()` aren't in 0.1.0.
 
+## Entry options
+
+> **New in 0.3.0, not yet released.** The options below aren't in 0.2.0.
+
+> **Changed in 0.3.0, not yet released.** `MenuItem` is a record with six more components (`disabled`, `badgeLabel`,
+> `size`, `variant`, `iconHidden`, `collapsible`). Its constructors and factories work as before; code that takes a
+> `MenuItem` apart with a record pattern needs the new components.
+
+Each entry can set its own look and state, next to `withIcon` and `withBadge`:
+
+```java
+MenuItem.of("Acme Inc.", DashboardPage.class).withSize(MenuItem.Size.LARGE).withVariant(MenuItem.Variant.OUTLINE),
+MenuItem.of("Inbox", InboxPage.class).withBadge(unread).withBadgeLabel(() -> unread.getObject() + " unread messages"),
+MenuItem.of("Billing", BillingPage.class).withDisabled(true),
+MenuItem.group("Projects", website, mobile).withCollapsible(false).withIconHidden(true)
+```
+
+- `withSize(SMALL/DEFAULT/LARGE)`: the entry's height; `LARGE` suits two lines (a team switcher). `setSize(...)` on the
+  sidebar (`sidebarSize()` in an `SwAppLayout`) sets it for every entry without its own; sub-menu entries take only the
+  small size.
+- `withVariant(OUTLINE)`: a background and a border, for a top-level entry that stands out.
+- `withDisabled(true)`: shown but not followed: no `href`, out of the tab order, announced as unavailable, never the
+  current page. Leave out pages a user may never open instead (`isAuthorized`).
+- `withBadgeLabel(...)`: what a screen reader says for the badge instead of its visible text; it goes with the badge,
+  so a badge hidden for zero takes it along.
+- On a group, `withCollapsible(false)` shows its heading as a plain label with the entries always visible, and
+  `withIconHidden(true)` leaves the group out while the sidebar is collapsed to icons (it stays in the phone panel).
+
+`SwSidebarTrigger.setVariant(...)` and `setSize(...)` (one of the icon sizes) change the trigger's look.
+
 Use `setHeader`/`setFooter` with components named `SwSidebar.HEADER_ID`/`FOOTER_ID` for caller-owned content.
 `setLabel(String/IModel<String>)` names the navigation; resource keys are `SwSidebar.label`, `SwSidebar.close` and
 `SidebarTriggerBehavior.label`. `target.add(sidebar.getMenu())` refreshes badges/links without closing the mobile

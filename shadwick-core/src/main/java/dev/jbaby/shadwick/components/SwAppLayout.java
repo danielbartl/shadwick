@@ -110,7 +110,8 @@ public abstract class SwAppLayout extends WebPage {
         sidebar.setPlacement(sidebarPlacement())
                 .setVariant(sidebarVariant())
                 .setCollapsible(sidebarCollapsible())
-                .setGroupsOpen(sidebarGroupsOpen());
+                .setGroupsOpen(sidebarGroupsOpen())
+                .setSize(sidebarSize());
         Component brand = newSidebarHeader(SwSidebar.HEADER_ID),
                 footer = newSidebarFooter(SwSidebar.FOOTER_ID);
         if (header) {
@@ -146,6 +147,11 @@ public abstract class SwAppLayout extends WebPage {
 
     protected SidebarBehavior.Variant sidebarVariant() {
         return SidebarBehavior.Variant.INSET;
+    }
+
+    /** The height of the sidebar's entries without their own ({@link SwSidebar#setSize}); {@code null}, the default, is the usual one. */
+    protected MenuItem.Size sidebarSize() {
+        return null;
     }
 
     protected SidebarBehavior.Collapsible sidebarCollapsible() {
