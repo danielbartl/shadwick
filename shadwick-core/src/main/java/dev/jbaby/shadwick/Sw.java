@@ -184,6 +184,14 @@ public final class Sw {
         public static StyledBehavior kbd() { return new StyledBehavior("sw-kbd"); }
         /** Styles your own {@code <pre>} as a code block (no copy button: {@code SwCodeBlock} has one). */
         public static CodeBlockBehavior codeBlock() { return new CodeBlockBehavior(); }
+        /** An item on your own element: media, content and actions in a row; the parts are classes in the template. */
+        public static dev.jbaby.shadwick.behaviors.ItemBehavior item() { return new dev.jbaby.shadwick.behaviors.ItemBehavior(); }
+        /** A list of items on your own {@code <ul>}: stacked, or in a grid. */
+        public static dev.jbaby.shadwick.behaviors.ItemGroupBehavior itemGroup() { return new dev.jbaby.shadwick.behaviors.ItemGroupBehavior(); }
+        /** The icon, avatar or image at the start of an item. */
+        public static dev.jbaby.shadwick.behaviors.ItemMediaBehavior itemMedia() { return new dev.jbaby.shadwick.behaviors.ItemMediaBehavior(); }
+        /** An item's title, optionally a heading. */
+        public static dev.jbaby.shadwick.behaviors.ItemTitleBehavior itemTitle() { return new dev.jbaby.shadwick.behaviors.ItemTitleBehavior(); }
         /** A wrapping, vertically centred row with the skin's gap: toolbars and row actions. */
         public static StackBehavior hstack() { return new StackBehavior(StackBehavior.Direction.HORIZONTAL); }
         /** A column with the skin's gap: sections, cards, a page's content. */

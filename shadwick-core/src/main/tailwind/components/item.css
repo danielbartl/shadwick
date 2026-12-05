@@ -1,0 +1,100 @@
+/*
+  Adapted from Shadleaf (https://github.com/wimdeblauwe/shadleaf), Apache License 2.0, which follows shadcn/ui
+  (https://ui.shadcn.com), MIT License.
+
+  Item and its parts: structure only, from shadcn's component classes. What shadcn's styles set per style (radius,
+  border, padding, gaps, type, the image's square) and every colour (the variants, the hover tint of a link item, the
+  focus ring) are identity and live in the skins.
+
+  A link item has its link on the title (.sw-item-link). The link's ::after covers the item, so a click anywhere on
+  it follows the link, while the actions and any other control in the item sit above it (z-10) and stay clickable on
+  their own. The item draws the link's focus; in forced-colors mode a ring (a box-shadow) is gone, so a focused link
+  item gets an outline instead.
+
+  A group is a list (<ul>), its items the list items; a separator sits in an <li> of its own. Sizing is border-box
+  and the list's margins, padding and markers are reset here, for the embedded bundle without a host reset.
+*/
+@layer components {
+  .sw-item {
+    @apply relative box-border flex w-full list-none flex-wrap items-center text-inherit
+      motion-safe:transition-colors motion-safe:duration-100;
+  }
+
+  .sw-item-media {
+    @apply box-border flex shrink-0 items-center justify-center;
+  }
+
+  .sw-item-media svg {
+    @apply pointer-events-none shrink-0;
+  }
+
+  .sw-item:has(> .sw-item-content > .sw-item-description) > .sw-item-media {
+    @apply translate-y-0.5 self-start;
+  }
+
+  .sw-item-media[data-variant='image'] {
+    @apply overflow-hidden;
+  }
+
+  .sw-item-media[data-variant='image'] > img {
+    @apply block size-full object-cover;
+  }
+
+  .sw-item-content {
+    @apply flex min-w-0 flex-1 flex-col;
+  }
+
+  .sw-item-content + .sw-item-content {
+    @apply flex-none;
+  }
+
+  .sw-item-title {
+    @apply m-0 flex w-fit max-w-full items-center;
+  }
+
+  .sw-item-description {
+    @apply m-0 line-clamp-2;
+  }
+
+  .sw-item-actions {
+    @apply flex items-center;
+  }
+
+  .sw-item-header,
+  .sw-item-footer {
+    @apply flex basis-full items-center justify-between;
+  }
+
+  .sw-item-header > img {
+    @apply box-border block aspect-square w-full object-cover;
+  }
+
+  .sw-item-link {
+    @apply text-inherit no-underline outline-none;
+  }
+
+  .sw-item-link::after {
+    @apply absolute inset-0 rounded-[inherit] content-[''];
+  }
+
+  .sw-item:has(.sw-item-link) > .sw-item-actions,
+  .sw-item:has(.sw-item-link) :is(a[href], button, input, select, textarea, summary, [tabindex]):not(.sw-item-link) {
+    @apply relative z-10;
+  }
+
+  .sw-item:has(.sw-item-link:focus-visible) {
+    @apply forced-colors:outline-2 forced-colors:outline-solid;
+  }
+
+  .sw-item-group {
+    @apply m-0 box-border w-full list-none p-0;
+  }
+
+  .sw-item-group:not([data-layout]) {
+    @apply flex flex-col;
+  }
+
+  .sw-item-group[data-layout='grid'] {
+    @apply grid;
+  }
+}

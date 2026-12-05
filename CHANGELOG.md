@@ -93,6 +93,13 @@ Development continues on `0.3.0-SNAPSHOT`.
   announces "Copied" in all nine languages. The button needs JavaScript and the Clipboard API (HTTPS or `localhost`);
   without them it is not shown, and `setCopyable(false)` leaves it out. `setLanguage("java")` writes
   `class="language-java"` for an application's own highlighter. `Sw.Behaviors.codeBlock()` styles your own `<pre>`.
+- Items, as shadcn's Item in Shadleaf 1.2.0: rows with media (an icon, an avatar or a picture), a title, a description
+  and actions. `SwItemGroup<T>` lists rows from a model as a native list, as Wicket Oat's `OatList`
+  (`setSubtitle`/`setLeading`/`setTrailing` are `setDescription`/`setMedia`/`setActions`), with `addAction`,
+  separators, a grid layout and an empty state. `SwItem` is one item. Both take three variants and three sizes, and
+  `setLink` (a URL or a bookmarkable page) or `setOnClick` (Ajax) makes the title a link that covers the item while
+  its actions stay clickable. `Sw.Behaviors.item()`, `itemGroup()`, `itemMedia()` and `itemTitle()` style your own
+  markup.
 - `SwPagingNavigator.setSize(...)`: the text sizes for Previous and Next, the matching square size for page numbers.
 - `ShadwickSettings.setToastDuration(Duration)`: how long toasts without their own duration show (5 seconds by
   default); `ToastBehavior.validateDuration` checks a duration by the toast rules.

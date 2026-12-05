@@ -46,6 +46,10 @@ CTOR public dev.jbaby.shadwick.behaviors.GridBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.InputGroupBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.InputGroupButtonBehavior()
+CTOR public dev.jbaby.shadwick.behaviors.ItemBehavior()
+CTOR public dev.jbaby.shadwick.behaviors.ItemGroupBehavior()
+CTOR public dev.jbaby.shadwick.behaviors.ItemMediaBehavior()
+CTOR public dev.jbaby.shadwick.behaviors.ItemTitleBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.MeterBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.MeterBehavior(org.apache.wicket.model.IModel<? extends java.lang.Number>,org.apache.wicket.model.IModel<? extends java.lang.Number>,org.apache.wicket.model.IModel<? extends java.lang.Number>,org.apache.wicket.model.IModel<? extends java.lang.Number>,org.apache.wicket.model.IModel<? extends java.lang.Number>,org.apache.wicket.model.IModel<? extends java.lang.Number>)
 CTOR public dev.jbaby.shadwick.behaviors.ModeBehavior()
@@ -145,6 +149,9 @@ CTOR public dev.jbaby.shadwick.components.SwFilter(java.lang.String,org.apache.w
 CTOR public dev.jbaby.shadwick.components.SwFormErrors(java.lang.String,org.apache.wicket.markup.html.form.Form<?>)
 CTOR public dev.jbaby.shadwick.components.SwIcon(java.lang.String,java.lang.String)
 CTOR public dev.jbaby.shadwick.components.SwIcon(java.lang.String,org.apache.wicket.model.IModel<java.lang.String>)
+CTOR public dev.jbaby.shadwick.components.SwItem(java.lang.String,java.lang.String)
+CTOR public dev.jbaby.shadwick.components.SwItem(java.lang.String,org.apache.wicket.model.IModel<java.lang.String>)
+CTOR public dev.jbaby.shadwick.components.SwItemGroup(java.lang.String,org.apache.wicket.model.IModel<? extends java.util.List<T>>,dev.jbaby.shadwick.util.SerializableFunction<T, ?>)
 CTOR public dev.jbaby.shadwick.components.SwKbd(java.lang.String,java.lang.String)
 CTOR public dev.jbaby.shadwick.components.SwKbd(java.lang.String,org.apache.wicket.model.IModel<?>)
 CTOR public dev.jbaby.shadwick.components.SwLazyLoadPanel(java.lang.String)
@@ -508,6 +515,10 @@ ENUM dev.jbaby.shadwick.behaviors.DropdownMenuItemBehavior$Variant [DEFAULT, DES
 ENUM dev.jbaby.shadwick.behaviors.GridBehavior$ColumnWidth [SMALL, DEFAULT, LARGE]
 ENUM dev.jbaby.shadwick.behaviors.GridBehavior$Gap [SMALL, DEFAULT, LARGE]
 ENUM dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align [INLINE_START, INLINE_END, BLOCK_START, BLOCK_END]
+ENUM dev.jbaby.shadwick.behaviors.ItemBehavior$Size [EXTRA_SMALL, SMALL, DEFAULT]
+ENUM dev.jbaby.shadwick.behaviors.ItemBehavior$Variant [DEFAULT, OUTLINE, MUTED]
+ENUM dev.jbaby.shadwick.behaviors.ItemGroupBehavior$Layout [LIST, GRID]
+ENUM dev.jbaby.shadwick.behaviors.ItemMediaBehavior$Variant [DEFAULT, ICON, IMAGE]
 ENUM dev.jbaby.shadwick.behaviors.ProgressBehavior$Variant [DEFAULT, SECONDARY, DESTRUCTIVE]
 ENUM dev.jbaby.shadwick.behaviors.SelectBehavior$Size [DEFAULT, SMALL]
 ENUM dev.jbaby.shadwick.behaviors.SeparatorBehavior$Orientation [HORIZONTAL, VERTICAL]
@@ -657,6 +668,17 @@ FIELD public static final dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$A
 FIELD public static final dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align.BLOCK_START
 FIELD public static final dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align.INLINE_END
 FIELD public static final dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align.INLINE_START
+FIELD public static final dev.jbaby.shadwick.behaviors.ItemBehavior$Size dev.jbaby.shadwick.behaviors.ItemBehavior$Size.DEFAULT
+FIELD public static final dev.jbaby.shadwick.behaviors.ItemBehavior$Size dev.jbaby.shadwick.behaviors.ItemBehavior$Size.EXTRA_SMALL
+FIELD public static final dev.jbaby.shadwick.behaviors.ItemBehavior$Size dev.jbaby.shadwick.behaviors.ItemBehavior$Size.SMALL
+FIELD public static final dev.jbaby.shadwick.behaviors.ItemBehavior$Variant dev.jbaby.shadwick.behaviors.ItemBehavior$Variant.DEFAULT
+FIELD public static final dev.jbaby.shadwick.behaviors.ItemBehavior$Variant dev.jbaby.shadwick.behaviors.ItemBehavior$Variant.MUTED
+FIELD public static final dev.jbaby.shadwick.behaviors.ItemBehavior$Variant dev.jbaby.shadwick.behaviors.ItemBehavior$Variant.OUTLINE
+FIELD public static final dev.jbaby.shadwick.behaviors.ItemGroupBehavior$Layout dev.jbaby.shadwick.behaviors.ItemGroupBehavior$Layout.GRID
+FIELD public static final dev.jbaby.shadwick.behaviors.ItemGroupBehavior$Layout dev.jbaby.shadwick.behaviors.ItemGroupBehavior$Layout.LIST
+FIELD public static final dev.jbaby.shadwick.behaviors.ItemMediaBehavior$Variant dev.jbaby.shadwick.behaviors.ItemMediaBehavior$Variant.DEFAULT
+FIELD public static final dev.jbaby.shadwick.behaviors.ItemMediaBehavior$Variant dev.jbaby.shadwick.behaviors.ItemMediaBehavior$Variant.ICON
+FIELD public static final dev.jbaby.shadwick.behaviors.ItemMediaBehavior$Variant dev.jbaby.shadwick.behaviors.ItemMediaBehavior$Variant.IMAGE
 FIELD public static final dev.jbaby.shadwick.behaviors.ProgressBehavior$Variant dev.jbaby.shadwick.behaviors.ProgressBehavior$Variant.DEFAULT
 FIELD public static final dev.jbaby.shadwick.behaviors.ProgressBehavior$Variant dev.jbaby.shadwick.behaviors.ProgressBehavior$Variant.DESTRUCTIVE
 FIELD public static final dev.jbaby.shadwick.behaviors.ProgressBehavior$Variant dev.jbaby.shadwick.behaviors.ProgressBehavior$Variant.SECONDARY
@@ -838,6 +860,7 @@ FIELD public static final java.lang.String dev.jbaby.shadwick.components.SwDescr
 FIELD public static final java.lang.String dev.jbaby.shadwick.components.SwDialog.CONTENT_ID = "content"
 FIELD public static final java.lang.String dev.jbaby.shadwick.components.SwEmptyState.CONTENT_ID = "content"
 FIELD public static final java.lang.String dev.jbaby.shadwick.components.SwEmptyState.MEDIA_ID = "media"
+FIELD public static final java.lang.String dev.jbaby.shadwick.components.SwItemGroup.EMPTY_ID = "empty"
 FIELD public static final java.lang.String dev.jbaby.shadwick.components.SwLazyLoadPanel.CONTENT_ID = "content"
 FIELD public static final java.lang.String dev.jbaby.shadwick.components.SwMasterDetail.DETAIL_ID = "detail"
 FIELD public static final java.lang.String dev.jbaby.shadwick.components.SwMasterDetail.MASTER_ID = "master"
@@ -1012,6 +1035,10 @@ METHOD protected void dev.jbaby.shadwick.components.SwFilter.onDetach()
 METHOD protected void dev.jbaby.shadwick.components.SwFilter.onInitialize()
 METHOD protected void dev.jbaby.shadwick.components.SwIcon.onComponentTag(org.apache.wicket.markup.ComponentTag)
 METHOD protected void dev.jbaby.shadwick.components.SwIcon.onDetach()
+METHOD protected void dev.jbaby.shadwick.components.SwItem.onDetach()
+METHOD protected void dev.jbaby.shadwick.components.SwItem.onInitialize()
+METHOD protected void dev.jbaby.shadwick.components.SwItemGroup.onDetach()
+METHOD protected void dev.jbaby.shadwick.components.SwItemGroup.onInitialize()
 METHOD protected void dev.jbaby.shadwick.components.SwLazyLoadPanel.initTimer()
 METHOD protected void dev.jbaby.shadwick.components.SwLazyLoadPanel.onComponentTag(org.apache.wicket.markup.ComponentTag)
 METHOD protected void dev.jbaby.shadwick.components.SwLazyLoadPanel.onContentLoaded(T,java.util.Optional<org.apache.wicket.ajax.AjaxRequestTarget>)
@@ -1298,6 +1325,17 @@ METHOD public dev.jbaby.shadwick.behaviors.InputGroupButtonBehavior dev.jbaby.sh
 METHOD public dev.jbaby.shadwick.behaviors.InputGroupButtonBehavior dev.jbaby.shadwick.behaviors.InputGroupButtonBehavior.setSize(org.apache.wicket.model.IModel<dev.jbaby.shadwick.behaviors.ButtonBehavior$Size>)
 METHOD public dev.jbaby.shadwick.behaviors.InputGroupButtonBehavior dev.jbaby.shadwick.behaviors.InputGroupButtonBehavior.setVariant(dev.jbaby.shadwick.behaviors.ButtonBehavior$Variant)
 METHOD public dev.jbaby.shadwick.behaviors.InputGroupButtonBehavior dev.jbaby.shadwick.behaviors.InputGroupButtonBehavior.setVariant(org.apache.wicket.model.IModel<dev.jbaby.shadwick.behaviors.ButtonBehavior$Variant>)
+METHOD public dev.jbaby.shadwick.behaviors.ItemBehavior dev.jbaby.shadwick.behaviors.ItemBehavior.setSize(dev.jbaby.shadwick.behaviors.ItemBehavior$Size)
+METHOD public dev.jbaby.shadwick.behaviors.ItemBehavior dev.jbaby.shadwick.behaviors.ItemBehavior.setVariant(dev.jbaby.shadwick.behaviors.ItemBehavior$Variant)
+METHOD public dev.jbaby.shadwick.behaviors.ItemBehavior$Size dev.jbaby.shadwick.behaviors.ItemBehavior.getSize()
+METHOD public dev.jbaby.shadwick.behaviors.ItemBehavior$Size dev.jbaby.shadwick.components.SwItem.getSize()
+METHOD public dev.jbaby.shadwick.behaviors.ItemBehavior$Variant dev.jbaby.shadwick.behaviors.ItemBehavior.getVariant()
+METHOD public dev.jbaby.shadwick.behaviors.ItemBehavior$Variant dev.jbaby.shadwick.components.SwItem.getVariant()
+METHOD public dev.jbaby.shadwick.behaviors.ItemGroupBehavior dev.jbaby.shadwick.behaviors.ItemGroupBehavior.setLayout(dev.jbaby.shadwick.behaviors.ItemGroupBehavior$Layout)
+METHOD public dev.jbaby.shadwick.behaviors.ItemGroupBehavior$Layout dev.jbaby.shadwick.behaviors.ItemGroupBehavior.getLayout()
+METHOD public dev.jbaby.shadwick.behaviors.ItemMediaBehavior dev.jbaby.shadwick.behaviors.ItemMediaBehavior.setVariant(dev.jbaby.shadwick.behaviors.ItemMediaBehavior$Variant)
+METHOD public dev.jbaby.shadwick.behaviors.ItemMediaBehavior$Variant dev.jbaby.shadwick.behaviors.ItemMediaBehavior.getVariant()
+METHOD public dev.jbaby.shadwick.behaviors.ItemTitleBehavior dev.jbaby.shadwick.behaviors.ItemTitleBehavior.setHeadingLevel(java.lang.Integer)
 METHOD public dev.jbaby.shadwick.behaviors.MeterBehavior dev.jbaby.shadwick.behaviors.MeterBehavior.setHigh(org.apache.wicket.model.IModel<? extends java.lang.Number>)
 METHOD public dev.jbaby.shadwick.behaviors.MeterBehavior dev.jbaby.shadwick.behaviors.MeterBehavior.setLabel(org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public dev.jbaby.shadwick.behaviors.MeterBehavior dev.jbaby.shadwick.behaviors.MeterBehavior.setLow(org.apache.wicket.model.IModel<? extends java.lang.Number>)
@@ -1556,6 +1594,47 @@ METHOD public dev.jbaby.shadwick.components.SwIcon dev.jbaby.shadwick.components
 METHOD public dev.jbaby.shadwick.components.SwIcon dev.jbaby.shadwick.components.SwIcon.setLabel(org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.SwIcon dev.jbaby.shadwick.components.SwIcon.setSize(java.lang.Integer)
 METHOD public dev.jbaby.shadwick.components.SwIcon dev.jbaby.shadwick.components.SwIcon.setStrokeWidth(java.lang.Number)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.addAction(java.lang.String,dev.jbaby.shadwick.util.SerializableConsumer<org.apache.wicket.ajax.AjaxRequestTarget>)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.addAction(org.apache.wicket.model.IModel<java.lang.String>,dev.jbaby.shadwick.util.SerializableConsumer<org.apache.wicket.ajax.AjaxRequestTarget>)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.setActions(dev.jbaby.shadwick.util.SerializableFunction<java.lang.String, ? extends org.apache.wicket.Component>)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.setDescription(java.lang.String)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.setDescription(org.apache.wicket.model.IModel<java.lang.String>)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.setFooter(dev.jbaby.shadwick.util.SerializableFunction<java.lang.String, ? extends org.apache.wicket.Component>)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.setHeader(dev.jbaby.shadwick.util.SerializableFunction<java.lang.String, ? extends org.apache.wicket.Component>)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.setHeadingLevel(java.lang.Integer)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.setIcon(java.lang.String)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.setIcon(org.apache.wicket.model.IModel<java.lang.String>)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.setImage(java.lang.String)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.setImage(org.apache.wicket.model.IModel<java.lang.String>)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.setLink(java.lang.Class<? extends org.apache.wicket.Page>,org.apache.wicket.request.mapper.parameter.PageParameters)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.setLink(java.lang.String)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.setLink(org.apache.wicket.model.IModel<java.lang.String>)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.setMedia(dev.jbaby.shadwick.util.SerializableFunction<java.lang.String, ? extends org.apache.wicket.Component>)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.setMediaVariant(dev.jbaby.shadwick.behaviors.ItemMediaBehavior$Variant)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.setOnClick(dev.jbaby.shadwick.util.SerializableConsumer<org.apache.wicket.ajax.AjaxRequestTarget>)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.setSize(dev.jbaby.shadwick.behaviors.ItemBehavior$Size)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.setTitle(java.lang.String)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.setTitle(org.apache.wicket.model.IModel<java.lang.String>)
+METHOD public dev.jbaby.shadwick.components.SwItem dev.jbaby.shadwick.components.SwItem.setVariant(dev.jbaby.shadwick.behaviors.ItemBehavior$Variant)
+METHOD public dev.jbaby.shadwick.components.SwItemGroup<T> dev.jbaby.shadwick.components.SwItemGroup.addAction(java.lang.String,dev.jbaby.shadwick.util.SerializableBiConsumer<org.apache.wicket.ajax.AjaxRequestTarget, T>)
+METHOD public dev.jbaby.shadwick.components.SwItemGroup<T> dev.jbaby.shadwick.components.SwItemGroup.addAction(org.apache.wicket.model.IModel<java.lang.String>,dev.jbaby.shadwick.util.SerializableBiConsumer<org.apache.wicket.ajax.AjaxRequestTarget, T>)
+METHOD public dev.jbaby.shadwick.components.SwItemGroup<T> dev.jbaby.shadwick.components.SwItemGroup.setActions(dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.String, org.apache.wicket.model.IModel<T>, ? extends org.apache.wicket.Component>)
+METHOD public dev.jbaby.shadwick.components.SwItemGroup<T> dev.jbaby.shadwick.components.SwItemGroup.setDescription(dev.jbaby.shadwick.util.SerializableFunction<T, ?>)
+METHOD public dev.jbaby.shadwick.components.SwItemGroup<T> dev.jbaby.shadwick.components.SwItemGroup.setEmptyState(dev.jbaby.shadwick.util.SerializableFunction<java.lang.String, ? extends org.apache.wicket.Component>)
+METHOD public dev.jbaby.shadwick.components.SwItemGroup<T> dev.jbaby.shadwick.components.SwItemGroup.setFooter(dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.String, org.apache.wicket.model.IModel<T>, ? extends org.apache.wicket.Component>)
+METHOD public dev.jbaby.shadwick.components.SwItemGroup<T> dev.jbaby.shadwick.components.SwItemGroup.setHeader(dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.String, org.apache.wicket.model.IModel<T>, ? extends org.apache.wicket.Component>)
+METHOD public dev.jbaby.shadwick.components.SwItemGroup<T> dev.jbaby.shadwick.components.SwItemGroup.setHeadingLevel(java.lang.Integer)
+METHOD public dev.jbaby.shadwick.components.SwItemGroup<T> dev.jbaby.shadwick.components.SwItemGroup.setIcon(dev.jbaby.shadwick.util.SerializableFunction<T, java.lang.String>)
+METHOD public dev.jbaby.shadwick.components.SwItemGroup<T> dev.jbaby.shadwick.components.SwItemGroup.setImage(dev.jbaby.shadwick.util.SerializableFunction<T, java.lang.String>)
+METHOD public dev.jbaby.shadwick.components.SwItemGroup<T> dev.jbaby.shadwick.components.SwItemGroup.setLayout(dev.jbaby.shadwick.behaviors.ItemGroupBehavior$Layout)
+METHOD public dev.jbaby.shadwick.components.SwItemGroup<T> dev.jbaby.shadwick.components.SwItemGroup.setLink(dev.jbaby.shadwick.util.SerializableFunction<T, java.lang.String>)
+METHOD public dev.jbaby.shadwick.components.SwItemGroup<T> dev.jbaby.shadwick.components.SwItemGroup.setLink(java.lang.Class<? extends org.apache.wicket.Page>,dev.jbaby.shadwick.util.SerializableFunction<T, org.apache.wicket.request.mapper.parameter.PageParameters>)
+METHOD public dev.jbaby.shadwick.components.SwItemGroup<T> dev.jbaby.shadwick.components.SwItemGroup.setMedia(dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.String, org.apache.wicket.model.IModel<T>, ? extends org.apache.wicket.Component>)
+METHOD public dev.jbaby.shadwick.components.SwItemGroup<T> dev.jbaby.shadwick.components.SwItemGroup.setMediaVariant(dev.jbaby.shadwick.behaviors.ItemMediaBehavior$Variant)
+METHOD public dev.jbaby.shadwick.components.SwItemGroup<T> dev.jbaby.shadwick.components.SwItemGroup.setOnClick(dev.jbaby.shadwick.util.SerializableBiConsumer<org.apache.wicket.ajax.AjaxRequestTarget, T>)
+METHOD public dev.jbaby.shadwick.components.SwItemGroup<T> dev.jbaby.shadwick.components.SwItemGroup.setSeparators(boolean)
+METHOD public dev.jbaby.shadwick.components.SwItemGroup<T> dev.jbaby.shadwick.components.SwItemGroup.setSize(dev.jbaby.shadwick.behaviors.ItemBehavior$Size)
+METHOD public dev.jbaby.shadwick.components.SwItemGroup<T> dev.jbaby.shadwick.components.SwItemGroup.setVariant(dev.jbaby.shadwick.behaviors.ItemBehavior$Variant)
 METHOD public dev.jbaby.shadwick.components.SwLazyLoadPanel<T> dev.jbaby.shadwick.components.SwLazyLoadPanel.setLoadingLabel(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.SwLazyLoadPanel<T> dev.jbaby.shadwick.components.SwLazyLoadPanel.setLoadingLabel(org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.SwLazyLoadPanel<T> dev.jbaby.shadwick.components.SwLazyLoadPanel.setPlaceholder(dev.jbaby.shadwick.behaviors.SkeletonBehavior$Shape,int)
@@ -2041,6 +2120,7 @@ METHOD public int dev.jbaby.shadwick.components.SwRating.getMax()
 METHOD public int dev.jbaby.shadwick.components.SwWizard.getCurrentStep()
 METHOD public int dev.jbaby.shadwick.components.form.SwRatingField.getMax()
 METHOD public java.lang.Class<? extends org.apache.wicket.Page> dev.jbaby.shadwick.components.MenuItem.pageClass()
+METHOD public java.lang.Integer dev.jbaby.shadwick.behaviors.ItemTitleBehavior.getHeadingLevel()
 METHOD public java.lang.String dev.jbaby.shadwick.Bundle.suffix()
 METHOD public java.lang.String dev.jbaby.shadwick.Mode.id()
 METHOD public java.lang.String dev.jbaby.shadwick.ShadwickSettings.getModeStorageKey()
@@ -2056,6 +2136,10 @@ METHOD public java.lang.String dev.jbaby.shadwick.behaviors.ComboboxBehavior.get
 METHOD public java.lang.String dev.jbaby.shadwick.behaviors.ComboboxBehavior.getPlaceholderText(org.apache.wicket.Component)
 METHOD public java.lang.String dev.jbaby.shadwick.behaviors.GridBehavior$ColumnWidth.value()
 METHOD public java.lang.String dev.jbaby.shadwick.behaviors.GridBehavior$Gap.value()
+METHOD public java.lang.String dev.jbaby.shadwick.behaviors.ItemBehavior$Size.value()
+METHOD public java.lang.String dev.jbaby.shadwick.behaviors.ItemBehavior$Variant.value()
+METHOD public java.lang.String dev.jbaby.shadwick.behaviors.ItemGroupBehavior$Layout.value()
+METHOD public java.lang.String dev.jbaby.shadwick.behaviors.ItemMediaBehavior$Variant.value()
 METHOD public java.lang.String dev.jbaby.shadwick.behaviors.StackBehavior$Direction.cssClass()
 METHOD public java.lang.String dev.jbaby.shadwick.behaviors.StackBehavior$Gap.value()
 METHOD public java.lang.String dev.jbaby.shadwick.behaviors.StackBehavior$Justify.value()
@@ -2097,6 +2181,7 @@ METHOD public long dev.jbaby.shadwick.components.TableQuery.getPage()
 METHOD public long dev.jbaby.shadwick.components.TableQuery.getSize(long,long)
 METHOD public org.apache.wicket.Component dev.jbaby.shadwick.components.SwAttachment.getTrigger()
 METHOD public org.apache.wicket.Component dev.jbaby.shadwick.components.SwCollapsible.getContent()
+METHOD public org.apache.wicket.Component dev.jbaby.shadwick.components.SwItem.getLink()
 METHOD public org.apache.wicket.Component dev.jbaby.shadwick.components.SwLazyLoadPanel.getLoadingComponent(java.lang.String)
 METHOD public org.apache.wicket.Component dev.jbaby.shadwick.components.SwPopover.getContent()
 METHOD public org.apache.wicket.Component dev.jbaby.shadwick.components.table.SwActionsColumn.getHeader(java.lang.String)
@@ -2132,6 +2217,7 @@ METHOD public org.apache.wicket.model.IModel<java.lang.String> dev.jbaby.shadwic
 METHOD public org.apache.wicket.model.IModel<java.lang.String> dev.jbaby.shadwick.components.MenuItem.icon()
 METHOD public org.apache.wicket.model.IModel<java.lang.String> dev.jbaby.shadwick.components.MenuItem.label()
 METHOD public org.apache.wicket.model.IModel<java.lang.String> dev.jbaby.shadwick.components.SwFieldset.getLegend()
+METHOD public org.apache.wicket.model.IModel<java.lang.String> dev.jbaby.shadwick.components.SwItem.getTitle()
 METHOD public org.apache.wicket.model.IModel<java.lang.String> dev.jbaby.shadwick.components.form.BaseSwField.getLabel()
 METHOD public org.apache.wicket.request.mapper.parameter.PageParameters dev.jbaby.shadwick.components.MenuItem.parameters()
 METHOD public org.apache.wicket.request.mapper.parameter.PageParameters dev.jbaby.shadwick.components.TableQuery.forSearch(java.lang.String...)
@@ -2275,6 +2361,18 @@ METHOD public static dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align 
 METHOD public static dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align[] dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align.values()
 METHOD public static dev.jbaby.shadwick.behaviors.InputGroupBehavior dev.jbaby.shadwick.Sw$Behaviors.inputGroup()
 METHOD public static dev.jbaby.shadwick.behaviors.InputGroupButtonBehavior dev.jbaby.shadwick.Sw$Behaviors.inputGroupButton()
+METHOD public static dev.jbaby.shadwick.behaviors.ItemBehavior dev.jbaby.shadwick.Sw$Behaviors.item()
+METHOD public static dev.jbaby.shadwick.behaviors.ItemBehavior$Size dev.jbaby.shadwick.behaviors.ItemBehavior$Size.valueOf(java.lang.String)
+METHOD public static dev.jbaby.shadwick.behaviors.ItemBehavior$Size[] dev.jbaby.shadwick.behaviors.ItemBehavior$Size.values()
+METHOD public static dev.jbaby.shadwick.behaviors.ItemBehavior$Variant dev.jbaby.shadwick.behaviors.ItemBehavior$Variant.valueOf(java.lang.String)
+METHOD public static dev.jbaby.shadwick.behaviors.ItemBehavior$Variant[] dev.jbaby.shadwick.behaviors.ItemBehavior$Variant.values()
+METHOD public static dev.jbaby.shadwick.behaviors.ItemGroupBehavior dev.jbaby.shadwick.Sw$Behaviors.itemGroup()
+METHOD public static dev.jbaby.shadwick.behaviors.ItemGroupBehavior$Layout dev.jbaby.shadwick.behaviors.ItemGroupBehavior$Layout.valueOf(java.lang.String)
+METHOD public static dev.jbaby.shadwick.behaviors.ItemGroupBehavior$Layout[] dev.jbaby.shadwick.behaviors.ItemGroupBehavior$Layout.values()
+METHOD public static dev.jbaby.shadwick.behaviors.ItemMediaBehavior dev.jbaby.shadwick.Sw$Behaviors.itemMedia()
+METHOD public static dev.jbaby.shadwick.behaviors.ItemMediaBehavior$Variant dev.jbaby.shadwick.behaviors.ItemMediaBehavior$Variant.valueOf(java.lang.String)
+METHOD public static dev.jbaby.shadwick.behaviors.ItemMediaBehavior$Variant[] dev.jbaby.shadwick.behaviors.ItemMediaBehavior$Variant.values()
+METHOD public static dev.jbaby.shadwick.behaviors.ItemTitleBehavior dev.jbaby.shadwick.Sw$Behaviors.itemTitle()
 METHOD public static dev.jbaby.shadwick.behaviors.MeterBehavior dev.jbaby.shadwick.Sw$Behaviors.meter()
 METHOD public static dev.jbaby.shadwick.behaviors.ModeBehavior dev.jbaby.shadwick.Sw$Behaviors.mode()
 METHOD public static dev.jbaby.shadwick.behaviors.PaginationBehavior dev.jbaby.shadwick.Sw$Behaviors.pagination()
@@ -2568,6 +2666,10 @@ METHOD public void dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior.onCompon
 METHOD public void dev.jbaby.shadwick.behaviors.InputGroupBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
 METHOD public void dev.jbaby.shadwick.behaviors.InputGroupBehavior.renderHead(org.apache.wicket.Component,org.apache.wicket.markup.head.IHeaderResponse)
 METHOD public void dev.jbaby.shadwick.behaviors.InputGroupButtonBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
+METHOD public void dev.jbaby.shadwick.behaviors.ItemBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
+METHOD public void dev.jbaby.shadwick.behaviors.ItemGroupBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
+METHOD public void dev.jbaby.shadwick.behaviors.ItemMediaBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
+METHOD public void dev.jbaby.shadwick.behaviors.ItemTitleBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
 METHOD public void dev.jbaby.shadwick.behaviors.MeterBehavior.detach(org.apache.wicket.Component)
 METHOD public void dev.jbaby.shadwick.behaviors.MeterBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
 METHOD public void dev.jbaby.shadwick.behaviors.ModeBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
@@ -2729,6 +2831,10 @@ TYPE public class dev.jbaby.shadwick.behaviors.GridBehavior extends dev.jbaby.sh
 TYPE public class dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.InputGroupBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.InputGroupButtonBehavior extends dev.jbaby.shadwick.behaviors.ButtonBehavior implements []
+TYPE public class dev.jbaby.shadwick.behaviors.ItemBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
+TYPE public class dev.jbaby.shadwick.behaviors.ItemGroupBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
+TYPE public class dev.jbaby.shadwick.behaviors.ItemMediaBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
+TYPE public class dev.jbaby.shadwick.behaviors.ItemTitleBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.MeterBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.ModeBehavior extends org.apache.wicket.behavior.Behavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.NestedFormButtonBehavior extends org.apache.wicket.behavior.Behavior implements []
@@ -2777,6 +2883,8 @@ TYPE public class dev.jbaby.shadwick.components.SwFieldset extends org.apache.wi
 TYPE public class dev.jbaby.shadwick.components.SwFilter<T> extends org.apache.wicket.markup.html.panel.GenericPanel<T> implements []
 TYPE public class dev.jbaby.shadwick.components.SwFormErrors extends dev.jbaby.shadwick.components.SwFeedbackPanel implements []
 TYPE public class dev.jbaby.shadwick.components.SwIcon extends org.apache.wicket.markup.html.WebComponent implements []
+TYPE public class dev.jbaby.shadwick.components.SwItem extends org.apache.wicket.markup.html.panel.Panel implements []
+TYPE public class dev.jbaby.shadwick.components.SwItemGroup<T> extends org.apache.wicket.markup.html.panel.Panel implements []
 TYPE public class dev.jbaby.shadwick.components.SwKbd extends org.apache.wicket.markup.html.basic.Label implements []
 TYPE public class dev.jbaby.shadwick.components.SwLoadMoreList<T> extends org.apache.wicket.markup.html.panel.Panel implements []
 TYPE public class dev.jbaby.shadwick.components.SwMasterDetail<T> extends org.apache.wicket.markup.html.panel.Panel implements []
@@ -2914,6 +3022,10 @@ TYPE public static final enum dev.jbaby.shadwick.behaviors.DropdownMenuItemBehav
 TYPE public static final enum dev.jbaby.shadwick.behaviors.GridBehavior$ColumnWidth extends java.lang.Enum<dev.jbaby.shadwick.behaviors.GridBehavior$ColumnWidth> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.GridBehavior$Gap extends java.lang.Enum<dev.jbaby.shadwick.behaviors.GridBehavior$Gap> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align extends java.lang.Enum<dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior$Align> implements []
+TYPE public static final enum dev.jbaby.shadwick.behaviors.ItemBehavior$Size extends java.lang.Enum<dev.jbaby.shadwick.behaviors.ItemBehavior$Size> implements []
+TYPE public static final enum dev.jbaby.shadwick.behaviors.ItemBehavior$Variant extends java.lang.Enum<dev.jbaby.shadwick.behaviors.ItemBehavior$Variant> implements []
+TYPE public static final enum dev.jbaby.shadwick.behaviors.ItemGroupBehavior$Layout extends java.lang.Enum<dev.jbaby.shadwick.behaviors.ItemGroupBehavior$Layout> implements []
+TYPE public static final enum dev.jbaby.shadwick.behaviors.ItemMediaBehavior$Variant extends java.lang.Enum<dev.jbaby.shadwick.behaviors.ItemMediaBehavior$Variant> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.ProgressBehavior$Variant extends java.lang.Enum<dev.jbaby.shadwick.behaviors.ProgressBehavior$Variant> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.SelectBehavior$Size extends java.lang.Enum<dev.jbaby.shadwick.behaviors.SelectBehavior$Size> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.SeparatorBehavior$Orientation extends java.lang.Enum<dev.jbaby.shadwick.behaviors.SeparatorBehavior$Orientation> implements []

@@ -50,6 +50,7 @@ bound to your models, and the browser's own elements do the rest.
 | Field, Form, Label | `BaseSwField` (every field), `SwFieldGroup`, `SwFormErrors` | [Form fields](../components/forms.md) |
 | Input, Textarea | `SwTextField`, `SwEmailField`, `SwTextArea`, … | [Text and number inputs](../components/inputs.md) |
 | Input Group | `Sw.Behaviors.inputGroup()`, field prefixes and suffixes | [Toggles and input groups](../components/toggles-input-groups.md) |
+| Item | `SwItemGroup` (from a model), `SwItem`, `Sw.Behaviors.item()` | [Item](../components/item.md) |
 | Kbd | `SwKbd` | [Keyboard keys](../components/keyboard.md) |
 | Pagination | `SwPagination`, `SwPagingNavigator` | [Pagination](../components/pagination.md) |
 | Popover | `SwPopover` | [Popover](../components/popover.md) |

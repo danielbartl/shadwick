@@ -38,7 +38,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | T4 | Theming guide (the customization ladder) and example themes | Needed | M | T1–T3 | Done |
 | S1 | Collapsible panel variant; progress look against Shadleaf 1.2.0 | Optional | XS | — | Done |
 | S2 | Code block | Optional | S | — | Done |
-| S3 | Item family | Optional | M | — | Todo |
+| S3 | Item family | Optional | M | — | Done |
 | S4 | `PARITY.md` against Shadleaf 1.2.0 | Needed | S | T1, S1–S3 | Todo |
 
 ## Rules for every item
@@ -663,9 +663,17 @@ Decided (user, 2026-12-05): `SwCodeBlock(id, text)` with `setWrap`, `setCopyable
 
 ### S3 — Item family
 
-- [ ] shadcn's Item as in Shadleaf 1.2.0: item, media (icon, avatar, image), content, title, description, actions,
+- [x] shadcn's Item as in Shadleaf 1.2.0: item, media (icon, avatar, image), content, title, description, actions,
       header, footer, group and separator; variants and sizes; as a link. Components and behaviors, Oat-style API;
       plan the API before coding.
+
+Decided (user, 2026-12-05): three layers. `SwItemGroup<T>(id, rows, title)` is Oat's `OatList` with shadcn's names
+(`setDescription`, `setMedia`/`setIcon`/`setImage`, `setActions`/`addAction`, `setHeader`/`setFooter`, `setLink`,
+`setOnClick`, `setEmptyState`, `setSeparators`, `setLayout`), rendered as a native `<ul>`; `SwItem` is one item with
+the same options; `ItemBehavior`, `ItemGroupBehavior`, `ItemMediaBehavior` and `ItemTitleBehavior`
+(`Sw.Behaviors.item/itemGroup/itemMedia/itemTitle`) style caller markup, the other parts are classes. A link item puts
+the link on the title (`.sw-item-link`) and stretches it over the item, so actions stay buttons (Shadleaf's `as="a"`
+wraps the item in the link). Per-skin look follows Shadleaf 1.2.0.
 
 ### S4 — `PARITY.md` against Shadleaf 1.2.0
 

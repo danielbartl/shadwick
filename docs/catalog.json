@@ -894,6 +894,22 @@
     "example": "CodeBlockPage"
   },
   {
+    "slug": "components/item",
+    "title": "Item",
+    "group": "Display",
+    "description": "Rows of media, a title, a description and actions: settings, people, notifications and files.",
+    "apis": [
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwItem.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwItemGroup.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/ItemBehavior.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/ItemGroupBehavior.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/ItemMediaBehavior.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/ItemTitleBehavior.java"
+    ],
+    "hooks": ["sw-item"],
+    "example": "ItemPage"
+  },
+  {
     "slug": "components/avatars",
     "title": "Avatars",
     "group": "Display",

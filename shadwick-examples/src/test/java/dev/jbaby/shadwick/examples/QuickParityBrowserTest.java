@@ -255,6 +255,8 @@ class QuickParityBrowserTest {
             assertThat(copy).isFocused();
             assertThat(copy).hasCSS("opacity", "1");
             assertThat(p.getByTestId("key").getByRole(AriaRole.BUTTON)).hasCount(0);
+            // The keyboard focus opens the button's label tooltip from a timer: wait for it before the fade can settle
+            assertThat(command.locator("> .sw-tooltip-content")).isVisible();
             settle(p);
             audit(p);
 
@@ -305,6 +307,127 @@ class QuickParityBrowserTest {
             assertThat(p.getByTestId("command").locator(".sw-code-block-copy")).isHidden();
             audit(p);
             assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @MethodSource("skins")
+    void itemsLayOutMediaContentAndActions(String engine, String skin, String mode, int width) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            p.navigate(url("items", skin, mode, "en-US"));
+            String muted = tokenColour(p, "--muted");
+            String transparent = "rgba(0, 0, 0, 0)";
+
+            // Variants: no border, a border, a muted background
+            assertThat(p.getByTestId("variant-default")).hasCSS("border-top-color", transparent);
+            assertThat(p.getByTestId("variant-default")).hasCSS("background-color", transparent);
+            assertThat(p.getByTestId("variant-outline").evaluate("n => getComputedStyle(n).borderTopColor")).isNotEqualTo(transparent);
+            assertThat(p.getByTestId("variant-muted").evaluate("n => getComputedStyle(n).backgroundColor")).isNotEqualTo(transparent);
+
+            // Sizes: less padding from default to small to extra small
+            String padding = "n => parseFloat(getComputedStyle(n).paddingTop)";
+            double standard = number(p.getByTestId("size-default"), padding), small = number(p.getByTestId("size-sm"), padding),
+                    extraSmall = number(p.getByTestId("size-xs"), padding);
+            assertThat(small).as("small padding").isLessThanOrEqualTo(standard);
+            assertThat(extraSmall).as("extra small padding").isLessThanOrEqualTo(small).isLessThan(standard);
+
+            // A setting: the icon beside the title (there is a description), the action at the end
+            Locator setting = p.getByTestId("two-factor");
+            Locator media = setting.locator("> .sw-item-media"), title = setting.locator(".sw-item-title"), actions = setting.locator("> .sw-item-actions");
+            assertThat(media).hasAttribute("data-variant", "icon");
+            assertThat(media).hasCSS("align-self", "flex-start");
+            assertThat(number(media, "n => Math.abs(n.getBoundingClientRect().top - n.parentElement.querySelector('.sw-item-title').getBoundingClientRect().top)")).as("icon at the title").isLessThan(6.0);
+            assertThat(number(actions, "n => { const i = n.parentElement, s = getComputedStyle(i); return i.getBoundingClientRect().right - parseFloat(s.paddingRight) - parseFloat(s.borderRightWidth) - n.getBoundingClientRect().right; }")).as("actions at the end").isBetween(-0.5, 0.5);
+            assertThat(number(title, "n => parseFloat(getComputedStyle(n).fontWeight) - parseFloat(getComputedStyle(n.parentElement.querySelector('.sw-item-description')).fontWeight)")).as("title heavier than the description").isGreaterThan(0);
+
+            // A long description stops after two lines
+            Locator clamped = p.getByTestId("notifications").locator(".sw-item-description").nth(1);
+            assertThat(number(clamped, "n => n.scrollHeight - n.clientHeight")).as("clamped").isGreaterThan(0);
+            assertThat(number(clamped, "n => n.getBoundingClientRect().height / parseFloat(getComputedStyle(n).lineHeight)")).as("two lines").isLessThanOrEqualTo(2.05);
+            assertThat(p.getByTestId("notifications").locator("li[aria-hidden='true'] > .sw-item-separator")).hasCount(2);
+            assertThat(p.getByTestId("notifications").getByRole(AriaRole.LISTITEM)).hasCount(3);
+
+            // The grid: several columns on a desktop, one on a phone; the picture fills the header
+            Locator grid = p.getByTestId("gallery").locator("> .sw-item-group");
+            double columns = number(grid, "n => getComputedStyle(n).gridTemplateColumns.split(' ').length");
+            if (width > 1000) assertThat(columns).as("columns").isGreaterThan(1);
+            else assertThat(columns).as("columns").isEqualTo(1);
+            Locator cover = p.getByTestId("gallery").locator(".sw-item-header > img").first();
+            assertThat(number(cover, "n => Math.abs(n.getBoundingClientRect().width - n.parentElement.getBoundingClientRect().width)")).as("picture width").isLessThan(1.0);
+
+            // Your own markup
+            Locator own = p.getByTestId("own").locator("> li");
+            assertThat(own).hasClass("sw-item");
+            assertThat(own.evaluate("n => getComputedStyle(n).backgroundColor")).isNotEqualTo(transparent);
+            assertThat(p.getByTestId("own")).hasAttribute("role", "list");
+
+            // A link item: the keyboard focus rings the item, the pointer tints it
+            Locator team = p.getByTestId("team");
+            Locator ada = team.locator("> ul > li.sw-item").first();
+            assertThat(ada).hasCSS("background-color", transparent);
+            setting.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Enable")).focus();
+            p.keyboard().press("Tab");
+            assertThat(team.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Ada Lovelace"))).isFocused();
+            assertThat(ada.evaluate("n => getComputedStyle(n).boxShadow")).asString().isNotEqualTo("none");
+            settle(p);
+            audit(p);
+            p.keyboard().press("Tab");
+            assertThat(team.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Message")).first()).isFocused();
+            assertThat(ada).hasCSS("box-shadow", "none");
+            ada.hover();
+            assertThat(ada).hasCSS("background-color", muted);
+            p.locator("main").screenshot(new Locator.ScreenshotOptions().setPath(Path.of("target/quick-parity-screenshots", "items-" + engine + "-" + skin + "-" + width + ".png")));
+
+            // Actions run on their own; the setting's action updates the status
+            team.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Message")).nth(1).click();
+            assertThat(p.locator(".sw-toast").filter(new Locator.FilterOptions().setHasText("Message to Grace Hopper"))).isVisible();
+            assertThat(p).not().hasURL(Pattern.compile("person="));
+            setting.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Enable")).click();
+            assertThat(p.getByTestId("setting-status")).hasText("Two-factor authentication is on.");
+            idle(p);
+
+            // An Ajax link item: a click anywhere on the row opens it
+            Locator invoice = p.getByTestId("notifications").locator("> ul > li.sw-item").nth(1);
+            invoice.evaluate("n => n.scrollIntoView({block: 'center'})");
+            var box = invoice.locator(".sw-item-description").boundingBox();
+            p.mouse().click(box.x + 8, box.y + box.height / 2);
+            assertThat(p.locator(".sw-toast").filter(new Locator.FilterOptions().setHasText("Opened: Invoice paid"))).isVisible();
+            idle(p);
+
+            // Right to left: actions at the start
+            p.locator("main").evaluate("n => n.dir = 'rtl'");
+            assertThat(number(actions, "n => { const i = n.parentElement, s = getComputedStyle(i); return n.getBoundingClientRect().left - i.getBoundingClientRect().left - parseFloat(s.paddingLeft) - parseFloat(s.borderLeftWidth); }")).as("actions at the end in RTL").isBetween(-0.5, 0.5);
+            p.locator("main").evaluate("n => n.dir = ''");
+
+            // Forced colours: the focused link item gets an outline instead of the ring
+            if (engine.equals("chromium")) {
+                p.emulateMedia(new Page.EmulateMediaOptions().setForcedColors(ForcedColors.ACTIVE));
+                setting.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Enable")).focus();
+                p.keyboard().press("Tab");
+                assertThat(ada).hasCSS("outline-style", "solid");
+                p.emulateMedia(new Page.EmulateMediaOptions().setForcedColors(ForcedColors.NONE));
+            }
+
+            // A click on the row, not on its title, follows the page link
+            ada.evaluate("n => n.scrollIntoView({block: 'center'})");
+            var row = ada.locator(".sw-item-description").boundingBox();
+            p.mouse().click(row.x + 8, row.y + row.height / 2);
+            assertThat(p).hasURL(Pattern.compile("person=ada"));
+            assertThat(p.getByTestId("selected")).hasText("Showing Ada Lovelace");
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
+    void itemLinksWorkWithoutScript(String engine) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 900).setJavaScriptEnabled(false));
+             var p = context.newPage()) {
+            p.navigate(url("items", "vega", "light", "en-US"));
+            assertThat(p.getByTestId("empty")).containsText("No one yet");
+            p.getByTestId("team").getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Grace Hopper")).click();
+            assertThat(p).hasURL(Pattern.compile("person=grace"));
+            assertThat(p.getByTestId("selected")).hasText("Showing Grace Hopper");
         }
     }
 

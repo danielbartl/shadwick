@@ -469,6 +469,21 @@ components/inputs .sw-input
 components/inputs .sw-input [aria-invalid] state true
 components/inputs .sw-textarea
 components/inputs .sw-textarea [aria-invalid] state true
+components/item .sw-item
+components/item .sw-item [data-size] prop sm xs
+components/item .sw-item [data-variant] prop muted outline
+components/item .sw-item-actions
+components/item .sw-item-content
+components/item .sw-item-description
+components/item .sw-item-footer
+components/item .sw-item-group
+components/item .sw-item-group [data-layout] prop grid
+components/item .sw-item-header
+components/item .sw-item-link
+components/item .sw-item-media
+components/item .sw-item-media [data-variant] prop icon image
+components/item .sw-item-separator
+components/item .sw-item-title
 components/keyboard .sw-kbd
 components/keyboard .sw-kbd-group
 components/layout-helpers .sw-grid

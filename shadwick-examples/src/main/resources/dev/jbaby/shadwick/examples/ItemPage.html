@@ -1,0 +1,67 @@
+<wicket:extend xmlns:wicket="http://wicket.apache.org">
+<div><h1 class="ex-title">Item</h1><p class="ex-lead">Rows of media, a title, a description and actions: settings, people, notifications and files.</p></div>
+<p wicket:id="selected" data-testid="selected" role="status"></p>
+
+<section class="ex-section" aria-labelledby="variants-heading">
+  <h2 id="variants-heading">Variants</h2>
+  <div class="sw-vstack">
+    <div wicket:id="variantDefault" data-testid="variant-default"></div>
+    <div wicket:id="variantOutline" data-testid="variant-outline"></div>
+    <div wicket:id="variantMuted" data-testid="variant-muted"></div>
+  </div>
+</section>
+
+<section class="ex-section" aria-labelledby="sizes-heading">
+  <h2 id="sizes-heading">Sizes</h2>
+  <div class="sw-vstack">
+    <div wicket:id="sizeDefault" data-testid="size-default"></div>
+    <div wicket:id="sizeSmall" data-testid="size-sm"></div>
+    <div wicket:id="sizeExtraSmall" data-testid="size-xs"></div>
+  </div>
+</section>
+
+<section class="ex-section" aria-labelledby="setting-heading">
+  <h2 id="setting-heading">A setting</h2>
+  <div wicket:id="twoFactor" data-testid="two-factor"></div>
+  <p wicket:id="status" data-testid="setting-status" role="status" class="sw-muted"></p>
+</section>
+
+<section class="ex-section" aria-labelledby="team-heading">
+  <h2 id="team-heading">Team</h2>
+  <p class="sw-muted">Each person links to their page; the Message button stays a button of its own.</p>
+  <div wicket:id="team" data-testid="team"></div>
+</section>
+
+<section class="ex-section" aria-labelledby="notifications-heading">
+  <h2 id="notifications-heading">Notifications</h2>
+  <p class="sw-muted">Separators between the rows; a click opens a notification over Ajax. Long descriptions stop after two lines.</p>
+  <div wicket:id="notifications" data-testid="notifications"></div>
+</section>
+
+<section class="ex-section" aria-labelledby="gallery-heading">
+  <h2 id="gallery-heading">Pictures</h2>
+  <p class="sw-muted">A grid of items with a picture in their header.</p>
+  <div wicket:id="gallery" data-testid="gallery"></div>
+  <wicket:fragment wicket:id="cover"><img wicket:id="img" alt=""></wicket:fragment>
+</section>
+
+<section class="ex-section" aria-labelledby="own-heading">
+  <h2 id="own-heading">Your own markup</h2>
+  <p class="sw-muted">A <code>&lt;ul&gt;</code> with <code>Sw.Behaviors.itemGroup()</code> and the parts as classes.</p>
+  <ul wicket:id="own" data-testid="own">
+    <li wicket:id="ownItem">
+      <div wicket:id="ownMedia"><svg wicket:id="ownIcon"></svg></div>
+      <div class="sw-item-content">
+        <div wicket:id="ownTitle"><a class="sw-item-link" href="#own-heading">Shared inbox</a></div>
+        <p class="sw-item-description">support@clover.example, 12 open tickets</p>
+      </div>
+      <div class="sw-item-actions"><a wicket:id="ownSettings" href="#empty-heading">Settings</a></div>
+    </li>
+  </ul>
+</section>
+
+<section class="ex-section" aria-labelledby="empty-heading">
+  <h2 id="empty-heading">No rows</h2>
+  <div wicket:id="empty" data-testid="empty"></div>
+</section>
+</wicket:extend>

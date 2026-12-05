@@ -1583,6 +1583,135 @@
       [&_p:not(:last-child)]:mb-4;
   }
 
+  /*
+    Item. A link item (one with a .sw-item-link) tints on hover, as shadcn's; its description turns
+    text-muted-legible there and on the muted variant. The focus ring is the button's, drawn on the item while its
+    link has the focus, with the border in the ring colour.
+  */
+  .sw-item {
+    @apply rounded-md border text-xs/relaxed;
+  }
+
+  .sw-item:not([data-variant]) {
+    @apply border-transparent;
+  }
+
+  .sw-item[data-variant='outline'] {
+    @apply border-border;
+  }
+
+  .sw-item[data-variant='muted'] {
+    @apply border-transparent bg-muted/50;
+  }
+
+  .sw-item:has(.sw-item-link):hover {
+    @apply bg-muted;
+  }
+
+  .sw-item:has(.sw-item-link:focus-visible) {
+    @apply border-ring ring-2 ring-ring/30;
+  }
+
+  .sw-item:not([data-size]) {
+    @apply gap-2.5 px-3 py-2.5;
+  }
+
+  .sw-item[data-size='sm'] {
+    @apply gap-2.5 px-3 py-2.5;
+  }
+
+  .sw-item[data-size='xs'] {
+    @apply gap-2.5 px-2.5 py-2;
+  }
+
+  .sw-item-media {
+    @apply gap-2;
+  }
+
+  .sw-item-media:not([data-variant]) {
+    @apply bg-transparent;
+  }
+
+  .sw-item-media[data-variant='icon'] svg:not([class*='size-'], [data-icon-size]) {
+    @apply size-4;
+  }
+
+  .sw-item-media[data-variant='image'] {
+    @apply size-8 rounded-sm;
+  }
+
+  .sw-item-header > img {
+    @apply rounded-sm;
+  }
+
+  .sw-item[data-size='sm'] > .sw-item-media[data-variant='image'] {
+    @apply size-8;
+  }
+
+  .sw-item[data-size='xs'] > .sw-item-media[data-variant='image'] {
+    @apply size-6;
+  }
+
+  .sw-item-content {
+    @apply gap-1;
+  }
+
+  .sw-item[data-size='xs'] > .sw-item-content {
+    @apply gap-0.5;
+  }
+
+  .sw-item-title {
+    @apply gap-2 text-xs/relaxed leading-snug font-medium underline-offset-4;
+  }
+
+  .sw-item-description {
+    @apply text-start text-xs/relaxed font-normal text-muted-foreground;
+  }
+
+  .sw-item[data-variant='muted'] > .sw-item-content > .sw-item-description,
+  .sw-item:has(.sw-item-link):hover > .sw-item-content > .sw-item-description {
+    @apply text-muted-legible;
+  }
+
+  .sw-item-description > a:not(.sw-button) {
+    @apply underline underline-offset-4;
+  }
+
+  .sw-item-description > a:not(.sw-button):hover {
+    @apply text-primary;
+  }
+
+  .sw-item-actions,
+  .sw-item-header,
+  .sw-item-footer {
+    @apply gap-2;
+  }
+
+  .sw-item-group {
+    @apply gap-4;
+  }
+
+  .sw-item-group:not([data-layout]):has(> .sw-item[data-size='sm']) {
+    @apply gap-2.5;
+  }
+
+  .sw-item-group:not([data-layout]):has(> .sw-item[data-size='xs']) {
+    @apply gap-2;
+  }
+
+  /* A separator's margins are the space between the items: the group's gap would add to them (shadcn adds both). */
+  .sw-item-group:not([data-layout]):has(> .sw-item-separator, > li > .sw-item-separator) {
+    @apply gap-0;
+  }
+
+  .sw-item-group[data-layout='grid'] {
+    @apply grid-cols-[repeat(auto-fill,minmax(--spacing(40),1fr))];
+  }
+
+  .sw-item-separator {
+    @apply my-2;
+  }
+
   /* Code block. */
   .sw-code-block {
     @apply rounded-md bg-muted text-foreground;

@@ -68,6 +68,7 @@
 
 @import "./components/progress.css";
 @import "./components/code-block.css";
+@import "./components/item.css";
 @import "./components/rating.css";
 
 @import "./components/range.css";

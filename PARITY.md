@@ -622,6 +622,20 @@ Added in 0.3.0 (Shadleaf 1.2.0).
 | `<sl:code-block> wrap` | boolean | `SwCodeBlock.setWrap`, `CodeBlockBehavior.setWrap` | Same |  |
 | `<sl:code-block> copy` | boolean | `SwCodeBlock.setCopyable` | Same | `CodeBlockBehavior` has no copy button |
 
+### Item
+
+Added in 0.3.0 (Shadleaf 1.2.0). Parts without props of their own (content, description, actions, header, footer,
+separator) are classes in caller markup and slots on `SwItem` / `SwItemGroup`.
+
+| Shadleaf | Values | Shadwick | Status | Note |
+| --- | --- | --- | --- | --- |
+| `<sl:item> variant` | `default`, `outline`, `muted` | `ItemBehavior.Variant`, `SwItem`/`SwItemGroup.setVariant` | Same |  |
+| `<sl:item> size` | `default`, `sm`, `xs` | `ItemBehavior.Size`, `setSize` | Same |  |
+| `<sl:item> as` | `div`, `a` | `setLink`/`setOnClick`, `<a class="sw-item-link">` in the title | By design | the title's link covers the item, so actions stay buttons |
+| `<sl:item-media> variant` | `default`, `icon`, `image` | `ItemMediaBehavior.Variant`, `setIcon`/`setImage`/`setMediaVariant` | Same |  |
+| `<sl:item-title> level` | `1`–`6` | `ItemTitleBehavior.setHeadingLevel`, `setHeadingLevel` | Same |  |
+| `<sl:item-group> layout` | `list`, `grid` | `ItemGroupBehavior.Layout`, `SwItemGroup.setLayout` | Same | separators: `setSeparators(true)` |
+
 ### Separator
 
 | Shadleaf | Values | Shadwick | Status | Note |
