@@ -39,7 +39,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | S1 | Collapsible panel variant; progress look against Shadleaf 1.2.0 | Optional | XS | — | Done |
 | S2 | Code block | Optional | S | — | Done |
 | S3 | Item family | Optional | M | — | Done |
-| S4 | `PARITY.md` against Shadleaf 1.2.0 | Needed | S | T1, S1–S3 | Todo |
+| S4 | `PARITY.md` against Shadleaf 1.2.0 | Needed | S | T1, S1–S3 | Done |
 
 ## Rules for every item
 
@@ -677,7 +677,12 @@ wraps the item in the link). Per-skin look follows Shadleaf 1.2.0.
 
 ### S4 — `PARITY.md` against Shadleaf 1.2.0
 
-- [ ] Re-run the attribute audit against Shadleaf 1.2.0 and add rows for the new attributes and components.
+- [x] Re-run the attribute audit against Shadleaf 1.2.0 and add rows for the new attributes and components.
+
+Done on 2026-12-05 against Shadleaf 1.2.0 (b3065f5c): Shadleaf generates its attribute tables from the templates'
+`<sl:prop>` declarations, and those of 1.1.0 and 1.2.0 differ by exactly what T1 and S1–S3 added (Code Block, Item,
+`collapsible variant`, `toaster rich-colors`, the status variants of `alert` and `badge`) plus a Progress page without
+props of its own. 55 pages, 325 attributes: 258 Same, 66 By design, 1 Partial (the icon set, L3), 0 Missing. No new gap.
 
 ## Out of scope
 

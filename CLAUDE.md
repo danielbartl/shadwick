@@ -13,10 +13,11 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
   `v0.1.0` / `v0.2.0` and GitHub releases. Never retag, restage or republish them.
 - `main` is **0.3.0-SNAPSHOT** / SCM HEAD. Next work is planned in `ROADMAP.md` (gaps from the HelpDesk port
   planning: app icon registry, SwAppLayout top-bar start slot, small native select, …). Follow its rules.
-  Checkpoint (2026-12-05, all committed locally): N1, N2, O1–O11, L1, L4, L5, T1–T4, S1–S3 done, plus the usability
-  cleanup (1df8de4). Batch checks passed after L5 (QuickParity 441, Showcase vega+sketch 833); O4, L1, T1–T4 and S1–S3
-  are checked with QuickParity only, so Showcase runs again at the end of the batch. Next: S4, then L2, L3. `PARITY.md` (Shadleaf 1.1.0, 315 attributes) is updated as
-  items close (edit its rows by hand; the generator was a session-scratchpad script).
+  Checkpoint (2026-12-05, all committed locally): N1, N2, O1–O11, L1, L4, L5, T1–T4, S1–S4 done, plus the usability
+  cleanup (1df8de4). Batch checks passed after L5 (QuickParity 441, Showcase vega+sketch 833); O4, L1, T1–T4 and S1–S4
+  are checked with QuickParity only (771 after S3), so Showcase runs again at the end of the batch. Next: L2 (design
+  spike first), L3. `PARITY.md` (Shadleaf 1.2.0, 325 attributes) is updated as items close: edit its rows by hand and
+  recount the summary from the rows (Shadleaf's attribute tables are its templates' `<sl:prop>` declarations).
 - Open: one local release build once dropped `.sw-checkbox:focus-visible{border-color:var(--ring)}` from
   `shadwick-maia-embedded.min.css`; later builds/CI were identical. Possibly a race in the parallel CSS build
   (`scripts/build-css.mjs` runs four compilers). Investigate before relying on bit-for-bit reproducibility.

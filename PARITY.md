@@ -1,11 +1,15 @@
 # Shadwick ↔ Shadleaf attribute parity
 
-Checked on 2026-11-29: Shadleaf 1.1.0 (https://shadleaf.dev/current/, repository HEAD dd2e07a) against Shadwick
-0.3.0-SNAPSHOT (main after roadmap item O2). Roadmap item O3; the gaps became items in [ROADMAP.md](ROADMAP.md).
-Rows are updated as those items close; "(0.3.0, O5)" marks what a gap item added.
+Checked on 2026-12-05: Shadleaf 1.2.0 (tag `1.2.0`, commit b3065f5c) against Shadwick 0.3.0-SNAPSHOT (main after
+roadmap item S3). Roadmap item S4, re-running O3's audit of 2026-11-29 (Shadleaf 1.1.0, commit dd2e07a, 52 pages and
+315 attributes); the gaps became items in [ROADMAP.md](ROADMAP.md). Rows are updated as those items close;
+"(0.3.0, O5)" marks what a gap item added.
 
-Method: every "Attributes" table on Shadleaf's 52 component pages (from its `llms.txt`), one row per attribute,
-compared with Shadwick's public API (`api-0.1.txt`), sources and skins. Layouts and guides are out of scope.
+Method: every "Attributes" table on Shadleaf's 55 component pages (from its `llms.txt`), one row per attribute,
+compared with Shadwick's public API (`api-0.1.txt`), sources and skins. Layouts and guides are out of scope. Shadleaf
+generates those tables from its templates' `<sl:prop>` declarations, so the 1.2.0 update compared the declarations of
+both tags: 1.2.0 added the Code Block, Item and Progress pages, `collapsible variant`, `toaster rich-colors`, and the
+`success`, `info` and `warning` variants of `alert` and `badge`.
 
 - **Same**: Shadwick has it (the setter, enum or class named).
 - **By design**: Wicket covers it another way: binding (`th:field`), slots (child markup, setters), htmx, Spring
@@ -24,14 +28,15 @@ Some Shadleaf tables list a part's attributes under its neighbour's tag (for exa
 | Actions | 2 | 9 | 3 | 0 | 0 |
 | Forms | 18 | 51 | 8 | 0 | 0 |
 | Overlays | 6 | 42 | 14 | 0 | 0 |
-| Feedback | 5 | 13 | 2 | 0 | 0 |
+| Feedback | 6 | 14 | 2 | 0 | 0 |
 | Data | 5 | 67 | 16 | 0 | 0 |
 | Application shell | 6 | 34 | 14 | 0 | 0 |
-| Disclosure | 3 | 14 | 3 | 0 | 0 |
-| Display | 7 | 19 | 5 | 1 | 0 |
-| **All** | **52** | **249** | **65** | **1** | **0** |
+| Disclosure | 3 | 15 | 3 | 0 | 0 |
+| Display | 9 | 26 | 6 | 1 | 0 |
+| **All** | **55** | **258** | **66** | **1** | **0** |
 
-315 attributes in all. Pages without props of their own: Label, Textarea, Application shell, Site Header, Kbd.
+325 attributes in all. Pages without props of their own: Label, Textarea, Progress, Application shell, Site Header,
+Kbd.
 
 ## Actions
 
@@ -300,7 +305,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 
 | Shadleaf | Values | Shadwick | Status | Note |
 | --- | --- | --- | --- | --- |
-| `<sl:alert> variant` | `default`, `destructive` | `AlertBehavior.setVariant` | Same |  |
+| `<sl:alert> variant` | `default`, `destructive`, `success`, `info`, `warning` | `AlertBehavior.setVariant` (status variants: 0.3.0, T1) | Same | status variants added in Shadleaf 1.2.0 |
 | `<sl:alert-title> level` | `1`, `2`, `3`, `4`, `5`, `6` | caller markup (`sw-alert-title` on any heading) | By design |  |
 
 ### Toast
@@ -311,10 +316,16 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | `<sl:toaster> position` | `top-left`, `top-center`, `top-right`, `bottom-left`, `bo… | `ShadwickSettings.setToastPosition` (0.2.0) | Same |  |
 | `<sl:toaster> duration` | number | `ShadwickSettings.setToastDuration` (0.3.0, L4); per toast `Duration` | Same | feedback-message toasts stay until dismissed |
 | `<sl:toaster> visible-toasts` | number | `ShadwickSettings.setVisibleToasts` (0.2.0) | Same |  |
+| `<sl:toaster> rich-colors` | boolean | `ShadwickSettings.setToastRichColors` (0.3.0, T1) | Same | Added in Shadleaf 1.2.0; app-wide, feedback toasts included |
 | `<sl:toast> title` | string | `Sw.toast(..., title)` | Same |  |
 | `<sl:toast> description` | string | the toast message | Same |  |
 | `<sl:toast> variant` | `default`, `success`, `info`, `warning`, `error` | `ToastBehavior.Variant` | Same |  |
 | `<sl:toast> duration` | number | `Sw.toast(..., Duration)` | Same |  |
+
+### Progress
+
+Added in Shadleaf 1.2.0. No props of its own: `value` and `max` are the native element's. Shadwick: `SwProgress(id,
+value, max)` and `Sw.Behaviors.progress()`; the look follows Shadleaf 1.2.0 (0.3.0, S1).
 
 ### Skeleton
 
@@ -570,6 +581,20 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | `<sl:card-title> level` | `1`, `2`, `3`, `4`, `5`, `6` | caller markup (any heading) | By design |  |
 | `<sl:card-description> border` | boolean | `data-border` on `sw-card-footer` (documented in 0.3.0, O11) | Same | Shadleaf lists the footer's attribute under this tag |
 
+### Item
+
+Added in 0.3.0 (Shadleaf 1.2.0). Parts without props of their own (content, description, actions, header, footer,
+separator) are classes in caller markup and slots on `SwItem` / `SwItemGroup`.
+
+| Shadleaf | Values | Shadwick | Status | Note |
+| --- | --- | --- | --- | --- |
+| `<sl:item> variant` | `default`, `outline`, `muted` | `ItemBehavior.Variant`, `SwItem`/`SwItemGroup.setVariant` | Same |  |
+| `<sl:item> size` | `default`, `sm`, `xs` | `ItemBehavior.Size`, `setSize` | Same |  |
+| `<sl:item> as` | `div`, `a` | `setLink`/`setOnClick`, `<a class="sw-item-link">` in the title | By design | the title's link covers the item, so actions stay buttons |
+| `<sl:item-media> variant` | `default`, `icon`, `image` | `ItemMediaBehavior.Variant`, `setIcon`/`setImage`/`setMediaVariant` | Same |  |
+| `<sl:item-title> level` | `1`–`6` | `ItemTitleBehavior.setHeadingLevel`, `setHeadingLevel` | Same |  |
+| `<sl:item-group> layout` | `list`, `grid` | `ItemGroupBehavior.Layout`, `SwItemGroup.setLayout` | Same | separators: `setSeparators(true)` |
+
 ### Attachment
 
 | Shadleaf | Values | Shadwick | Status | Note |
@@ -590,7 +615,7 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 
 | Shadleaf | Values | Shadwick | Status | Note |
 | --- | --- | --- | --- | --- |
-| `<sl:badge> variant` | `default`, `secondary`, `destructive`, `outline`, `ghost… | `BadgeBehavior.Variant` | Same |  |
+| `<sl:badge> variant` | `default`, `secondary`, `destructive`, `success`, `info`… | `BadgeBehavior.Variant` (status variants: 0.3.0, T1) | Same | status variants added in Shadleaf 1.2.0 |
 | `<sl:badge> as` | `span`, `a` | `BadgeBehavior` on a link | By design |  |
 
 ### Avatar
@@ -621,20 +646,6 @@ Added in 0.3.0 (Shadleaf 1.2.0).
 | --- | --- | --- | --- | --- |
 | `<sl:code-block> wrap` | boolean | `SwCodeBlock.setWrap`, `CodeBlockBehavior.setWrap` | Same |  |
 | `<sl:code-block> copy` | boolean | `SwCodeBlock.setCopyable` | Same | `CodeBlockBehavior` has no copy button |
-
-### Item
-
-Added in 0.3.0 (Shadleaf 1.2.0). Parts without props of their own (content, description, actions, header, footer,
-separator) are classes in caller markup and slots on `SwItem` / `SwItemGroup`.
-
-| Shadleaf | Values | Shadwick | Status | Note |
-| --- | --- | --- | --- | --- |
-| `<sl:item> variant` | `default`, `outline`, `muted` | `ItemBehavior.Variant`, `SwItem`/`SwItemGroup.setVariant` | Same |  |
-| `<sl:item> size` | `default`, `sm`, `xs` | `ItemBehavior.Size`, `setSize` | Same |  |
-| `<sl:item> as` | `div`, `a` | `setLink`/`setOnClick`, `<a class="sw-item-link">` in the title | By design | the title's link covers the item, so actions stay buttons |
-| `<sl:item-media> variant` | `default`, `icon`, `image` | `ItemMediaBehavior.Variant`, `setIcon`/`setImage`/`setMediaVariant` | Same |  |
-| `<sl:item-title> level` | `1`–`6` | `ItemTitleBehavior.setHeadingLevel`, `setHeadingLevel` | Same |  |
-| `<sl:item-group> layout` | `list`, `grid` | `ItemGroupBehavior.Layout`, `SwItemGroup.setLayout` | Same | separators: `setSeparators(true)` |
 
 ### Separator
 
