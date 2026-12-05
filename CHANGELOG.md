@@ -100,6 +100,15 @@ Development continues on `0.3.0-SNAPSHOT`.
   `setLink` (a URL or a bookmarkable page) or `setOnClick` (Ajax) makes the title a link that covers the item while
   its actions stay clickable. `Sw.Behaviors.item()`, `itemGroup()`, `itemMedia()` and `itemTitle()` style your own
   markup.
+- Messages, as Wicket Oat's `OatMessageList` and `OatMessageInput`: `SwMessageList<T>` shows messages from a model in
+  a native `<ol>` with avatar, author, time and text (escaped, line breaks kept), as a comment thread or, with
+  `setPresentation(CHAT)`, a chat where `setMine` puts the reader's messages at the end. Per message: `setVariant`
+  (`ERROR`), `setSources` (`MessageSource` links), `setContent` (your own rendering, e.g. Markdown) and `setActions`.
+  `setPending` shows a turn that waits for an answer your application writes in the background; new messages are
+  announced to screen readers and scrolled into view. `SwMessageInput` is the box to write in: it sends with the button
+  or Ctrl/Cmd+Enter (Enter too with `setEnterSends(true)`), empties itself, refreshes its `setUpdates` components and
+  posts without JavaScript. `Sw.Behaviors.messageList()` and `message()` style your own markup. Moving from Oat:
+  `new OatMessageInput(id, (target, text) -> …)` becomes `new SwMessageInput(id, text -> …).setUpdates(list)`.
 - `SwPagingNavigator.setSize(...)`: the text sizes for Previous and Next, the matching square size for page numbers.
 - `ShadwickSettings.setToastDuration(Duration)`: how long toasts without their own duration show (5 seconds by
   default); `ToastBehavior.validateDuration` checks a duration by the toast rules.

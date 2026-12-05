@@ -910,6 +910,23 @@
     "example": "ItemPage"
   },
   {
+    "slug": "components/messages",
+    "title": "Messages",
+    "group": "Display",
+    "description": "Comments on a ticket and a conversation with an assistant, each with a box to write in.",
+    "apis": [
+        "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwMessageList.java",
+        "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwMessageInput.java",
+        "shadwick-core/src/main/java/dev/jbaby/shadwick/components/MessageSource.java",
+        "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/MessageListBehavior.java",
+        "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/MessageBehavior.java"
+      ],
+    "hooks": [
+        "sw-message"
+      ],
+    "example": "MessagesPage"
+  },
+  {
     "slug": "components/avatars",
     "title": "Avatars",
     "group": "Display",

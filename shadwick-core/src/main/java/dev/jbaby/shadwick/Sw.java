@@ -192,6 +192,10 @@ public final class Sw {
         public static dev.jbaby.shadwick.behaviors.ItemMediaBehavior itemMedia() { return new dev.jbaby.shadwick.behaviors.ItemMediaBehavior(); }
         /** An item's title, optionally a heading. */
         public static dev.jbaby.shadwick.behaviors.ItemTitleBehavior itemTitle() { return new dev.jbaby.shadwick.behaviors.ItemTitleBehavior(); }
+        /** Your own {@code <ol>} of messages, as a comment thread or a chat. */
+        public static dev.jbaby.shadwick.behaviors.MessageListBehavior messageList() { return new dev.jbaby.shadwick.behaviors.MessageListBehavior(); }
+        /** One message on your own element: avatar, header, content; the parts are classes in the template. */
+        public static dev.jbaby.shadwick.behaviors.MessageBehavior message() { return new dev.jbaby.shadwick.behaviors.MessageBehavior(); }
         /** A wrapping, vertically centred row with the skin's gap: toolbars and row actions. */
         public static StackBehavior hstack() { return new StackBehavior(StackBehavior.Direction.HORIZONTAL); }
         /** A column with the skin's gap: sections, cards, a page's content. */

@@ -1,0 +1,103 @@
+/*
+  Message list and composer: structure only, Shadwick's own (shadcn has no message component), from shadcn's tokens.
+  What a skin sets (gaps, the bubble's radius and padding, type) and every colour live in the skins.
+
+  A message is a grid: the avatar beside a body of header, content, sources and actions. The content keeps the text's
+  line breaks and wraps long words. In a chat (data-presentation="chat") every content is a bubble as wide as its
+  text; the reader's own messages (data-mine) sit at the end without the avatar, their author's name kept for screen
+  readers. In forced-colors mode a bubble's background is gone, so it gets a border.
+
+  Source links are at least 24px high. The list's status and an error message's label are for screen readers only. Sizing is border-box and the list's
+  margins, padding and markers are reset here, for the embedded bundle without a host reset.
+*/
+@layer components {
+  .sw-message-list {
+    @apply m-0 box-border flex w-full list-none flex-col p-0;
+  }
+
+  .sw-message {
+    @apply box-border grid min-w-0 list-none grid-cols-[auto_minmax(0,1fr)] items-start;
+  }
+
+  .sw-message-avatar {
+    @apply flex shrink-0;
+  }
+
+  .sw-message-body {
+    @apply flex min-w-0 flex-col items-start;
+  }
+
+  .sw-message-header {
+    @apply flex flex-wrap items-baseline;
+  }
+
+  .sw-message-content {
+    @apply box-border max-w-full wrap-break-word whitespace-pre-line;
+  }
+
+  .sw-message-error-label,
+  .sw-message-list-status {
+    @apply sr-only;
+  }
+
+  .sw-message-sources {
+    @apply flex flex-wrap items-baseline;
+  }
+
+  .sw-message-sources-label {
+    @apply m-0;
+  }
+
+  .sw-message-sources-list {
+    @apply m-0 flex list-none flex-wrap p-0;
+  }
+
+  /* Each source is a 24px target (WCAG 2.5.8), as the links sit in a row of their own. */
+  .sw-message-sources-list a {
+    @apply inline-flex min-h-6 items-center;
+  }
+
+  .sw-message-actions {
+    @apply flex flex-wrap items-center;
+  }
+
+  .sw-message-pending {
+    @apply w-48 max-w-full;
+  }
+
+  .sw-message-list[data-presentation='chat'] > .sw-message {
+    @apply max-w-[85%] sm:max-w-[80%];
+  }
+
+  .sw-message-list[data-presentation='chat'] .sw-message-content {
+    @apply w-fit forced-colors:border forced-colors:border-solid;
+  }
+
+  .sw-message-list[data-presentation='chat'] > .sw-message[data-mine] {
+    @apply grid-cols-[minmax(0,1fr)] self-end;
+  }
+
+  .sw-message-list[data-presentation='chat'] > .sw-message[data-mine] > .sw-message-avatar {
+    @apply hidden;
+  }
+
+  .sw-message-list[data-presentation='chat'] > .sw-message[data-mine] > .sw-message-body {
+    @apply items-end;
+  }
+
+  .sw-message-list[data-presentation='chat'] > .sw-message[data-mine] .sw-message-author {
+    @apply sr-only;
+  }
+
+  .sw-message-input {
+    @apply m-0 box-border flex w-full flex-col;
+  }
+
+  .sw-message-input .sw-field-label {
+    @apply sr-only;
+  }
+
+  .sw-message-input-actions {
+    @apply flex justify-end;
+  }
+}

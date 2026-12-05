@@ -3,6 +3,7 @@ package dev.jbaby.shadwick.examples;
 import com.deque.html.axecore.playwright.AxeBuilder;
 import com.microsoft.playwright.*;
 import com.microsoft.playwright.options.*;
+import com.microsoft.playwright.assertions.LocatorAssertions;
 import dev.jbaby.shadwick.Skin;
 import org.apache.wicket.protocol.http.WebApplication;
 import org.junit.jupiter.api.*;
@@ -428,6 +429,115 @@ class QuickParityBrowserTest {
             p.getByTestId("team").getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Grace Hopper")).click();
             assertThat(p).hasURL(Pattern.compile("person=grace"));
             assertThat(p.getByTestId("selected")).hasText("Showing Grace Hopper");
+        }
+    }
+
+    @ParameterizedTest @MethodSource("skins")
+    void messagesThreadChatPendingAndComposer(String engine, String skin, String mode, int width) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            p.navigate(url("messages", skin, mode, "en-US"));
+            String transparent = "rgba(0, 0, 0, 0)";
+            String end = "n => { const l = n.closest('.sw-message-list').getBoundingClientRect(), b = n.getBoundingClientRect(); return l.right - b.right; }";
+            String start = "n => { const l = n.closest('.sw-message-list').getBoundingClientRect(), b = n.getBoundingClientRect(); return b.left - l.left; }";
+
+            // A thread: every message at the start, an avatar beside it, the text without a bubble
+            Locator comments = p.getByTestId("comments");
+            assertThat(comments.locator("ol.sw-message-list > li.sw-message")).hasCount(3);
+            Locator mine = comments.locator("li.sw-message[data-mine]");
+            assertThat(mine.locator("> .sw-message-avatar")).isVisible();
+            assertThat(mine.locator(".sw-message-content")).hasCSS("background-color", transparent);
+            assertThat(number(mine.locator(".sw-message-content"), start)).as("my comment at the start").isGreaterThan(0).isLessThan(60);
+            assertThat(comments.locator(".sw-message-time").first()).hasAttribute("datetime", "2026-11-30T08:12Z");
+            assertThat(number(comments.locator(".sw-message-content").nth(1), "n => n.getClientRects().length > 0 ? n.innerText.split('\\n').length : 0")).as("line break kept").isEqualTo(2);
+
+            // A chat: the assistant's bubble at the start in the muted colour
+            Locator chat = p.getByTestId("conversation");
+            Locator greeting = chat.locator("li.sw-message").first().locator(".sw-message-content");
+            assertThat(greeting).hasCSS("background-color", tokenColour(p, "--muted"));
+            assertThat(number(greeting, start)).as("assistant at the start").isGreaterThan(0).isLessThan(60);
+
+            // The comment box: Enter adds a line, Ctrl+Enter sends; the box empties and keeps the focus, my own comment isn't announced
+            Locator reply = p.getByTestId("reply").locator("textarea");
+            assertThat(reply).hasAccessibleName("Message");
+            reply.click();
+            reply.pressSequentially("Line one");
+            p.keyboard().press("Enter");
+            reply.pressSequentially("line two");
+            assertThat(reply).hasValue("Line one\nline two");
+            p.keyboard().press("Control+Enter");
+            assertThat(comments.locator("li.sw-message")).hasCount(4);
+            assertThat(comments.locator("li.sw-message").last().locator(".sw-message-content")).hasText("Line one\nline two");
+            assertThat(p.getByTestId("reply").locator("textarea")).hasValue("");
+            assertThat(p.getByTestId("reply").locator("textarea")).isFocused();
+            idle(p);
+            assertThat(comments.locator(".sw-message-list-status")).hasText("");
+
+            // Ask the assistant: Enter sends, my bubble at the end in the primary colour, a pending turn, then the answer
+            Locator ask = p.getByTestId("ask").locator("textarea");
+            assertThat(ask).hasAccessibleName("Ask the assistant");
+            ask.click();
+            ask.pressSequentially("How do I reset a password?");
+            p.keyboard().press("Enter");
+            Locator question = chat.locator("li.sw-message[data-mine]").last();
+            assertThat(question.locator(".sw-message-content")).hasText("How do I reset a password?");
+            assertThat(question.locator(".sw-message-content")).hasCSS("background-color", tokenColour(p, "--primary"));
+            assertThat(question.locator("> .sw-message-avatar")).isHidden();
+            assertThat(number(question.locator(".sw-message-content"), end)).as("my message at the end").isBetween(-0.5, 0.5);
+            assertThat(chat.locator("li[data-sw-pending]")).isVisible();
+            assertThat(chat.locator("li[data-sw-pending] .sw-lazy-load-status")).hasText("Writing a reply…");
+            Locator answer = chat.locator("li.sw-message").filter(new Locator.FilterOptions().setHasText("Send reset link"));
+            assertThat(answer).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(10_000));
+            assertThat(chat.locator("li[data-sw-pending]")).hasCount(0);
+            assertThat(chat.locator(".sw-message-list-status")).hasText(Pattern.compile("^Assistant: Open the customer.s profile"));
+            assertThat(chat.locator(".sw-message-list-status")).not().containsText("How do I reset");
+            assertThat(answer.locator(".sw-message-sources").getByRole(AriaRole.LINK)).hasCount(2);
+            assertThat(number(answer, "n => { const b = n.closest('.ex-chat').getBoundingClientRect(), r = n.getBoundingClientRect(); return r.top >= b.top - 1 && r.bottom <= b.bottom + 1 ? 1 : 0; }")).as("answer scrolled into view").isEqualTo(1);
+            assertThat(p.getByTestId("ask").locator("textarea")).isFocused();
+            idle(p);
+            settle(p);
+            audit(p);
+            p.locator("main").screenshot(new Locator.ScreenshotOptions().setPath(Path.of("target/quick-parity-screenshots", "messages-" + engine + "-" + skin + "-" + width + ".png")));
+
+            // A failed answer: the error colours and a retry that works
+            ask = p.getByTestId("ask").locator("textarea");
+            ask.fill("Please fail");
+            ask.press("Enter");
+            Locator failed = chat.locator("li.sw-message[data-variant='error']");
+            assertThat(failed).isVisible(new LocatorAssertions.IsVisibleOptions().setTimeout(10_000));
+            assertThat(failed.locator(".sw-message-content")).hasCSS("background-color", tokenColour(p, "--error-bg"));
+            assertThat(chat.locator(".sw-message-list-status")).hasText(Pattern.compile("^Assistant: Error: I couldn.t reach"));
+            idle(p);
+            failed.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Try again")).click();
+            assertThat(chat.locator("li.sw-message[data-variant='error']")).hasCount(0, new LocatorAssertions.HasCountOptions().setTimeout(10_000));
+            assertThat(chat.locator("li.sw-message").filter(new Locator.FilterOptions().setHasText("Send reset link"))).hasCount(2, new LocatorAssertions.HasCountOptions().setTimeout(10_000));
+            idle(p);
+
+            // Right to left: my bubble at the left end
+            p.locator("main").evaluate("n => n.dir = 'rtl'");
+            assertThat(number(question.locator(".sw-message-content"), start)).as("my message at the end in RTL").isBetween(-0.5, 0.5);
+            p.locator("main").evaluate("n => n.dir = ''");
+
+            // Forced colours: bubbles keep an outline
+            if (engine.equals("chromium")) {
+                p.emulateMedia(new Page.EmulateMediaOptions().setForcedColors(ForcedColors.ACTIVE));
+                assertThat(greeting).hasCSS("border-top-style", "solid");
+                p.emulateMedia(new Page.EmulateMediaOptions().setForcedColors(ForcedColors.NONE));
+            }
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
+    void messagesPostWithoutScript(String engine) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 900).setJavaScriptEnabled(false));
+             var p = context.newPage()) {
+            p.navigate(url("messages", "vega", "light", "en-US"));
+            p.getByTestId("reply").locator("textarea").fill("Sent without script");
+            p.getByTestId("reply").getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Send")).click();
+            assertThat(p.getByTestId("comments").locator("li.sw-message").last().locator(".sw-message-content")).hasText("Sent without script");
+            assertThat(p.getByTestId("reply").locator("textarea")).hasValue("");
         }
     }
 

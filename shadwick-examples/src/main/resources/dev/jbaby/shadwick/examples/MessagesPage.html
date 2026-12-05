@@ -1,0 +1,43 @@
+<wicket:extend xmlns:wicket="http://wicket.apache.org">
+<div><h1 class="ex-title">Messages</h1><p class="ex-lead">Comments on a ticket and a conversation with an assistant, each with a box to write in.</p></div>
+
+<section class="ex-section" aria-labelledby="comments-heading">
+  <h2 id="comments-heading">Comments</h2>
+  <p class="sw-muted">A thread: every message at the start. Enter adds a line; Ctrl+Enter sends.</p>
+  <div wicket:id="comments" data-testid="comments"></div>
+  <div wicket:id="reply" data-testid="reply"></div>
+</section>
+
+<section class="ex-section" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Assistant</h2>
+  <p class="sw-muted">A chat: your messages at the end. Enter sends; Shift+Enter adds a line. Mention a ticket, or say &ldquo;fail&rdquo;.</p>
+  <div class="ex-chat" role="region" aria-labelledby="assistant-heading" tabindex="0" data-testid="chat-box">
+    <div wicket:id="conversation" data-testid="conversation"></div>
+  </div>
+  <div wicket:id="ask" data-testid="ask"></div>
+</section>
+
+<section class="ex-section" aria-labelledby="own-heading">
+  <h2 id="own-heading">Your own markup</h2>
+  <p class="sw-muted">An <code>&lt;ol&gt;</code> with <code>Sw.Behaviors.messageList()</code>, its messages with <code>Sw.Behaviors.message()</code> and the parts as classes.</p>
+  <ol wicket:id="ownList" data-testid="own">
+    <li wicket:id="ownMessage">
+      <div wicket:id="ownAvatar" class="sw-message-avatar"></div>
+      <div class="sw-message-body">
+        <div class="sw-message-header"><span class="sw-message-author">Release bot</span><time class="sw-message-time" datetime="2026-11-30T10:00Z">10:00</time></div>
+        <div class="sw-message-content">Version 4.2 is live for every workspace.</div>
+      </div>
+    </li>
+    <li wicket:id="ownError">
+      <div wicket:id="ownErrorAvatar" class="sw-message-avatar"></div>
+      <div class="sw-message-body">
+        <div class="sw-message-header"><span class="sw-message-author">Release bot</span><time class="sw-message-time" datetime="2026-11-30T10:05Z">10:05</time></div>
+        <div class="sw-message-content"><span class="sw-message-error-label">Error: </span>The mobile build failed; the web release is not affected.</div>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<wicket:fragment wicket:id="retryActions"><button wicket:id="retry"></button></wicket:fragment>
+<wicket:fragment wicket:id="ticketDraft"><div wicket:id="item" data-testid="ticket-draft"></div></wicket:fragment>
+</wicket:extend>

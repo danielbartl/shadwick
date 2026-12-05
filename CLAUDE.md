@@ -13,10 +13,9 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
   `v0.1.0` / `v0.2.0` and GitHub releases. Never retag, restage or republish them.
 - `main` is **0.3.0-SNAPSHOT** / SCM HEAD. Next work is planned in `ROADMAP.md` (gaps from the HelpDesk port
   planning: app icon registry, SwAppLayout top-bar start slot, small native select, …). Follow its rules.
-  Checkpoint (2026-12-05, all committed locally): N1, N2, O1–O11, L1, L4, L5, T1–T4, S1–S4 done, plus the usability
-  cleanup (1df8de4). Batch checks passed after L5 (QuickParity 441, Showcase vega+sketch 833); O4, L1, T1–T4 and S1–S4
-  are checked with QuickParity only (771 after S3), so Showcase runs again at the end of the batch. Next: L2 (design
-  spike first), L3. `PARITY.md` (Shadleaf 1.2.0, 325 attributes) is updated as items close: edit its rows by hand and
+  Checkpoint (2026-12-06, all committed locally): N1, N2, O1–O11, L1, L2, L4, L5, T1–T4, S1–S4 done, plus the
+  usability cleanup (1df8de4). Batch checks passed after L5 (QuickParity 441, Showcase vega+sketch 833); O4, L1, L2,
+  T1–T4 and S1–S4 are checked with QuickParity only, so Showcase runs again at the end of the batch. Next: L3. `PARITY.md` (Shadleaf 1.2.0, 325 attributes) is updated as items close: edit its rows by hand and
   recount the summary from the rows (Shadleaf's attribute tables are its templates' `<sl:prop>` declarations).
 - Open: one local release build once dropped `.sw-checkbox:focus-visible{border-color:var(--ring)}` from
   `shadwick-maia-embedded.min.css`; later builds/CI were identical. Possibly a race in the parallel CSS build
@@ -277,6 +276,13 @@ rules that are easy to break.
   with separators as `<li aria-hidden>`; `SwItem` binds to `<div>` or `<li>`. A link item's link is the title's
   `.sw-item-link`, its `::after` covers the item; actions and other controls sit above it (`z-10`); hover/focus are
   drawn on the item via `:has(.sw-item-link…)`. Pages that use `Sw.toast` need `Sw.Behaviors.toasts()`.
+- **Messages (L2, 2026-12-06):** `SwMessageList<T>`/`SwMessageInput` keep Oat's names and list constructor; the
+  input takes `onSend(text)` + `setUpdates(...)`. THREAD (default) or CHAT per list; text escaped with line breaks kept,
+  Markdown only via `setContent`. Only the inner `<ol>` is refreshed (`refresh(target)`) so the sibling status
+  survives; `shadwick.js` announces new non-mine keys (`data-sw-message-key`) and scrolls if the reader was at the end.
+  The pending turn is a fresh `SwLazyLoadPanel` per wait (a lazy panel loads once). Slots are `<wicket:container>`:
+  factories return a Panel/Fragment (a Label for content). Ctrl/Cmd+Enter always sends; Enter only with
+  `setEnterSends(true)`, never while composing or on touch-only devices.
 - **Breaking changes:** see Working agreements. Done so far (2026-12-04): `MenuItem` got six record components
   (O10) and lost its 6/8-argument constructors; `SwIcon.register`, `Curve.STEP` and `dropdownMenuLabel(boolean)` were
   removed; `SwChart.ValueFormat` became `components.ValueFormat` (L1); `ButtonBehavior.Size` is ordered small to large;

@@ -59,6 +59,7 @@ final class CatalogPages {
         new Example("steps", "Steps indicator", "Layout & navigation", "Numbered process stages and completed-step selection.", StepsPage.class, "components/steps"),
         new Example("display", "Cards, badges & display", "Display & media", "Cards, avatars, badges, icons and loading states.", DisplayPage.class, "components/cards"),
         new Example("items", "Item", "Display & media", "Rows of media, a title, a description and actions: settings, people, notifications and files.", ItemPage.class, "components/item"),
+        new Example("messages", "Messages", "Display & media", "Comments on a ticket and a conversation with an assistant, each with a box to write in.", MessagesPage.class, "components/messages"),
         new Example("code-block", "Code block", "Display & media", "Commands, snippets and stack traces with a copy button.", CodeBlockPage.class, "components/code-block"),
         new Example("stat-cards", "Stat cards", "Display & media", "Dashboard figures with their change, trend and a hint.", StatCardPage.class, "components/stat-card"),
         new Example("avatar-groups", "Avatar groups", "Display & media", "Overlapping team members, native links, sizes and wrapping.", AvatarGroupPage.class, "components/avatars"),

@@ -69,7 +69,7 @@ bound to your models, and the browser's own elements do the rest.
 There is no counterpart yet for Command, Context Menu, Menubar, Navigation Menu, Hover Card, Carousel, Resizable,
 Scroll Area or Input OTP. Shadwick adds components shadcn/ui doesn't have: a month view, file uploads and
 attachments, a user menu, a site header and skip link, steps, timelines, description lists, tags, ratings, meters,
-money and percentage fields, and lazy-loaded panels.
+money and percentage fields, lazy-loaded panels, and message lists with a box to write in.
 
 ## What changes everywhere
 

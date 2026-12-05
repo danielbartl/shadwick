@@ -1696,4 +1696,93 @@
     new MutationObserver(function (records) {
         records.forEach(function (record) { record.addedNodes.forEach(showCopyButtons); });
     }).observe(document.documentElement, {childList: true, subtree: true});
+    // Messages (SwMessageList, SwMessageInput). A list remembers the keys it has shown, by its id, across Ajax
+    // replacements: new messages that aren't the reader's own are announced in the list's status, and the newest one
+    // is scrolled into view if the reader was at the end before the request (or just sent a message).
+    var messageKeys = new Map(), messageAtEnd = new Map(), messagesSubscribed = false;
+    function messageItems(list) {
+        return Array.prototype.filter.call(list.children, function (item) { return item.matches('.sw-message[data-sw-message-key]'); });
+    }
+    function messageScrollBox(list) {
+        for (var node = list; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
+            var overflow = getComputedStyle(node).overflowY;
+            if ((overflow === 'auto' || overflow === 'scroll') && node.scrollHeight > node.clientHeight) return node;
+        }
+        return null;
+    }
+    function newestMessageVisible(list) {
+        var items = list.querySelectorAll(':scope > .sw-message');
+        var newest = items[items.length - 1];
+        if (!newest) return true;
+        var box = messageScrollBox(list), area = box ? box.getBoundingClientRect() : {top: 0, bottom: window.innerHeight};
+        var rect = newest.getBoundingClientRect();
+        return rect.top < area.bottom && rect.bottom > area.top;
+    }
+    function messageText(item) {
+        var author = item.querySelector('.sw-message-author'), content = item.querySelector('.sw-message-content');
+        var text = content ? content.textContent.replace(/\s+/g, ' ').trim() : '';
+        return (author ? author.textContent.trim() + ': ' : '') + text;
+    }
+    function showMessages(list) {
+        if (!list.id) return;
+        var items = messageItems(list), known = messageKeys.get(list.id);
+        var fresh = known ? items.filter(function (item) { return !known.has(item.getAttribute('data-sw-message-key')); }) : [];
+        messageKeys.set(list.id, new Set(items.map(function (item) { return item.getAttribute('data-sw-message-key'); })));
+        if (!known) {
+            var box = messageScrollBox(list);
+            if (box) box.scrollTop = box.scrollHeight;
+            return;
+        }
+        var others = fresh.filter(function (item) { return !item.hasAttribute('data-mine'); });
+        var status = list.getAttribute('data-sw-status') && document.getElementById(list.getAttribute('data-sw-status'));
+        if (status && others.length) {
+            var text = others.map(messageText).join('\n');
+            status.textContent = '';
+            setTimeout(function () { if (status.isConnected) status.textContent = text; }, 50);
+        }
+        var atEnd = messageAtEnd.has(list.id) ? messageAtEnd.get(list.id) : true;
+        var newest = list.querySelector(':scope > .sw-message:last-child');
+        if (newest && (fresh.length || newest.hasAttribute('data-sw-pending'))
+                && (atEnd || fresh.some(function (item) { return item.hasAttribute('data-mine'); }))) {
+            var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            newest.scrollIntoView({block: 'nearest', behavior: reduce ? 'auto' : 'smooth'});
+        }
+        messageAtEnd.delete(list.id);
+    }
+    function findMessageLists(root) {
+        // While the parser streams, a list may not have all its messages yet: record them once the document is complete.
+        if (document.readyState === 'loading') return;
+        if (!(root instanceof Element) && root !== document) return;
+        if (root instanceof Element && root.matches('.sw-message-list')) showMessages(root);
+        root.querySelectorAll('.sw-message-list').forEach(showMessages);
+    }
+    function subscribeMessages() {
+        if (messagesSubscribed || !window.Wicket || !Wicket.Event || !Wicket.Event.subscribe) return;
+        messagesSubscribed = true;
+        Wicket.Event.subscribe('/ajax/call/beforeSend', function () {
+            document.querySelectorAll('.sw-message-list[id]').forEach(function (list) {
+                messageAtEnd.set(list.id, newestMessageVisible(list));
+            });
+        });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', subscribeMessages);
+    else subscribeMessages();
+    document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+        var box = event.target instanceof Element ? event.target.closest('form.sw-message-input textarea') : null;
+        if (!box) return;
+        var form = box.closest('form.sw-message-input');
+        var modifier = event.ctrlKey || event.metaKey;
+        var touchOnly = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+        var plain = !modifier && !event.shiftKey && !event.altKey && form.hasAttribute('data-sw-enter-sends') && !touchOnly;
+        if (!modifier && !plain) return;
+        event.preventDefault();
+        var send = form.querySelector('.sw-message-input-actions button');
+        if (send && !send.disabled && send.getAttribute('aria-disabled') !== 'true') send.click();
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { findMessageLists(document); });
+    else findMessageLists(document);
+    new MutationObserver(function (records) {
+        records.forEach(function (record) { record.addedNodes.forEach(findMessageLists); });
+    }).observe(document.documentElement, {childList: true, subtree: true});
 })();

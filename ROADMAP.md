@@ -28,7 +28,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | O10 | Sidebar menu options | Optional | M | A decision (see item) | Done |
 | O11 | Card header and footer borders | Optional | S | — | Done |
 | L1 | KPI tile | Later | M | O4 | Done |
-| L2 | Chat / messaging family | Later | L | A design spike (see item) | Todo |
+| L2 | Chat / messaging family | Later | L | A design spike (see item) | Done |
 | L3 | Full Lucide icon module | Later | M | N1 | Todo |
 | L4 | Toast default duration and a render-time loading button | Later | S | A decision (see item) | Done |
 | L5 | Empty-state media and pagination link size | Later | XS | — | Done |
@@ -453,30 +453,82 @@ Done when:
 
 Need: Later · Size: L
 
-`CLAUDE.md` lists messaging as future scope. HelpDesk's AI assistant shows the requirements: a conversation of
-user, assistant and error turns; a pending turn while the answer is generated; sources under an answer; an
-action card (create a ticket from a draft); and a composer that clears after sending.
+Wicket Oat has `OatMessageList<T>` (author, text, time and avatar per message, in an `<ol>`) and
+`OatMessageInput` (a text box and Send over Ajax that empties after sending); shadcn/ui and Shadleaf have no chat
+component, so the markup and look are Shadwick's own, from shadcn's tokens and existing parts (avatar, card,
+button, skeleton). HelpDesk's AI assistant shows the requirements: a conversation of user, assistant and error turns;
+a pending turn while the answer is generated; sources under an answer; an action card (create a ticket from a draft);
+and a composer that clears after sending.
 
 Start with a design spike: a short design note for the maintainer to approve before any code.
 
+### Design note (2026-12-05)
+
+Two components with Oat's names and constructors, so `OatMessageList`/`OatMessageInput` move by renaming; they serve
+a ticket's comments as well as an assistant.
+
+```java
+SwMessageList<Turn> conversation = new SwMessageList<>("conversation", turns, Turn::author, Turn::text, Turn::at)
+        .setRowKey(Turn::id)                                   // stable ids, so only new turns are announced
+        .setMine(Turn::fromCurrentUser)                        // the reader's own turns
+        .setVariant(turn -> turn.failed() ? MessageVariant.ERROR : MessageVariant.DEFAULT)
+        .setSources(Turn::sources)                             // List<MessageSource(label, url)> under a turn
+        .setActions((id, turn) -> new DraftTicketCard(id, turn))  // a slot under a turn: an action card, Retry
+        .setPending(assistant.answering(conversationId));      // IModel<Boolean>: a pending turn while true
+add(conversation);
+add(new SwMessageInput("composer", text -> assistant.ask(conversationId, text)).setUpdates(conversation));
+```
+
+- **List:** a native `<ol>` of `<li class="sw-message">`: avatar (initials, or `setAvatar` with an image), a header with
+  author and `<time datetime>` (locale formatting as `SwTimeline`, explicit `ZoneId`), the text and the optional
+  sources and actions. Text is escaped and keeps its line breaks; `setContent((id, turn) -> …)` replaces it with an
+  application component (for example Markdown the application renders and sanitises). Rows are read once per request.
+- **Presentation:** `setPresentation(THREAD)` (the default, Oat's look: every message at the start, for comments) or
+  `CHAT` (the reader's own turns as bubbles at the end, the others at the start, for an assistant), per list, styled
+  in all nine skins.
+- **Pending turn:** while the pending model is true, a last turn shows the assistant's avatar and a "Writing a reply…"
+  skeleton. It is an `SwLazyLoadPanel` whose `isContentReady()` is the model turning false (the application's
+  background work; Shadwick starts no threads); then the list re-renders and the answer is an ordinary turn. Without
+  JavaScript its native "Load" link checks again.
+- **Composer:** an `SwTextArea` (label "Message" for screen readers, placeholder) and an `SwSubmitButton` "Send" in a
+  form that also posts without JavaScript. `onSend(text)` gets the stripped text (blank is not sent); with Ajax the
+  composer then refreshes `setUpdates(...)` components, empties the box and keeps the focus in it; `onSent(target)` is
+  an overridable hook for toasts. Ctrl/Cmd+Enter always sends; `setEnterSends(true)` makes plain Enter send
+  (Shift+Enter adds a line), never during IME composition or from a touch keyboard. By default Enter adds a line.
+- **Announcements:** the list is not a live region (Wicket's whole-list replacement would re-announce every turn).
+  A polite `role=status` beside it, outside the replaced markup, gets "<author>: <text>" for each new turn that isn't
+  the reader's own, found by row key in `shadwick.js`; the first render and re-renders announce nothing new. The error
+  variant is announced the same way, with its error label.
+- **Scrolling:** after an update the shared script scrolls the newest turn into view (the list's own scroll box if
+  the application gives it a height, else the page), only if the previous newest turn was in view, so reading older
+  turns is never interrupted; instant under reduced motion. No inline JavaScript.
+- **Texts (nine languages):** Message, Write a message…, Send, Sources, Writing a reply…, Error.
+- **Examples:** `/messages`: a ticket's comment thread (`THREAD`) and an assistant (`CHAT`) whose scripted fake replies
+  come from an examples-only `CompletableFuture` with a delay, including an error turn with Retry, sources and a
+  "Create ticket" action card. No AI dependency.
+
+Decided (user, 2026-12-05): Oat's names (`SwMessageList`, `SwMessageInput`); both presentations, per list, `THREAD`
+by default; Enter sends only with `setEnterSends(true)`, Ctrl/Cmd+Enter always; text stays plain (escaped, line breaks
+kept) and Markdown is the application's, through `setContent`.
+
 Scope:
 
-- [ ] A message list: an ordered list of turns with role, author and time; escaped text; optional application
+- [x] A message list: an ordered list of turns with role, author and time; escaped text; optional application
       content per turn.
-- [ ] A pending turn built on `SwLazyLoadPanel`, using `isContentReady()` for background work, with a
+- [x] A pending turn built on `SwLazyLoadPanel`, using `isContentReady()` for background work, with a
       skeleton or "thinking" state.
-- [ ] A composer from `SwTextArea` and `SwSubmitButton` that clears and keeps focus after an Ajax submit.
+- [x] A composer from `SwTextArea` and `SwSubmitButton` that clears and keeps focus after an Ajax submit.
       Decide whether Enter sends.
-- [ ] New assistant turns announced politely through a live region, without double announcements; the newest
+- [x] New assistant turns announced politely through a live region, without double announcements; the newest
       turn scrolled into view by the shared script, with no inline JavaScript.
-- [ ] A sources list and an action slot per turn.
-- [ ] Translations of built-in labels in all nine languages.
+- [x] A sources list and an action slot per turn.
+- [x] Translations of built-in labels in all nine languages.
 
 Done when:
 
-- [ ] The spike is approved, then the component family, docs and an examples route with scripted fake replies
+- [x] The spike is approved, then the component family, docs and an examples route with scripted fake replies
       (no AI dependency) exist.
-- [ ] Browser and axe tests pass, including reduced motion and assertions on the live region's content.
+- [x] Browser and axe tests pass, including reduced motion and assertions on the live region's content.
 
 ## L3 — Full Lucide icon module
 

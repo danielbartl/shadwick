@@ -403,3 +403,7 @@ body {
 
 /* Layout helpers page: a KPI tile's value */
 .ex-kpi { font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+
+/* Messages example: the assistant's conversation scrolls in a box of its own. */
+.ex-chat { max-height: 24rem; overflow-y: auto; padding: .75rem; border: 1px solid var(--border); border-radius: var(--radius); }
+.ex-chat:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }

@@ -515,6 +515,26 @@ components/master-detail .sw-master-detail [data-showing] state detail
 components/master-detail .sw-master-detail-back
 components/master-detail .sw-master-detail-detail
 components/master-detail .sw-master-detail-master
+components/messages .sw-message
+components/messages .sw-message [data-mine] prop
+components/messages .sw-message [data-variant] prop error
+components/messages .sw-message-actions
+components/messages .sw-message-author
+components/messages .sw-message-avatar
+components/messages .sw-message-body
+components/messages .sw-message-content
+components/messages .sw-message-error-label
+components/messages .sw-message-header
+components/messages .sw-message-input
+components/messages .sw-message-input-actions
+components/messages .sw-message-list
+components/messages .sw-message-list [data-presentation] prop chat
+components/messages .sw-message-list-status
+components/messages .sw-message-pending
+components/messages .sw-message-sources
+components/messages .sw-message-sources-label
+components/messages .sw-message-sources-list
+components/messages .sw-message-time
 components/meters .sw-meter
 components/meters .sw-meter [data-state] state critical suboptimum
 components/month-view .sw-month-view

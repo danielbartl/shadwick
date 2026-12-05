@@ -1782,6 +1782,26 @@
     @apply my-2;
   }
 
+  /* Messages. Chat bubbles are drawn outlines like the card's. */
+  .sw-message-list { @apply gap-6; }
+  .sw-message { @apply gap-x-3 text-sm; }
+  .sw-message-body { @apply gap-1; }
+  .sw-message-header { @apply gap-x-2 gap-y-0.5; }
+  .sw-message-author { @apply font-bold; }
+  .sw-message-time { @apply text-xs text-muted-legible; }
+  .sw-message-content { @apply text-sm text-foreground; }
+  .sw-message[data-variant='error'] > .sw-message-body > .sw-message-content { @apply sketch-shape px-3 py-2 border-2 border-destructive bg-error-bg text-error-text; }
+  .sw-message-list[data-presentation='chat'] > .sw-message > .sw-message-body > .sw-message-content { @apply sketch-shape px-3 py-2 border-2 border-foreground/80 bg-muted text-foreground; }
+  .sw-message-list[data-presentation='chat'] > .sw-message[data-mine] > .sw-message-body > .sw-message-content { @apply border-2 border-foreground/80 bg-primary text-primary-foreground; }
+  .sw-message-list[data-presentation='chat'] > .sw-message[data-variant='error'] > .sw-message-body > .sw-message-content { @apply border-2 border-destructive bg-error-bg text-error-text; }
+  .sw-message-sources { @apply mt-1 gap-x-2 gap-y-1 text-xs text-muted-legible; }
+  .sw-message-sources-label { @apply font-bold; }
+  .sw-message-sources-list { @apply gap-x-3 gap-y-1; }
+  .sw-message-sources-list a { @apply text-foreground underline underline-offset-4 outline-none hover:text-primary sketch-shape-sm transition-colors hover:decoration-wavy focus-visible:ring-[3px] focus-visible:ring-ring/50; }
+  .sw-message-actions { @apply mt-2 gap-2; }
+  .sw-message-pending { @apply pt-1; }
+  .sw-message-input { @apply gap-2; }
+
   /* Code block. A drawn outline like the card's, thinner. */
   .sw-code-block {
     @apply sketch-shape-sm border-2 border-solid border-foreground/60 bg-muted text-foreground;
