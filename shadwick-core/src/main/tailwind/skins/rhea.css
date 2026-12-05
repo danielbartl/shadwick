@@ -1577,8 +1577,25 @@
   }
 
   /* shadcn's examples put gap-2 between the trigger and the content. */
-  .sw-collapsible-content {
+  .sw-collapsible:not([data-variant]) > .sw-collapsible-content {
     @apply mt-2;
+  }
+
+  /*
+    The panel variant, shadcn's basic example: muted while open, its trigger (a ghost button) rounded like the panel,
+    and the content inset as far as the trigger's label (the button's padding and border).
+  */
+  .sw-collapsible[data-variant='panel'],
+  .sw-collapsible[data-variant='panel'] > .sw-collapsible-trigger {
+    @apply rounded-md;
+  }
+
+  .sw-collapsible[data-variant='panel'][open] {
+    @apply bg-muted;
+  }
+
+  .sw-collapsible[data-variant='panel'] > .sw-collapsible-content {
+    @apply px-[calc(--spacing(3)+1px)] pb-3;
   }
 
   .sw-collapsible-trigger:not(.sw-button) {
@@ -2302,7 +2319,7 @@
 
 /* Progress, meter and rating identity, on the shared native/SVG structure. */
 @layer components {
-  .sw-progress, .sw-meter { @apply h-1.5 rounded-full bg-primary/10 shadow-inner; }
+  .sw-progress, .sw-meter { @apply h-2 rounded-2xl bg-muted; }
   .sw-radial-progress { @apply size-14 text-xs font-medium; }
   .sw-rating, .sw-rating-input { @apply gap-0.5; }
   .sw-rating-option { @apply rounded-lg min-h-8 min-w-8; }

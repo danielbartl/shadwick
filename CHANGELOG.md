@@ -33,6 +33,9 @@ Development continues on `0.3.0-SNAPSHOT`.
     `shadwick-theme`): visitors choose their mode once more, unless you keep `setModeStorageKey("shadwick-theme")`.
     The toggle's English label is "Appearance" (was "Theme"), and so in the other languages but German, which already
     said "Darstellung".
+  - `SwCollapsible.setVariant(ButtonBehavior.Variant)` and `setSize(ButtonBehavior.Size)`, which draw the trigger as
+    a button, are now `setTriggerVariant` and `setTriggerSize`; `setVariant` takes the collapsible's own variant
+    (below).
   - `ButtonBehavior.Size` lists its constants from small to large (`EXTRA_SMALL`, `SMALL`, `DEFAULT`, `LARGE`, then
     the icon sizes); code that relies on their ordinals or `values()` order sees the new order.
 - Feedback in status colours: `SwFeedbackPanel` shows `warn()`, `success()` and `info()` messages as warning, success
@@ -43,6 +46,13 @@ Development continues on `0.3.0-SNAPSHOT`.
   nova only that one).
 - `BadgeBehavior.Variant` lists `SUCCESS`, `INFO` and `WARNING` before `LINK`; code that relies on ordinals or
   `values()` order sees the new order.
+- Progress bars and meters look like Shadleaf 1.2.0's in every skin: the track is muted (0.2.0: tinted with the
+  primary colour, also under a secondary or destructive bar), and the heights and corners are Shadleaf's: vega
+  8 → 6 px, lyra and nova 6 → 4, maia 10 → 12, luma 8 → 12, rhea 6 → 8, sera 6 → 2 (a hairline), mira's corners a
+  little rounder, and sketch an ink-drawn pill on the page colour. Luma's and rhea's inner shadow is gone. In
+  Chromium and Safari a progress bar moves smoothly to a new value, except under reduced motion. The variants, the
+  moving stripe of unknown progress and the native look in forced colours stay.
+- A collapsible's chevron turns smoothly, except under reduced motion.
 - In lyra and sketch a legend drawn as a label (`SwCustomField`'s, and `SwFieldset`'s with `LegendVariant.LABEL`) now
   has a field label's normal weight, not the section legend's heavier one.
 
@@ -75,6 +85,9 @@ Development continues on `0.3.0-SNAPSHOT`.
   that should arrive with it open, such as `/invoices?edit=42`; it needs JavaScript.
 - `SwEmptyState.setMedia(Component)` with `MEDIA_ID`: media other than an icon (an avatar, an illustration), shown as
   it is without the icon's muted square.
+- `SwCollapsible.setVariant(CollapsibleBehavior.Variant.PANEL)`, as in Shadleaf 1.2.0 (shadcn's basic collapsible):
+  a full-width ghost trigger with its chevron at the end, and a muted panel with padded content while open, in every
+  skin. `Sw.Behaviors.collapsible().setVariant(PANEL)` does the same for your own `<details>`.
 - `SwPagingNavigator.setSize(...)`: the text sizes for Previous and Next, the matching square size for page numbers.
 - `ShadwickSettings.setToastDuration(Duration)`: how long toasts without their own duration show (5 seconds by
   default); `ToastBehavior.validateDuration` checks a duration by the toast rules.

@@ -497,6 +497,7 @@ ENUM dev.jbaby.shadwick.behaviors.ButtonBehavior$Variant [DEFAULT, SECONDARY, OU
 ENUM dev.jbaby.shadwick.behaviors.ButtonGroupBehavior$Orientation [HORIZONTAL, VERTICAL]
 ENUM dev.jbaby.shadwick.behaviors.CalendarBehavior$Caption [LABEL, DROPDOWN, DROPDOWN_MONTHS, DROPDOWN_YEARS]
 ENUM dev.jbaby.shadwick.behaviors.CardBehavior$Size [DEFAULT, SMALL]
+ENUM dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant [DEFAULT, PANEL]
 ENUM dev.jbaby.shadwick.behaviors.DisclosureTriggerBehavior$Kind [ACCORDION, COLLAPSIBLE]
 ENUM dev.jbaby.shadwick.behaviors.DropdownMenuBehavior$Align [START, CENTER, END]
 ENUM dev.jbaby.shadwick.behaviors.DropdownMenuBehavior$Side [TOP, BOTTOM, START, END]
@@ -630,6 +631,8 @@ FIELD public static final dev.jbaby.shadwick.behaviors.CalendarBehavior$Caption 
 FIELD public static final dev.jbaby.shadwick.behaviors.CalendarBehavior$Caption dev.jbaby.shadwick.behaviors.CalendarBehavior$Caption.LABEL
 FIELD public static final dev.jbaby.shadwick.behaviors.CardBehavior$Size dev.jbaby.shadwick.behaviors.CardBehavior$Size.DEFAULT
 FIELD public static final dev.jbaby.shadwick.behaviors.CardBehavior$Size dev.jbaby.shadwick.behaviors.CardBehavior$Size.SMALL
+FIELD public static final dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant.DEFAULT
+FIELD public static final dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant.PANEL
 FIELD public static final dev.jbaby.shadwick.behaviors.DisclosureTriggerBehavior$Kind dev.jbaby.shadwick.behaviors.DisclosureTriggerBehavior$Kind.ACCORDION
 FIELD public static final dev.jbaby.shadwick.behaviors.DisclosureTriggerBehavior$Kind dev.jbaby.shadwick.behaviors.DisclosureTriggerBehavior$Kind.COLLAPSIBLE
 FIELD public static final dev.jbaby.shadwick.behaviors.DropdownMenuBehavior$Align dev.jbaby.shadwick.behaviors.DropdownMenuBehavior$Align.CENTER
@@ -1258,6 +1261,9 @@ METHOD public dev.jbaby.shadwick.behaviors.CalendarBehavior dev.jbaby.shadwick.b
 METHOD public dev.jbaby.shadwick.behaviors.CalendarBehavior dev.jbaby.shadwick.behaviors.CalendarBehavior.setWeekStartsOn(java.time.DayOfWeek)
 METHOD public dev.jbaby.shadwick.behaviors.CardBehavior dev.jbaby.shadwick.behaviors.CardBehavior.setSize(dev.jbaby.shadwick.behaviors.CardBehavior$Size)
 METHOD public dev.jbaby.shadwick.behaviors.CollapsibleBehavior dev.jbaby.shadwick.behaviors.CollapsibleBehavior.setOpen(boolean)
+METHOD public dev.jbaby.shadwick.behaviors.CollapsibleBehavior dev.jbaby.shadwick.behaviors.CollapsibleBehavior.setVariant(dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant)
+METHOD public dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant dev.jbaby.shadwick.behaviors.CollapsibleBehavior.getVariant()
+METHOD public dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant dev.jbaby.shadwick.components.SwCollapsible.getVariant()
 METHOD public dev.jbaby.shadwick.behaviors.ComboboxBehavior dev.jbaby.shadwick.behaviors.ComboboxBehavior.setAutoHighlight(boolean)
 METHOD public dev.jbaby.shadwick.behaviors.ComboboxBehavior dev.jbaby.shadwick.behaviors.ComboboxBehavior.setEmpty(java.lang.String)
 METHOD public dev.jbaby.shadwick.behaviors.ComboboxBehavior dev.jbaby.shadwick.behaviors.ComboboxBehavior.setEmpty(org.apache.wicket.model.IModel<java.lang.String>)
@@ -1411,8 +1417,9 @@ METHOD public dev.jbaby.shadwick.components.SwCollapsible dev.jbaby.shadwick.com
 METHOD public dev.jbaby.shadwick.components.SwCollapsible dev.jbaby.shadwick.components.SwCollapsible.setLabel(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.SwCollapsible dev.jbaby.shadwick.components.SwCollapsible.setLabel(org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.SwCollapsible dev.jbaby.shadwick.components.SwCollapsible.setOpen(boolean)
-METHOD public dev.jbaby.shadwick.components.SwCollapsible dev.jbaby.shadwick.components.SwCollapsible.setSize(dev.jbaby.shadwick.behaviors.ButtonBehavior$Size)
-METHOD public dev.jbaby.shadwick.components.SwCollapsible dev.jbaby.shadwick.components.SwCollapsible.setVariant(dev.jbaby.shadwick.behaviors.ButtonBehavior$Variant)
+METHOD public dev.jbaby.shadwick.components.SwCollapsible dev.jbaby.shadwick.components.SwCollapsible.setTriggerSize(dev.jbaby.shadwick.behaviors.ButtonBehavior$Size)
+METHOD public dev.jbaby.shadwick.components.SwCollapsible dev.jbaby.shadwick.components.SwCollapsible.setTriggerVariant(dev.jbaby.shadwick.behaviors.ButtonBehavior$Variant)
+METHOD public dev.jbaby.shadwick.components.SwCollapsible dev.jbaby.shadwick.components.SwCollapsible.setVariant(dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant)
 METHOD public dev.jbaby.shadwick.components.SwConfirmDialog dev.jbaby.shadwick.components.SwConfirmDialog.ask(org.apache.wicket.ajax.AjaxRequestTarget,java.lang.String,java.lang.String,dev.jbaby.shadwick.util.SerializableConsumer<org.apache.wicket.ajax.AjaxRequestTarget>)
 METHOD public dev.jbaby.shadwick.components.SwConfirmDialog dev.jbaby.shadwick.components.SwConfirmDialog.ask(org.apache.wicket.ajax.AjaxRequestTarget,org.apache.wicket.model.IModel<java.lang.String>,org.apache.wicket.model.IModel<java.lang.String>,dev.jbaby.shadwick.util.SerializableConsumer<org.apache.wicket.ajax.AjaxRequestTarget>)
 METHOD public dev.jbaby.shadwick.components.SwConfirmDialog dev.jbaby.shadwick.components.SwConfirmDialog.close(org.apache.wicket.ajax.AjaxRequestTarget)
@@ -2031,6 +2038,7 @@ METHOD public java.lang.String dev.jbaby.shadwick.behaviors.AlertBehavior$Varian
 METHOD public java.lang.String dev.jbaby.shadwick.behaviors.BadgeBehavior$Variant.value()
 METHOD public java.lang.String dev.jbaby.shadwick.behaviors.ButtonBehavior$Size.value()
 METHOD public java.lang.String dev.jbaby.shadwick.behaviors.ButtonBehavior$Variant.value()
+METHOD public java.lang.String dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant.value()
 METHOD public java.lang.String dev.jbaby.shadwick.behaviors.ComboboxBehavior.getPlaceholderText()
 METHOD public java.lang.String dev.jbaby.shadwick.behaviors.ComboboxBehavior.getPlaceholderText(org.apache.wicket.Component)
 METHOD public java.lang.String dev.jbaby.shadwick.behaviors.GridBehavior$ColumnWidth.value()
@@ -2217,6 +2225,8 @@ METHOD public static dev.jbaby.shadwick.behaviors.CardBehavior dev.jbaby.shadwic
 METHOD public static dev.jbaby.shadwick.behaviors.CardBehavior$Size dev.jbaby.shadwick.behaviors.CardBehavior$Size.valueOf(java.lang.String)
 METHOD public static dev.jbaby.shadwick.behaviors.CardBehavior$Size[] dev.jbaby.shadwick.behaviors.CardBehavior$Size.values()
 METHOD public static dev.jbaby.shadwick.behaviors.CollapsibleBehavior dev.jbaby.shadwick.Sw$Behaviors.collapsible()
+METHOD public static dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant.valueOf(java.lang.String)
+METHOD public static dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant[] dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant.values()
 METHOD public static dev.jbaby.shadwick.behaviors.ComboboxBehavior dev.jbaby.shadwick.Sw$Behaviors.combobox()
 METHOD public static dev.jbaby.shadwick.behaviors.DescriptionListBehavior dev.jbaby.shadwick.Sw$Behaviors.descriptionList()
 METHOD public static dev.jbaby.shadwick.behaviors.DisclosureTriggerBehavior dev.jbaby.shadwick.Sw$Behaviors.accordionTrigger()
@@ -2877,6 +2887,7 @@ TYPE public static final enum dev.jbaby.shadwick.behaviors.ButtonBehavior$Varian
 TYPE public static final enum dev.jbaby.shadwick.behaviors.ButtonGroupBehavior$Orientation extends java.lang.Enum<dev.jbaby.shadwick.behaviors.ButtonGroupBehavior$Orientation> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.CalendarBehavior$Caption extends java.lang.Enum<dev.jbaby.shadwick.behaviors.CalendarBehavior$Caption> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.CardBehavior$Size extends java.lang.Enum<dev.jbaby.shadwick.behaviors.CardBehavior$Size> implements []
+TYPE public static final enum dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant extends java.lang.Enum<dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.DisclosureTriggerBehavior$Kind extends java.lang.Enum<dev.jbaby.shadwick.behaviors.DisclosureTriggerBehavior$Kind> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.DropdownMenuBehavior$Align extends java.lang.Enum<dev.jbaby.shadwick.behaviors.DropdownMenuBehavior$Align> implements []
 TYPE public static final enum dev.jbaby.shadwick.behaviors.DropdownMenuBehavior$Side extends java.lang.Enum<dev.jbaby.shadwick.behaviors.DropdownMenuBehavior$Side> implements []

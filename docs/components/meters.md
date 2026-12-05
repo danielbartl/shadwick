@@ -21,6 +21,9 @@ bands with matching styles. Choose thresholds that reflect the meaning of the me
 
 `Sw.Behaviors.meter()` styles caller-owned native markup, preserving its bounds and values.
 
+> **Changed in 0.3.0, not yet released.** A meter looks like a [progress](./progress.md) bar in each skin, with its
+> muted track and Shadleaf 1.2.0's heights and corners.
+
 ## Accessibility and integration
 
 Provide a meaningful name with `setLabel(...)`, `aria-label`, `aria-labelledby` or an associated label. Include

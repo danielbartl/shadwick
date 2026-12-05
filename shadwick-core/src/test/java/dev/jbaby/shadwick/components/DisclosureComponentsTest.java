@@ -3,6 +3,7 @@ package dev.jbaby.shadwick.components;
 import dev.jbaby.shadwick.Shadwick;
 import dev.jbaby.shadwick.Sw;
 import dev.jbaby.shadwick.behaviors.ButtonBehavior;
+import dev.jbaby.shadwick.behaviors.CollapsibleBehavior;
 import org.apache.wicket.markup.Markup;
 import org.apache.wicket.markup.html.basic.Label;
 import org.apache.wicket.mock.MockApplication;
@@ -91,13 +92,53 @@ class DisclosureComponentsTest {
         assertThatIllegalArgumentException().isThrownBy(() -> more.setContent(new Label("wrong", "text")));
     }
     @Test void collapsibleCanBeDrawnAsAButtonAndStartsOpenFromTheServer() {
-        render(new SwCollapsible("more", "More").setOpen(true).setVariant(ButtonBehavior.Variant.OUTLINE)
-                .setSize(ButtonBehavior.Size.SMALL).setContent("Content"));
+        render(new SwCollapsible("more", "More").setOpen(true).setTriggerVariant(ButtonBehavior.Variant.OUTLINE)
+                .setTriggerSize(ButtonBehavior.Size.SMALL).setContent("Content"));
         var trigger = tester.getTagByWicketId("trigger");
         assertThat(trigger.getAttribute("class")).contains("sw-button", "sw-collapsible-trigger");
         assertThat(trigger.getAttribute("data-variant")).isEqualTo("outline");
         assertThat(trigger.getAttribute("data-size")).isEqualTo("sm");
         assertThat(tester.getTagByWicketId("more").getAttribute("open")).isNotNull();
+    }
+    @Test void plainCollapsibleTriggerIsNoButton() {
+        render(new SwCollapsible("more", "More").setContent("Content"));
+        var trigger = tester.getTagByWicketId("trigger");
+        assertThat(trigger.getAttribute("class")).isEqualTo("sw-collapsible-trigger");
+        assertThat(trigger.getAttribute("data-variant")).isNull();
+        assertThat(tester.getTagByWicketId("more").getAttribute("data-variant")).isNull();
+    }
+    @Test void panelCollapsibleDrawsAGhostTriggerWithItsChevronUnlessTheTriggerVariantIsSet() {
+        var more = new SwCollapsible("more", "More").setVariant(CollapsibleBehavior.Variant.PANEL).setContent("Content");
+        render(more);
+        assertThat(more.getVariant()).isEqualTo(CollapsibleBehavior.Variant.PANEL);
+        assertThat(tester.getTagByWicketId("more").getAttribute("data-variant")).isEqualTo("panel");
+        var trigger = tester.getTagByWicketId("trigger");
+        assertThat(trigger.getAttribute("class")).contains("sw-collapsible-trigger", "sw-button");
+        assertThat(trigger.getAttribute("data-variant")).isEqualTo("ghost");
+        assertThat(trigger.getValue()).contains("sw-collapsible-icon");
+
+        render(more.setTriggerVariant(ButtonBehavior.Variant.OUTLINE).setTriggerSize(ButtonBehavior.Size.LARGE));
+        assertThat(tester.getTagByWicketId("trigger").getAttribute("data-variant")).isEqualTo("outline");
+        assertThat(tester.getTagByWicketId("trigger").getAttribute("data-size")).isEqualTo("lg");
+
+        render(new SwCollapsible("more", "More").setVariant(CollapsibleBehavior.Variant.PANEL)
+                .setVariant(CollapsibleBehavior.Variant.DEFAULT).setContent("Content"));
+        assertThat(tester.getTagByWicketId("more").getAttribute("data-variant")).isNull();
+        assertThat(tester.getTagByWicketId("trigger").getAttribute("class")).doesNotContain("sw-button");
+        assertThatNullPointerException().isThrownBy(() -> more.setVariant(null));
+        assertThatNullPointerException().isThrownBy(() -> more.setTriggerVariant(null));
+    }
+    @Test void collapsibleBehaviorSetsThePanelVariantOnCallerMarkupAndRemovesAStaleOne() {
+        var details = new org.apache.wicket.markup.html.WebMarkupContainer("more");
+        details.add(Sw.Behaviors.collapsible().setVariant(CollapsibleBehavior.Variant.PANEL));
+        tester.startComponentInPage(details, Markup.of("<details wicket:id='more' class='mine'><summary>More</summary></details>"));
+        var tag = tester.getTagByWicketId("more");
+        assertThat(tag.getAttribute("class")).contains("mine", "sw-collapsible");
+        assertThat(tag.getAttribute("data-variant")).isEqualTo("panel");
+
+        var plain = new org.apache.wicket.markup.html.WebMarkupContainer("more").add(Sw.Behaviors.collapsible());
+        tester.startComponentInPage(plain, Markup.of("<details wicket:id='more' data-variant='panel'><summary>More</summary></details>"));
+        assertThat(tester.getTagByWicketId("more").getAttribute("data-variant")).isNull();
     }
     @Test void disabledCollapsibleOmitsClosedContentAndRetainsOpenContent() {
         var more = new SwCollapsible("more", "Unavailable").setContent("Do not reveal while closed"); more.setEnabled(false); render(more);

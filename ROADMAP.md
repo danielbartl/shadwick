@@ -36,7 +36,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | T2 | Application themes: a theme stylesheet setting and store | Needed | S | T1 | Done |
 | T3 | Styling hooks as documented API | Needed | M | — | Done |
 | T4 | Theming guide (the customization ladder) and example themes | Needed | M | T1–T3 | Done |
-| S1 | Collapsible panel variant; progress look against Shadleaf 1.2.0 | Optional | XS | — | Todo |
+| S1 | Collapsible panel variant; progress look against Shadleaf 1.2.0 | Optional | XS | — | Done |
 | S2 | Code block | Optional | S | — | Todo |
 | S3 | Item family | Optional | M | — | Todo |
 | S4 | `PARITY.md` against Shadleaf 1.2.0 | Needed | S | T1, S1–S3 | Todo |
@@ -639,8 +639,15 @@ independent of skins: the `/themes` page offers "Try it with sera". The mode API
 
 ### S1 — Collapsible panel variant; progress look
 
-- [ ] `SwCollapsible` gets Shadleaf's `panel` variant (a muted panel with padded content) in every skin.
-- [ ] Compare `SwProgress` with Shadleaf 1.2.0's progress CSS per skin and align the look where it differs.
+- [x] `SwCollapsible` gets Shadleaf's `panel` variant (a muted panel with padded content) in every skin.
+- [x] Compare `SwProgress` with Shadleaf 1.2.0's progress CSS per skin and align the look where it differs.
+
+Decided (user, 2026-12-05): `SwCollapsible.setVariant(CollapsibleBehavior.Variant.PANEL)` as in Shadleaf; the
+trigger's button look moved to `setTriggerVariant`/`setTriggerSize` (breaking). Progress and meter take Shadleaf's
+per-skin height, corners and muted track (every skin differed; the track was primary-tinted under every variant) and
+its value transition; Shadwick keeps its variants, the moving indeterminate stripe and the native forced-colours look.
+The panel's content is inset by the button's padding plus border, so it lines up exactly with the label (Shadleaf's is
+1–2px off).
 
 ### S2 — Code block
 

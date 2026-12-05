@@ -14,21 +14,28 @@ import org.apache.wicket.model.Model;
 
 import java.util.Objects;
 
-/** A native details/summary disclosure with escaped label and an arbitrary content slot. Bind to {@code <details>}. */
+/**
+ * A native details/summary disclosure with escaped label and an arbitrary content slot. Bind to {@code <details>}.
+ * <p>
+ * {@link #setVariant(CollapsibleBehavior.Variant) setVariant(PANEL)} draws shadcn's basic collapsible: the trigger a
+ * full-width ghost button with its chevron at the end, and the open collapsible a muted panel.
+ * {@link #setTriggerVariant} and {@link #setTriggerSize} draw the trigger as a button of any variant and size.
+ */
 public class SwCollapsible extends Panel {
     public static final String CONTENT_ID = "content";
     private final CollapsibleBehavior appearance = new CollapsibleBehavior();
     private final WebMarkupContainer trigger = new WebMarkupContainer("trigger");
     private final WebMarkupContainer body;
     private final Label label;
-    private final ButtonBehavior button = new ButtonBehavior();
-    private boolean styledButton;
+    private final ButtonBehavior button = new TriggerButton();
+    private ButtonBehavior.Variant triggerVariant;
+    private ButtonBehavior.Size triggerSize;
 
     public SwCollapsible(String id, String label) { this(id, Model.of(label)); }
     public SwCollapsible(String id, IModel<String> label) {
         super(id); add(appearance); setOutputMarkupId(true);
         this.label = new Label("label", OncePerRequestModel.of(Objects.requireNonNull(label)));
-        trigger.add(new DisclosureTriggerBehavior(DisclosureTriggerBehavior.Kind.COLLAPSIBLE));
+        trigger.add(new DisclosureTriggerBehavior(DisclosureTriggerBehavior.Kind.COLLAPSIBLE), button);
         trigger.add(this.label, new SwIcon("icon", "chevron-down")); add(trigger);
         body = new WebMarkupContainer("body") {
             @Override protected void onConfigure() {
@@ -48,9 +55,28 @@ public class SwCollapsible extends Panel {
         ComponentIds.forSlot(content, CONTENT_ID, "The collapsible's content (SwCollapsible.CONTENT_ID)");
         body.replace(content); return this;
     }
-    private void styleButton() { if (!styledButton) { trigger.add(button); styledButton = true; } }
-    public SwCollapsible setVariant(ButtonBehavior.Variant variant) { styleButton(); button.setVariant(variant); return this; }
-    public SwCollapsible setSize(ButtonBehavior.Size size) { styleButton(); button.setSize(size); return this; }
+    /** The collapsible's look: {@link CollapsibleBehavior.Variant#PANEL} for shadcn's muted panel. */
+    public SwCollapsible setVariant(CollapsibleBehavior.Variant variant) { appearance.setVariant(variant); return this; }
+    public CollapsibleBehavior.Variant getVariant() { return appearance.getVariant(); }
+    /** Draws the trigger as a button of this variant; a panel's trigger is a ghost button unless set. */
+    public SwCollapsible setTriggerVariant(ButtonBehavior.Variant variant) { triggerVariant = Objects.requireNonNull(variant); return this; }
+    /** Draws the trigger as a button of this size. */
+    public SwCollapsible setTriggerSize(ButtonBehavior.Size size) { triggerSize = Objects.requireNonNull(size); return this; }
     public WebMarkupContainer getTrigger() { return trigger; }
     public Component getContent() { return body.get(CONTENT_ID); }
+
+    private boolean isPanel() { return appearance.getVariant() == CollapsibleBehavior.Variant.PANEL; }
+
+    /** The trigger's button look: only when a trigger variant or size is set, or in a panel. */
+    private class TriggerButton extends ButtonBehavior {
+        @Override public boolean isEnabled(Component component) {
+            return triggerVariant != null || triggerSize != null || isPanel();
+        }
+
+        @Override public void onConfigure(Component component) {
+            super.onConfigure(component);
+            setVariant(triggerVariant != null ? triggerVariant : isPanel() ? Variant.GHOST : Variant.DEFAULT);
+            setSize(triggerSize != null ? triggerSize : Size.DEFAULT);
+        }
+    }
 }

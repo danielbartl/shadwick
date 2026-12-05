@@ -1,11 +1,18 @@
-/* Native progress/meter and SVG radial progress. API follows Wicket Oat; appearance uses shadcn tokens. */
+/* Adapted from Shadleaf (Apache-2.0, see NOTICE). */
+/*
+  Native progress/meter and SVG radial progress. API follows Wicket Oat; appearance uses shadcn tokens. The element is
+  the track, the browser's value pseudo-element the indicator, one rule per browser (a browser drops a whole rule with a
+  selector it does not know). Height, radius and the track's colour are the skins', as in Shadleaf 1.2.0; the
+  indicator takes the variant's colour. Unknown progress moves a stripe along the track, which stands still under
+  reduced motion.
+*/
 @layer components {
   .sw-progress, .sw-meter { @apply block w-full overflow-hidden border-0; appearance:none; }
   .sw-progress { color:var(--primary); }
   .sw-progress[data-variant='secondary'], .sw-radial-progress[data-variant='secondary'] { color:var(--muted-foreground); }
   .sw-progress[data-variant='destructive'], .sw-radial-progress[data-variant='destructive'] { color:var(--destructive); }
   .sw-progress::-webkit-progress-bar { background:transparent; border-radius:inherit; }
-  .sw-progress::-webkit-progress-value { background:currentColor; border-radius:inherit; }
+  .sw-progress::-webkit-progress-value { background:currentColor; border-radius:inherit; @apply motion-safe:transition-[width] motion-safe:duration-300; }
   .sw-progress::-moz-progress-bar { background:currentColor; border-radius:inherit; }
   .sw-progress:indeterminate {
     background-image:linear-gradient(90deg, transparent 0 25%, currentColor 25% 50%, transparent 50% 100%);

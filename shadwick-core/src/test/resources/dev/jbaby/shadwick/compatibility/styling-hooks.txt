@@ -316,6 +316,7 @@ components/choices .sw-switch [aria-invalid] state true
 components/choices .sw-switch [data-size] prop default sm
 components/collapsible .sw-collapsible
 components/collapsible .sw-collapsible [data-disabled] state
+components/collapsible .sw-collapsible [data-variant] prop panel
 components/collapsible .sw-collapsible-content
 components/collapsible .sw-collapsible-icon
 components/collapsible .sw-collapsible-trigger

@@ -13,11 +13,10 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
   `v0.1.0` / `v0.2.0` and GitHub releases. Never retag, restage or republish them.
 - `main` is **0.3.0-SNAPSHOT** / SCM HEAD. Next work is planned in `ROADMAP.md` (gaps from the HelpDesk port
   planning: app icon registry, SwAppLayout top-bar start slot, small native select, …). Follow its rules.
-  Checkpoint (2026-12-04, all committed locally): N1, N2, O1–O11, L1, L4, L5, T1–T4 done, plus the usability cleanup
-  (1df8de4). Batch checks passed after L5 (QuickParity 441, Showcase vega+sketch 833); O4, L1 and T1–T4 are checked with
-  QuickParity only, so Showcase runs again at the end of the batch. Shadleaf 1.2.0 and application themes
-  were added to the roadmap (T1–T4, S1–S4); next: S1 (collapsible panel, progress look),
-  then S2–S4, L2, L3. `PARITY.md` (Shadleaf 1.1.0, 315 attributes) is updated as
+  Checkpoint (2026-12-05, all committed locally): N1, N2, O1–O11, L1, L4, L5, T1–T4, S1 done, plus the usability
+  cleanup (1df8de4). Batch checks passed after L5 (QuickParity 441, Showcase vega+sketch 833); O4, L1, T1–T4 and S1 are
+  checked with QuickParity only, so Showcase runs again at the end of the batch. Next: S2 (code block), then S3, S4,
+  L2, L3. `PARITY.md` (Shadleaf 1.1.0, 315 attributes) is updated as
   items close (edit its rows by hand; the generator was a session-scratchpad script).
 - Open: one local release build once dropped `.sw-checkbox:focus-visible{border-color:var(--ring)}` from
   `shadwick-maia-embedded.min.css`; later builds/CI were identical. Possibly a race in the parallel CSS build
@@ -265,8 +264,14 @@ rules that are easy to break.
   under `examples/themes/`, `SessionThemeStore`, `?theme=<name>|default` on every showcase page, `/themes` sampler.
   Original palettes, system fonts only; Clover Studio keeps its own tokens. `theming.md` is the ladder (keep its
   anchors `#themes`, `#status-colours`, `#embedded-styles`, `#restyling-components`); mode lives in `guides/mode.md`.
+- **Collapsible panel and progress look (S1, 2026-12-05):** `SwCollapsible.setVariant(CollapsibleBehavior.Variant)` is
+  the collapsible's own variant (PANEL: ghost full-width trigger, chevron at the end, muted padded panel); the trigger's
+  button look is `setTriggerVariant`/`setTriggerSize` (a `ButtonBehavior` enabled only when set or in a panel). Panel
+  content padding = the button's padding + border (`px-[calc(--spacing(n)+1px)]`). Progress/meter per skin follow
+  Shadleaf 1.2.0 (muted track); Shadwick's variants, indeterminate stripe and native forced colours stay.
 - **Breaking changes:** see Working agreements. Done so far (2026-12-04): `MenuItem` got six record components
   (O10) and lost its 6/8-argument constructors; `SwIcon.register`, `Curve.STEP` and `dropdownMenuLabel(boolean)` were
-  removed; `SwChart.ValueFormat` became `components.ValueFormat` (L1); `ButtonBehavior.Size` is ordered small to large. All listed under Changed in `CHANGELOG.md`.
+  removed; `SwChart.ValueFormat` became `components.ValueFormat` (L1); `ButtonBehavior.Size` is ordered small to large;
+  `SwCollapsible.setVariant/setSize(Button…)` became `setTriggerVariant/setTriggerSize` (S1). All listed under Changed in `CHANGELOG.md`.
 - **Record-display no-script flake** (Firefox, once in CI, not reproduced): the test now reports name, input value,
   newest event and navigations on failure. Read that message before changing code if it recurs.

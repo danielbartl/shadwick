@@ -555,8 +555,9 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 | --- | --- | --- | --- | --- |
 | `<sl:collapsible> open` | boolean | `SwCollapsible.setOpen` | Same |  |
 | `<sl:collapsible> disabled` | boolean | `setEnabled(false)` | Same |  |
-| `<sl:collapsible-trigger> variant` | `default`, `outline`, `ghost`, `destructive`, `secondary… | `setVariant` | Same |  |
-| `<sl:collapsible-trigger> size` | `xs`, `sm`, `default`, `lg`, `icon`, `icon-xs`, `icon-sm… | `setSize` | Same |  |
+| `<sl:collapsible> variant` | `default`, `panel` | `SwCollapsible.setVariant(CollapsibleBehavior.Variant)` | Same | Added in 0.3.0 (Shadleaf 1.2.0) |
+| `<sl:collapsible-trigger> variant` | `default`, `outline`, `ghost`, `destructive`, `secondary… | `setTriggerVariant` | Same | `setVariant` until 0.2.0 |
+| `<sl:collapsible-trigger> size` | `xs`, `sm`, `default`, `lg`, `icon`, `icon-xs`, `icon-sm… | `setTriggerSize` | Same | `setSize` until 0.2.0 |
 
 ## Display
 

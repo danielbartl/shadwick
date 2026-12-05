@@ -1,6 +1,7 @@
 package dev.jbaby.shadwick.examples;
 
 import dev.jbaby.shadwick.behaviors.ButtonBehavior;
+import dev.jbaby.shadwick.behaviors.CollapsibleBehavior;
 import dev.jbaby.shadwick.behaviors.TabsBehavior;
 import dev.jbaby.shadwick.components.SwAccordion;
 import dev.jbaby.shadwick.components.SwButton;
@@ -205,10 +206,14 @@ public class DisclosurePage extends BasePage {
     private void addCollapsibles() {
         var more =
                 new SwCollapsible("more", "A little more about this workspace")
-                        .setVariant(ButtonBehavior.Variant.OUTLINE)
+                        .setTriggerVariant(ButtonBehavior.Variant.OUTLINE)
                         .setContent(new MoreContent(SwCollapsible.CONTENT_ID));
         more.setMarkupId("workspace-more");
         add(more);
+        add(
+                new SwCollapsible("panel", "Order #4189: 3 items")
+                        .setVariant(CollapsibleBehavior.Variant.PANEL)
+                        .setContent(new PanelContent(SwCollapsible.CONTENT_ID)));
         var unavailable =
                 new SwCollapsible("unavailable", "Coming soon")
                         .setContent("Private preview content");
@@ -220,6 +225,14 @@ public class DisclosurePage extends BasePage {
                         .setContent("A shared choice, kept in view.");
         managed.setEnabled(false);
         add(managed);
+    }
+
+    /** The panel collapsible's content: the order's items and where they go. */
+    public static class PanelContent extends Panel {
+
+        public PanelContent(String id) {
+            super(id);
+        }
     }
 
     public static class MoreContent extends Panel {

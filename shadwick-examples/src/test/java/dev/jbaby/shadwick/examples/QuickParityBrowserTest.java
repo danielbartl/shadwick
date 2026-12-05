@@ -134,6 +134,83 @@ class QuickParityBrowserTest {
         }
     }
 
+    /** The computed colour of a token, read through a probe element that is removed again before any audit. */
+    String tokenColour(Page p, String token) {
+        return (String) p.evaluate("t => { const d = document.createElement('div'); d.style.backgroundColor = 'var(' + t + ')';"
+                + " document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; }", token);
+    }
+
+    @ParameterizedTest @MethodSource("skins")
+    void panelCollapsibleIsAMutedPanelWithAFullWidthTrigger(String engine, String skin, String mode, int width) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            p.navigate(url("disclosure", skin, mode, "en-US"));
+            Locator panel = p.getByTestId("panel-collapsible");
+            Locator trigger = panel.locator("> summary");
+            Locator label = trigger.locator("> span");
+            Locator chevron = trigger.locator("> .sw-collapsible-icon");
+            assertThat(panel).hasAttribute("data-variant", "panel");
+            assertThat(trigger).hasAttribute("data-variant", "ghost");
+            assertThat(panel).hasCSS("background-color", "rgba(0, 0, 0, 0)");
+            assertThat(number(trigger, "n => Math.abs(n.getBoundingClientRect().width - n.parentElement.getBoundingClientRect().width)")).as("the trigger spans the panel").isLessThan(1.0);
+            assertThat(number(trigger, "n => n.getBoundingClientRect().width")).as("a full-width trigger").isGreaterThan(width > 1000 ? 400.0 : 200.0);
+            String padding = "n => parseFloat(getComputedStyle(n).paddingInlineEnd) + parseFloat(getComputedStyle(n).borderInlineEndWidth)";
+            assertThat(number(chevron, "n => Math.abs(n.parentElement.getBoundingClientRect().right - n.getBoundingClientRect().right)"))
+                    .as("the chevron at the end").isCloseTo(number(trigger, padding), org.assertj.core.data.Offset.offset(1.0));
+            assertThat(number(label, "n => n.getBoundingClientRect().left - n.parentElement.getBoundingClientRect().left")).as("the label at the start").isLessThan(30.0);
+            assertThat(chevron).hasCSS("rotate", "none");
+            assertThat(panel.evaluate("n => getComputedStyle(n).borderTopLeftRadius")).as("trigger rounded like the panel")
+                    .isEqualTo(trigger.evaluate("n => getComputedStyle(n).borderTopLeftRadius"));
+            String muted = tokenColour(p, "--muted");
+            audit(p);
+
+            trigger.click();
+            assertThat(panel).hasAttribute("open", "");
+            assertThat(panel).hasCSS("background-color", muted);
+            Locator content = panel.locator("> .sw-collapsible-content");
+            assertThat(content).containsText("Shipped to Maya Chen");
+            assertThat(number(content, "n => Math.abs(n.firstElementChild.getBoundingClientRect().left - n.parentElement.querySelector('summary > span').getBoundingClientRect().left)"))
+                    .as("the content lines up with the label").isLessThan(0.5);
+            assertThat(number(content, "n => parseFloat(getComputedStyle(n).paddingBottom)")).as("padded inside the panel").isGreaterThan(0);
+            assertThat(number(content, "n => n.getBoundingClientRect().top - n.parentElement.querySelector('summary').getBoundingClientRect().bottom")).as("no gap above").isLessThan(1.0);
+            assertThat(chevron).hasCSS("rotate", "180deg");
+            settle(p);
+            audit(p);
+            panel.screenshot(new Locator.ScreenshotOptions().setPath(Path.of("target/quick-parity-screenshots", "panel-" + engine + "-" + skin + "-" + width + ".png")));
+
+            // The default collapsible keeps its gap and no panel
+            Locator plain = p.locator("#workspace-more");
+            plain.locator("> summary").click();
+            assertThat(plain).hasCSS("background-color", "rgba(0, 0, 0, 0)");
+            assertThat(number(plain.locator("> .sw-collapsible-content"), "n => parseFloat(getComputedStyle(n).marginTop)")).isGreaterThan(0);
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @MethodSource("skins")
+    void progressBarsHaveTheSkinsHeightAndAMutedTrack(String engine, String skin, String mode, int width) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            p.navigate(url("status-controls", skin, mode, "en-US"));
+            double height = Map.of("vega", 6.0, "lyra", 4.0, "nova", 4.0, "maia", 12.0, "mira", 4.0, "luma", 12.0, "rhea", 8.0, "sera", 2.0, "sketch", 12.0).get(skin);
+            String track = tokenColour(p, skin.equals("sketch") ? "--background" : "--muted");
+            for (Locator bar : List.of(p.getByRole(AriaRole.PROGRESSBAR, new Page.GetByRoleOptions().setName("Project progress")),
+                    p.locator("meter").first())) {
+                assertThat(number(bar, "n => n.getBoundingClientRect().height")).as(skin + " height").isEqualTo(height);
+                assertThat(bar).hasCSS("background-color", track);
+                assertThat(bar).hasCSS("box-shadow", "none");
+            }
+            Locator progress = p.getByRole(AriaRole.PROGRESSBAR, new Page.GetByRoleOptions().setName("Project progress"));
+            assertThat(progress).hasCSS("color", tokenColour(p, "--primary"));
+            if (skin.equals("sketch")) assertThat(progress).hasCSS("border-top-style", "solid");
+            assertThat(p.getByRole(AriaRole.PROGRESSBAR, new Page.GetByRoleOptions().setName("Preparing files"))).hasCSS("background-color", track);
+            audit(p);
+            assertThat(errors).isEmpty();
+        }
+    }
+
     @ParameterizedTest @MethodSource("skins")
     void layoutHelpersStackWrapAndFitTheGrid(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
