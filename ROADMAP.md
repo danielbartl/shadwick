@@ -37,7 +37,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | T3 | Styling hooks as documented API | Needed | M | — | Done |
 | T4 | Theming guide (the customization ladder) and example themes | Needed | M | T1–T3 | Done |
 | S1 | Collapsible panel variant; progress look against Shadleaf 1.2.0 | Optional | XS | — | Done |
-| S2 | Code block | Optional | S | — | Todo |
+| S2 | Code block | Optional | S | — | Done |
 | S3 | Item family | Optional | M | — | Todo |
 | S4 | `PARITY.md` against Shadleaf 1.2.0 | Needed | S | T1, S1–S3 | Todo |
 
@@ -651,9 +651,15 @@ The panel's content is inset by the button's padding plus border, so it lines up
 
 ### S2 — Code block
 
-- [ ] A code block component (monospace, keeps whitespace, scrolls long lines, a copy button with a localized,
+- [x] A code block component (monospace, keeps whitespace, scrolls long lines, a copy button with a localized,
       announced result), following Shadleaf's markup and CSS; works without JavaScript (no copy button then) and
       under strict CSP.
+
+Decided (user, 2026-12-05): `SwCodeBlock(id, text)` with `setWrap`, `setCopyable` and `setLanguage` (writes
+`class="language-…"` on the `<code>` for an application's highlighter; Shadwick ships none), plus
+`Sw.Behaviors.codeBlock()` for your own `<pre>` without a copy button. No height option: the guide shows a
+`max-height` rule. The copy script lives in `shadwick.js` (no Alpine); the button uses `ButtonBehavior` and a label
+`TooltipBehavior`.
 
 ### S3 — Item family
 

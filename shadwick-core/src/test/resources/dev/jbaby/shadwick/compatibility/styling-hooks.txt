@@ -314,6 +314,15 @@ components/choices .sw-radio-group-item [aria-invalid] state true
 components/choices .sw-switch
 components/choices .sw-switch [aria-invalid] state true
 components/choices .sw-switch [data-size] prop default sm
+components/code-block .sw-code-block
+components/code-block .sw-code-block [data-wrap] prop true
+components/code-block .sw-code-block-content
+components/code-block .sw-code-block-content [data-wrap] prop true
+components/code-block .sw-code-block-copied-icon
+components/code-block .sw-code-block-copy
+components/code-block .sw-code-block-copy [data-sw-copied] state
+components/code-block .sw-code-block-copy-icon
+components/code-block .sw-code-block-status
 components/collapsible .sw-collapsible
 components/collapsible .sw-collapsible [data-disabled] state
 components/collapsible .sw-collapsible [data-variant] prop panel

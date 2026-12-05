@@ -1648,6 +1648,15 @@
       [&_a:not(.sw-button):hover]:decoration-wavy [&_p:not(:last-child)]:mb-4;
   }
 
+  /* Code block. A drawn outline like the card's, thinner. */
+  .sw-code-block {
+    @apply sketch-shape-sm border-2 border-solid border-foreground/60 bg-muted text-foreground;
+  }
+
+  .sw-code-block-content {
+    @apply p-4 font-mono text-sm focus-visible:ring-[3px] focus-visible:ring-ring/50;
+  }
+
   /* Collapsible. A trigger drawn as a button (.button) gets the rest from the button's rules. */
   .sw-collapsible-trigger {
     @apply sketch-shape-sm focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50;

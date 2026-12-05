@@ -212,6 +212,103 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
+    void codeBlocksKeepWhitespaceScrollLongLinesAndCopy(String engine, String skin, String mode, int width) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            if (engine.equals("chromium")) context.grantPermissions(List.of("clipboard-read", "clipboard-write"));
+            var errors = errors(p);
+            p.navigate(url("code-block", skin, mode, "en-US"));
+            String muted = tokenColour(p, "--muted");
+            Locator command = p.getByTestId("command");
+            Locator commandText = command.locator("> pre.sw-code-block-content");
+            assertThat(command).hasCSS("background-color", muted);
+            assertThat(commandText).hasCSS("white-space", "pre");
+            assertThat(commandText).hasAttribute("tabindex", "0");
+            assertThat(commandText.evaluate("n => getComputedStyle(n).fontFamily")).asString().containsIgnoringCase("mono");
+
+            // Whitespace kept; the language for a highlighter
+            Locator snippet = p.getByTestId("snippet").locator("pre > code");
+            assertThat(snippet).hasClass("language-java");
+            assertThat((String) snippet.evaluate("n => n.textContent")).isEqualTo(CodeBlockPage.SNIPPET);
+
+            // A long line scrolls inside the block, also with the keyboard; a wrapped block does not scroll
+            Locator trace = p.getByTestId("trace").locator("> pre");
+            assertThat(number(trace, "n => n.scrollWidth - n.clientWidth")).as("the trace scrolls").isGreaterThan(0);
+            trace.focus();
+            p.keyboard().press("ArrowRight");
+            p.waitForCondition(() -> number(trace, "n => Math.abs(n.scrollLeft)") > 0);
+            Locator log = p.getByTestId("log");
+            assertThat(log).hasAttribute("data-wrap", "true");
+            assertThat(number(log.locator("> pre"), "n => n.scrollWidth - n.clientWidth")).as("the log wraps").isLessThanOrEqualTo(0);
+
+            // The copy button: shown by the script, in the top end corner, visible on hover and keyboard focus
+            Locator copy = command.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Copy"));
+            assertThat(copy).isVisible();
+            assertThat(copy).hasCSS("opacity", "0");
+            assertThat(number(copy, "n => n.parentElement.getBoundingClientRect().right - n.getBoundingClientRect().right")).as("at the end").isBetween(4.0, 12.0);
+            assertThat(number(copy, "n => n.getBoundingClientRect().top - n.parentElement.getBoundingClientRect().top")).as("at the top").isBetween(4.0, 12.0);
+            command.hover();
+            assertThat(copy).hasCSS("opacity", "1");
+            p.mouse().move(0, 0);
+            commandText.focus();
+            p.keyboard().press("Tab");
+            assertThat(copy).isFocused();
+            assertThat(copy).hasCSS("opacity", "1");
+            assertThat(p.getByTestId("key").getByRole(AriaRole.BUTTON)).hasCount(0);
+            settle(p);
+            audit(p);
+
+            // Copying: a check mark and an announcement for a moment, then back to the copy icon
+            copy.click();
+            assertThat(copy).hasAttribute("data-sw-copied", "true");
+            assertThat(command.getByRole(AriaRole.STATUS)).hasText("Copied");
+            assertThat(copy.locator(".sw-code-block-copied-icon")).isVisible();
+            assertThat(copy.locator(".sw-code-block-copy-icon")).isHidden();
+            if (engine.equals("chromium")) assertThat(p.evaluate("navigator.clipboard.readText()")).isEqualTo(CodeBlockPage.COMMAND);
+            settle(p);
+            audit(p);
+            p.waitForCondition(() -> copy.getAttribute("data-sw-copied") == null);
+            assertThat(command.getByRole(AriaRole.STATUS)).hasText("");
+            assertThat(copy.locator(".sw-code-block-copy-icon")).isVisible();
+
+            command.hover();
+            p.locator("main").screenshot(new Locator.ScreenshotOptions().setPath(Path.of("target/quick-parity-screenshots", "code-block-" + engine + "-" + skin + "-" + width + ".png")));
+
+            // Your own <pre>: the same look, no button
+            Locator own = p.getByTestId("own");
+            assertThat(own).hasClass("sw-code-block sw-code-block-content");
+            assertThat(own).hasCSS("background-color", muted);
+            assertThat(own).hasAttribute("tabindex", "0");
+
+            // Right to left: the button moves to the other corner
+            p.locator("main").evaluate("n => n.dir = 'rtl'");
+            assertThat(number(copy, "n => n.getBoundingClientRect().left - n.parentElement.getBoundingClientRect().left")).as("at the end in RTL").isBetween(4.0, 12.0);
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
+    void codeBlocksShowNoCopyButtonWithoutScriptOrClipboard(String engine) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 900).setJavaScriptEnabled(false));
+             var p = context.newPage()) {
+            p.navigate(url("code-block", "vega", "light", "en-US"));
+            assertThat(p.getByTestId("command").locator(".sw-code-block-copy")).isHidden();
+            assertThat(p.getByTestId("command").locator("pre")).hasText(CodeBlockPage.COMMAND);
+        }
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 900));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            p.addInitScript("Object.defineProperty(Navigator.prototype, 'clipboard', {get: () => undefined, configurable: true});");
+            p.navigate(url("code-block", "vega", "light", "en-US"));
+            assertThat((Boolean) p.evaluate("navigator.clipboard === undefined")).isTrue();
+            assertThat(p.getByTestId("command").locator(".sw-code-block-copy")).hasAttribute("hidden", "");
+            assertThat(p.getByTestId("command").locator(".sw-code-block-copy")).isHidden();
+            audit(p);
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @MethodSource("skins")
     void layoutHelpersStackWrapAndFitTheGrid(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {

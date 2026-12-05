@@ -13,10 +13,10 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
   `v0.1.0` / `v0.2.0` and GitHub releases. Never retag, restage or republish them.
 - `main` is **0.3.0-SNAPSHOT** / SCM HEAD. Next work is planned in `ROADMAP.md` (gaps from the HelpDesk port
   planning: app icon registry, SwAppLayout top-bar start slot, small native select, …). Follow its rules.
-  Checkpoint (2026-12-05, all committed locally): N1, N2, O1–O11, L1, L4, L5, T1–T4, S1 done, plus the usability
-  cleanup (1df8de4). Batch checks passed after L5 (QuickParity 441, Showcase vega+sketch 833); O4, L1, T1–T4 and S1 are
-  checked with QuickParity only, so Showcase runs again at the end of the batch. Next: S2 (code block), then S3, S4,
-  L2, L3. `PARITY.md` (Shadleaf 1.1.0, 315 attributes) is updated as
+  Checkpoint (2026-12-05, all committed locally): N1, N2, O1–O11, L1, L4, L5, T1–T4, S1, S2 done, plus the usability
+  cleanup (1df8de4). Batch checks passed after L5 (QuickParity 441, Showcase vega+sketch 833); O4, L1, T1–T4, S1 and S2
+  are checked with QuickParity only, so Showcase runs again at the end of the batch. Next: S3 (Item family; plan the
+  API first), then S4, L2, L3. `PARITY.md` (Shadleaf 1.1.0, 315 attributes) is updated as
   items close (edit its rows by hand; the generator was a session-scratchpad script).
 - Open: one local release build once dropped `.sw-checkbox:focus-visible{border-color:var(--ring)}` from
   `shadwick-maia-embedded.min.css`; later builds/CI were identical. Possibly a race in the parallel CSS build
@@ -269,6 +269,10 @@ rules that are easy to break.
   button look is `setTriggerVariant`/`setTriggerSize` (a `ButtonBehavior` enabled only when set or in a panel). Panel
   content padding = the button's padding + border (`px-[calc(--spacing(n)+1px)]`). Progress/meter per skin follow
   Shadleaf 1.2.0 (muted track); Shadwick's variants, indeterminate stripe and native forced colours stay.
+- **Code block (S2, 2026-12-05):** `SwCodeBlock` (div > `pre.sw-code-block-content[tabindex=0]` > `code`, hidden
+  copy button + sr-only `role=status` with `data-sw-message`) and `CodeBlockBehavior` (both classes on your own `<pre>`,
+  no button). The copy script in `shadwick.js` unhides buttons only where `navigator.clipboard.writeText` exists;
+  `data-sw-copied` for 2 s. Skin rules follow Shadleaf 1.2.0; `rounded-[inherit]` only on `.sw-code-block >` content.
 - **Breaking changes:** see Working agreements. Done so far (2026-12-04): `MenuItem` got six record components
   (O10) and lost its 6/8-argument constructors; `SwIcon.register`, `Curve.STEP` and `dropdownMenuLabel(boolean)` were
   removed; `SwChart.ValueFormat` became `components.ValueFormat` (L1); `ButtonBehavior.Size` is ordered small to large;

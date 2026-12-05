@@ -1,0 +1,37 @@
+<wicket:extend xmlns:wicket="http://wicket.apache.org">
+<div><h1 class="ex-title">Code block</h1><p class="ex-lead">Commands, snippets and stack traces in a monospace font, with their whitespace kept and a button that copies them.</p></div>
+
+<section class="ex-section" aria-labelledby="command-heading">
+  <h2 id="command-heading">Build and test</h2>
+  <p class="sw-muted">Point at a block, or press Tab to reach its copy button.</p>
+  <div wicket:id="command" data-testid="command"></div>
+</section>
+
+<section class="ex-section" aria-labelledby="snippet-heading">
+  <h2 id="snippet-heading">Install Shadwick</h2>
+  <div wicket:id="snippet" data-testid="snippet"></div>
+</section>
+
+<section class="ex-section" aria-labelledby="trace-heading">
+  <h2 id="trace-heading">What went wrong</h2>
+  <p class="sw-muted">Long lines scroll inside the block; focus it and use the arrow keys.</p>
+  <div wicket:id="trace" data-testid="trace"></div>
+</section>
+
+<section class="ex-section" aria-labelledby="log-heading">
+  <h2 id="log-heading">Last import</h2>
+  <p class="sw-muted">This one wraps its lines.</p>
+  <div wicket:id="log" data-testid="log"></div>
+</section>
+
+<section class="ex-section" aria-labelledby="key-heading">
+  <h2 id="key-heading">Without a copy button</h2>
+  <div wicket:id="key" data-testid="key"></div>
+</section>
+
+<section class="ex-section" aria-labelledby="own-heading">
+  <h2 id="own-heading">Your own markup</h2>
+  <p class="sw-muted">A <code>&lt;pre&gt;</code> with <code>Sw.Behaviors.codeBlock()</code>: the same look, no copy button.</p>
+  <pre wicket:id="own" data-testid="own"></pre>
+</section>
+</wicket:extend>

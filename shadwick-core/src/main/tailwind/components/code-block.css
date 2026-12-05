@@ -1,0 +1,63 @@
+/* Adapted from Shadleaf (Apache-2.0, see NOTICE). */
+/*
+  Code block: structure only. Colour, radius, padding, font size and the focus ring are identity and live in the skins;
+  the copy button is an .sw-button, styled by them too. CodeBlockBehavior puts both classes on one <pre>.
+
+  The block is the containing block of the copy button, which sits in its top end corner. The text scrolls inside the
+  pre, so a long line never widens the page. On a device with hover, the button shows while the pointer is over the
+  block, while the button has the keyboard focus, and while it shows the check mark after copying; on a touch screen
+  it always shows. The button is rendered hidden; the script shows it when the Clipboard API is there.
+*/
+@layer components {
+  .sw-code-block {
+    @apply relative box-border min-w-0;
+  }
+
+  .sw-code-block-content {
+    @apply m-0 box-border block min-w-0 overflow-auto whitespace-pre outline-none
+      forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-solid;
+  }
+
+  .sw-code-block > .sw-code-block-content {
+    @apply rounded-[inherit];
+  }
+
+  .sw-code-block-content > code {
+    @apply bg-transparent p-0 font-[inherit] text-[length:inherit];
+  }
+
+  .sw-code-block[data-wrap='true'] > .sw-code-block-content,
+  .sw-code-block-content[data-wrap='true'] {
+    @apply whitespace-pre-wrap wrap-anywhere;
+  }
+
+  /* Child selectors, so the skins' .sw-button position and display don't win. */
+  .sw-code-block > .sw-code-block-copy {
+    @apply absolute end-2 top-2;
+  }
+
+  .sw-code-block > .sw-code-block-copy[hidden] {
+    display: none;
+  }
+
+  .sw-code-block-copy[data-sw-copied] > .sw-code-block-copy-icon,
+  .sw-code-block-copy:not([data-sw-copied]) > .sw-code-block-copied-icon {
+    display: none;
+  }
+
+  .sw-code-block-status {
+    @apply sr-only;
+  }
+
+  @media (hover: hover) {
+    .sw-code-block > .sw-code-block-copy {
+      @apply opacity-0 motion-safe:transition-opacity;
+    }
+
+    .sw-code-block:hover > .sw-code-block-copy,
+    .sw-code-block > .sw-code-block-copy:focus-visible,
+    .sw-code-block > .sw-code-block-copy[data-sw-copied] {
+      @apply opacity-100;
+    }
+  }
+}

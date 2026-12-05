@@ -88,6 +88,11 @@ Development continues on `0.3.0-SNAPSHOT`.
 - `SwCollapsible.setVariant(CollapsibleBehavior.Variant.PANEL)`, as in Shadleaf 1.2.0 (shadcn's basic collapsible):
   a full-width ghost trigger with its chevron at the end, and a muted panel with padded content while open, in every
   skin. `Sw.Behaviors.collapsible().setVariant(PANEL)` does the same for your own `<details>`.
+- `SwCodeBlock`, as in Shadleaf 1.2.0: commands, snippets and stack traces in a monospace font with their whitespace
+  kept, long lines scrolling (or wrapping with `setWrap(true)`), and a copy button that shows a check mark and
+  announces "Copied" in all nine languages. The button needs JavaScript and the Clipboard API (HTTPS or `localhost`);
+  without them it is not shown, and `setCopyable(false)` leaves it out. `setLanguage("java")` writes
+  `class="language-java"` for an application's own highlighter. `Sw.Behaviors.codeBlock()` styles your own `<pre>`.
 - `SwPagingNavigator.setSize(...)`: the text sizes for Previous and Next, the matching square size for page numbers.
 - `ShadwickSettings.setToastDuration(Duration)`: how long toasts without their own duration show (5 seconds by
   default); `ToastBehavior.validateDuration` checks a duration by the toast rules.

@@ -613,6 +613,15 @@ No props of its own: every attribute passes through. Shadwick: caller markup.
 
 No props of its own: every attribute passes through. Shadwick: caller markup.
 
+### Code Block
+
+Added in 0.3.0 (Shadleaf 1.2.0).
+
+| Shadleaf | Values | Shadwick | Status | Note |
+| --- | --- | --- | --- | --- |
+| `<sl:code-block> wrap` | boolean | `SwCodeBlock.setWrap`, `CodeBlockBehavior.setWrap` | Same |  |
+| `<sl:code-block> copy` | boolean | `SwCodeBlock.setCopyable` | Same | `CodeBlockBehavior` has no copy button |
+
 ### Separator
 
 | Shadleaf | Values | Shadwick | Status | Note |

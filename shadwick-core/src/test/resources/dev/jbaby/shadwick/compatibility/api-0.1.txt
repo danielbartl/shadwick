@@ -30,6 +30,7 @@ CTOR public dev.jbaby.shadwick.behaviors.ButtonBehavior(org.apache.wicket.model.
 CTOR public dev.jbaby.shadwick.behaviors.ButtonGroupBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.CalendarBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.CardBehavior()
+CTOR public dev.jbaby.shadwick.behaviors.CodeBlockBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.CollapsibleBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.ComboboxBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.DescriptionListBehavior()
@@ -116,6 +117,8 @@ CTOR public dev.jbaby.shadwick.components.SwButton(java.lang.String,java.lang.St
 CTOR public dev.jbaby.shadwick.components.SwButton(java.lang.String,org.apache.wicket.model.IModel<java.lang.String>)
 CTOR public dev.jbaby.shadwick.components.SwButtonGroup(java.lang.String,org.apache.wicket.model.IModel<java.util.List<T>>)
 CTOR public dev.jbaby.shadwick.components.SwCard(java.lang.String)
+CTOR public dev.jbaby.shadwick.components.SwCodeBlock(java.lang.String,java.lang.String)
+CTOR public dev.jbaby.shadwick.components.SwCodeBlock(java.lang.String,org.apache.wicket.model.IModel<java.lang.String>)
 CTOR public dev.jbaby.shadwick.components.SwCollapsible(java.lang.String,java.lang.String)
 CTOR public dev.jbaby.shadwick.components.SwCollapsible(java.lang.String,org.apache.wicket.model.IModel<java.lang.String>)
 CTOR public dev.jbaby.shadwick.components.SwConfirmDialog(java.lang.String)
@@ -987,6 +990,9 @@ METHOD protected void dev.jbaby.shadwick.components.SwBreadcrumb.onConfigure()
 METHOD protected void dev.jbaby.shadwick.components.SwBreadcrumb.onDetach()
 METHOD protected void dev.jbaby.shadwick.components.SwButton.onComponentTag(org.apache.wicket.markup.ComponentTag)
 METHOD protected void dev.jbaby.shadwick.components.SwButton.onDetach()
+METHOD protected void dev.jbaby.shadwick.components.SwCodeBlock.onComponentTag(org.apache.wicket.markup.ComponentTag)
+METHOD protected void dev.jbaby.shadwick.components.SwCodeBlock.onDetach()
+METHOD protected void dev.jbaby.shadwick.components.SwCodeBlock.onInitialize()
 METHOD protected void dev.jbaby.shadwick.components.SwConfirmDialog.onClose(org.apache.wicket.ajax.AjaxRequestTarget)
 METHOD protected void dev.jbaby.shadwick.components.SwConfirmDialog.onConfirm(org.apache.wicket.ajax.AjaxRequestTarget)
 METHOD protected void dev.jbaby.shadwick.components.SwConfirmDialog.updateConfirmAjaxAttributes(org.apache.wicket.ajax.attributes.AjaxRequestAttributes)
@@ -1149,6 +1155,7 @@ METHOD public boolean dev.jbaby.shadwick.behaviors.AccordionBehavior.isExclusive
 METHOD public boolean dev.jbaby.shadwick.behaviors.CalendarBehavior.allows(dev.jbaby.shadwick.components.form.DateRange)
 METHOD public boolean dev.jbaby.shadwick.behaviors.CalendarBehavior.allows(java.time.LocalDate)
 METHOD public boolean dev.jbaby.shadwick.behaviors.CalendarBehavior.isReadOnly()
+METHOD public boolean dev.jbaby.shadwick.behaviors.CodeBlockBehavior.isWrap()
 METHOD public boolean dev.jbaby.shadwick.behaviors.CollapsibleBehavior.isOpen()
 METHOD public boolean dev.jbaby.shadwick.components.MenuItem.collapsible()
 METHOD public boolean dev.jbaby.shadwick.components.MenuItem.disabled()
@@ -1159,6 +1166,8 @@ METHOD public boolean dev.jbaby.shadwick.components.MenuItem.panelOnly()
 METHOD public boolean dev.jbaby.shadwick.components.SwAccordion.isExclusive()
 METHOD public boolean dev.jbaby.shadwick.components.SwButton.isEnabled()
 METHOD public boolean dev.jbaby.shadwick.components.SwButton.isLoading()
+METHOD public boolean dev.jbaby.shadwick.components.SwCodeBlock.isCopyable()
+METHOD public boolean dev.jbaby.shadwick.components.SwCodeBlock.isWrap()
 METHOD public boolean dev.jbaby.shadwick.components.SwCollapsible.isOpen()
 METHOD public boolean dev.jbaby.shadwick.components.SwDataTable.isColumnVisible(int)
 METHOD public boolean dev.jbaby.shadwick.components.SwDialog.isOpen()
@@ -1260,6 +1269,7 @@ METHOD public dev.jbaby.shadwick.behaviors.CalendarBehavior dev.jbaby.shadwick.b
 METHOD public dev.jbaby.shadwick.behaviors.CalendarBehavior dev.jbaby.shadwick.behaviors.CalendarBehavior.setToday(org.apache.wicket.model.IModel<java.time.LocalDate>)
 METHOD public dev.jbaby.shadwick.behaviors.CalendarBehavior dev.jbaby.shadwick.behaviors.CalendarBehavior.setWeekStartsOn(java.time.DayOfWeek)
 METHOD public dev.jbaby.shadwick.behaviors.CardBehavior dev.jbaby.shadwick.behaviors.CardBehavior.setSize(dev.jbaby.shadwick.behaviors.CardBehavior$Size)
+METHOD public dev.jbaby.shadwick.behaviors.CodeBlockBehavior dev.jbaby.shadwick.behaviors.CodeBlockBehavior.setWrap(boolean)
 METHOD public dev.jbaby.shadwick.behaviors.CollapsibleBehavior dev.jbaby.shadwick.behaviors.CollapsibleBehavior.setOpen(boolean)
 METHOD public dev.jbaby.shadwick.behaviors.CollapsibleBehavior dev.jbaby.shadwick.behaviors.CollapsibleBehavior.setVariant(dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant)
 METHOD public dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant dev.jbaby.shadwick.behaviors.CollapsibleBehavior.getVariant()
@@ -1411,6 +1421,9 @@ METHOD public dev.jbaby.shadwick.components.SwButtonGroup<T> dev.jbaby.shadwick.
 METHOD public dev.jbaby.shadwick.components.SwButtonGroup<T> dev.jbaby.shadwick.components.SwButtonGroup.setLabel(org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.SwButtonGroup<T> dev.jbaby.shadwick.components.SwButtonGroup.setOrientation(dev.jbaby.shadwick.behaviors.ButtonGroupBehavior$Orientation)
 METHOD public dev.jbaby.shadwick.components.SwCard dev.jbaby.shadwick.components.SwCard.setSize(dev.jbaby.shadwick.behaviors.CardBehavior$Size)
+METHOD public dev.jbaby.shadwick.components.SwCodeBlock dev.jbaby.shadwick.components.SwCodeBlock.setCopyable(boolean)
+METHOD public dev.jbaby.shadwick.components.SwCodeBlock dev.jbaby.shadwick.components.SwCodeBlock.setLanguage(java.lang.String)
+METHOD public dev.jbaby.shadwick.components.SwCodeBlock dev.jbaby.shadwick.components.SwCodeBlock.setWrap(boolean)
 METHOD public dev.jbaby.shadwick.components.SwCollapsible dev.jbaby.shadwick.components.SwCollapsible.setContent(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.SwCollapsible dev.jbaby.shadwick.components.SwCollapsible.setContent(org.apache.wicket.Component)
 METHOD public dev.jbaby.shadwick.components.SwCollapsible dev.jbaby.shadwick.components.SwCollapsible.setContent(org.apache.wicket.model.IModel<java.lang.String>)
@@ -2049,6 +2062,7 @@ METHOD public java.lang.String dev.jbaby.shadwick.behaviors.StackBehavior$Justif
 METHOD public java.lang.String dev.jbaby.shadwick.behaviors.ToastBehavior$Position.value()
 METHOD public java.lang.String dev.jbaby.shadwick.components.SwAvatar$Size.getClassName()
 METHOD public java.lang.String dev.jbaby.shadwick.components.SwAvatarGroup$Size.getClassName()
+METHOD public java.lang.String dev.jbaby.shadwick.components.SwCodeBlock.getLanguage()
 METHOD public java.lang.String dev.jbaby.shadwick.components.SwMonthView$Day.iso()
 METHOD public java.lang.String dev.jbaby.shadwick.components.SwMonthView$Day.label()
 METHOD public java.lang.String dev.jbaby.shadwick.components.TableQuery.getPageParameter()
@@ -2224,6 +2238,7 @@ METHOD public static dev.jbaby.shadwick.behaviors.CalendarBehavior$Caption[] dev
 METHOD public static dev.jbaby.shadwick.behaviors.CardBehavior dev.jbaby.shadwick.Sw$Behaviors.card()
 METHOD public static dev.jbaby.shadwick.behaviors.CardBehavior$Size dev.jbaby.shadwick.behaviors.CardBehavior$Size.valueOf(java.lang.String)
 METHOD public static dev.jbaby.shadwick.behaviors.CardBehavior$Size[] dev.jbaby.shadwick.behaviors.CardBehavior$Size.values()
+METHOD public static dev.jbaby.shadwick.behaviors.CodeBlockBehavior dev.jbaby.shadwick.Sw$Behaviors.codeBlock()
 METHOD public static dev.jbaby.shadwick.behaviors.CollapsibleBehavior dev.jbaby.shadwick.Sw$Behaviors.collapsible()
 METHOD public static dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant.valueOf(java.lang.String)
 METHOD public static dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant[] dev.jbaby.shadwick.behaviors.CollapsibleBehavior$Variant.values()
@@ -2532,6 +2547,7 @@ METHOD public void dev.jbaby.shadwick.behaviors.CalendarBehavior.detach(org.apac
 METHOD public void dev.jbaby.shadwick.behaviors.CalendarBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
 METHOD public void dev.jbaby.shadwick.behaviors.CalendarBehavior.renderHead(org.apache.wicket.Component,org.apache.wicket.markup.head.IHeaderResponse)
 METHOD public void dev.jbaby.shadwick.behaviors.CardBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
+METHOD public void dev.jbaby.shadwick.behaviors.CodeBlockBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
 METHOD public void dev.jbaby.shadwick.behaviors.CollapsibleBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
 METHOD public void dev.jbaby.shadwick.behaviors.ComboboxBehavior.detach(org.apache.wicket.Component)
 METHOD public void dev.jbaby.shadwick.behaviors.ComboboxBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
@@ -2608,6 +2624,7 @@ METHOD public void dev.jbaby.shadwick.behaviors.TooltipBehavior.renderHead(org.a
 METHOD public void dev.jbaby.shadwick.components.SwAttachment.renderHead(org.apache.wicket.markup.head.IHeaderResponse)
 METHOD public void dev.jbaby.shadwick.components.SwAvatar.renderHead(org.apache.wicket.markup.head.IHeaderResponse)
 METHOD public void dev.jbaby.shadwick.components.SwButton.onComponentTagBody(org.apache.wicket.markup.MarkupStream,org.apache.wicket.markup.ComponentTag)
+METHOD public void dev.jbaby.shadwick.components.SwCodeBlock.renderHead(org.apache.wicket.markup.head.IHeaderResponse)
 METHOD public void dev.jbaby.shadwick.components.SwDataTable.onEvent(org.apache.wicket.event.IEvent<?>)
 METHOD public void dev.jbaby.shadwick.components.SwDataTable.setCurrentPage(long)
 METHOD public void dev.jbaby.shadwick.components.SwDataTable.setItemsPerPage(long)
@@ -2698,6 +2715,7 @@ TYPE public class dev.jbaby.shadwick.behaviors.ButtonBehavior extends org.apache
 TYPE public class dev.jbaby.shadwick.behaviors.ButtonGroupBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.CalendarBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.CardBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
+TYPE public class dev.jbaby.shadwick.behaviors.CodeBlockBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.CollapsibleBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.ComboboxBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.DescriptionListBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
@@ -2745,6 +2763,7 @@ TYPE public class dev.jbaby.shadwick.components.SwAttachmentGroup extends org.ap
 TYPE public class dev.jbaby.shadwick.components.SwAvatar extends org.apache.wicket.markup.html.panel.Panel implements []
 TYPE public class dev.jbaby.shadwick.components.SwBadge extends org.apache.wicket.markup.html.basic.Label implements []
 TYPE public class dev.jbaby.shadwick.components.SwCard extends org.apache.wicket.markup.html.WebMarkupContainer implements []
+TYPE public class dev.jbaby.shadwick.components.SwCodeBlock extends org.apache.wicket.markup.html.panel.Panel implements []
 TYPE public class dev.jbaby.shadwick.components.SwCollapsible extends org.apache.wicket.markup.html.panel.Panel implements []
 TYPE public class dev.jbaby.shadwick.components.SwConfirmDialog extends dev.jbaby.shadwick.components.SwDialog implements []
 TYPE public class dev.jbaby.shadwick.components.SwCrud<T,S> extends org.apache.wicket.markup.html.panel.Panel implements []

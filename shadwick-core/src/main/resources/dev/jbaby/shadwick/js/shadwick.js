@@ -1651,4 +1651,49 @@
             });
         }).observe(document.documentElement, {childList: true, subtree: true});
     }
+    // ---- Code blocks (SwCodeBlock): adapted from Shadleaf's code-block.js (Apache-2.0, see NOTICE) ----
+    // The copy button is rendered hidden and shown only where the Clipboard API is (a secure context: HTTPS or
+    // localhost), so without JavaScript or the API there is no button that does nothing. A click copies the text of
+    // the block, shows a check mark for a moment (data-sw-copied) and says "Copied" in the status region.
+    var codeBlockTimers = new WeakMap();
+    function codeBlockPart(block, selector) {
+        for (var i = 0; i < block.children.length; i++) if (block.children[i].matches(selector)) return block.children[i];
+        return null;
+    }
+    function showCopyButtons(root) {
+        if (!(navigator.clipboard && navigator.clipboard.writeText)) return;
+        if (!(root instanceof Element) && root !== document) return;
+        var found = root instanceof Element && root.matches('.sw-code-block-copy') ? [root] : [];
+        root.querySelectorAll('.sw-code-block-copy').forEach(function (button) { found.push(button); });
+        found.forEach(function (button) {
+            if (button.parentElement && button.parentElement.matches('.sw-code-block')) button.hidden = false;
+        });
+    }
+    function resetCopied(block) {
+        clearTimeout(codeBlockTimers.get(block));
+        codeBlockTimers.delete(block);
+        var button = codeBlockPart(block, '.sw-code-block-copy'), status = codeBlockPart(block, '.sw-code-block-status');
+        if (button) button.removeAttribute('data-sw-copied');
+        if (status) status.textContent = '';
+    }
+    document.addEventListener('click', function (event) {
+        var button = event.target instanceof Element ? event.target.closest('.sw-code-block-copy') : null;
+        var block = button && button.parentElement;
+        if (!block || !block.matches('.sw-code-block') || !(navigator.clipboard && navigator.clipboard.writeText)) return;
+        var content = codeBlockPart(block, '.sw-code-block-content');
+        if (!content) return;
+        navigator.clipboard.writeText(content.textContent).then(function () {
+            resetCopied(block);
+            button.setAttribute('data-sw-copied', 'true');
+            var status = codeBlockPart(block, '.sw-code-block-status');
+            if (status) status.textContent = status.getAttribute('data-sw-message') || '';
+            codeBlockTimers.set(block, setTimeout(function () { resetCopied(block); }, 2000));
+        }, function () {
+            // Refused (no permission, or the document lost the focus): nothing was copied, so nothing to show.
+        });
+    });
+    showCopyButtons(document);
+    new MutationObserver(function (records) {
+        records.forEach(function (record) { record.addedNodes.forEach(showCopyButtons); });
+    }).observe(document.documentElement, {childList: true, subtree: true});
 })();

@@ -882,6 +882,18 @@
     "example": "StatCardPage"
   },
   {
+    "slug": "components/code-block",
+    "title": "Code block",
+    "group": "Display",
+    "description": "Commands, snippets and stack traces with their whitespace kept and a copy button.",
+    "apis": [
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwCodeBlock.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/CodeBlockBehavior.java"
+    ],
+    "hooks": ["sw-code-block"],
+    "example": "CodeBlockPage"
+  },
+  {
     "slug": "components/avatars",
     "title": "Avatars",
     "group": "Display",

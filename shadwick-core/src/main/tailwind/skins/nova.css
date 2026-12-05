@@ -1189,6 +1189,15 @@
       [&_p:not(:last-child)]:mb-4;
   }
 
+  /* Code block. */
+  .sw-code-block {
+    @apply rounded-lg bg-muted text-foreground;
+  }
+
+  .sw-code-block-content {
+    @apply p-4 font-mono text-sm focus-visible:ring-[3px] focus-visible:ring-ring/50;
+  }
+
   /* Collapsible. A trigger drawn as a button (.sw-button) gets the rest from the button's rules. */
   .sw-collapsible-trigger {
     @apply rounded-lg focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50;

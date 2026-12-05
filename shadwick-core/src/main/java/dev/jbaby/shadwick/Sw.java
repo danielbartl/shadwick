@@ -1,6 +1,7 @@
 package dev.jbaby.shadwick;
 
 import dev.jbaby.shadwick.behaviors.ButtonBehavior;
+import dev.jbaby.shadwick.behaviors.CodeBlockBehavior;
 import dev.jbaby.shadwick.behaviors.AjaxBusyBehavior;
 import dev.jbaby.shadwick.behaviors.ProgressBehavior;
 import dev.jbaby.shadwick.behaviors.MeterBehavior;
@@ -181,6 +182,8 @@ public final class Sw {
         public static AlertBehavior alert(IModel<AlertBehavior.Variant> variant) { return new AlertBehavior(variant); }
         public static SeparatorBehavior separator() { return new SeparatorBehavior(); }
         public static StyledBehavior kbd() { return new StyledBehavior("sw-kbd"); }
+        /** Styles your own {@code <pre>} as a code block (no copy button: {@code SwCodeBlock} has one). */
+        public static CodeBlockBehavior codeBlock() { return new CodeBlockBehavior(); }
         /** A wrapping, vertically centred row with the skin's gap: toolbars and row actions. */
         public static StackBehavior hstack() { return new StackBehavior(StackBehavior.Direction.HORIZONTAL); }
         /** A column with the skin's gap: sections, cards, a page's content. */

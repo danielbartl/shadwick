@@ -111,6 +111,7 @@ Related measurements and ratings: [Progress](components/progress.md), [Meters](c
 - [Badges](components/badges.md) — Short escaped labels and status indicators.
 - [Alerts](components/alerts.md) — Persistent messages and composed alert content.
 - [Stat cards](components/stat-card.md) — Dashboard figures with their change, trend and a hint.
+- [Code block](components/code-block.md) — Commands, snippets and stack traces with their whitespace kept and a copy button.
 - [Avatars](components/avatars.md) — Pictures, initials, loading/error fallbacks and overlapping team groups.
 - [Icons](components/icons.md) — Bundled Lucide SVGs with decorative or named semantics.
 - [Skeletons and spinners](components/loading.md) — Decorative placeholders and named loading indicators.
