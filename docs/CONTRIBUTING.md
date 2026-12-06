@@ -131,6 +131,48 @@ Preserve component IDs, matching markup, model ownership/detachment, fluent conf
 serialization, Ajax target scope and focus behavior. Use the existing relevant tests; add lifecycle regression
 coverage when changing initialization behavior, rather than tests that merely restate the extracted private methods.
 
+## Tests as the specification
+
+The tests are Shadwick's executable specification: each one states one behaviour a reader can rely on. Every JUnit
+test has the same shape.
+
+```java
+@Test
+void givenAFailedAttempt_whenTheRightPasswordIsSent_thenTheAlertIsHidden() {
+    // given
+    tester.startPage(LoginPage.class);
+    signIn("ada", "wrong");
+
+    // when
+    signIn("ada", "secret");
+
+    // then
+    assertThat(html()).doesNotContain("Wrong username or password.");
+}
+```
+
+- **The name** is `given…_when…_then…`: the situation, the one action and the expected outcome, each in camel case
+  and joined by underscores. Leave out the given part when there is no situation worth naming
+  (`whenTheIconIsNull_thenTheRowHasNoMedia`).
+- **The body** has the blocks `// given`, `// when` and `// then`, in that order, separated by a blank line. The given
+  block is left out together with the given part of the name. The when block is one action: a render, a click, a
+  submit, a request or a call. A test that checks an exception puts the action inside the `assertThatThrownBy` of its
+  then block, and has `// when / then` as one block.
+- **One behaviour per test.** A scenario with several steps becomes several tests, each repeating the setup it needs
+  (in a helper when it is long) rather than one test walking through all of them.
+- **Outcomes only.** The then block asserts what an application or its user can observe: the rendered markup and its
+  attributes, an Ajax response, the callbacks and values the application receives, an exception and its message, or a
+  served resource. It doesn't assert Wicket internals, such as component paths, the visibility of an inner component or
+  private fields. Documented guarantees such as "the model is read once per request" are outcomes: count the reads of a
+  model the test supplies. A when or given block may still find a component by its path to act on it; put that in a
+  helper named for the action (`clickRemove(row)`).
+- **Readability first.** A reader should understand a test without reading another: name helpers for what they do,
+  keep fixtures small and near the tests, and prefer a few precise assertions to many incidental ones.
+
+Browser tests (`@Tag("browser")`) follow the naming rule, but stay end-to-end scenarios: one case walks through many
+states of a page in every skin, which keeps the suites affordable. `TestShapeTest` checks the names and blocks of the
+JUnit tests in both modules.
+
 ## Candidate API compatibility
 
 The library's normal tests compare its compiled public/protected declarations with

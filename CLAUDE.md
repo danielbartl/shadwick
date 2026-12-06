@@ -164,6 +164,10 @@ attachment. Don't call overridable factories from superclass constructors.
 
 ## Tests
 
+- Tests are the executable spec (user, 2026-12-06): `given…_when…_then…` names (given optional), `// given`,
+  `// when`, `// then` blocks separated by one blank line, one behaviour per test, outcomes only (markup, responses,
+  callbacks, exceptions; no component paths in assertions). Rules in `docs/CONTRIBUTING.md#tests-as-the-specification`;
+  `TestShapeTest` enforces them, with unconverted files in `test-shape-pending.txt`. Browser tests: names only.
 - Library: WicketTester + JUnit Jupiter + AssertJ, modelled on Oat's tests. Every component test asserts no
   `style=` and no `on*=` attributes. `Markup.of(...)` needs the tester's application (never a static field).
   After `startComponentInPage`, the response holds only the component; check page-level things on a real page.
