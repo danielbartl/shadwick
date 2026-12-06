@@ -3,10 +3,8 @@ shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/ChoiceFieldsTest.
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/ComboboxTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/DateTimeFieldsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/EverydayFieldsTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/FieldMarkupTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/FileUploadFieldsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/FormCompletionTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/FormDetailsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/FormLayoutTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/InputGroupsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/SelectFieldsTest.java
