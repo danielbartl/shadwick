@@ -61,10 +61,15 @@ public class SwEmptyState extends Panel {
                 if (get("icon").isVisible()) tag.put("data-variant", "icon");
             }
 
+            // The children decide first: media that hides itself in its own onConfigure leaves no empty frame
             @Override
             protected void onConfigure() {
                 super.onConfigure();
-                setVisible(get("icon").isVisible() || get(MEDIA_ID).isVisible());
+                Component icon = get("icon");
+                Component content = get(MEDIA_ID);
+                icon.configure();
+                content.configure();
+                setVisible(icon.isVisible() || content.isVisible());
             }
         };
         media.add(new WebMarkupContainer("icon").setVisible(false));

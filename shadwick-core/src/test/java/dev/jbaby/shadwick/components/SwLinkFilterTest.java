@@ -166,7 +166,8 @@ class SwLinkFilterTest {
 
     @Test
     void theLinksKeepThePagesOtherParametersExceptTheResetOnes() {
-        TicketsPage.reset = new String[] {"page"};
+        // A name given twice counts once
+        TicketsPage.reset = new String[] {"page", "page"};
 
         open(new PageParameters().set("sort", "newest").set("page", "3").set("status", "open"));
 

@@ -108,7 +108,9 @@ final class FilterChips<T> implements IDetachable {
     String count(T value) {
         if (count == null) return null;
         if (counts == null) counts = new HashMap<>();
-        Number number = counts.computeIfAbsent(value, count::apply);
+        // Not computeIfAbsent: a null count is kept too, so the function still runs once per chip
+        if (!counts.containsKey(value)) counts.put(value, count.apply(value));
+        Number number = counts.get(value);
         return number == null ? null : NumberFormat.getNumberInstance(owner.getLocale()).format(number);
     }
 

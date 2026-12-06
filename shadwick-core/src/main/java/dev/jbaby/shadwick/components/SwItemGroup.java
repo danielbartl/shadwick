@@ -37,8 +37,10 @@ import java.util.Objects;
  * }</pre>
  * on any tag, e.g. {@code <div wicket:id="team"></div>}. It renders a native list ({@code <ul>}, each item an
  * {@code <li>}), so a screen reader announces how many there are. The rows are shown in the order given, read once per
- * request; a row's model finds it by its position, as a {@link ListView}'s does. The slot factories get the id to use
- * and the row's model, and return a {@code Panel} or {@code Fragment}. The group has a markup id, so
+ * request. When the rows can change between showing them and a click, such as rows other people edit, give them a key
+ * with {@link #setRowKey}: actions, links and the slots' models then find their row by it, rather than by its position
+ * as a {@link ListView} does. The slot factories get the id to use and the row's model, and return a {@code Panel} or
+ * {@code Fragment}. The group has a markup id, so
  * {@code target.add(group)} shows changed rows. While there are no rows, {@link #setEmptyState} shows a component
  * instead of the list.
  *
@@ -64,6 +66,7 @@ public class SwItemGroup<T> extends Panel {
     private Class<? extends Page> page;
     private SerializableFunction<T, PageParameters> parameters;
     private SerializableBiConsumer<AjaxRequestTarget, T> onClick;
+    private SerializableFunction<T, ?> rowKey;
     private ItemBehavior.Variant variant = ItemBehavior.Variant.DEFAULT;
     private ItemBehavior.Size size = ItemBehavior.Size.DEFAULT;
     private Integer headingLevel;
@@ -95,10 +98,13 @@ public class SwItemGroup<T> extends Panel {
     /** A line or two under each title, e.g. a role or a date; a blank one is not shown. */
     public SwItemGroup<T> setDescription(SerializableFunction<T, ?> description) { this.description = description; return this; }
 
-    /** A bundled or registered icon in front of each row, by name. */
+    /** A bundled or registered icon in front of each row, by name; a row whose name is null has no media. */
     public SwItemGroup<T> setIcon(SerializableFunction<T, String> icon) { this.icon = icon; return this; }
 
-    /** A picture in front of each row, by URL, cropped to a square; its text alternative is empty. */
+    /**
+     * A picture in front of each row, by URL, cropped to a square; its text alternative is empty. A row whose URL is
+     * null has no media.
+     */
     public SwItemGroup<T> setImage(SerializableFunction<T, String> image) { this.image = image; return this; }
 
     /** Media of your own in front of each row, such as an {@code SwAvatar}. */
@@ -148,6 +154,13 @@ public class SwItemGroup<T> extends Panel {
         this.onClick = Objects.requireNonNull(onClick);
         return this;
     }
+
+    /**
+     * A stable, unique and serializable key per row, such as its id. An action, a click or a slot's model then gets
+     * the row it was shown for, even when the list has changed since; when that row is gone, an action or click does
+     * nothing and the group shows the current rows. By default a row is found by its position.
+     */
+    public SwItemGroup<T> setRowKey(SerializableFunction<T, ?> rowKey) { this.rowKey = Objects.requireNonNull(rowKey); return this; }
 
     public SwItemGroup<T> setVariant(ItemBehavior.Variant variant) { this.variant = Objects.requireNonNull(variant); return this; }
     public SwItemGroup<T> setSize(ItemBehavior.Size size) { this.size = Objects.requireNonNull(size); return this; }
@@ -201,6 +214,10 @@ public class SwItemGroup<T> extends Panel {
         };
         list.add(group);
         list.add(new ListView<T>("rows", loaded) {
+            @Override protected IModel<T> getListItemModel(IModel<? extends List<T>> rows, int index) {
+                return new ListRowModel<>(rows, index, rowKey);
+            }
+
             @Override protected void populateItem(ListItem<T> row) {
                 row.add(new WebMarkupContainer("separator").setVisible(separators && row.getIndex() > 0));
                 row.add(newRowItem("item", row.getModel()));
@@ -236,15 +253,22 @@ public class SwItemGroup<T> extends Panel {
         if (footer != null) item.setFooter(slot -> footer.apply(slot, row));
         for (Action<T> button : buttons) {
             SerializableBiConsumer<AjaxRequestTarget, T> handler = button.onClick();
-            item.addAction(button.label(), target -> handler.accept(target, row.getObject()));
+            item.addAction(button.label(), target -> withRow(target, row, handler));
         }
         if (url != null) item.setLink(row.map(url::apply));
         else if (page != null) item.setLink(page, parameters.apply(row.getObject()));
         else if (onClick != null) {
             SerializableBiConsumer<AjaxRequestTarget, T> handler = onClick;
-            item.setOnClick(target -> handler.accept(target, row.getObject()));
+            item.setOnClick(target -> withRow(target, row, handler));
         }
         return item;
+    }
+
+    // A row that is gone has nothing to act on: show the current rows instead
+    private void withRow(AjaxRequestTarget target, IModel<T> row, SerializableBiConsumer<AjaxRequestTarget, T> handler) {
+        T value = row.getObject();
+        if (value != null) handler.accept(target, value);
+        else target.add(this);
     }
 
     private static String text(Object value) {

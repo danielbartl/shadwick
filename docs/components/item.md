@@ -18,6 +18,7 @@ Shadwick has items in three layers:
 ```java
 add(new SwItemGroup<>("team", teamModel, Person::name)
         .setDescription(Person::role)
+        .setRowKey(Person::id)
         .setMedia((id, person) -> new SwAvatar(id, SwAvatar.initialsOf(person.getObject().name())))
         .addAction("Message", (target, person) -> openMessage(target, person))
         .setLink(PersonPage.class, person -> new PageParameters().set("id", person.id()))
@@ -35,7 +36,8 @@ any value; a blank description is not shown.
 
 - **Media:** `setIcon(row -> "mail")` for a bundled or [registered icon](icons.md), `setImage(row -> url)` for a
   picture cropped to a square, or `setMedia((id, row) -> component)` for anything else, such as an avatar. Its text
-  alternative is empty: the title names the item.
+  alternative is empty: the title names the item. A row whose icon or picture is `null`, or whose media hides
+  itself, has no media.
 - **Actions:** `addAction(label, (target, row) -> …)` adds an outline button that runs over Ajax; call it again for
   more buttons. `setActions((id, row) -> component)` takes a panel or fragment of your own, such as a dropdown menu.
 - **Header and footer:** `setHeader` and `setFooter` take a line of their own above and below the rest, such as a
@@ -45,6 +47,11 @@ any value; a blank description is not shown.
   many columns as fit, and `setHeadingLevel(3)` to make every title a heading that screen reader users can jump to.
 - **No rows:** `setEmptyState(id -> component)` shows a component, such as an [empty state](empty-state.md), instead
   of the list.
+- **Row keys:** `setRowKey(row -> id)` gives each row a stable, unique and serializable key. An action, a click and
+  the models the slots get then find the row they were shown for, even when the list has changed since, such as rows
+  other people add or remove; when that row is gone, an action or click does nothing and the group shows the current
+  rows. Without a key a row is found by its position, as in a Wicket `ListView`, which suits a list that doesn't
+  change while it's on screen.
 
 The group has a markup id, so `target.add(group)` shows changed rows after an Ajax request.
 

@@ -117,7 +117,8 @@ Development continues on `0.3.0-SNAPSHOT`.
 - Items, as shadcn's Item in Shadleaf 1.2.0: rows with media (an icon, an avatar or a picture), a title, a description
   and actions. `SwItemGroup<T>` lists rows from a model as a native list, as Wicket Oat's `OatList`
   (`setSubtitle`/`setLeading`/`setTrailing` are `setDescription`/`setMedia`/`setActions`), with `addAction`,
-  separators, a grid layout and an empty state. `SwItem` is one item. Both take three variants and three sizes, and
+  separators, a grid layout, an empty state and `setRowKey`, so that actions act on the row they were shown for even
+  after the list has changed. `SwItem` is one item. Both take three variants and three sizes, and
   `setLink` (a URL or a bookmarkable page) or `setOnClick` (Ajax) makes the title a link that covers the item while
   its actions stay clickable. `Sw.Behaviors.item()`, `itemGroup()`, `itemMedia()` and `itemTitle()` style your own
   markup.

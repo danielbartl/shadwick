@@ -30,8 +30,12 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.temporal.TemporalAccessor;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * A list of messages, as Wicket Oat's {@code OatMessageList}: comments on a ticket, or a conversation with an
@@ -54,6 +58,8 @@ import java.util.Optional;
 public class SwMessageList<T> extends Panel {
     public static final String CONTENT_ID = "content";
     public static final String ACTIONS_ID = "actions";
+    private static final Pattern SCHEME = Pattern.compile("([a-zA-Z][a-zA-Z0-9+.-]*):");
+    private static final Set<String> LINK_SCHEMES = Set.of("http", "https", "mailto");
 
     private final IModel<? extends List<T>> messages;
     private final IModel<List<T>> loaded;
@@ -141,8 +147,10 @@ public class SwMessageList<T> extends Panel {
     public SwMessageList<T> setActions(SerializableBiFunction<String, IModel<T>, ? extends Component> actions) { this.actions = actions; return this; }
 
     /**
-     * A stable key per message, such as its id, so that only new messages are announced after {@link #refresh}. By
-     * default a message's position, which suits a conversation that only grows at the end.
+     * A stable, unique and serializable key per message, such as its id, so that only new messages are announced after
+     * {@link #refresh}, and the models the content and actions slots get find their message by it even when the list
+     * has changed since (they read {@code null} once it's gone). By default a message's position, which suits a
+     * conversation that only grows at the end.
      */
     public SwMessageList<T> setRowKey(SerializableFunction<T, ?> rowKey) { this.rowKey = Objects.requireNonNull(rowKey); return this; }
 
@@ -197,6 +205,10 @@ public class SwMessageList<T> extends Panel {
         list.add(listBehavior);
         list.add(AttributeModifier.replace("data-sw-status", (IModel<String>) status::getMarkupId));
         list.add(new ListView<T>("rows", loaded) {
+            @Override protected IModel<T> getListItemModel(IModel<? extends List<T>> rows, int index) {
+                return new ListRowModel<>(rows, index, rowKey);
+            }
+
             @Override protected void populateItem(ListItem<T> row) {
                 populateMessage(row);
             }
@@ -269,8 +281,17 @@ public class SwMessageList<T> extends Panel {
         return area;
     }
 
+    // Sources often come from generated text: only web and mail links become links, so a javascript: or data: URL
+    // can't run in the page (a link without an href shows the label only)
     private static String href(String url) {
+        if (!isWebOrMail(url)) return null;
         return url.startsWith("/") && !url.startsWith("//") ? RequestCycle.get().getRequest().getContextPath() + url : url;
+    }
+
+    private static boolean isWebOrMail(String url) {
+        // Browsers ignore tabs and line breaks in a URL, and spaces around it
+        Matcher scheme = SCHEME.matcher(url.strip().replaceAll("[\\t\\n\\r]", ""));
+        return !scheme.lookingAt() || LINK_SCHEMES.contains(scheme.group(1).toLowerCase(Locale.ROOT));
     }
 
     private Component newPendingTurn() {

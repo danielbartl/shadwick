@@ -146,6 +146,33 @@ class MessageComponentsTest {
         assertThatNullPointerException().isThrownBy(() -> new MessageSource(null, "/x"));
     }
 
+    @Test void onlyWebAndMailSourcesBecomeLinks() {
+        render(list().setSources(note -> List.of(new MessageSource("Script", "javascript:alert(1)"),
+                new MessageSource("Hidden", " Java\tScript:alert(1)"), new MessageSource("Data", "data:text/html,x"),
+                new MessageSource("Mail", "mailto:help@example.com"), new MessageSource("Page", "help/sso"))));
+        assertThat(html()).doesNotContainIgnoringCase("script:").doesNotContain("data:text")
+                .contains("href=\"mailto:help@example.com\"", "href=\"help/sso\"");
+        var labels = tags(html(), "sw-message-sources").get(0).getValue();
+        assertThat(labels).contains(">Script<", ">Hidden<", ">Data<");
+    }
+
+    @Test void aRowKeyKeepsTheSlotsOnTheirMessage() {
+        var list = list().setRowKey(Note::id)
+                .setActions((id, note) -> new org.apache.wicket.ajax.markup.html.AjaxLink<Note>(id, note) {
+                    @Override public void onClick(org.apache.wicket.ajax.AjaxRequestTarget target) {
+                        SENT.add(getModelObject() == null ? "gone" : "retry " + getModelObject().id());
+                    }
+                });
+        tester.startComponentInPage(list, Markup.of("<div wicket:id='list'></div>"));
+        var second = list.get("list:rows:1:actionArea:actions");
+        var first = list.get("list:rows:0:actionArea:actions");
+        NOTES.add(0, new Note(3, "Alan Turing", "Earlier", null, false, false));
+        tester.executeAjaxEvent(second, "click");
+        NOTES.removeIf(note -> note.id() == 7);
+        tester.executeAjaxEvent(first, "click");
+        assertThat(SENT).containsExactly("retry 9", "gone");
+    }
+
     @Test void contentAndActionsAreSlots() {
         render(list()
                 .setContent((id, note) -> new Label(id, note.map(n -> "<b>" + n.text().length() + "</b>")).setEscapeModelStrings(false))

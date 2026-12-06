@@ -19,9 +19,9 @@ import org.apache.wicket.model.Model;
 import org.apache.wicket.request.mapper.parameter.PageParameters;
 import org.apache.wicket.util.lang.Args;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 /**
  * A row of chips that are links, choosing one value by a page parameter, e.g. a status above a list of tickets:
@@ -147,7 +147,7 @@ public class SwLinkFilter<T> extends GenericPanel<T> {
      */
     public SwLinkFilter<T> setResetParameters(String... names) {
         for (String name : names) Args.notEmpty(name, "names");
-        resetParameters = Set.of(names).toArray(String[]::new);
+        resetParameters = Arrays.stream(names).distinct().toArray(String[]::new);
         return this;
     }
 

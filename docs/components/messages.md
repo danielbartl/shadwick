@@ -67,7 +67,9 @@ add(new SwMessageInput("ask", text -> assistant.ask(conversationId, text))
 - **Errors:** `setVariant(message -> MessageBehavior.Variant.ERROR)` shows a message in the destructive colours,
   such as an answer that could not be written, and starts it with "Error:" for screen readers.
 - **Sources:** `setSources(message -> List.of(new MessageSource(label, url)))` lists links under a message, such as
-  the articles an answer was taken from. A URL starting with `/` is relative to the application's context.
+  the articles an answer was taken from. A URL starting with `/` is relative to the application's context. Only
+  paths and `http`, `https` and `mailto` URLs become links: any other, such as a `javascript:` URL in generated text,
+  shows its label without a link.
 - **Actions:** `setActions((id, message) -> component)` puts a `Panel` or `Fragment` under a message: a Retry
   button, or a card that turns an answer into a ticket. Return an invisible component for a message without actions.
 - **Your own rendering:** `setContent((id, message) -> component)` replaces the escaped text with a `Label`, `Panel`
@@ -104,7 +106,8 @@ space; a blank message isn't sent.
 arrives. Elsewhere, call `list.refresh(target)`. It replaces only the messages, not the status beside them:
 
 - **Announcements:** each new message that isn't the reader's own is read out, such as "Assistant: Open the
-  customer's profile…". New messages are found by their key: `setRowKey(message -> id)` gives each a stable one.
+  customer's profile…". New messages are found by their key: `setRowKey(message -> id)` gives each a stable one,
+  and the models the content and actions slots get then find their message by it, even after the list has changed.
   Without it the key is the message's position, which works for a conversation that only grows at the end.
 - **Scrolling:** the newest message is scrolled into view if the reader was at the end of the list before the
   request (or just sent a message), so a reader looking at older messages keeps their place. The list scrolls inside

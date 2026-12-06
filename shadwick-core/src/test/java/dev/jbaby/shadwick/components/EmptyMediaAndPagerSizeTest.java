@@ -95,4 +95,13 @@ class EmptyMediaAndPagerSizeTest {
         assertThatIllegalArgumentException().isThrownBy(() -> pager.setSize(ButtonBehavior.Size.ICON_SMALL));
         assertThat(pager.getSize()).isEqualTo(ButtonBehavior.Size.DEFAULT);
     }
+
+    @Test
+    void mediaThatHidesItselfLeavesNoEmptyFrame() {
+        tester.startComponentInPage(new SwEmptyState("empty", "No messages")
+                .setMedia(new SwAvatar(SwEmptyState.MEDIA_ID, "AL") {
+                    @Override protected void onConfigure() { super.onConfigure(); setVisible(false); }
+                }), Markup.of("<div wicket:id='empty'></div>"));
+        assertThat(html()).doesNotContain("sw-empty-media");
+    }
 }

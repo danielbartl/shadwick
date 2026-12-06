@@ -11,6 +11,7 @@ import org.apache.wicket.Component;
 import org.apache.wicket.Page;
 import org.apache.wicket.ajax.AjaxRequestTarget;
 import org.apache.wicket.ajax.markup.html.AjaxLink;
+import org.apache.wicket.behavior.Behavior;
 import org.apache.wicket.markup.html.WebMarkupContainer;
 import org.apache.wicket.markup.html.basic.Label;
 import org.apache.wicket.markup.html.link.BookmarkablePageLink;
@@ -105,7 +106,10 @@ public class SwItem extends Panel {
     /** The title's heading level, 1 to 6, or {@code null} for plain text (the default). */
     public SwItem setHeadingLevel(Integer level) { titleBehavior.setHeadingLevel(level); return this; }
 
-    /** A bundled or registered icon as the media, sized by the {@code icon} media variant; replaces other media. */
+    /**
+     * A bundled or registered icon as the media, sized by the {@code icon} media variant; replaces other media. While
+     * the name is null or blank the item has no media.
+     */
     public SwItem setIcon(String icon) { return setIcon(Model.of(icon)); }
     public SwItem setIcon(IModel<String> icon) {
         this.icon = Objects.requireNonNull(icon);
@@ -118,7 +122,7 @@ public class SwItem extends Panel {
 
     /**
      * A picture as the media, cropped to a square that follows the item's size. Its text alternative is empty, as the
-     * title names the item.
+     * title names the item. While the URL is null or blank the item has no media.
      */
     public SwItem setImage(String url) { return setImage(Model.of(url)); }
     public SwItem setImage(IModel<String> url) {
@@ -218,10 +222,13 @@ public class SwItem extends Panel {
     }
 
     private void addMedia() {
+        // Shown only when it has something to show: a row's icon or image can be null, and media can hide itself.
         WebMarkupContainer area = new WebMarkupContainer("media") {
             @Override protected void onConfigure() {
                 super.onConfigure();
-                setVisible(icon != null || image != null || media != null);
+                Component content = get(MEDIA_CONTENT_ID);
+                if (media != null) content.configure();
+                setVisible(isSet(icon) || isSet(image) || media != null && content.isVisible());
             }
         };
         area.add(mediaBehavior);
@@ -230,10 +237,11 @@ public class SwItem extends Panel {
     }
 
     private void fillMedia(WebMarkupContainer area) {
-        area.addOrReplace(icon == null ? new WebMarkupContainer("icon").setVisible(false) : new SwIcon("icon", icon));
+        area.addOrReplace(icon == null ? new WebMarkupContainer("icon").setVisible(false)
+                : new SwIcon("icon", icon).add(visibleWhenSet(icon)));
         WebMarkupContainer picture = new WebMarkupContainer("image");
         picture.setVisible(image != null);
-        if (image != null) picture.add(AttributeModifier.replace("src", image));
+        if (image != null) picture.add(AttributeModifier.replace("src", image), visibleWhenSet(image));
         area.addOrReplace(picture);
         area.addOrReplace(content(MEDIA_CONTENT_ID, media, "The item's media"));
     }
@@ -289,6 +297,20 @@ public class SwItem extends Panel {
         area.add(new StyledBehavior(cssClass));
         area.add(content(contentId, factory.get(), "The item's " + id));
         add(area);
+    }
+
+    private static boolean isSet(IModel<String> value) {
+        if (value == null) return false;
+        String text = value.getObject();
+        return text != null && !text.isBlank();
+    }
+
+    private static Behavior visibleWhenSet(IModel<String> value) {
+        return new Behavior() {
+            @Override public void onConfigure(Component component) {
+                component.setVisible(isSet(value));
+            }
+        };
     }
 
     private static Component content(String id, SerializableFunction<String, ? extends Component> factory, String what) {

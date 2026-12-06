@@ -197,12 +197,13 @@ public class SwLoginForm extends Panel {
                 setVisible(!isPosting());
             }
 
-            // After the form's onSubmit, which signs in: a failure shows the alert, and the focus goes back to the
-            // emptied password
+            // After the form's onSubmit, which signs in: the alert shows the result (a success that stays on the page
+            // hides an earlier failure), and after a failure the focus goes back to the emptied password
             @Override
             protected void onAfterSubmit(AjaxRequestTarget target) {
+                target.add(failedAlert);
                 if (failed) {
-                    target.add(failedAlert, passwordField);
+                    target.add(passwordField);
                     target.focusComponent(passwordField.getInput());
                 }
             }
@@ -236,6 +237,11 @@ public class SwLoginForm extends Panel {
         if (!isPosting() && !overridesSignIn()) {
             throw new IllegalStateException("Sign-in form '" + getPageRelativePath() + "' can't sign in: override "
                     + "signIn(...), create it with SwLoginForm.signIn(id, ...), or post to a URL with setSignInUrl(...)");
+        }
+        // Wicket renders a nested form as a <div>: its plain button would submit the outer form instead
+        if (isPosting() && !form.isRootForm()) {
+            throw new IllegalStateException("Sign-in form '" + getPageRelativePath() + "' posts to a URL, so it can't "
+                    + "be inside form '" + form.getRootForm().getPageRelativePath() + "': move it out of that form");
         }
     }
 
@@ -347,6 +353,7 @@ public class SwLoginForm extends Panel {
     /**
      * Posts the form natively to this URL instead of signing in in Wicket, e.g. {@code "/login"} for Spring Security's
      * form login. A path starting with {@code /} is relative to the servlet context. {@code null} signs in in Wicket.
+     * The form then can't be inside another form: a nested form is no {@code <form>} in HTML, so rendering fails.
      */
     public SwLoginForm setSignInUrl(String url) {
         return setSignInUrl(url != null ? Model.of(url) : null);

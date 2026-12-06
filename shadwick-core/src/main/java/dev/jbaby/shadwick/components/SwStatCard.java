@@ -100,20 +100,20 @@ public class SwStatCard extends Border {
      * destructive colour, and no change in neither; the sign and icon say the direction either way.
      */
     public SwStatCard setChange(IModel<? extends Number> percent, boolean higherIsBetter) {
-        this.change = percent;
+        this.change = OncePerRequestModel.of(percent);
         this.higherIsBetter = higherIsBetter;
         return this;
     }
 
     /** The value's recent history, oldest first, drawn as a sparkline; fewer than two values or {@code null} hide it. */
     public SwStatCard setTrend(IModel<? extends List<? extends Number>> trend) {
-        this.trend = trend;
+        this.trend = OncePerRequestModel.of(trend);
         return this;
     }
 
     /** A note under the figure, such as "vs. last month"; {@code null} hides it. */
     public SwStatCard setHint(IModel<String> hint) {
-        this.hint = hint;
+        this.hint = OncePerRequestModel.of(hint);
         return this;
     }
 

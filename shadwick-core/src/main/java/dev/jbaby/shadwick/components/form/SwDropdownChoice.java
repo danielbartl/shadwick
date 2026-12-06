@@ -70,7 +70,16 @@ public class SwDropdownChoice<T> extends BaseSwField<T, DropDownChoice<T>, SwDro
         super(id, label, model, description);
         this.choices = choices;
         this.renderer = renderer;
-        // Transparent, so the select keeps its short path ("team:input")
+    }
+
+    @Override
+    protected void onInitialize() {
+        super.onInitialize();
+        addWrapper();
+    }
+
+    // Transparent, so the select keeps its short path ("team:input")
+    private void addWrapper() {
         TransparentWebMarkupContainer wrapper = new TransparentWebMarkupContainer("wrapper");
         wrapper.add(AttributeModifier.replace("data-size",
                 (IModel<String>) () -> size == SelectBehavior.Size.SMALL ? "sm" : null));

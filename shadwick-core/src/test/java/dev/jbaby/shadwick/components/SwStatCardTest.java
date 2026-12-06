@@ -255,4 +255,17 @@ class SwStatCardTest {
         String markup = SwIcon.decorativeMarkup(name);
         return markup.substring(markup.indexOf('>') + 1, markup.lastIndexOf("</svg>"));
     }
+
+    static int reads;
+
+    @Test
+    void readsItsChangeTrendAndHintOncePerRequest() {
+        reads = 0;
+        render(new SwStatCard("stat", "Revenue", Model.of(48250))
+                .setChange((IModel<Double>) () -> { reads++; return 12.5; })
+                .setTrend((IModel<List<Integer>>) () -> { reads++; return List.of(1, 2, 3); })
+                .setHint((IModel<String>) () -> { reads++; return "vs. last month"; }));
+        assertThat(tester.getTagByWicketId("percent").getValue()).isEqualTo("+12.5%");
+        assertThat(reads).isEqualTo(3);
+    }
 }

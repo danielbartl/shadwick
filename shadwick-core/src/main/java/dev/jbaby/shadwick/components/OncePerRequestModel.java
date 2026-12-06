@@ -10,14 +10,14 @@ import org.apache.wicket.model.LoadableDetachableModel;
  */
 final class OncePerRequestModel<T> extends LoadableDetachableModel<T> {
 
-    private final IModel<T> model;
+    private final IModel<? extends T> model;
 
-    private OncePerRequestModel(IModel<T> model) {
+    private OncePerRequestModel(IModel<? extends T> model) {
         this.model = model;
     }
 
     /** @return the model read once per request, or {@code null} for {@code null} */
-    static <T> IModel<T> of(IModel<T> model) {
+    static <T> IModel<T> of(IModel<? extends T> model) {
         return model != null ? new OncePerRequestModel<>(model) : null;
     }
 

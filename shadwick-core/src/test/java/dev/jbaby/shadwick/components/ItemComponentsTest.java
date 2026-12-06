@@ -33,9 +33,11 @@ class ItemComponentsTest {
 
     static final List<Person> PEOPLE = List.of(new Person("Ada Lovelace", "Analyst"), new Person("Alan Turing", ""));
     static final List<String> CLICKED = new ArrayList<>();
+    static final List<Person> ROWS = new ArrayList<>();
 
     @BeforeEach void before() {
         CLICKED.clear();
+        ROWS.clear();
         tester = new WicketTester(new MockApplication() {
             @Override protected void init() { super.init(); Shadwick.install(this); getCspSettings().blocking().strict(); }
         });
@@ -243,6 +245,56 @@ class ItemComponentsTest {
         tester.executeAjaxEvent(second.getLink(), "click");
         tester.executeAjaxEvent(((org.apache.wicket.MarkupContainer) group.get("list:rows:0:item:actions:action")).stream().findFirst().orElseThrow(), "click");
         assertThat(CLICKED).containsExactly("open Alan Turing", "invite Ada Lovelace");
+    }
+
+    @Test void aRowKeyKeepsActionsAndClicksOnTheRowTheyWereShownFor() {
+        var ada = new Person("Ada Lovelace", "Analyst");
+        var alan = new Person("Alan Turing", "");
+        ROWS.addAll(List.of(ada, alan));
+        var group = new SwItemGroup<>("group", (IModel<List<Person>>) () -> ROWS, Person::name)
+                .setRowKey(Person::name)
+                .addAction("Remove", (target, person) -> CLICKED.add("remove " + person.name()))
+                .setOnClick((target, person) -> CLICKED.add("open " + person.name()));
+        render(group);
+        var shownAlan = (SwItem) group.get("list:rows:1:item");
+        var shownAda = (SwItem) group.get("list:rows:0:item");
+
+        // Someone else adds a row in front: the second row shown is still Alan, not whoever is second now
+        ROWS.add(0, new Person("Grace Hopper", "Admiral"));
+        tester.executeAjaxEvent(shownAlan.getLink(), "click");
+        tester.executeAjaxEvent(((org.apache.wicket.MarkupContainer) shownAlan.get("actions:action")).stream().findFirst().orElseThrow(), "click");
+        assertThat(CLICKED).containsExactly("open Alan Turing", "remove Alan Turing");
+
+        // A row that is gone runs nothing; the group shows the current rows instead
+        ROWS.remove(ada);
+        tester.executeAjaxEvent(shownAda.getLink(), "click");
+        assertThat(CLICKED).hasSize(2);
+        tester.assertComponentOnAjaxResponse(group);
+    }
+
+    @Test void rowKeysMustBeSerializable() {
+        ROWS.add(new Person("Ada Lovelace", "Analyst"));
+        var group = new SwItemGroup<>("group", (IModel<List<Person>>) () -> ROWS, Person::name).setRowKey(p -> new Object());
+        assertThatThrownBy(() -> render(group)).hasStackTraceContaining("A row key must be serializable");
+    }
+
+    @Test void aRowWithoutAnIconOrImageHasNoMedia() {
+        render(new SwItemGroup<>("group", (IModel<List<Person>>) () -> PEOPLE, Person::name)
+                .setIcon(p -> p.role().isEmpty() ? null : "user"));
+        assertThat(TagTester.createTagsByAttribute(html(), "class", "sw-item-media", false)).hasSize(1);
+        assertThat(html()).containsOnlyOnce("<svg");
+
+        render(new SwItemGroup<>("group", (IModel<List<Person>>) () -> PEOPLE, Person::name)
+                .setImage(p -> p.role().isEmpty() ? " " : "/img/ada.png"));
+        assertThat(TagTester.createTagsByAttribute(html(), "class", "sw-item-media", false)).hasSize(1);
+        assertThat(html()).containsOnlyOnce("<img");
+    }
+
+    @Test void mediaThatHidesItselfLeavesNoEmptyMedia() {
+        render(new SwItem("item", "Ada").setMedia(id -> new SwAvatar(id, "AL") {
+            @Override protected void onConfigure() { super.onConfigure(); setVisible(false); }
+        }));
+        assertThat(html()).doesNotContain("sw-item-media");
     }
 
     @Test void rowsLinkToUrlsOrPages() {

@@ -17,6 +17,8 @@ final class ButtonLoading implements Serializable {
 
     private IModel<Boolean> model;
 
+    // Read live, not once per request: a click often changes it after Wicket has asked isEnabled(), and the button
+    // must then render the new state
     void set(IModel<Boolean> model) {
         this.model = model;
     }

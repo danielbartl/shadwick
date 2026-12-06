@@ -193,6 +193,9 @@ class SwLoginFormTest {
         signIn("ada", "secret");
         assertThat(page.signedIn).isTrue();
         assertThat(page.attempts).containsExactly("ada/wrong/false", "ada/secret/false");
+        // This page's onSignedIn stays on the page: the alert is updated to its hidden placeholder
+        tester.assertComponentOnAjaxResponse("login:form:failed");
+        assertThat(tester.getLastResponseAsString()).doesNotContain("Wrong username or password.");
     }
 
     @Test
@@ -349,6 +352,14 @@ class SwLoginFormTest {
         tester.startComponentInPage(postingForm());
         Form<?> form = (Form<?>) tester.getComponentFromLastRenderedPage("login:form");
         assertThat(form.canCallListener()).isFalse();
+    }
+
+    @Test
+    void postingToAUrlCantBeInsideAnotherForm() {
+        LoginPage page = new LoginPage(true);
+        page.login.setSignInUrl("/login");
+        assertThatThrownBy(() -> tester.startPage(page))
+                .hasStackTraceContaining("posts to a URL, so it can't be inside form 'outer'");
     }
 
     @Test

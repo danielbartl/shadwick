@@ -69,6 +69,7 @@ http.formLogin(login -> login.loginPage("/sign-in").loginProcessingUrl("/login")
 ```
 
 - **The URL.** A path starting with `/` is relative to the servlet context, so it works under any context path.
+  The form must not be inside another form: HTML has no nested forms, so it fails fast with a message saying so.
 - **Field names.** The inputs are named `username`, `password` and `remember-me`, Spring Security's defaults (the
   checkbox sends `on`). `setFieldNames(username, password, rememberMe)` renames them for another endpoint.
 - **The failure.** The URL decides, so the page shows it: Spring Security redirects a failed sign-in to

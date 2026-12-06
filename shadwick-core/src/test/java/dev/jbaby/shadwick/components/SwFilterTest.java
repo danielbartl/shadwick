@@ -340,4 +340,18 @@ class SwFilterTest {
         assertThat(tester.getLastResponseAsString()).contains("&lt;b&gt; <span class=\"sw-filter-count\">2</span>")
                 .doesNotContain("<b>");
     }
+
+    @Test
+    void aCountWithoutAValueIsAlsoAskedOncePerRequest() {
+        AtomicInteger calls = new AtomicInteger();
+        FilterChips<String> chips = new FilterChips<>(new org.apache.wicket.markup.html.WebMarkupContainer("status"), "SwFilter",
+                Model.ofList(List.of("open")));
+        chips.setCount(status -> { calls.incrementAndGet(); return null; });
+        assertThat(chips.count("open")).isNull();
+        assertThat(chips.count("open")).isNull();
+        assertThat(calls).hasValue(1);
+        chips.detach();
+        chips.count("open");
+        assertThat(calls).hasValue(2);
+    }
 }
