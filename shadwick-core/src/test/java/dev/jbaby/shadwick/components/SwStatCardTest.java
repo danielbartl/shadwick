@@ -75,6 +75,14 @@ class SwStatCardTest {
         return new SwStatCard("stat", "Revenue", Model.of(new BigDecimal("48250.5")));
     }
 
+    /** A model of this value that counts its reads in reads[0]. */
+    private static <T> IModel<T> counted(int[] reads, T value) {
+        return () -> {
+            reads[0]++;
+            return value;
+        };
+    }
+
     private static String svgShapesOf(String name) {
         String markup = SwIcon.decorativeMarkup(name);
         return markup.substring(markup.indexOf('>') + 1, markup.lastIndexOf("</svg>"));
@@ -510,9 +518,9 @@ class SwStatCardTest {
         // given
         int[] reads = {0};
         SwStatCard card = new SwStatCard("stat", "Revenue", Model.of(48250))
-                .setChange((IModel<Double>) () -> ++reads[0] > 0 ? 12.5 : 0)
-                .setTrend((IModel<List<Integer>>) () -> ++reads[0] > 0 ? List.of(1, 2, 3) : List.of())
-                .setHint((IModel<String>) () -> ++reads[0] > 0 ? "vs. last month" : "");
+                .setChange(counted(reads, 12.5))
+                .setTrend(counted(reads, List.of(1, 2, 3)))
+                .setHint(counted(reads, "vs. last month"));
 
         // when
         render(card);

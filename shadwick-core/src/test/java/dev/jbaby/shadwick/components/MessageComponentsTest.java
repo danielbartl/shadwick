@@ -6,6 +6,7 @@ import dev.jbaby.shadwick.behaviors.MessageBehavior;
 import dev.jbaby.shadwick.behaviors.MessageListBehavior;
 import org.apache.wicket.MarkupContainer;
 import org.apache.wicket.ajax.AjaxRequestTarget;
+import org.apache.wicket.ajax.markup.html.AjaxLink;
 import org.apache.wicket.markup.IMarkupResourceStreamProvider;
 import org.apache.wicket.markup.Markup;
 import org.apache.wicket.markup.html.WebMarkupContainer;
@@ -24,6 +25,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.Serializable;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -31,353 +33,778 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.regex.Pattern;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class MessageComponentsTest {
-    WicketTester tester;
+    private static final List<Note> NOTES = new ArrayList<>();
+    private static final List<String> SENT = new ArrayList<>();
+    private static boolean pending;
 
-    record Note(long id, String author, String text, Instant at, boolean mine, boolean failed) implements Serializable {}
+    private WicketTester tester;
 
-    static final List<Note> NOTES = new ArrayList<>();
-    static final List<String> SENT = new ArrayList<>();
-    static boolean pending;
+    record Note(long id, String author, String text, Instant at, boolean mine, boolean failed) implements Serializable {
+    }
 
-    @BeforeEach void before() {
+    @BeforeEach
+    void before() {
         NOTES.clear();
         NOTES.add(new Note(7, "Grace Hopper", "First line\nsecond <line>", Instant.parse("2026-11-30T08:12:00Z"), false, false));
         NOTES.add(new Note(9, "Ada Lovelace", "Thanks!", null, true, false));
         SENT.clear();
         pending = false;
         tester = new WicketTester(new MockApplication() {
-            @Override protected void init() { super.init(); Shadwick.install(this); getCspSettings().blocking().strict(); }
+            @Override
+            protected void init() {
+                super.init();
+                Shadwick.install(this);
+                getCspSettings().blocking().strict();
+            }
         });
         tester.getSession().setLocale(Locale.US);
     }
 
-    @AfterEach void after() {
-        if (tester.getLastResponse() != null) assertThat(html()).doesNotContain("style=").doesNotContainPattern("\\son[a-z]+=");
+    @AfterEach
+    void after() {
+        if (tester.getLastResponse() != null) {
+            assertThat(html()).doesNotContain("style=").doesNotContainPattern("\\son[a-z]+=");
+        }
         tester.destroy();
-    }
-
-    String html() { return tester.getLastResponseAsString(); }
-
-    static SwMessageList<Note> list() {
-        return new SwMessageList<>("list", (IModel<List<Note>>) () -> NOTES, Note::author, Note::text, Note::at);
-    }
-
-    void render(SwMessageList<?> list) { tester.startComponentInPage(list, Markup.of("<div wicket:id='list'></div>")); }
-
-    static List<TagTester> tags(String html, String cssClass) {
-        return TagTester.createTagsByAttribute(html, "class", cssClass, false);
-    }
-
-    @Test void rendersAThreadOfMessagesInAnOrderedList() {
-        render(list());
-        var list = TagTester.createTagByName(html(), "ol");
-        assertThat(list.getAttribute("class")).isEqualTo("sw-message-list");
-        assertThat(list.getAttribute("data-presentation")).isNull();
-        var messages = tags(html(), "sw-message");
-        assertThat(messages).hasSize(2);
-        assertThat(messages).extracting(tag -> tag.getAttribute("data-sw-message-key")).containsExactly("0", "1");
-        assertThat(messages).allSatisfy(tag -> {
-            assertThat(tag.getName()).isEqualTo("li");
-            assertThat(tag.getAttribute("data-variant")).isNull();
-            assertThat(tag.getAttribute("data-mine")).isNull();
-        });
-        assertThat(tags(html(), "sw-message-author")).extracting(TagTester::getValue).containsExactly("Grace Hopper", "Ada Lovelace");
-        assertThat(tags(html(), "sw-message-content").get(0).getValue()).contains("First line\nsecond &lt;line&gt;");
-        var times = TagTester.createTagsByAttribute(html(), "class", "sw-message-time", false);
-        assertThat(times).hasSize(1);
-        assertThat(times.get(0).getAttribute("datetime")).isEqualTo("2026-11-30T08:12Z");
-        assertThat(times.get(0).getValue()).contains("2026").contains("8:12");
-        assertThat(html()).contains("GH").contains("AL")
-                .doesNotContain("sw-message-sources", "sw-message-actions", "data-sw-pending", "sw-message-error-label");
-    }
-
-    @Test void theStatusSitsOutsideTheReplacedList() {
-        render(list());
-        var status = TagTester.createTagByAttribute(html(), "class", "sw-message-list-status");
-        assertThat(status.getAttribute("role")).isEqualTo("status");
-        var list = TagTester.createTagByName(html(), "ol");
-        assertThat(list.getAttribute("data-sw-status")).isEqualTo(status.getAttribute("id"));
-        assertThat(list.getAttribute("id")).isNotBlank();
-        assertThat(html().indexOf("sw-message-list-status")).isGreaterThan(html().indexOf("</ol>"));
-    }
-
-    @Test void aChatMarksMyMessagesAndErrors() {
-        NOTES.add(new Note(11, "Assistant", "No answer", Instant.parse("2026-11-30T09:00:00Z"), false, true));
-        render(list().setPresentation(MessageListBehavior.Presentation.CHAT).setMine(Note::mine)
-                .setVariant(note -> note.failed() ? MessageBehavior.Variant.ERROR : null));
-        assertThat(TagTester.createTagByName(html(), "ol").getAttribute("data-presentation")).isEqualTo("chat");
-        var messages = tags(html(), "sw-message");
-        assertThat(messages).extracting(tag -> tag.getAttribute("data-mine")).containsExactly(null, "true", null);
-        assertThat(messages).extracting(tag -> tag.getAttribute("data-variant")).containsExactly(null, null, "error");
-        var labels = tags(html(), "sw-message-error-label");
-        assertThat(labels).hasSize(1);
-        assertThat(labels.get(0).getValue()).isEqualTo("Error: ");
-    }
-
-    @Test void showsImageAvatarsAndInstantsInTheChosenZone() {
-        render(list().setAvatar(note -> note.mine() ? "/me.png" : null).setTimeZone(ZoneId.of("Europe/Vienna")));
-        assertThat(html()).containsPattern("<img[^>]+src=\"/me.png\"");
-        assertThat(TagTester.createTagByAttribute(html(), "class", "sw-message-time").getValue()).contains("9:12");
-    }
-
-    @Test void datesAndBlankTimesAreShownAsTheyAre() {
-        SwMessageList<Note> list = new SwMessageList<>("list", (IModel<List<Note>>) () -> NOTES, Note::author, Note::text,
-                note -> note.at() == null ? null : LocalDate.of(2026, 11, 30));
-        render(list);
-        var time = TagTester.createTagByAttribute(html(), "class", "sw-message-time");
-        assertThat(time.getAttribute("datetime")).isEqualTo("2026-11-30");
-        assertThat(tags(html(), "sw-message-time")).hasSize(1);
-    }
-
-    @Test void sourcesAreLinksUnderTheMessage() {
-        render(list().setSources(note -> note.mine() ? List.of()
-                : List.of(new MessageSource("Passwords", "/help/passwords"), new MessageSource("SSO", "https://example.com/sso"))));
-        var sources = tags(html(), "sw-message-sources");
-        assertThat(sources).hasSize(1);
-        assertThat(TagTester.createTagByAttribute(html(), "class", "sw-message-sources-label").getValue()).isEqualTo("Sources");
-        var links = TagTester.createTagsByAttribute(html(), "href", "https://example.com/sso", false);
-        assertThat(links).hasSize(1);
-        assertThat(links.get(0).getValue()).isEqualTo("SSO");
-        assertThat(html()).containsPattern("href=\"[^\"]*/help/passwords\"");
-        assertThatNullPointerException().isThrownBy(() -> new MessageSource(null, "/x"));
-    }
-
-    @Test void onlyWebAndMailSourcesBecomeLinks() {
-        render(list().setSources(note -> List.of(new MessageSource("Script", "javascript:alert(1)"),
-                new MessageSource("Hidden", " Java\tScript:alert(1)"), new MessageSource("Data", "data:text/html,x"),
-                new MessageSource("Mail", "mailto:help@example.com"), new MessageSource("Page", "help/sso"))));
-        assertThat(html()).doesNotContainIgnoringCase("script:").doesNotContain("data:text")
-                .contains("href=\"mailto:help@example.com\"", "href=\"help/sso\"");
-        var labels = tags(html(), "sw-message-sources").get(0).getValue();
-        assertThat(labels).contains(">Script<", ">Hidden<", ">Data<");
-    }
-
-    @Test void aRowKeyKeepsTheSlotsOnTheirMessage() {
-        var list = list().setRowKey(Note::id)
-                .setActions((id, note) -> new org.apache.wicket.ajax.markup.html.AjaxLink<Note>(id, note) {
-                    @Override public void onClick(org.apache.wicket.ajax.AjaxRequestTarget target) {
-                        SENT.add(getModelObject() == null ? "gone" : "retry " + getModelObject().id());
-                    }
-                });
-        tester.startComponentInPage(list, Markup.of("<div wicket:id='list'></div>"));
-        var second = list.get("list:rows:1:actionArea:actions");
-        var first = list.get("list:rows:0:actionArea:actions");
-        NOTES.add(0, new Note(3, "Alan Turing", "Earlier", null, false, false));
-        tester.executeAjaxEvent(second, "click");
-        NOTES.removeIf(note -> note.id() == 7);
-        tester.executeAjaxEvent(first, "click");
-        assertThat(SENT).containsExactly("retry 9", "gone");
-    }
-
-    @Test void contentAndActionsAreSlots() {
-        render(list()
-                .setContent((id, note) -> new Label(id, note.map(n -> "<b>" + n.text().length() + "</b>")).setEscapeModelStrings(false))
-                .setActions((id, note) -> note.getObject().mine() ? new WebMarkupContainer(id).setVisible(false)
-                        : new Label(id, "Retry")));
-        assertThat(html()).contains("<b>24</b>", "<b>7</b>").doesNotContain("First line");
-        var actions = tags(html(), "sw-message-actions");
-        assertThat(actions).hasSize(1);
-        assertThat(actions.get(0).getValue()).contains("Retry");
-    }
-
-    @Test void slotFactoriesMustUseTheGivenId() {
-        assertThatThrownBy(() -> render(list().setContent((id, note) -> new Label("other", "x"))))
-                .hasRootCauseInstanceOf(IllegalArgumentException.class);
-        tester.destroy();
-        before();
-        assertThatThrownBy(() -> render(list().setActions((id, note) -> null)))
-                .hasRootCauseInstanceOf(IllegalArgumentException.class);
-    }
-
-    @Test void rowKeysComeFromTheMessages() {
-        render(list().setRowKey(Note::id));
-        assertThat(tags(html(), "sw-message")).extracting(tag -> tag.getAttribute("data-sw-message-key")).containsExactly("7", "9");
-    }
-
-    @Test void readsTheMessagesOncePerRequestAndDetachesTheModels() {
-        AtomicInteger reads = new AtomicInteger();
-        var detached = new AtomicInteger();
-        LoadableDetachableModel<List<Note>> messages = new LoadableDetachableModel<>() {
-            @Override protected List<Note> load() { reads.incrementAndGet(); return NOTES; }
-            @Override protected void onDetach() { detached.incrementAndGet(); }
-        };
-        IModel<Boolean> waiting = new LoadableDetachableModel<>() {
-            @Override protected Boolean load() { return false; }
-            @Override protected void onDetach() { detached.incrementAndGet(); }
-        };
-        render(new SwMessageList<>("list", messages, Note::author, Note::text, Note::at).setPending(waiting));
-        assertThat(reads).hasValue(1);
-        assertThat(detached.get()).isGreaterThanOrEqualTo(2);
-        assertThat(messages.isAttached()).isFalse();
-    }
-
-    @Test void readsThePendingModelOncePerRequest() {
-        AtomicInteger reads = new AtomicInteger();
-        render(list().setPending(() -> { reads.incrementAndGet(); return true; }));
-        assertThat(reads).hasValue(1);
-        assertThat(html()).contains("data-sw-pending");
-    }
-
-    @Test void validatesItsSettings() {
-        assertThatIllegalArgumentException().isThrownBy(() -> list().setPendingInterval(java.time.Duration.ZERO));
-        assertThatNullPointerException().isThrownBy(() -> list().setRowKey(null));
-        assertThatNullPointerException().isThrownBy(() -> list().setTimeZone(null));
-        assertThatNullPointerException().isThrownBy(() -> new SwMessageList<Note>("list", null, Note::author, Note::text, Note::at));
     }
 
     /** A thread with a composer, a pending answer and a button that starts waiting. */
     public static class ConversationPage extends WebPage implements IMarkupResourceStreamProvider {
         final SwMessageList<Note> list;
+        final SwMessageInput reply;
 
         public ConversationPage() {
             list = new SwMessageList<>("list", (IModel<List<Note>>) () -> NOTES, Note::author, Note::text, Note::at)
                     .setPending(() -> pending);
             add(list);
-            add(new SwMessageInput("reply", SENT::add).setUpdates(list));
-            add(SwButton.onClick("ask", "Ask", target -> { pending = true; list.refresh(target); }));
+            reply = new SwMessageInput("reply", SENT::add).setUpdates(list);
+            add(reply);
+            add(SwButton.onClick("ask", "Ask", target -> {
+                pending = true;
+                list.refresh(target);
+            }));
         }
 
-        @Override public IResourceStream getMarkupResourceStream(MarkupContainer container, Class<?> type) {
+        @Override
+        public IResourceStream getMarkupResourceStream(MarkupContainer container, Class<?> type) {
             return new StringResourceStream("<html><body><div wicket:id='list'></div><div wicket:id='reply'></div>"
                     + "<button wicket:id='ask'></button></body></html>");
         }
     }
 
-    @Test void thePendingTurnWaitsForTheAnswerAndShowsItInTheList() {
-        pending = true;
-        ConversationPage page = tester.startPage(ConversationPage.class);
-        var turn = TagTester.createTagByAttribute(html(), "data-sw-pending", "true");
-        assertThat(turn.getName()).isEqualTo("li");
-        assertThat(turn.getAttribute("class")).isEqualTo("sw-message");
-        assertThat(turn.getValue()).contains("Assistant", "Writing a reply…", "sw-skeleton");
-        assertThat(TagTester.createTagByAttribute(html(), "class", "sw-message-pending sw-lazy-load").getAttribute("aria-busy"))
-                .isEqualTo("true");
+    /** An action that records "retry" with its note's id, or "gone" when the note no longer exists. */
+    static class Retry extends AjaxLink<Note> {
+        Retry(String id, IModel<Note> note) {
+            super(id, note);
+        }
 
-        tester.executeAllTimerBehaviors(tester.getLastRenderedPage());
-        assertThat(html()).doesNotContain("Here is the answer");
-
-        NOTES.add(new Note(10, "Assistant", "Here is the answer", Instant.now(), false, false));
-        pending = false;
-        tester.executeAllTimerBehaviors(tester.getLastRenderedPage());
-        assertThat(html()).contains("Here is the answer").doesNotContain("data-sw-pending");
-        assertThat(html()).contains("id=\"" + ((ConversationPage) tester.getLastRenderedPage()).list.get("list").getMarkupId() + "\"");
-
-        tester.executeAjaxEvent("ask", "click");
-        var again = TagTester.createTagByAttribute(html(), "data-sw-pending", "true");
-        assertThat(again).isNotNull();
-        assertThat(again.getValue()).contains("Writing a reply…");
-        assertThat(page).isNotNull();
+        @Override
+        public void onClick(AjaxRequestTarget target) {
+            SENT.add(getModelObject() == null ? "gone" : "retry " + getModelObject().id());
+        }
     }
 
-    @Test void withoutScriptTheLoadLinkChecksAgain() {
+    private String html() {
+        return tester.getLastResponseAsString();
+    }
+
+    private static SwMessageList<Note> list() {
+        return new SwMessageList<>("list", (IModel<List<Note>>) () -> NOTES, Note::author, Note::text, Note::at);
+    }
+
+    /** A chat that marks my notes and shows failed ones as errors. */
+    private static SwMessageList<Note> chat() {
+        return list().setPresentation(MessageListBehavior.Presentation.CHAT).setMine(Note::mine)
+                .setVariant(note -> note.failed() ? MessageBehavior.Variant.ERROR : null);
+    }
+
+    private static SwMessageList<Note> withSources() {
+        return list().setSources(note -> note.mine() ? List.of()
+                : List.of(new MessageSource("Passwords", "/help/passwords"), new MessageSource("SSO", "https://example.com/sso")));
+    }
+
+    private static SwMessageList<Note> withAddressesOfEveryKind() {
+        return list().setSources(note -> List.of(new MessageSource("Script", "javascript:alert(1)"),
+                new MessageSource("Hidden", " Java\tScript:alert(1)"), new MessageSource("Data", "data:text/html,x"),
+                new MessageSource("Mail", "mailto:help@example.com"), new MessageSource("Page", "help/sso")));
+    }
+
+    private static SwMessageList<Note> withContentAndActions() {
+        return list()
+                .setContent((id, note) -> new Label(id, note.map(n -> "<b>" + n.text().length() + "</b>")).setEscapeModelStrings(false))
+                .setActions((id, note) -> note.getObject().mine() ? new WebMarkupContainer(id).setVisible(false) : new Label(id, "Retry"));
+    }
+
+    /** NOTES, counting the loads in reads and the detaches in detached. */
+    private static LoadableDetachableModel<List<Note>> countingNotes(AtomicInteger reads, AtomicInteger detached) {
+        return new LoadableDetachableModel<>() {
+            @Override
+            protected List<Note> load() {
+                reads.incrementAndGet();
+                return NOTES;
+            }
+
+            @Override
+            protected void onDetach() {
+                detached.incrementAndGet();
+            }
+        };
+    }
+
+    private static IModel<Boolean> notWaiting(AtomicInteger detached) {
+        return new LoadableDetachableModel<>() {
+            @Override
+            protected Boolean load() {
+                return false;
+            }
+
+            @Override
+            protected void onDetach() {
+                detached.incrementAndGet();
+            }
+        };
+    }
+
+    private void render(SwMessageList<?> list) {
+        tester.startComponentInPage(list, Markup.of("<div wicket:id='list'></div>"));
+    }
+
+    private List<TagTester> tags(String cssClass) {
+        return TagTester.createTagsByAttribute(html(), "class", cssClass, false);
+    }
+
+    private TagTester tag(String cssClass) {
+        return TagTester.createTagByAttribute(html(), "class", cssClass);
+    }
+
+    private TagTester orderedList() {
+        return TagTester.createTagByName(html(), "ol");
+    }
+
+    private TagTester pendingTurn() {
+        return TagTester.createTagByAttribute(html(), "data-sw-pending", "true");
+    }
+
+    private void send(String text) {
+        tester.newFormTester("reply:form").setValue("text:input", text);
+        tester.executeAjaxEvent("reply:form:send", "click");
+    }
+
+    private void addAnswer(String text) {
+        NOTES.add(new Note(10, "Assistant", text, Instant.now(), false, false));
+    }
+
+    @Test
+    void whenAListRenders_thenItIsAThreadInAnOrderedListOfMessagesKeyedByPosition() {
+        // when
+        render(list());
+
+        // then
+        assertThat(orderedList().getAttribute("class")).isEqualTo("sw-message-list");
+        assertThat(orderedList().getAttribute("data-presentation")).isNull();
+        assertThat(tags("sw-message")).hasSize(2).allSatisfy(tag -> {
+            assertThat(tag.getName()).isEqualTo("li");
+            assertThat(tag.getAttribute("data-variant")).isNull();
+            assertThat(tag.getAttribute("data-mine")).isNull();
+        });
+        assertThat(tags("sw-message")).extracting(tag -> tag.getAttribute("data-sw-message-key")).containsExactly("0", "1");
+    }
+
+    @Test
+    void whenAListRenders_thenEachMessageShowsItsAuthorAndItsEscapedTextWithLineBreaks() {
+        // when
+        render(list());
+
+        // then
+        assertThat(tags("sw-message-author")).extracting(TagTester::getValue).containsExactly("Grace Hopper", "Ada Lovelace");
+        assertThat(tags("sw-message-content").get(0).getValue()).contains("First line\nsecond &lt;line&gt;");
+    }
+
+    @Test
+    void givenOneMessageWithATimeAndOneWithout_whenTheListRenders_thenOnlyTheFirstHasANativeTimeInUtc() {
+        // given
+        SwMessageList<Note> list = list();
+
+        // when
+        render(list);
+
+        // then
+        var times = tags("sw-message-time");
+        assertThat(times).hasSize(1);
+        assertThat(times.get(0).getAttribute("datetime")).isEqualTo("2026-11-30T08:12Z");
+        assertThat(times.get(0).getValue()).contains("2026").contains("8:12");
+    }
+
+    @Test
+    void whenAListRenders_thenAvatarsShowInitialsAndThereAreNoSourcesActionsPendingTurnOrErrorLabels() {
+        // when
+        render(list());
+
+        // then
+        assertThat(html()).contains("GH").contains("AL")
+                .doesNotContain("sw-message-sources", "sw-message-actions", "data-sw-pending", "sw-message-error-label");
+    }
+
+    @Test
+    void whenAListRenders_thenItsStatusIsNamedByTheListAndSitsAfterIt() {
+        // when
+        render(list());
+
+        // then
+        var status = tag("sw-message-list-status");
+        assertThat(status.getAttribute("role")).isEqualTo("status");
+        assertThat(orderedList().getAttribute("data-sw-status")).isEqualTo(status.getAttribute("id"));
+        assertThat(orderedList().getAttribute("id")).isNotBlank();
+        assertThat(html().indexOf("sw-message-list-status")).isGreaterThan(html().indexOf("</ol>"));
+    }
+
+    @Test
+    void whenAChatRenders_thenTheListIsAChat() {
+        // when
+        render(chat());
+
+        // then
+        assertThat(orderedList().getAttribute("data-presentation")).isEqualTo("chat");
+    }
+
+    @Test
+    void givenMyMessageAndAFailedOne_whenTheChatRenders_thenMineIsMarkedAndTheFailedOneIsAnError() {
+        // given
+        NOTES.add(new Note(11, "Assistant", "No answer", Instant.parse("2026-11-30T09:00:00Z"), false, true));
+
+        // when
+        render(chat());
+
+        // then
+        assertThat(tags("sw-message")).extracting(tag -> tag.getAttribute("data-mine")).containsExactly(null, "true", null);
+        assertThat(tags("sw-message")).extracting(tag -> tag.getAttribute("data-variant")).containsExactly(null, null, "error");
+    }
+
+    @Test
+    void givenAFailedMessage_whenTheChatRenders_thenItStartsWithAnErrorLabel() {
+        // given
+        NOTES.add(new Note(11, "Assistant", "No answer", Instant.parse("2026-11-30T09:00:00Z"), false, true));
+
+        // when
+        render(chat());
+
+        // then
+        assertThat(tags("sw-message-error-label")).extracting(TagTester::getValue).containsExactly("Error: ");
+    }
+
+    @Test
+    void givenAnAvatarImageForMyMessages_whenTheListRenders_thenMineShowsTheImage() {
+        // given
+        SwMessageList<Note> list = list().setAvatar(note -> note.mine() ? "/me.png" : null);
+
+        // when
+        render(list);
+
+        // then
+        assertThat(html()).containsPattern("<img[^>]+src=\"/me.png\"");
+    }
+
+    @Test
+    void givenViennaTime_whenTheListRenders_thenInstantsAreShownInIt() {
+        // given
+        SwMessageList<Note> list = list().setTimeZone(ZoneId.of("Europe/Vienna"));
+
+        // when
+        render(list);
+
+        // then
+        assertThat(tag("sw-message-time").getValue()).contains("9:12");
+    }
+
+    @Test
+    void givenADateForOneMessageAndNoneForTheOther_whenTheListRenders_thenTheDateIsShownAsItIs() {
+        // given
+        SwMessageList<Note> list = new SwMessageList<>("list", (IModel<List<Note>>) () -> NOTES, Note::author, Note::text,
+                note -> note.at() == null ? null : LocalDate.of(2026, 11, 30));
+
+        // when
+        render(list);
+
+        // then
+        assertThat(tag("sw-message-time").getAttribute("datetime")).isEqualTo("2026-11-30");
+        assertThat(tags("sw-message-time")).hasSize(1);
+    }
+
+    @Test
+    void givenSourcesForOtherPeoplesMessages_whenTheListRenders_thenOneMessageHasALabelledSourcesList() {
+        // given
+        SwMessageList<Note> list = withSources();
+
+        // when
+        render(list);
+
+        // then
+        assertThat(tags("sw-message-sources")).hasSize(1);
+        assertThat(tag("sw-message-sources-label").getValue()).isEqualTo("Sources");
+    }
+
+    @Test
+    void givenSources_whenTheListRenders_thenEachIsALinkToItsAddress() {
+        // given
+        SwMessageList<Note> list = withSources();
+
+        // when
+        render(list);
+
+        // then
+        var links = TagTester.createTagsByAttribute(html(), "href", "https://example.com/sso", false);
+        assertThat(links).extracting(TagTester::getValue).containsExactly("SSO");
+        assertThat(html()).containsPattern("href=\"[^\"]*/help/passwords\"");
+    }
+
+    @Test
+    void whenASourceHasNoLabel_thenItIsRefused() {
+        // when / then
+        assertThatNullPointerException().isThrownBy(() -> new MessageSource(null, "/x"));
+    }
+
+    @Test
+    void givenScriptAndDataSources_whenTheListRenders_thenTheyAreLabelsWithoutLinks() {
+        // given
+        SwMessageList<Note> list = withAddressesOfEveryKind();
+
+        // when
+        render(list);
+
+        // then
+        assertThat(html()).doesNotContainIgnoringCase("script:").doesNotContain("data:text");
+        assertThat(tags("sw-message-sources").get(0).getValue()).contains(">Script<", ">Hidden<", ">Data<");
+    }
+
+    @Test
+    void givenMailAndRelativeSources_whenTheListRenders_thenTheyAreLinks() {
+        // given
+        SwMessageList<Note> list = withAddressesOfEveryKind();
+
+        // when
+        render(list);
+
+        // then
+        assertThat(html()).contains("href=\"mailto:help@example.com\"", "href=\"help/sso\"");
+    }
+
+    @Test
+    void givenRowKeysAndAMessageAddedInFrontSinceTheRender_whenTheSecondShownActionIsClicked_thenItActsOnTheMessageShownThere() {
+        // given
+        var list = list().setRowKey(Note::id).setActions(Retry::new);
+        render(list);
+        var second = list.get("list:rows:1:actionArea:actions");
+        NOTES.add(0, new Note(3, "Alan Turing", "Earlier", null, false, false));
+
+        // when
+        tester.executeAjaxEvent(second, "click");
+
+        // then
+        assertThat(SENT).containsExactly("retry 9");
+    }
+
+    @Test
+    void givenRowKeysAndAShownMessageThatIsGone_whenItsActionIsClicked_thenItActsOnNoMessage() {
+        // given
+        var list = list().setRowKey(Note::id).setActions(Retry::new);
+        render(list);
+        var first = list.get("list:rows:0:actionArea:actions");
+        NOTES.removeIf(note -> note.id() == 7);
+
+        // when
+        tester.executeAjaxEvent(first, "click");
+
+        // then
+        assertThat(SENT).containsExactly("gone");
+    }
+
+    @Test
+    void givenAContentSlot_whenTheListRenders_thenItReplacesTheText() {
+        // given
+        SwMessageList<Note> list = withContentAndActions();
+
+        // when
+        render(list);
+
+        // then
+        assertThat(html()).contains("<b>24</b>", "<b>7</b>").doesNotContain("First line");
+    }
+
+    @Test
+    void givenAnActionsSlotHiddenForMyMessage_whenTheListRenders_thenOnlyTheOtherMessageHasActions() {
+        // given
+        SwMessageList<Note> list = withContentAndActions();
+
+        // when
+        render(list);
+
+        // then
+        assertThat(tags("sw-message-actions")).hasSize(1);
+        assertThat(tags("sw-message-actions").get(0).getValue()).contains("Retry");
+    }
+
+    @Test
+    void givenAContentFactoryUsingAnotherId_whenTheListRenders_thenItFails() {
+        // given
+        SwMessageList<Note> list = list().setContent((id, note) -> new Label("other", "x"));
+
+        // when / then
+        assertThatThrownBy(() -> render(list)).hasRootCauseInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void givenAnActionsFactoryReturningNothing_whenTheListRenders_thenItFails() {
+        // given
+        SwMessageList<Note> list = list().setActions((id, note) -> null);
+
+        // when / then
+        assertThatThrownBy(() -> render(list)).hasRootCauseInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void givenRowKeys_whenTheListRenders_thenEachMessageIsKeyedByIt() {
+        // given
+        SwMessageList<Note> list = list().setRowKey(Note::id);
+
+        // when
+        render(list);
+
+        // then
+        assertThat(tags("sw-message")).extracting(tag -> tag.getAttribute("data-sw-message-key")).containsExactly("7", "9");
+    }
+
+    @Test
+    void givenMessageAndPendingModels_whenTheListRenders_thenTheMessagesAreReadOnceAndBothAreDetached() {
+        // given
+        AtomicInteger reads = new AtomicInteger();
+        AtomicInteger detached = new AtomicInteger();
+        LoadableDetachableModel<List<Note>> messages = countingNotes(reads, detached);
+
+        // when
+        render(new SwMessageList<>("list", messages, Note::author, Note::text, Note::at).setPending(notWaiting(detached)));
+
+        // then
+        assertThat(reads).hasValue(1);
+        assertThat(detached.get()).isGreaterThanOrEqualTo(2);
+        assertThat(messages.isAttached()).isFalse();
+    }
+
+    @Test
+    void givenAPendingModel_whenTheListRenders_thenItIsReadOnce() {
+        // given
+        AtomicInteger reads = new AtomicInteger();
+        IModel<Boolean> waiting = () -> {
+            reads.incrementAndGet();
+            return true;
+        };
+
+        // when
+        render(list().setPending(waiting));
+
+        // then
+        assertThat(reads).hasValue(1);
+        assertThat(html()).contains("data-sw-pending");
+    }
+
+    @Test
+    void givenAList_whenAZeroIntervalOrNoRowKeyOrZoneIsSet_thenItIsRefused() {
+        // given
+        SwMessageList<Note> list = list();
+
+        // when / then
+        assertThatIllegalArgumentException().isThrownBy(() -> list.setPendingInterval(Duration.ZERO));
+        assertThatNullPointerException().isThrownBy(() -> list.setRowKey(null));
+        assertThatNullPointerException().isThrownBy(() -> list.setTimeZone(null));
+    }
+
+    @Test
+    void whenAListHasNoMessagesModel_thenItIsRefused() {
+        // when / then
+        assertThatNullPointerException().isThrownBy(() -> new SwMessageList<Note>("list", null, Note::author, Note::text, Note::at));
+    }
+
+    @Test
+    void givenAWaitingAnswer_whenThePageRenders_thenALastBusyTurnSaysTheAssistantIsWriting() {
+        // given
+        pending = true;
+
+        // when
+        tester.startPage(ConversationPage.class);
+
+        // then
+        assertThat(pendingTurn().getName()).isEqualTo("li");
+        assertThat(pendingTurn().getAttribute("class")).isEqualTo("sw-message");
+        assertThat(pendingTurn().getValue()).contains("Assistant", "Writing a reply…", "sw-skeleton");
+        assertThat(tag("sw-message-pending sw-lazy-load").getAttribute("aria-busy")).isEqualTo("true");
+    }
+
+    @Test
+    void givenAnAnswerStillBeingWritten_whenTheTimerTicks_thenNoAnswerIsShown() {
+        // given
+        pending = true;
+        tester.startPage(ConversationPage.class);
+
+        // when
+        tester.executeAllTimerBehaviors(tester.getLastRenderedPage());
+
+        // then
+        assertThat(html()).doesNotContain("Here is the answer");
+    }
+
+    @Test
+    void givenAnAnswerThatArrived_whenTheTimerTicks_thenTheListShowsItAsAnOrdinaryTurn() {
+        // given
+        pending = true;
+        tester.startPage(ConversationPage.class);
+        String messages = orderedList().getAttribute("id");
+        addAnswer("Here is the answer");
+        pending = false;
+
+        // when
+        tester.executeAllTimerBehaviors(tester.getLastRenderedPage());
+
+        // then
+        assertThat(html()).contains("Here is the answer", "id=\"" + messages + "\"").doesNotContain("data-sw-pending");
+    }
+
+    @Test
+    void givenNoWaitingAnswer_whenTheUserAsks_thenThePendingTurnAppears() {
+        // given
+        tester.startPage(ConversationPage.class);
+
+        // when
+        tester.executeAjaxEvent("ask", "click");
+
+        // then
+        assertThat(pendingTurn()).isNotNull();
+        assertThat(pendingTurn().getValue()).contains("Writing a reply…");
+    }
+
+    @Test
+    void givenNoJavaScriptAndAnAnswerThatArrived_whenTheLoadLinkIsFollowed_thenTheAnswerIsShown() {
+        // given
         pending = true;
         tester.startPage(ConversationPage.class);
         pending = false;
-        NOTES.add(new Note(10, "Assistant", "Late answer", Instant.now(), false, false));
+        addAnswer("Late answer");
+
+        // when
         tester.clickLink("list:list:pending:answer:content:load", false);
+
+        // then
         assertThat(html()).contains("Late answer").doesNotContain("data-sw-pending");
     }
 
-    @Test void theComposerSendsTheStrippedTextAndEmptiesTheBox() {
+    @Test
+    void whenTheComposerRenders_thenItIsALabelledThreeRowBoxWithAPlaceholder() {
+        // when
         tester.startPage(ConversationPage.class);
+
+        // then
         var box = TagTester.createTagByName(html(), "textarea");
         assertThat(box.getAttribute("rows")).isEqualTo("3");
         assertThat(box.getAttribute("placeholder")).isEqualTo("Write a message…");
         assertThat(TagTester.createTagByName(html(), "form").getAttribute("class")).isEqualTo("sw-message-input");
         assertThat(TagTester.createTagByName(html(), "form").getAttribute("data-sw-enter-sends")).isNull();
-        assertThat(TagTester.createTagByAttribute(html(), "class", "sw-label sw-field-label").getValue()).isEqualTo("Message");
+        assertThat(tag("sw-label sw-field-label").getValue()).isEqualTo("Message");
+    }
 
-        FormTester form = tester.newFormTester("reply:form");
-        form.setValue("text:input", "  Hello there  \n");
-        tester.executeAjaxEvent("reply:form:send", "click");
-        assertThat(SENT).containsExactly("Hello there");
-        String listId = ((ConversationPage) tester.getLastRenderedPage()).list.get("list").getMarkupId();
-        String boxId = ((SwMessageInput) tester.getLastRenderedPage().get("reply")).getBox().getInput().getMarkupId();
-        assertThat(html()).contains("id=\"" + listId + "\"", "id=\"" + boxId + "\"")
-                .doesNotContain("Hello there").contains("Wicket.Focus.setFocusOnId('" + boxId + "')");
+    @Test
+    void givenTextWithSpaceAround_whenItIsSent_thenTheStrippedTextIsSent() {
+        // given
+        tester.startPage(ConversationPage.class);
 
-        form = tester.newFormTester("reply:form");
-        form.setValue("text:input", "   ");
-        tester.executeAjaxEvent("reply:form:send", "click");
+        // when
+        send("  Hello there  \n");
+
+        // then
         assertThat(SENT).containsExactly("Hello there");
     }
 
-    @Test void theComposerPostsWithoutScript() {
+    @Test
+    void givenAComposerThatUpdatesTheList_whenTextIsSent_thenTheListAndTheEmptiedBoxAreUpdatedAndTheBoxKeepsTheFocus() {
+        // given
+        tester.startPage(ConversationPage.class);
+        String messages = orderedList().getAttribute("id");
+        String box = TagTester.createTagByName(html(), "textarea").getAttribute("id");
+
+        // when
+        send("Hello there");
+
+        // then
+        assertThat(html()).contains("id=\"" + messages + "\"", "id=\"" + box + "\"")
+                .doesNotContain("Hello there").contains("Wicket.Focus.setFocusOnId('" + box + "')");
+    }
+
+    @Test
+    void givenBlankText_whenItIsSent_thenNothingIsSent() {
+        // given
+        tester.startPage(ConversationPage.class);
+
+        // when
+        send("   ");
+
+        // then
+        assertThat(SENT).isEmpty();
+    }
+
+    @Test
+    void givenNoJavaScript_whenTheComposerIsSubmitted_thenTheTextIsSent() {
+        // given
         tester.startPage(ConversationPage.class);
         FormTester form = tester.newFormTester("reply:form");
         form.setValue("text:input", "Native");
+
+        // when
         form.submit();
+
+        // then
         assertThat(SENT).containsExactly("Native");
     }
 
-    @Test void theComposerHasItsOwnSettings() {
+    @Test
+    void givenEnterSendsAMaximumLengthALabelAndAPlaceholder_whenTheComposerRenders_thenItHasThem() {
+        // given
         var composer = new SwMessageInput("reply", SENT::add).setEnterSends(true).setMaxLength(5)
                 .setLabel("Ask the assistant").setPlaceholder("Ask…");
+
+        // when
         tester.startComponentInPage(composer, Markup.of("<div wicket:id='reply'></div>"));
+
+        // then
         assertThat(TagTester.createTagByName(html(), "form").getAttribute("data-sw-enter-sends")).isEqualTo("true");
         var box = TagTester.createTagByName(html(), "textarea");
         assertThat(box.getAttribute("maxlength")).isEqualTo("5");
         assertThat(box.getAttribute("placeholder")).isEqualTo("Ask…");
         assertThat(html()).contains("Ask the assistant");
+    }
+
+    @Test
+    void givenAComposer_whenAMaximumLengthOfZeroIsSet_thenItIsRefused() {
+        // given
+        var composer = new SwMessageInput("reply", SENT::add);
+
+        // when / then
         assertThatIllegalArgumentException().isThrownBy(() -> composer.setMaxLength(0));
+    }
+
+    @Test
+    void whenAComposerHasNothingToSendTo_thenItIsRefused() {
+        // when / then
         assertThatNullPointerException().isThrownBy(() -> new SwMessageInput("x", null));
     }
 
-    @Test void theComposerRefusesTooLongMessages() {
-        tester.startPage(new ConversationPage() {
-            { ((SwMessageInput) get("reply")).setMaxLength(3); }
-        });
-        FormTester form = tester.newFormTester("reply:form");
-        form.setValue("text:input", "Too long");
-        tester.executeAjaxEvent("reply:form:send", "click");
+    @Test
+    void givenAMaximumOfThreeCharacters_whenALongerTextIsSent_thenItIsRefusedAtTheField() {
+        // given
+        ConversationPage page = new ConversationPage();
+        page.reply.setMaxLength(3);
+        tester.startPage(page);
+
+        // when
+        send("Too long");
+
+        // then
         assertThat(SENT).isEmpty();
         assertThat(html()).contains("Shadwick.fieldFeedback(", "longer than the maximum of 3 characters");
     }
 
-    @Test void translatesItsTexts() {
+    @Test
+    void givenAGermanSessionAWaitingAnswerSourcesAndErrors_whenThePageRenders_thenTheTextsAreGerman() {
+        // given
         tester.getSession().setLocale(Locale.GERMAN);
         pending = true;
-        tester.startPage(new ConversationPage() {
-            { list.setSources(note -> List.of(new MessageSource("Hilfe", "/hilfe")))
-                    .setVariant(note -> MessageBehavior.Variant.ERROR); }
-        });
+        ConversationPage page = new ConversationPage();
+        page.list.setSources(note -> List.of(new MessageSource("Hilfe", "/hilfe"))).setVariant(note -> MessageBehavior.Variant.ERROR);
+
+        // when
+        tester.startPage(page);
+
+        // then
         assertThat(html()).contains("Nachricht", "Nachricht schreiben…", "Senden", "Quellen", "Antwort wird geschrieben…",
                 "Assistent", "Fehler: ");
     }
 
-    @Test void behaviorsStyleYourOwnMarkup() {
+    @Test
+    void givenTheApplicationsListWithAStalePresentation_whenTheChatBehaviorStylesIt_thenItIsAChatList() {
+        // given
         var list = new WebMarkupContainer("list").add(Sw.Behaviors.messageList().setPresentation(MessageListBehavior.Presentation.CHAT));
+
+        // when
         tester.startComponentInPage(list, Markup.of("<ol wicket:id='list' data-presentation='stale'></ol>"));
+
+        // then
         assertThat(tester.getTagByWicketId("list").getAttribute("class")).isEqualTo("sw-message-list");
         assertThat(tester.getTagByWicketId("list").getAttribute("data-presentation")).isEqualTo("chat");
+    }
 
+    @Test
+    void givenTheApplicationsChatList_whenTheDefaultListBehaviorStylesIt_thenItIsAThread() {
+        // given
         var thread = new WebMarkupContainer("list").add(Sw.Behaviors.messageList());
-        tester.startComponentInPage(thread, Markup.of("<ol wicket:id='list' data-presentation='chat'></ol>"));
-        assertThat(tester.getTagByWicketId("list").getAttribute("data-presentation")).isNull();
 
+        // when
+        tester.startComponentInPage(thread, Markup.of("<ol wicket:id='list' data-presentation='chat'></ol>"));
+
+        // then
+        assertThat(tester.getTagByWicketId("list").getAttribute("data-presentation")).isNull();
+    }
+
+    @Test
+    void givenTheApplicationsListItem_whenTheMessageBehaviorStylesItAsMyError_thenItIsMarkedSo() {
+        // given
         var message = new WebMarkupContainer("message").add(Sw.Behaviors.message().setMine(true).setVariant(MessageBehavior.Variant.ERROR));
+
+        // when
         tester.startComponentInPage(message, Markup.of("<li wicket:id='message'></li>"));
+
+        // then
         var tag = tester.getTagByWicketId("message");
         assertThat(tag.getAttribute("class")).isEqualTo("sw-message");
         assertThat(tag.getAttribute("data-mine")).isEqualTo("true");
         assertThat(tag.getAttribute("data-variant")).isEqualTo("error");
+    }
 
+    @Test
+    void givenTheApplicationsListItemMarkedAsMyError_whenTheDefaultMessageBehaviorStylesIt_thenTheStaleMarksAreRemoved() {
+        // given
         var plain = new WebMarkupContainer("message").add(Sw.Behaviors.message());
+
+        // when
         tester.startComponentInPage(plain, Markup.of("<li wicket:id='message' data-mine='true' data-variant='error'></li>"));
+
+        // then
         assertThat(tester.getTagByWicketId("message").getAttribute("data-mine")).isNull();
         assertThat(tester.getTagByWicketId("message").getAttribute("data-variant")).isNull();
+    }
+
+    @Test
+    void whenTheMessageBehaviorGetsNoVariant_thenItIsRefused() {
+        // when / then
         assertThatNullPointerException().isThrownBy(() -> Sw.Behaviors.message().setVariant(null));
     }
 
-    @Test void refreshAddsOnlyTheMessages() {
+    @Test
+    void givenARenderedConversation_whenTheListIsRefreshed_thenOnlyTheMessagesAreUpdatedSoTheStatusSurvives() {
+        // given
         tester.startPage(ConversationPage.class);
-        ConversationPage page = (ConversationPage) tester.getLastRenderedPage();
-        AjaxRequestTarget target = new org.apache.wicket.ajax.AjaxRequestHandler(page);
-        page.list.refresh(target);
-        assertThat(List.<Object>copyOf(target.getComponents())).containsExactly(page.list.get("list"));
+        String messages = orderedList().getAttribute("id");
+        String status = tag("sw-message-list-status").getAttribute("id");
+
+        // when
+        tester.executeAjaxEvent("ask", "click");
+
+        // then
+        assertThat(Pattern.compile("<component id=\"([^\"]*)\"").matcher(html()).results().map(match -> match.group(1)))
+                .containsExactly(messages);
+        assertThat(html()).doesNotContain("id=\"" + status + "\"");
     }
 }
