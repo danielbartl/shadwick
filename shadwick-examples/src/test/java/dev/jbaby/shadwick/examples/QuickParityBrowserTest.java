@@ -541,6 +541,105 @@ class QuickParityBrowserTest {
         }
     }
 
+    @ParameterizedTest @MethodSource("skins")
+    void filterChipsShowCountsAndALinkFilterPutsTheChoiceInTheAddress(String engine, String skin, String mode, int width) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            p.navigate(url("workflow", skin, mode, "en-US"));
+            String muted = tokenColour(p, "--muted-foreground");
+
+            // The radio filter's counts are part of each chip's name; quieter than the text, except on the chosen chip
+            Locator inbox = p.getByRole(AriaRole.RADIOGROUP, new Page.GetByRoleOptions().setName("Ticket status"));
+            assertThat(inbox.getByRole(AriaRole.RADIO, new Locator.GetByRoleOptions().setName("All 4").setExact(true))).isChecked();
+            assertThat(inbox.getByRole(AriaRole.RADIO, new Locator.GetByRoleOptions().setName("Open 2").setExact(true))).not().isChecked();
+            Locator radioAll = inbox.locator("label.sw-toggle").first();
+            Locator radioOpen = inbox.locator("label.sw-toggle").nth(1);
+            assertThat(radioOpen.locator(".sw-filter-count")).hasCSS("color", muted);
+            assertThat(radioAll.locator(".sw-filter-count")).hasCSS("color", (String) radioAll.evaluate("n => getComputedStyle(n).color"));
+
+            // The link filter: a named navigation of links, the chosen one current and drawn as the chosen radio chip
+            Locator queue = p.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Queue"));
+            Locator all = queue.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("All 4").setExact(true));
+            Locator open = queue.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Open 2").setExact(true));
+            assertThat(queue.getByRole(AriaRole.LINK)).hasCount(4);
+            assertThat(all).hasAttribute("aria-current", "page");
+            assertThat(open).not().hasAttribute("aria-current", "page");
+            for (String property : List.of("background-color", "color", "border-top-color", "border-radius", "height", "text-decoration-line")) {
+                assertThat(all).hasCSS(property, (String) radioAll.evaluate("(n, p) => getComputedStyle(n).getPropertyValue(p)", property));
+                assertThat(open).hasCSS(property, (String) radioOpen.evaluate("(n, p) => getComputedStyle(n).getPropertyValue(p)", property));
+            }
+            assertThat(open.locator(".sw-filter-count")).hasCSS("color", muted);
+            assertThat(p.getByTestId("queue").locator("li")).hasCount(4);
+            assertThat(p.locator("[style]")).hasCount(0);
+            settle(p);
+            audit(p);
+
+            // The keyboard focus rings a link chip as it rings a radio chip
+            inbox.getByRole(AriaRole.RADIO).first().focus();
+            // The arrow keys choose (over Ajax): away and back to "All"
+            p.keyboard().press("ArrowRight");
+            idle(p);
+            p.keyboard().press("ArrowLeft");
+            idle(p);
+            assertThat(inbox.getByRole(AriaRole.RADIO).first()).isFocused();
+            String ring = (String) radioAll.evaluate("n => getComputedStyle(n).boxShadow + '|' + getComputedStyle(n).outlineStyle");
+            p.getByTestId("queue-filter").evaluate("n => n.previousElementSibling.tabIndex = -1");
+            p.getByTestId("queue-filter").evaluate("n => n.previousElementSibling.focus()");
+            p.keyboard().press("Tab");
+            assertThat(all).isFocused();
+            assertThat(all.evaluate("n => getComputedStyle(n).boxShadow + '|' + getComputedStyle(n).outlineStyle")).isEqualTo(ring);
+            assertThat(ring).isNotEqualTo("none|none");
+            p.getByTestId("queue-filter").evaluate("n => n.previousElementSibling.removeAttribute('tabindex')");
+
+            // Following a link puts the choice in the address, keeping the page's other parameters
+            open.click();
+            assertThat(p).hasURL(Pattern.compile("[?&]queue=OPEN(&|$)"));
+            assertThat(p).hasURL(Pattern.compile("[?&]skin=" + skin + "(&|$)"));
+            assertThat(open).hasAttribute("aria-current", "page");
+            assertThat(all).not().hasAttribute("aria-current", "page");
+            assertThat(p.getByTestId("queue").locator("li")).hasCount(2);
+            assertThat(open.locator(".sw-filter-count")).hasCSS("color", (String) open.evaluate("n => getComputedStyle(n).color"));
+            settle(p);
+            audit(p);
+            p.getByTestId("queue-filter").screenshot(new Locator.ScreenshotOptions().setPath(Path.of("target/quick-parity-screenshots", "link-filter-" + engine + "-" + skin + "-" + width + ".png")));
+
+            // Back returns to the list before
+            p.goBack();
+            assertThat(all).hasAttribute("aria-current", "page");
+            assertThat(p.getByTestId("queue").locator("li")).hasCount(4);
+
+            // Right to left: the chips start at the right
+            p.locator("main").evaluate("n => n.dir = 'rtl'");
+            assertThat(number(all, "n => n.getBoundingClientRect().left")).isGreaterThan(number(open, "n => n.getBoundingClientRect().left"));
+            p.locator("main").evaluate("n => n.dir = ''");
+
+            // Forced colours: the current link takes the highlight colours, as the chosen radio chip does
+            if (engine.equals("chromium")) {
+                p.emulateMedia(new Page.EmulateMediaOptions().setForcedColors(ForcedColors.ACTIVE));
+                assertThat(all).hasCSS("background-color", (String) radioAll.evaluate("n => getComputedStyle(n).backgroundColor"));
+                assertThat(all).not().hasCSS("background-color", (String) open.evaluate("n => getComputedStyle(n).backgroundColor"));
+                p.emulateMedia(new Page.EmulateMediaOptions().setForcedColors(ForcedColors.NONE));
+            }
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
+    void aLinkFilterWorksWithoutScript(String engine) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 900).setJavaScriptEnabled(false));
+             var p = context.newPage()) {
+            p.navigate(url("workflow", "vega", "light", "en-US"));
+            Locator queue = p.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Queue"));
+            queue.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Closed 1").setExact(true)).click();
+            assertThat(p).hasURL(Pattern.compile("[?&]queue=CLOSED(&|$)"));
+            assertThat(queue.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Closed 1").setExact(true)))
+                    .hasAttribute("aria-current", "page");
+            assertThat(p.getByTestId("queue").locator("li")).hasCount(1);
+            assertThat(p.getByTestId("queue")).containsText("Login page in German");
+        }
+    }
+
     /** Opens an error page by a navigation and returns its HTTP status. */
     int errorPage(Page p, Runnable navigation) {
         return p.waitForResponse(r -> r.request().isNavigationRequest() && r.status() >= 400, navigation).status();

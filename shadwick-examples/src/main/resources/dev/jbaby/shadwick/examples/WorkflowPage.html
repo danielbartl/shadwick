@@ -15,6 +15,13 @@
   <div class="ex-workflow-inbox" wicket:id="inbox"></div>
 </section>
 
+<section class="ex-section" aria-labelledby="queue-heading">
+  <h2 id="queue-heading">Filtered by the address</h2>
+  <p class="ex-muted">Each status is a link: the filtered list has its own address, works without JavaScript, and Back returns to the list before.</p>
+  <div wicket:id="queue" data-testid="queue-filter"></div>
+  <ul class="ex-workflow-queue" data-testid="queue"><li wicket:id="queued"><strong wicket:id="subject"></strong> · <span wicket:id="customer"></span></li></ul>
+</section>
+
 <wicket:fragment wicket:id="profileStep">
   <div class="ex-form"><div wicket:id="name"></div><div wicket:id="team"></div><div wicket:id="about"></div></div>
 </wicket:fragment>

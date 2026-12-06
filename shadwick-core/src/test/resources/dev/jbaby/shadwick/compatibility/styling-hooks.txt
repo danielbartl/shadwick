@@ -454,6 +454,7 @@ components/file-upload .sw-file-upload-item
 components/file-upload .sw-file-upload-list
 components/file-upload .sw-file-upload-status
 components/filter .sw-filter
+components/filter .sw-filter-count
 components/forms .sw-field
 components/forms .sw-field [data-invalid] state true
 components/forms .sw-field [data-orientation] prop horizontal responsive
@@ -744,6 +745,7 @@ components/toggles-input-groups .sw-input-group-input
 components/toggles-input-groups .sw-input-group-text
 components/toggles-input-groups .sw-input-group-textarea
 components/toggles-input-groups .sw-toggle
+components/toggles-input-groups .sw-toggle [aria-current] state page
 components/toggles-input-groups .sw-toggle [data-size] prop default lg sm
 components/toggles-input-groups .sw-toggle [data-variant] prop outline
 components/toggles-input-groups .sw-toggle-caption-hidden

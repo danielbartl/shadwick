@@ -25,6 +25,7 @@
 
   .sw-filter { @apply m-0 flex flex-wrap items-center gap-2; }
   .sw-filter > .sw-toggle-group { @apply flex-wrap; }
+  .sw-filter-count { @apply tabular-nums; }
 
   .sw-master-detail { @apply grid min-w-0 items-start gap-6; container-type: inline-size; grid-template-columns: minmax(min(14rem, 100%), 1fr) minmax(0, 2fr); }
   .sw-master-detail-master, .sw-master-detail-detail { @apply min-w-0 outline-none; }

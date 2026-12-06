@@ -24,7 +24,14 @@
   }
 
   /* Important: the skins' pressed and hover backgrounds come later, with the same specificity. */
-  .sw-toggle:has(> .sw-toggle-input:checked:enabled) {
+  /* A link chip (SwLinkFilter): no link colour or underline, and the skin's focus ring instead of the browser's outline
+     (forced colours bring an outline back, below). Specificity of a class, so the skins' rules win. */
+  .sw-toggle:where(a) {
+    @apply text-inherit no-underline outline-none;
+  }
+
+  .sw-toggle:has(> .sw-toggle-input:checked:enabled),
+  .sw-toggle[aria-current='page'] {
     @apply forced-colors:border-[Highlight]! forced-colors:bg-[Highlight]! forced-colors:text-[HighlightText]!
       forced-colors:forced-color-adjust-none;
   }
@@ -33,7 +40,8 @@
     @apply forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-solid;
   }
 
-  .sw-toggle:has(> .sw-toggle-input:focus-visible) {
+  .sw-toggle:has(> .sw-toggle-input:focus-visible),
+  a.sw-toggle:focus-visible {
     @apply forced-colors:outline-2 forced-colors:outline-offset-2 forced-colors:outline-solid;
   }
 

@@ -160,6 +160,7 @@ CTOR public dev.jbaby.shadwick.components.SwKbd(java.lang.String,java.lang.Strin
 CTOR public dev.jbaby.shadwick.components.SwKbd(java.lang.String,org.apache.wicket.model.IModel<?>)
 CTOR public dev.jbaby.shadwick.components.SwLazyLoadPanel(java.lang.String)
 CTOR public dev.jbaby.shadwick.components.SwLazyLoadPanel(java.lang.String,org.apache.wicket.model.IModel<?>)
+CTOR public dev.jbaby.shadwick.components.SwLinkFilter(java.lang.String,org.apache.wicket.model.IModel<? extends java.util.List<? extends T>>,java.lang.String)
 CTOR public dev.jbaby.shadwick.components.SwLoadMoreList(java.lang.String,org.apache.wicket.markup.repeater.data.IDataProvider<T>,long,dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.String, org.apache.wicket.model.IModel<T>, ? extends org.apache.wicket.Component>)
 CTOR public dev.jbaby.shadwick.components.SwMasterDetail(java.lang.String,org.apache.wicket.model.IModel<T>)
 CTOR public dev.jbaby.shadwick.components.SwMessageInput(java.lang.String,dev.jbaby.shadwick.util.SerializableConsumer<java.lang.String>)
@@ -1061,6 +1062,8 @@ METHOD protected void dev.jbaby.shadwick.components.SwLazyLoadPanel.initTimer()
 METHOD protected void dev.jbaby.shadwick.components.SwLazyLoadPanel.onComponentTag(org.apache.wicket.markup.ComponentTag)
 METHOD protected void dev.jbaby.shadwick.components.SwLazyLoadPanel.onContentLoaded(T,java.util.Optional<org.apache.wicket.ajax.AjaxRequestTarget>)
 METHOD protected void dev.jbaby.shadwick.components.SwLazyLoadPanel.onDetach()
+METHOD protected void dev.jbaby.shadwick.components.SwLinkFilter.onDetach()
+METHOD protected void dev.jbaby.shadwick.components.SwLinkFilter.onInitialize()
 METHOD protected void dev.jbaby.shadwick.components.SwLoadMoreList.onConfigure()
 METHOD protected void dev.jbaby.shadwick.components.SwLoadMoreList.onDetach()
 METHOD protected void dev.jbaby.shadwick.components.SwLoadMoreList.onInitialize()
@@ -1619,6 +1622,7 @@ METHOD public dev.jbaby.shadwick.components.SwFieldset dev.jbaby.shadwick.compon
 METHOD public dev.jbaby.shadwick.components.SwFieldset dev.jbaby.shadwick.components.SwFieldset.setLegendVariant(dev.jbaby.shadwick.components.SwFieldset$LegendVariant)
 METHOD public dev.jbaby.shadwick.components.SwFieldset$LegendVariant dev.jbaby.shadwick.components.SwFieldset.getLegendVariant()
 METHOD public dev.jbaby.shadwick.components.SwFilter<T> dev.jbaby.shadwick.components.SwFilter.setChoiceRenderer(org.apache.wicket.markup.html.form.IChoiceRenderer<? super T>)
+METHOD public dev.jbaby.shadwick.components.SwFilter<T> dev.jbaby.shadwick.components.SwFilter.setCount(dev.jbaby.shadwick.util.SerializableFunction<? super T, ? extends java.lang.Number>)
 METHOD public dev.jbaby.shadwick.components.SwFilter<T> dev.jbaby.shadwick.components.SwFilter.setLabel(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.SwFilter<T> dev.jbaby.shadwick.components.SwFilter.setLabel(org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.SwFilter<T> dev.jbaby.shadwick.components.SwFilter.setNullValid(boolean)
@@ -1676,6 +1680,12 @@ METHOD public dev.jbaby.shadwick.components.SwItemGroup<T> dev.jbaby.shadwick.co
 METHOD public dev.jbaby.shadwick.components.SwLazyLoadPanel<T> dev.jbaby.shadwick.components.SwLazyLoadPanel.setLoadingLabel(java.lang.String)
 METHOD public dev.jbaby.shadwick.components.SwLazyLoadPanel<T> dev.jbaby.shadwick.components.SwLazyLoadPanel.setLoadingLabel(org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.SwLazyLoadPanel<T> dev.jbaby.shadwick.components.SwLazyLoadPanel.setPlaceholder(dev.jbaby.shadwick.behaviors.SkeletonBehavior$Shape,int)
+METHOD public dev.jbaby.shadwick.components.SwLinkFilter<T> dev.jbaby.shadwick.components.SwLinkFilter.setChoiceRenderer(org.apache.wicket.markup.html.form.IChoiceRenderer<? super T>)
+METHOD public dev.jbaby.shadwick.components.SwLinkFilter<T> dev.jbaby.shadwick.components.SwLinkFilter.setCount(dev.jbaby.shadwick.util.SerializableFunction<? super T, ? extends java.lang.Number>)
+METHOD public dev.jbaby.shadwick.components.SwLinkFilter<T> dev.jbaby.shadwick.components.SwLinkFilter.setLabel(java.lang.String)
+METHOD public dev.jbaby.shadwick.components.SwLinkFilter<T> dev.jbaby.shadwick.components.SwLinkFilter.setLabel(org.apache.wicket.model.IModel<java.lang.String>)
+METHOD public dev.jbaby.shadwick.components.SwLinkFilter<T> dev.jbaby.shadwick.components.SwLinkFilter.setNullValid(boolean)
+METHOD public dev.jbaby.shadwick.components.SwLinkFilter<T> dev.jbaby.shadwick.components.SwLinkFilter.setResetParameters(java.lang.String...)
 METHOD public dev.jbaby.shadwick.components.SwLoadMoreList<T> dev.jbaby.shadwick.components.SwLoadMoreList.loadMore()
 METHOD public dev.jbaby.shadwick.components.SwLoadMoreList<T> dev.jbaby.shadwick.components.SwLoadMoreList.loadMore(org.apache.wicket.ajax.AjaxRequestTarget)
 METHOD public dev.jbaby.shadwick.components.SwLoadMoreList<T> dev.jbaby.shadwick.components.SwLoadMoreList.reset()
@@ -2214,6 +2224,7 @@ METHOD public java.lang.String dev.jbaby.shadwick.components.MessageSource.url()
 METHOD public java.lang.String dev.jbaby.shadwick.components.SwAvatar$Size.getClassName()
 METHOD public java.lang.String dev.jbaby.shadwick.components.SwAvatarGroup$Size.getClassName()
 METHOD public java.lang.String dev.jbaby.shadwick.components.SwCodeBlock.getLanguage()
+METHOD public java.lang.String dev.jbaby.shadwick.components.SwLinkFilter.getParameter()
 METHOD public java.lang.String dev.jbaby.shadwick.components.SwMonthView$Day.iso()
 METHOD public java.lang.String dev.jbaby.shadwick.components.SwMonthView$Day.label()
 METHOD public java.lang.String dev.jbaby.shadwick.components.TableQuery.getPageParameter()
@@ -2814,6 +2825,7 @@ METHOD public void dev.jbaby.shadwick.components.SwFormErrors.onEvent(org.apache
 METHOD public void dev.jbaby.shadwick.components.SwFormErrors.renderHead(org.apache.wicket.markup.head.IHeaderResponse)
 METHOD public void dev.jbaby.shadwick.components.SwIcon.onComponentTagBody(org.apache.wicket.markup.MarkupStream,org.apache.wicket.markup.ComponentTag)
 METHOD public void dev.jbaby.shadwick.components.SwIcon.renderHead(org.apache.wicket.markup.head.IHeaderResponse)
+METHOD public void dev.jbaby.shadwick.components.SwLinkFilter.renderHead(org.apache.wicket.markup.head.IHeaderResponse)
 METHOD public void dev.jbaby.shadwick.components.SwLoadMoreList.renderHead(org.apache.wicket.markup.head.IHeaderResponse)
 METHOD public void dev.jbaby.shadwick.components.SwMasterDetail.renderHead(org.apache.wicket.markup.head.IHeaderResponse)
 METHOD public void dev.jbaby.shadwick.components.SwMessageInput.renderHead(org.apache.wicket.markup.head.IHeaderResponse)
@@ -2968,6 +2980,7 @@ TYPE public class dev.jbaby.shadwick.components.SwIcon extends org.apache.wicket
 TYPE public class dev.jbaby.shadwick.components.SwItem extends org.apache.wicket.markup.html.panel.Panel implements []
 TYPE public class dev.jbaby.shadwick.components.SwItemGroup<T> extends org.apache.wicket.markup.html.panel.Panel implements []
 TYPE public class dev.jbaby.shadwick.components.SwKbd extends org.apache.wicket.markup.html.basic.Label implements []
+TYPE public class dev.jbaby.shadwick.components.SwLinkFilter<T> extends org.apache.wicket.markup.html.panel.GenericPanel<T> implements []
 TYPE public class dev.jbaby.shadwick.components.SwLoadMoreList<T> extends org.apache.wicket.markup.html.panel.Panel implements []
 TYPE public class dev.jbaby.shadwick.components.SwMasterDetail<T> extends org.apache.wicket.markup.html.panel.Panel implements []
 TYPE public class dev.jbaby.shadwick.components.SwMessageInput extends org.apache.wicket.markup.html.panel.Panel implements []

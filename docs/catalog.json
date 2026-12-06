@@ -543,9 +543,10 @@
     "slug": "components/filter",
     "title": "Filter",
     "group": "Data and planning",
-    "description": "A row of chips choosing one value, such as the status of the list below.",
+    "description": "A row of chips choosing one value, such as the status of the list below, over Ajax or by the address.",
     "apis": [
-      "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwFilter.java"
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwFilter.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwLinkFilter.java"
     ],
     "hooks": ["sw-filter"],
     "example": "WorkflowPage"

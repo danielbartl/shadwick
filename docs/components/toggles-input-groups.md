@@ -85,7 +85,7 @@ are API: a release renames or removes one only as a listed change.
 | `sw-input-group-input` |  |  |
 | `sw-input-group-text` |  |  |
 | `sw-input-group-textarea` |  |  |
-| `sw-toggle` | `data-size` (`default`, `lg`, `sm`), `data-variant` (`outline`) |  |
+| `sw-toggle` | `data-size` (`default`, `lg`, `sm`), `data-variant` (`outline`) | `aria-current` (`page`) |
 | `sw-toggle-caption-hidden` |  |  |
 | `sw-toggle-group` | `data-orientation` (`vertical`), `data-spacing` (`0`, `1`, `3`, `4`) |  |
 | `sw-toggle-group-item` | `data-variant` (`outline`) |  |

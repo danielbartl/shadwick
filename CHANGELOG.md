@@ -60,6 +60,12 @@ Development continues on `0.3.0-SNAPSHOT`.
 
 ### Added
 
+- `SwLinkFilter`: the filter's row of chips as links, choosing a value by a page parameter (`?status=OPEN`), so a
+  filtered list has its own address, works without JavaScript and goes back with the browser. The chosen chip is
+  marked `aria-current="page"`; the page's other parameters stay (`setResetParameters` drops some, such as a page
+  number). Its model is the value in the address.
+- `SwFilter.setCount` and `SwLinkFilter.setCount`: a count after each chip's text ("Open 12"), part of its name for
+  screen readers, read once per request and formatted in the page's locale. Styling hook `sw-filter-count`.
 - Error pages: `Shadwick.install` puts `SwAccessDeniedPage` (403), `SwPageExpiredPage` (410) and
   `SwInternalErrorPage` (500) in place of Wicket's own, in the current skin, theme, mode and language, wherever an
   application hasn't set its own (`ShadwickSettings.setErrorPages(false)` keeps Wicket's). `SwNotFoundPage` (404) is

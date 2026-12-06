@@ -41,7 +41,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | S3 | Item family | Optional | M | — | Done |
 | S4 | `PARITY.md` against Shadleaf 1.2.0 | Needed | S | T1, S1–S3 | Done |
 | H1 | Styled error pages | Needed | S–M | A decision (see item) | Done |
-| H2 | `SwFilter`: counts and bookmarkable links | Needed | S | A decision (see item) | Todo |
+| H2 | `SwFilter`: counts and bookmarkable links | Needed | S | A decision (see item) | Done |
 | H3 | Sign-in form (`OatLoginForm`) and a sign-in page recipe | Needed | S–M | A decision (see item) | Todo |
 | W1 | WebMCP declarative tools (prototype idea) | Later | M | The declarative API in the WebMCP spec | Idea |
 
@@ -786,19 +786,24 @@ Scope:
 
 ### H2 — `SwFilter`: counts and bookmarkable links
 
-Need: Needed · Size: S
+Need: Needed · Size: S · Status: **Done** (2026-12-06)
 
 HelpDesk filters tickets by status and the dashboard by period with a row of links, each with a count
 ("Open 12"), the chosen one marked `aria-current="page"`, so a filtered list has its own URL. `SwFilter<T>`
-(0.2.0, Wicket Oat's `OatFilter`) is a radio group over Ajax with a model; it has neither counts nor links.
+(0.2.0, Wicket Oat's `OatFilter`) was a radio group over Ajax with a model, with neither counts nor links.
 
 Scope:
 
-- [ ] `setCount(SerializableFunction<T, Number>)`: a count after each chip's label, read once per request, part of
-      its accessible name.
-- [ ] Decide: links instead of radios, from a page parameter (for example `setLinks(pageClass, "status")`) or a
-      separate component; native links with `aria-current`, working without JavaScript.
-- [ ] Tests, `docs/components/filter.md`, `CHANGELOG.md`, API baseline.
+- [x] `setCount(SerializableFunction<? super T, ? extends Number>)` on both filters: a count after each chip's text
+      (`.sw-filter-count`, quieter except on the chosen chip), read once per chip and request (null for "All"),
+      formatted in the page's locale, part of the chip's accessible name.
+- [x] Decided (2026-12-06): a separate `SwLinkFilter<T>(id, choices, parameter)` (no Ajax-only options in link mode),
+      drawn like `SwFilter`'s chips (current = filled, `aria-current="page"`, a rule in every skin), keeping the page's
+      other parameters (`setResetParameters` drops some). Its read-only model is the value in the address: a missing
+      or unknown one is "All", or the first value without "All". Shared code in package-private `FilterChips`.
+- [x] Tests (`SwFilterTest`, `SwLinkFilterTest`, QuickParity `filterChipsShowCountsAndALinkFilterPutsTheChoiceInTheAddress`
+      + `aLinkFilterWorksWithoutScript`), `docs/components/filter.md`, the workflow example's "Filtered by the address"
+      section, `CHANGELOG.md`, API baseline, styling hooks.
 
 ### H3 — Sign-in form and a sign-in page recipe
 

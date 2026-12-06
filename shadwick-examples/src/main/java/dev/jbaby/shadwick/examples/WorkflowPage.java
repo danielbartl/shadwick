@@ -2,6 +2,7 @@ package dev.jbaby.shadwick.examples;
 
 import dev.jbaby.shadwick.components.SwBadge;
 import dev.jbaby.shadwick.components.SwFilter;
+import dev.jbaby.shadwick.components.SwLinkFilter;
 import dev.jbaby.shadwick.components.SwMasterDetail;
 import dev.jbaby.shadwick.components.SwWizard;
 import dev.jbaby.shadwick.components.form.SwEmailField;
@@ -26,7 +27,10 @@ import java.io.Serializable;
 import java.util.List;
 import java.util.Optional;
 
-/** A multi-step sign-up, and a support inbox: a status filter above tickets beside the selected one. */
+/**
+ * A multi-step sign-up, a support inbox (a status filter above tickets beside the selected one), and the same tickets
+ * filtered by the address.
+ */
 public class WorkflowPage extends BasePage {
 
     /** What the sign-up collects, shared by all its steps. */
@@ -60,6 +64,7 @@ public class WorkflowPage extends BasePage {
         super.onInitialize();
         addSignup();
         addInbox();
+        addQueue();
     }
 
     private void addSignup() {
@@ -153,8 +158,32 @@ public class WorkflowPage extends BasePage {
         add(SwFilter.onChange("status", status, Model.ofList(List.of(Status.values())), target -> target.add(list[0]))
                 .setChoiceRenderer(new EnumChoiceRenderer<>(this))
                 .setNullValid(true)
+                .setCount(WorkflowPage::countTickets)
                 .setLabel("Ticket status"));
         add(inbox);
+    }
+
+    // The same tickets, filtered by the address: ?queue=OPEN
+    private void addQueue() {
+        SwLinkFilter<Status> queue = new SwLinkFilter<Status>("queue", Model.ofList(List.of(Status.values())), "queue")
+                .setChoiceRenderer(new EnumChoiceRenderer<>(this))
+                .setNullValid(true)
+                .setCount(WorkflowPage::countTickets)
+                .setLabel("Queue");
+        add(queue);
+        add(new ListView<>("queued", (IModel<List<Ticket>>) () -> TICKETS.stream()
+                .filter(ticket -> queue.getModelObject() == null || ticket.status() == queue.getModelObject()).toList()) {
+            @Override
+            protected void populateItem(ListItem<Ticket> item) {
+                item.add(new Label("subject", item.getModelObject().subject()),
+                        new Label("customer", item.getModelObject().customer()));
+            }
+        });
+    }
+
+    /** The tickets with a status, or all of them for none. */
+    private static long countTickets(Status status) {
+        return TICKETS.stream().filter(ticket -> status == null || ticket.status() == status).count();
     }
 
     @Override

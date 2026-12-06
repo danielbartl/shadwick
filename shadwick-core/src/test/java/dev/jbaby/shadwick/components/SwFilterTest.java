@@ -23,8 +23,10 @@ import org.junit.jupiter.api.Test;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -307,5 +309,35 @@ class SwFilterTest {
                 .doesNotContain("style=").doesNotContainPattern("\\son[a-z]+=");
         assertThat(tester.getTagByWicketId("choice").getAttribute("class")).contains("sw-toggle-group");
         assertThat(chips()).allSatisfy(chip -> assertThat(chip.getAttribute("data-variant")).isEqualTo("outline"));
+    }
+
+    @Test
+    void eachChipCanShowACountReadOncePerRequest() {
+        AtomicInteger calls = new AtomicInteger();
+        Map<String, Integer> counts = new HashMap<>(Map.of("open", 1200, "paid", 3));
+        FilterPage page = new FilterPage(false);
+        page.filter.setNullValid(true).setCount(status -> {
+            calls.incrementAndGet();
+            return status == null ? Integer.valueOf(1203) : counts.get(status);
+        });
+        tester.startPage(page);
+
+        // Part of each chip's label, so of the radio button's name; formatted in the page's locale; none for null
+        assertThat(texts()).containsExactly("All 1,203", "Open 1,200", "Paid 3", "Overdue");
+        assertThat(tester.getLastResponseAsString()).contains("Open <span class=\"sw-filter-count\">1,200</span></label>");
+        assertThat(calls).hasValue(4);
+
+        tester.getSession().setLocale(Locale.GERMANY);
+        tester.startPage(page);
+        assertThat(texts()).contains("Alle 1.203");
+        assertThat(calls).hasValue(8);
+    }
+
+    @Test
+    void aChipsTextIsEscapedNextToItsCount() {
+        tester.startComponentInPage(new SwFilter<>("status", Model.of("<b>"), Model.ofList(List.of("<b>")))
+                .setCount(status -> 2));
+        assertThat(tester.getLastResponseAsString()).contains("&lt;b&gt; <span class=\"sw-filter-count\">2</span>")
+                .doesNotContain("<b>");
     }
 }

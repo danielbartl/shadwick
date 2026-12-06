@@ -4,6 +4,7 @@ import dev.jbaby.shadwick.Shadwick;
 import dev.jbaby.shadwick.behaviors.ToggleBehavior;
 import dev.jbaby.shadwick.behaviors.ToggleGroupBehavior;
 import dev.jbaby.shadwick.util.SerializableConsumer;
+import dev.jbaby.shadwick.util.SerializableFunction;
 
 import org.apache.wicket.AttributeModifier;
 import org.apache.wicket.ajax.AjaxRequestTarget;
@@ -11,18 +12,14 @@ import org.apache.wicket.ajax.form.AjaxFormChoiceComponentUpdatingBehavior;
 import org.apache.wicket.markup.head.IHeaderResponse;
 import org.apache.wicket.markup.html.form.AbstractChoice;
 import org.apache.wicket.markup.html.form.Button;
-import org.apache.wicket.markup.html.form.ChoiceRenderer;
 import org.apache.wicket.markup.html.form.Form;
 import org.apache.wicket.markup.html.form.IChoiceRenderer;
 import org.apache.wicket.markup.html.form.RadioChoice;
 import org.apache.wicket.markup.html.panel.GenericPanel;
 import org.apache.wicket.model.IModel;
-import org.apache.wicket.model.LoadableDetachableModel;
 import org.apache.wicket.model.StringResourceModel;
-import org.apache.wicket.util.string.Strings;
 import org.apache.wicket.util.value.IValueMap;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -39,18 +36,16 @@ import java.util.Objects;
  * on {@code <div wicket:id="status"></div>}. The chips are native radio buttons styled as toggles: Tab reaches the
  * group, the arrow keys choose. Without JavaScript an "Apply" button ({@code SwFilter.apply}) submits the choice and the
  * page renders again with it. The group's name for screen readers is looked up by the filter's id in your
- * {@code .properties} files, or set with {@link #setLabel}.
+ * {@code .properties} files, or set with {@link #setLabel}. {@link #setCount} shows a count on each chip.
+ * <p>
+ * For a filter whose choice is part of the page's address, with links instead of radio buttons, use
+ * {@link SwLinkFilter}.
  *
  * @param <T> the type of the values
  */
 public class SwFilter<T> extends GenericPanel<T> {
 
-    private final IModel<? extends List<? extends T>> choices;
-    // The choices without null, read once per request
-    private final LoadableDetachableModel<List<T>> values;
-    private IChoiceRenderer<? super T> renderer = new ValueRenderer<>();
-    private boolean nullValid;
-    private IModel<String> label;
+    private final FilterChips<T> chips;
 
     /**
      * @param model the chosen value, {@code null} for none; or {@code null} to inherit one from a parent
@@ -60,16 +55,7 @@ public class SwFilter<T> extends GenericPanel<T> {
      */
     public SwFilter(String id, IModel<T> model, IModel<? extends List<? extends T>> choices) {
         super(id, model);
-        this.choices = Objects.requireNonNull(choices);
-        values = new LoadableDetachableModel<>() {
-            @Override
-            protected List<T> load() {
-                List<T> list = new ArrayList<>();
-                List<? extends T> given = SwFilter.this.choices.getObject();
-                if (given != null) for (T value : given) if (value != null) list.add(value);
-                return list;
-            }
-        };
+        chips = new FilterChips<>(this, "SwFilter", choices);
         setOutputMarkupId(true);
     }
 
@@ -87,13 +73,8 @@ public class SwFilter<T> extends GenericPanel<T> {
     private RadioChoice<T> newChoice() {
         ToggleBehavior chip = new ToggleBehavior().setVariant(ToggleBehavior.Variant.OUTLINE).setSize(ToggleBehavior.Size.SMALL);
         // "All", for no value, first
-        IModel<List<T>> chips = () -> {
-            List<T> list = new ArrayList<>();
-            if (nullValid) list.add(null);
-            list.addAll(values.getObject());
-            return list;
-        };
-        RadioChoice<T> choice = new RadioChoice<>("choice", new ChosenModel(), chips, new ChipRenderer()) {
+        IModel<List<T>> chipValues = chips::chips;
+        RadioChoice<T> choice = new RadioChoice<>("choice", new ChosenModel(), chipValues, new ChipRenderer()) {
             @Override
             protected IValueMap getAdditionalAttributes(int index, T value) {
                 IValueMap attributes = new org.apache.wicket.util.value.ValueMap();
@@ -109,14 +90,16 @@ public class SwFilter<T> extends GenericPanel<T> {
             // Without "All", a value must be chosen, also by a request made up or out of date
             @Override
             public boolean isRequired() {
-                return !nullValid;
+                return !chips.isNullValid();
             }
         };
+        // The chip renderer escapes the text itself, to add the count's element
+        choice.setEscapeModelStrings(false);
         choice.setLabelPosition(AbstractChoice.LabelPosition.WRAP_AFTER);
         choice.setPrefix("").setSuffix("");
-        choice.setLabel(labelModel());
+        choice.setLabel((IModel<String>) () -> chips.label().getObject());
         choice.add(new ToggleGroupBehavior().setSpacing(1));
-        choice.add(AttributeModifier.replace("aria-label", (IModel<String>) () -> labelModel().getObject()));
+        choice.add(AttributeModifier.replace("aria-label", (IModel<String>) () -> chips.label().getObject()));
         choice.add(new AjaxFormChoiceComponentUpdatingBehavior() {
             @Override
             protected void onUpdate(AjaxRequestTarget target) {
@@ -132,26 +115,28 @@ public class SwFilter<T> extends GenericPanel<T> {
     protected void onChange(AjaxRequestTarget target) {
     }
 
-    private IModel<String> labelModel() {
-        return label != null ? label : new StringResourceModel(getId(), this).setDefaultValue(getId());
-    }
-
-    private List<T> values() {
-        return values.getObject();
-    }
-
     /**
      * The chips' text and the values' ids, e.g. {@code new EnumChoiceRenderer<>(this)} for translated enum values, or
      * {@code new ChoiceRenderer<>("name", "id")}. By default strings, numbers and enums are their own ids.
      */
     public SwFilter<T> setChoiceRenderer(IChoiceRenderer<? super T> renderer) {
-        this.renderer = Objects.requireNonNull(renderer);
+        chips.setRenderer(renderer);
         return this;
     }
 
     /** Whether a first chip chooses no value, {@code null}; named by the {@code SwFilter.all} resource ("All"). Off by default. */
     public SwFilter<T> setNullValid(boolean nullValid) {
-        this.nullValid = nullValid;
+        chips.setNullValid(nullValid);
+        return this;
+    }
+
+    /**
+     * A count after each chip's text, e.g. the orders with that status: "Open 12". It is part of the chip's name for
+     * screen readers. The function is called once per chip and request, with {@code null} for "All"; return
+     * {@code null} for no count. Counts are formatted in the page's locale.
+     */
+    public SwFilter<T> setCount(SerializableFunction<? super T, ? extends Number> count) {
+        chips.setCount(count);
         return this;
     }
 
@@ -161,7 +146,7 @@ public class SwFilter<T> extends GenericPanel<T> {
     }
 
     public SwFilter<T> setLabel(IModel<String> label) {
-        this.label = wrap(label);
+        chips.setLabel(wrap(label));
         return this;
     }
 
@@ -174,9 +159,7 @@ public class SwFilter<T> extends GenericPanel<T> {
     @Override
     protected void onDetach() {
         super.onDetach();
-        values.detach();
-        choices.detach();
-        if (label != null) label.detach();
+        chips.detach();
     }
 
     /** The filter's own model, also one inherited from a {@code CompoundPropertyModel} by its id. */
@@ -197,33 +180,21 @@ public class SwFilter<T> extends GenericPanel<T> {
         }
     }
 
-    /** The given renderer for the values, and "All" for no value, whose id is "". */
+    /** The chips' texts with their counts, already escaped, and their ids: "" for "All". */
     private final class ChipRenderer implements IChoiceRenderer<T> {
         @Override
         public Object getDisplayValue(T object) {
-            return object != null ? renderer.getDisplayValue(object) : getString("SwFilter.all");
+            return chips.markup(object);
         }
 
-        // The index among the values, which is what the renderer is given to find one by
         @Override
         public String getIdValue(T object, int index) {
-            return object != null ? renderer.getIdValue(object, values().indexOf(object)) : "";
+            return chips.id(object);
         }
 
         @Override
-        @SuppressWarnings("unchecked")
         public T getObject(String id, IModel<? extends List<? extends T>> choices) {
-            return Strings.isEmpty(id) ? null : (T) renderer.getObject(id, values);
-        }
-    }
-
-    /** Strings, numbers and enums are their own ids; other values go by their place in the list. */
-    private static final class ValueRenderer<T> extends ChoiceRenderer<T> {
-        @Override
-        public String getIdValue(T object, int index) {
-            if (object instanceof Enum<?> value) return value.name();
-            if (object instanceof CharSequence || object instanceof Number || object instanceof Boolean) return object.toString();
-            return super.getIdValue(object, index);
+            return chips.value(id);
         }
     }
 

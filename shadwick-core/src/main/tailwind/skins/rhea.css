@@ -1172,7 +1172,8 @@
       has-[[data-icon='inline-end']]:pe-2 has-[[data-icon='inline-start']]:ps-2;
   }
 
-  .sw-toggle:has(> .sw-toggle-input:checked) {
+  .sw-toggle:has(> .sw-toggle-input:checked),
+  .sw-toggle[aria-current='page'] {
     @apply bg-muted;
   }
 
@@ -1180,8 +1181,19 @@
     @apply bg-muted/50;
   }
 
-  .sw-toggle:has(> .sw-toggle-input:focus-visible) {
+  .sw-toggle:has(> .sw-toggle-input:focus-visible),
+  a.sw-toggle:focus-visible {
     @apply border-ring ring-[3px] ring-ring/30;
+  }
+
+  /* A filter chip's count (SwFilter, SwLinkFilter): quieter than its text, except on the chosen chip. */
+  .sw-filter-count {
+    @apply font-normal text-muted-foreground;
+  }
+
+  .sw-toggle:has(> .sw-toggle-input:checked) .sw-filter-count,
+  .sw-toggle[aria-current='page'] .sw-filter-count {
+    @apply text-inherit;
   }
 
   .sw-toggle:has(> .sw-toggle-input[aria-invalid='true']) {
