@@ -1,22 +1,23 @@
 package dev.jbaby.shadwick.components.form;
 
 import dev.jbaby.shadwick.Sw;
-import dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior;
 import dev.jbaby.shadwick.behaviors.ButtonBehavior;
+import dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior;
 import org.apache.wicket.AttributeModifier;
 import org.apache.wicket.markup.Markup;
 import org.apache.wicket.markup.html.WebMarkupContainer;
-import org.apache.wicket.markup.html.form.Form;
 import org.apache.wicket.markup.html.form.Button;
+import org.apache.wicket.markup.html.form.Form;
 import org.apache.wicket.model.CompoundPropertyModel;
-import org.apache.wicket.model.IModel;
 import org.apache.wicket.model.Model;
 import org.apache.wicket.util.tester.FormTester;
+import org.apache.wicket.util.tester.TagTester;
 import org.apache.wicket.util.tester.WicketTester;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.Serializable;
@@ -28,14 +29,45 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class InputGroupsTest {
     private WicketTester tester;
-    @BeforeEach void setUp() { tester = new WicketTester(); }
-    @AfterEach void tearDown() {
+
+    public static class Settings implements Serializable {
+        public String value;
+    }
+
+    static class DetachFlag<T extends Serializable> extends Model<T> {
+        boolean detached;
+
+        DetachFlag(T value) {
+            super(value);
+        }
+
+        @Override
+        public void detach() {
+            detached = true;
+        }
+    }
+
+    @BeforeEach
+    void setUp() {
+        tester = new WicketTester();
+    }
+
+    @AfterEach
+    void tearDown() {
         if (tester.getLastResponse() != null) {
             assertThat(html()).doesNotContain("style=").doesNotContainPattern("\\son[a-z]+=");
         }
         tester.destroy();
     }
-    private String html() { return tester.getLastResponseAsString(); }
+
+    private String html() {
+        return tester.getLastResponseAsString();
+    }
+
+    private TagTester tag(String wicketId) {
+        return tester.getTagByWicketId(wicketId);
+    }
+
     private FormTester form(BaseSwInputField<?, ?, ?> field) {
         Form<Void> form = new Form<>("form");
         form.add(field);
@@ -43,160 +75,335 @@ class InputGroupsTest {
         return tester.newFormTester("form");
     }
 
-    @Test
-    void fieldsWithoutAddonsKeepTheirPlainControlAndPath() {
-        var field = new SwTextField<>("value", "Website", Model.of("example"));
-        form(field);
-        assertThat(tester.getTagByWicketId("input").getAttribute("class")).isEqualTo("sw-input");
-        assertThat(html()).doesNotContain("class=\"sw-input-group\"", "<datalist");
-        tester.assertComponent("form:value:input", org.apache.wicket.markup.html.form.TextField.class);
+    private void renderAgain() {
+        tester.startPage(tester.getLastRenderedPage());
+    }
+
+    private static void enter(FormTester form, String value) {
+        form.setValue("value:input", value);
+        form.submit();
+    }
+
+    private static SwTextField<String> website() {
+        return new SwTextField<>("value", "Website", Model.of("example")).setPrefix("https://").setSuffix(".com").setDescription("Your public address.");
+    }
+
+    private static SwNumberField<Integer> weight(Model<Integer> value) {
+        return new SwNumberField<>("value", "Weight", value).setMin(1).setMax(10).setSuffix("kg").addToInput(AttributeModifier.append("class", "application-control"));
+    }
+
+    private FormTester inheriting(Settings settings) {
+        Form<Settings> form = new Form<>("form", new CompoundPropertyModel<>(settings));
+        form.add(new SwTextField<String>("value").setPrefix("https://"));
+        tester.startComponentInPage(form, Markup.of("<form wicket:id='form'><div wicket:id='value'></div></form>"));
+        return tester.newFormTester("form");
     }
 
     @Test
-    void prefixAndSuffixDescribeTheControlWithoutChangingItsNameOrValue() {
-        var field = new SwTextField<>("value", "Website", Model.of("example"))
-                .setPrefix("https://").setSuffix(".com").setDescription("Your public address.");
+    void givenAFieldWithoutAddons_whenItRenders_thenItIsAPlainInputWithItsUsualName() {
+        // given
+        var field = new SwTextField<>("value", "Website", Model.of("example"));
+
+        // when
         form(field);
-        var input = tester.getTagByWicketId("input");
-        assertThat(input.getAttribute("class")).isEqualTo("sw-input-group-input");
-        assertThat(input.getAttribute("value")).isEqualTo("example");
-        assertThat(tester.getTagByWicketId("group").getAttribute("role")).isEqualTo("group");
-        assertThat(tester.getTagByWicketId("label").getAttribute("for")).isEqualTo(input.getAttribute("id"));
-        assertThat(tester.getTagByWicketId("group").getAttribute("aria-labelledby")).isNull();
-        for (String addon : List.of("prefix", "suffix")) {
-            var tag = tester.getTagByWicketId(addon);
-            assertThat(tag.getName()).isEqualTo("span");
-            assertThat(tag.getAttribute("for")).isNull();
-            assertThat(input.getAttribute("aria-describedby")).contains(tag.getAttribute("id"));
-        }
-        assertThat(tester.getTagByWicketId("label").getValue()).isEqualTo("Website");
+
+        // then
+        assertThat(tag("input").getAttribute("class")).isEqualTo("sw-input");
+        assertThat(tag("input").getAttribute("name")).isEqualTo("value:input");
+        assertThat(html()).doesNotContain("class=\"sw-input-group\"", "<datalist");
+    }
+
+    @Test
+    void givenAPrefixAndASuffix_whenTheFieldRenders_thenTheInputIsGroupedKeepingItsValueAndLabel() {
+        // given
+        var field = website();
+
+        // when
+        form(field);
+
+        // then
+        assertThat(tag("input").getAttribute("class")).isEqualTo("sw-input-group-input");
+        assertThat(tag("input").getAttribute("value")).isEqualTo("example");
+        assertThat(tag("group").getAttribute("role")).isEqualTo("group");
+        assertThat(tag("group").getAttribute("aria-labelledby")).isNull();
+        assertThat(tag("label").getAttribute("for")).isEqualTo(tag("input").getAttribute("id"));
+        assertThat(tag("label").getValue()).isEqualTo("Website");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"prefix", "suffix"})
+    void givenAPrefixAndASuffix_whenTheFieldRenders_thenEachIsATextThatDescribesTheInput(String addon) {
+        // given
+        var field = website();
+
+        // when
+        form(field);
+
+        // then
+        assertThat(tag(addon).getName()).isEqualTo("span");
+        assertThat(tag(addon).getAttribute("for")).isNull();
+        assertThat(tag("input").getAttribute("aria-describedby")).contains(tag(addon).getAttribute("id"));
+    }
+
+    @Test
+    void givenAPrefix_whenTheFieldRenders_thenTheInputComesFirstInTheMarkup() {
+        // given
+        var field = website();
+
+        // when
+        form(field);
+
+        // then
         assertThat(html().indexOf("wicket:id=\"input\"")).isLessThan(html().indexOf("wicket:id=\"prefix\""));
     }
 
     @Test
-    void onlyConfiguredAddonsRenderAndTheyFollowTheirModels() {
-        Model<String> unit = Model.of("kg");
-        var field = new SwNumberField<>("value", "Weight", Model.of(5)).setSuffix(unit);
+    void givenOnlyASuffix_whenTheFieldRenders_thenOnlyTheSuffixIsThere() {
+        // given
+        var field = new SwNumberField<>("value", "Weight", Model.of(5)).setSuffix(Model.of("kg"));
+
+        // when
         form(field);
-        assertThat(tester.getTagByWicketId("prefix")).isNull();
-        assertThat(tester.getTagByWicketId("suffix").getValue()).isEqualTo("kg");
-        unit.setObject(null);
-        tester.startPage(tester.getLastRenderedPage());
-        assertThat(tester.getTagByWicketId("suffix")).isNull();
-        assertThat(tester.getTagByWicketId("input").getAttribute("class")).isEqualTo("sw-input");
-        assertThat(html()).doesNotContain("class=\"sw-input-group\"");
-        unit.setObject("lb");
-        tester.startPage(tester.getLastRenderedPage());
-        assertThat(tester.getTagByWicketId("suffix").getValue()).isEqualTo("lb");
-        assertThat(tester.getTagByWicketId("input").getAttribute("class")).isEqualTo("sw-input-group-input");
+
+        // then
+        assertThat(tag("prefix")).isNull();
+        assertThat(tag("suffix").getValue()).isEqualTo("kg");
     }
 
     @Test
-    void groupedFieldsPreserveConversionValidationAndApplicationClasses() {
+    void givenASuffixModelWithoutText_whenTheFieldRenders_thenItIsAPlainInput() {
+        // given
+        var field = new SwNumberField<>("value", "Weight", Model.of(5)).setSuffix(Model.of((String) null));
+
+        // when
+        form(field);
+
+        // then
+        assertThat(tag("suffix")).isNull();
+        assertThat(tag("input").getAttribute("class")).isEqualTo("sw-input");
+        assertThat(html()).doesNotContain("class=\"sw-input-group\"");
+    }
+
+    @Test
+    void givenAPlainInputWhoseSuffixModelGetsText_whenThePageRendersAgain_thenTheInputIsGroupedWithTheSuffix() {
+        // given
+        Model<String> unit = Model.of((String) null);
+        form(new SwNumberField<>("value", "Weight", Model.of(5)).setSuffix(unit));
+        unit.setObject("lb");
+
+        // when
+        renderAgain();
+
+        // then
+        assertThat(tag("suffix").getValue()).isEqualTo("lb");
+        assertThat(tag("input").getAttribute("class")).isEqualTo("sw-input-group-input");
+    }
+
+    @Test
+    void givenAnApplicationClassOnAGroupedInput_whenItRenders_thenTheClassIsKeptBesideTheGroupInputClass() {
+        // given
+        var field = weight(Model.of(3));
+
+        // when
+        form(field);
+
+        // then
+        assertThat(tag("input").getAttribute("class")).contains("application-control", "sw-input-group-input").doesNotContain("sw-input ");
+    }
+
+    @Test
+    void givenAGroupedNumberFieldUpToTen_whenNinetyNineIsSubmitted_thenItIsRefusedAndTheModelKept() {
+        // given
         Model<Integer> value = Model.of(3);
-        var field = new SwNumberField<>("value", "Weight", value).setMin(1).setMax(10).setSuffix("kg")
-                .addToInput(AttributeModifier.append("class", "application-control"));
-        FormTester form = form(field);
-        assertThat(tester.getTagByWicketId("input").getAttribute("class"))
-                .contains("application-control", "sw-input-group-input").doesNotContain("sw-input ");
-        form.setValue("value:input", "99");
-        form.submit();
-        assertThat(tester.getTagByWicketId("input").getAttribute("aria-invalid")).isEqualTo("true");
+        FormTester form = form(weight(value));
+
+        // when
+        enter(form, "99");
+
+        // then
+        assertThat(tag("input").getAttribute("aria-invalid")).isEqualTo("true");
         assertThat(value.getObject()).isEqualTo(3);
-        form = tester.newFormTester("form");
-        form.setValue("value:input", "7");
-        form.submit();
+    }
+
+    @Test
+    void givenAGroupedNumberFieldUpToTen_whenSevenIsSubmitted_thenTheModelIsSeven() {
+        // given
+        Model<Integer> value = Model.of(3);
+        FormTester form = form(weight(value));
+
+        // when
+        enter(form, "7");
+
+        // then
         tester.assertNoErrorMessage();
         assertThat(value.getObject()).isEqualTo(7);
     }
 
     @Test
-    void textareaAddonsUseBlockAlignmentAndRetainTheValue() {
+    void givenATextareaWithAddons_whenItRenders_thenTheAddonsAreAboveAndBelowIt() {
+        // given
+        var field = new SwTextArea<>("value", "Message", Model.of("Notes")).setPrefix("Draft").setSuffix("Markdown supported");
+
+        // when
+        form(field);
+
+        // then
+        assertThat(tag("input").getAttribute("class")).isEqualTo("sw-input-group-textarea");
+        assertThat(tag("prefix").getAttribute("data-align")).isEqualTo("block-start");
+        assertThat(tag("suffix").getAttribute("data-align")).isEqualTo("block-end");
+    }
+
+    @Test
+    void givenATextareaWithAddons_whenTextIsSubmitted_thenTheModelHasIt() {
+        // given
         Model<String> value = Model.of("Notes");
-        var field = new SwTextArea<>("value", "Message", value).setPrefix("Draft").setSuffix("Markdown supported");
-        FormTester form = form(field);
-        assertThat(tester.getTagByWicketId("input").getAttribute("class")).isEqualTo("sw-input-group-textarea");
-        assertThat(tester.getTagByWicketId("prefix").getAttribute("data-align")).isEqualTo("block-start");
-        assertThat(tester.getTagByWicketId("suffix").getAttribute("data-align")).isEqualTo("block-end");
-        form.setValue("value:input", "Updated notes");
-        form.submit();
+        FormTester form = form(new SwTextArea<>("value", "Message", value).setPrefix("Draft").setSuffix("Markdown supported"));
+
+        // when
+        enter(form, "Updated notes");
+
+        // then
         assertThat(value.getObject()).isEqualTo("Updated notes");
     }
 
     @Test
-    void groupedDatesKeepTheirNativeTypeAndIsoConverter() {
+    void givenADateFieldWithASuffix_whenItRenders_thenItIsANativeDateInputWithAnIsoValue() {
+        // given
+        var field = new SwDateField("value", "Due date", Model.of(LocalDate.of(2026, 11, 4))).setSuffix("Local date");
+
+        // when
+        form(field);
+
+        // then
+        assertThat(tag("input").getAttribute("type")).isEqualTo("date");
+        assertThat(tag("input").getAttribute("value")).isEqualTo("2026-11-04");
+    }
+
+    @Test
+    void givenADateFieldWithASuffix_whenAnIsoDateIsSubmitted_thenTheModelHasIt() {
+        // given
         Model<LocalDate> value = Model.of(LocalDate.of(2026, 11, 4));
         FormTester form = form(new SwDateField("value", "Due date", value).setSuffix("Local date"));
-        assertThat(tester.getTagByWicketId("input").getAttribute("type")).isEqualTo("date");
-        assertThat(tester.getTagByWicketId("input").getAttribute("value")).isEqualTo("2026-11-04");
-        form.setValue("value:input", "2026-12-24");
-        form.submit();
+
+        // when
+        enter(form, "2026-12-24");
+
+        // then
         assertThat(value.getObject()).isEqualTo(LocalDate.of(2026, 12, 24));
     }
 
     @Test
-    void addonAndDatalistModelsDetachAndEscapeTheirValues() {
-        boolean[] detached = {false, false};
-        Model<String> unit = new Model<>("<unit>") {
-            @Override public void detach() { detached[0] = true; }
-        };
-        Model<ArrayList<String>> suggestions = new Model<>(new ArrayList<>(List.of("One", "<Two>\""))) {
-            @Override public void detach() { detached[1] = true; }
-        };
-        var field = new SwTextField<String>("value", "Project", new Model<>()).setSuffix(unit).setSuggestions(suggestions);
+    void givenMarkupInASuffixAndSuggestions_whenTheFieldRenders_thenTheyAreEscaped() {
+        // given
+        var field = new SwTextField<String>("value", "Project", new Model<>()).setSuffix("<unit>")
+                .setSuggestions(new Model<>(new ArrayList<>(List.of("One", "<Two>\""))));
+
+        // when
         form(field);
+
+        // then
         assertThat(html()).contains("&lt;unit&gt;", "&lt;Two&gt;&quot;").doesNotContain("<unit>", "<Two>");
-        assertThat(detached).containsExactly(true, true);
-        var datalist = tester.getTagByWicketId("suggestions");
-        assertThat(tester.getTagByWicketId("input").getAttribute("list")).isEqualTo(datalist.getAttribute("id"));
-        suggestions.setObject(new ArrayList<>());
-        tester.startPage(tester.getLastRenderedPage());
-        assertThat(tester.getTagByWicketId("input").getAttribute("list")).isNull();
+    }
+
+    @Test
+    void givenSuffixAndSuggestionModels_whenTheFieldRenders_thenBothAreDetached() {
+        // given
+        var unit = new DetachFlag<>("kg");
+        var suggestions = new DetachFlag<>(new ArrayList<>(List.of("One")));
+
+        // when
+        form(new SwTextField<String>("value", "Project", new Model<>()).setSuffix(unit).setSuggestions(suggestions));
+
+        // then
+        assertThat(unit.detached).isTrue();
+        assertThat(suggestions.detached).isTrue();
+    }
+
+    @Test
+    void givenSuggestions_whenTheFieldRenders_thenTheInputPointsToTheirDatalist() {
+        // given
+        var field = new SwTextField<String>("value", "Project", new Model<>()).setSuggestions(List.of("One", "Two"));
+
+        // when
+        form(field);
+
+        // then
+        assertThat(tag("input").getAttribute("list")).isEqualTo(tag("suggestions").getAttribute("id"));
+    }
+
+    @Test
+    void givenNoSuggestions_whenTheFieldRenders_thenThereIsNoDatalist() {
+        // given
+        var field = new SwTextField<String>("value", "Project", new Model<>()).setSuggestions(new Model<>(new ArrayList<String>()));
+
+        // when
+        form(field);
+
+        // then
+        assertThat(tag("input").getAttribute("list")).isNull();
         assertThat(html()).doesNotContain("<datalist");
     }
 
     @Test
-    void suggestionsDoNotRestrictSubmittedValues() {
+    void givenSuggestions_whenAnotherValueIsSubmitted_thenTheModelHasIt() {
+        // given
         Model<String> value = Model.of();
         FormTester form = form(new SwTextField<>("value", "Project", value).setSuggestions(List.of("One", "Two")));
-        form.setValue("value:input", "Another project");
-        form.submit();
+
+        // when
+        enter(form, "Another project");
+
+        // then
         tester.assertNoErrorMessage();
         assertThat(value.getObject()).isEqualTo("Another project");
     }
 
-    public static class Settings implements Serializable { public String value; }
+    @Test
+    void givenACompoundPropertyModel_whenAGroupedFieldIsSubmitted_thenThePropertyHasTheValue() {
+        // given
+        Settings settings = new Settings();
+        FormTester form = inheriting(settings);
+
+        // when
+        enter(form, "example.com");
+
+        // then
+        assertThat(settings.value).isEqualTo("example.com");
+    }
 
     @Test
-    void addonsAndDatalistDoNotInheritCompoundProperties() {
+    void givenACompoundPropertyModel_whenAFieldWithAPrefixRenders_thenItHasNoSuffixFromTheProperties() {
+        // given
         Settings settings = new Settings();
-        Form<Settings> form = new Form<>("form", new CompoundPropertyModel<>(settings));
-        form.add(new SwTextField<String>("value").setPrefix("https://"));
-        tester.startComponentInPage(form, Markup.of("<form wicket:id='form'><div wicket:id='value'></div></form>"));
-        FormTester ft = tester.newFormTester("form");
-        ft.setValue("value:input", "example.com");
-        ft.submit();
-        assertThat(settings.value).isEqualTo("example.com");
-        assertThat(tester.getTagByWicketId("suffix")).isNull();
+
+        // when
+        inheriting(settings);
+
+        // then
+        assertThat(tag("suffix")).isNull();
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"INLINE_START", "INLINE_END", "BLOCK_START", "BLOCK_END"})
-    void composableBehaviorsSupplyGroupLayoutAndButtonSemantics(String alignment) {
+    @CsvSource({"INLINE_START,", "INLINE_END,", "BLOCK_START,bottom", "BLOCK_END,top"})
+    void givenTheInputGroupBehaviors_whenTheyRenderOnCallerMarkup_thenTheyGiveGroupAddonAndButtonTheirLook(String alignment, String border) {
+        // given
         WebMarkupContainer group = new WebMarkupContainer("group");
         group.add(Sw.Behaviors.inputGroup());
         WebMarkupContainer addon = new WebMarkupContainer("addon");
         addon.add(Sw.Behaviors.inputGroupAddon().setAlign(InputGroupAddonBehavior.Align.valueOf(alignment)).setBorder(true));
         addon.add(new Button("clear").add(Sw.Behaviors.inputGroupButton().setVariant(ButtonBehavior.Variant.OUTLINE)));
         group.add(addon);
+
+        // when
         tester.startComponentInPage(group, Markup.of("<div wicket:id='group' aria-label='Search'><div wicket:id='addon'>"
                 + "<button wicket:id='clear'>Clear</button></div></div>"));
-        assertThat(tester.getTagByWicketId("group").getAttribute("class")).isEqualTo("sw-input-group");
-        assertThat(tester.getTagByWicketId("group").getAttribute("role")).isEqualTo("group");
-        String expectedBorder = alignment.equals("BLOCK_START") ? "bottom" : alignment.equals("BLOCK_END") ? "top" : null;
-        assertThat(tester.getTagByWicketId("addon").getAttribute("data-border")).isEqualTo(expectedBorder);
-        assertThat(tester.getTagByWicketId("clear").getAttribute("class")).contains("sw-button", "sw-input-group-button");
-        assertThat(tester.getTagByWicketId("clear").getAttribute("data-size")).isEqualTo("sm");
-        assertThat(tester.getTagByWicketId("clear").getAttribute("data-variant")).isEqualTo("outline");
+
+        // then
+        assertThat(tag("group").getAttribute("class")).isEqualTo("sw-input-group");
+        assertThat(tag("group").getAttribute("role")).isEqualTo("group");
+        assertThat(tag("addon").getAttribute("data-border")).isEqualTo(border);
+        assertThat(tag("clear").getAttribute("class")).contains("sw-button", "sw-input-group-button");
+        assertThat(tag("clear").getAttribute("data-size")).isEqualTo("sm");
+        assertThat(tag("clear").getAttribute("data-variant")).isEqualTo("outline");
     }
 }
