@@ -3,14 +3,12 @@ shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/AvatarGroupBrowserTe
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/ButtonGroupBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/CalendarHeatmapBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/CatalogBrowserTest.java
-shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/CatalogTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/ChartAppearanceBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/ChartFormatBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/ChartLayoutBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/CollectionsBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/DocumentationBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/DonutChartBrowserTest.java
-shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/ExamplesPagesTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/ForecastChartBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/FormCompletionBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/FormLayoutBrowserTest.java
@@ -30,9 +28,7 @@ shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/ShowcaseBrowserTest.
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/SparklineBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/StepsBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/StudioBrowserTest.java
-shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/StudioPageTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/TagInputBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/ToastStackBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/UploadProgressBrowserTest.java
-shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/Wicket11IntegrationTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/WorkflowBrowserTest.java
