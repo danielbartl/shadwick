@@ -14,7 +14,6 @@ shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwRadarChartTest
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwRadialChartTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwScatterChartTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwSparklineTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/FeedbackTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/AjaxFieldErrorsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/CalendarTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/ChoiceFieldsTest.java
@@ -33,7 +32,6 @@ shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/SwSelectTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/SwTagInputTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/ToggleFieldsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/WicketIdiomsFieldTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/ItemComponentsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/MessageComponentsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwDialogTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwUserMenuTest.java
