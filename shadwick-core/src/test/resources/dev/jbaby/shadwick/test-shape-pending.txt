@@ -2,7 +2,6 @@
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/ChoiceFieldsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/FileUploadFieldsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/FormLayoutTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/SelectFieldsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/WicketIdiomsFieldTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/table/SwAdvancedTableTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/table/SwDataTableTest.java
