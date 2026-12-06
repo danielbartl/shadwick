@@ -40,6 +40,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | S2 | Code block | Optional | S | — | Done |
 | S3 | Item family | Optional | M | — | Done |
 | S4 | `PARITY.md` against Shadleaf 1.2.0 | Needed | S | T1, S1–S3 | Done |
+| W1 | WebMCP declarative tools (prototype idea) | Later | M | The declarative API in the WebMCP spec | Idea |
 
 ## Rules for every item
 
@@ -746,6 +747,40 @@ Done on 2026-12-05 against Shadleaf 1.2.0 (b3065f5c): Shadleaf generates its att
 `<sl:prop>` declarations, and those of 1.1.0 and 1.2.0 differ by exactly what T1 and S1–S3 added (Code Block, Item,
 `collapsible variant`, `toaster rich-colors`, the status variants of `alert` and `badge`) plus a Progress page without
 props of its own. 55 pages, 325 attributes: 258 Same, 66 By design, 1 Partial (the icon set, L3), 0 Missing. No new gap.
+
+## Ideas for later (added 2026-12-06)
+
+Not planned for 0.3.0. An idea becomes an item only when the maintainer asks for it.
+
+### W1 — WebMCP declarative tools (prototype idea)
+
+Need: Later · Size: M · Status: Idea, a prototype in the examples app only
+
+[WebMCP](https://github.com/webmachinelearning/webmcp) lets a page offer tools to an AI agent in the browser. Its
+declarative part turns a native `<form>` into a tool with attributes, which suits Shadwick's native-first forms.
+Checked on 2026-12-06:
+
+- The spec (W3C Web Machine Learning CG draft, 4 December 2026, not on the standards track) covers only the imperative
+  `document.modelContext.registerTool(...)`. The declarative API is an early explainer (`declarative-api-explainer.md`),
+  "not part of the specification at this time", with the form-to-schema rules still TBD.
+- Explainer names: `toolname`, `tooldescription`, `toolautosubmit` on `<form>`; `toolparamdescription` on controls
+  (`name` gives the property); `SubmitEvent.agentInvoked` and `respondWith(promise)`; the result of a navigating
+  submit is the target page's first `<script type="application/ld+json">`; events `toolactivated`/`toolcancel`;
+  pseudo-classes `:tool-form-active`, `:tool-submit-active`.
+- Origin trials in Chrome 149 and Edge 150 (local testing: `about:flags#enable-webmcp-testing`); nothing in Firefox
+  or Safari. Third-party articles are partly out of date (e.g. `navigator.modelContext`); read the explainer.
+
+What Shadwick could add beyond plain attributes:
+
+- `toolparamdescription` from each `BaseSwField`'s label and description; `required` and choices from the field.
+- An Ajax submit answering the agent through `respondWith`; a native submit answering through JSON-LD.
+- A visible state while an agent fills a form (`:tool-form-active` in every skin).
+- Safe defaults: `toolautosubmit` off unless the application asks; the guide warns against exposing forms that
+  delete or change data without a person confirming (no consent prompt is specified yet).
+
+Prototype first, in the examples app only (for example a `WebMcpTool` behavior on a form), tested in Chrome with the
+flag. Nothing goes into the library or its API baseline until the declarative API is in the spec or ships outside a
+trial; then decide the API (or an explicitly experimental package outside the baseline) as a normal item.
 
 ## Out of scope
 
