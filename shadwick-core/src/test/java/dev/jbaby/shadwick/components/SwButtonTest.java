@@ -45,31 +45,74 @@ class SwButtonTest {
         };
     }
 
-    @Test
-    void itRendersItsLabelWithoutInnerMarkup() {
-        tester.startComponentInPage(button("Click <Me>"), Markup.of("<a wicket:id=\"button\"></a>"));
+    private void render(SwButton button, String markup) {
+        tester.startComponentInPage(button, Markup.of(markup));
+    }
 
+    /** A required name field and a submit button that records which callback ran. */
+    private void requiredNameForm(Model<String> name, List<String> calls) {
+        Form<Void> form = new Form<>("form");
+        form.add(new TextField<>("name", name).setRequired(true));
+        form.add(Sw.Components.submitButton("save", "Save", target -> calls.add("submit"), target -> calls.add("error")));
+        tester.startComponentInPage(form, Markup.of("<form wicket:id='form'><input wicket:id='name'/><button wicket:id='save'></button></form>"));
+    }
+
+    private void submitName(String value) {
+        FormTester formTester = tester.newFormTester("form");
+        formTester.setValue("name", value);
+        tester.executeAjaxEvent("form:save", "click");
+    }
+
+    /** A form and, outside it in a toolbar, a submit button for it. */
+    private WebMarkupContainer formWithOutsideButton(Model<String> name) {
+        Form<Void> form = new Form<>("form");
+        form.add(new TextField<>("name", name));
+        WebMarkupContainer toolbar = new WebMarkupContainer("toolbar");
+        toolbar.add(SwSubmitButton.onSubmit("save", "Save", form, target -> clicked = true));
+        WebMarkupContainer page = new WebMarkupContainer("page");
+        page.add(form, toolbar);
+        return page;
+    }
+
+    @Test
+    void givenALabelWithMarkupCharacters_whenTheButtonRenders_thenItIsTheEscapedBody() {
+        // given
+        SwButton button = button("Click <Me>");
+
+        // when
+        render(button, "<a wicket:id=\"button\"></a>");
+
+        // then
         TagTester tag = tester.getTagByWicketId("button");
         assertThat(tag.getAttribute("class")).isEqualTo("sw-button");
         assertThat(tag.getValue()).isEqualTo("Click &lt;Me&gt;");
     }
 
     @Test
-    void onAButtonTagItNeverSubmitsAForm() {
-        tester.startComponentInPage(button("Click Me"), Markup.of("<button wicket:id=\"button\"></button>"));
+    void givenAButtonTag_whenTheButtonRenders_thenItNeverSubmitsAForm() {
+        // given
+        SwButton button = button("Click Me");
 
+        // when
+        render(button, "<button wicket:id=\"button\"></button>");
+
+        // then
         assertThat(tester.getTagByWicketId("button").getAttribute("type")).isEqualTo("button");
     }
 
     @Test
-    void withoutALabelItRendersItsMarkupBody() {
+    void givenNoLabel_whenTheButtonRenders_thenItKeepsItsMarkupBodyAndHasItsSizeAndVariant() {
+        // given
         SwButton icon = new SwButton("button") {
             @Override
             public void onClick(AjaxRequestTarget target) {
             }
         }.setSize(ButtonBehavior.Size.ICON).setVariant(ButtonBehavior.Variant.DESTRUCTIVE);
-        tester.startComponentInPage(icon, Markup.of("<button wicket:id=\"button\" aria-label=\"Delete\"><svg></svg></button>"));
 
+        // when
+        render(icon, "<button wicket:id=\"button\" aria-label=\"Delete\"><svg></svg></button>");
+
+        // then
         TagTester tag = tester.getTagByWicketId("button");
         assertThat(tag.getValue()).isEqualTo("<svg></svg>");
         assertThat(tag.getAttribute("data-size")).isEqualTo("icon");
@@ -77,89 +120,127 @@ class SwButtonTest {
     }
 
     @Test
-    void clickingRunsOnClick() {
-        tester.startComponentInPage(button("Click Me"), Markup.of("<a wicket:id=\"button\"></a>"));
+    void givenARenderedButton_whenItIsClicked_thenOnClickRuns() {
+        // given
+        render(button("Click Me"), "<a wicket:id=\"button\"></a>");
+
+        // when
         tester.clickLink("button");
 
+        // then
         assertThat(clicked).isTrue();
     }
 
     @Test
-    void theFactoryTakesAModelLabel() {
+    void givenAModelLabel_whenTheFactorysButtonRenders_thenTheLabelIsTheBody() {
+        // given
         SwButton button = Sw.Components.button("button", Model.of("Click Me"), target -> clicked = true);
-        tester.startComponentInPage(button, Markup.of("<a wicket:id=\"button\"></a>"));
 
+        // when
+        render(button, "<a wicket:id=\"button\"></a>");
+
+        // then
         assertThat(tester.getTagByWicketId("button").getValue()).isEqualTo("Click Me");
+    }
+
+    @Test
+    void givenTheFactorysButton_whenItIsClicked_thenItsCallbackRuns() {
+        // given
+        render(Sw.Components.button("button", Model.of("Click Me"), target -> clicked = true), "<a wicket:id=\"button\"></a>");
+
+        // when
         tester.clickLink("button");
+
+        // then
         assertThat(clicked).isTrue();
     }
 
     @Test
-    void theSubmitButtonRunsOnSubmitOrOnError() {
+    void givenASubmitButton_whenTheFormRenders_thenItIsAButtonWithItsLabel() {
+        // given
         List<String> calls = new ArrayList<>();
-        Model<String> name = Model.of("");
-        Form<Void> form = new Form<>("form");
-        form.add(new TextField<>("name", name).setRequired(true));
-        form.add(Sw.Components.submitButton("save", "Save", target -> calls.add("submit"), target -> calls.add("error")));
-        tester.startComponentInPage(form, Markup.of(
-                "<form wicket:id='form'><input wicket:id='name'/><button wicket:id='save'></button></form>"));
 
+        // when
+        requiredNameForm(Model.of(""), calls);
+
+        // then
         TagTester save = tester.getTagByWicketId("save");
         assertThat(save.getValue()).isEqualTo("Save");
         assertThat(save.getAttribute("class")).isEqualTo("sw-button");
+    }
 
-        FormTester formTester = tester.newFormTester("form");
-        formTester.setValue("name", "");
-        tester.executeAjaxEvent("form:save", "click");
+    @Test
+    void givenARequiredFieldLeftEmpty_whenTheSubmitButtonIsClicked_thenOnErrorRuns() {
+        // given
+        List<String> calls = new ArrayList<>();
+        requiredNameForm(Model.of(""), calls);
+
+        // when
+        submitName("");
+
+        // then
         assertThat(calls).containsExactly("error");
+    }
 
-        formTester = tester.newFormTester("form");
-        formTester.setValue("name", "Ada");
-        tester.executeAjaxEvent("form:save", "click");
+    @Test
+    void givenAFailedSubmit_whenTheFieldIsFilledAndTheButtonClickedAgain_thenOnSubmitRunsAndTheModelIsUpdated() {
+        // given
+        List<String> calls = new ArrayList<>();
+        Model<String> name = Model.of("");
+        requiredNameForm(name, calls);
+        submitName("");
+
+        // when
+        submitName("Ada");
+
+        // then
         assertThat(calls).containsExactly("error", "submit");
         assertThat(name.getObject()).isEqualTo("Ada");
     }
 
     @Test
-    void theSubmitButtonOnAnInputUsesTheLabelAsValue() {
+    void givenASecondarySubmitButtonOnAnInput_whenTheFormRenders_thenTheLabelIsItsValue() {
+        // given
         Form<Void> form = new Form<>("form");
         form.add(new SwSubmitButton("save", "Save").setVariant(ButtonBehavior.Variant.SECONDARY));
-        tester.startComponentInPage(form, Markup.of(
-                "<form wicket:id='form'><input type='submit' wicket:id='save'/></form>"));
 
+        // when
+        tester.startComponentInPage(form, Markup.of("<form wicket:id='form'><input type='submit' wicket:id='save'/></form>"));
+
+        // then
         TagTester save = tester.getTagByWicketId("save");
         assertThat(save.getAttribute("value")).isEqualTo("Save");
         assertThat(save.getAttribute("data-variant")).isEqualTo("secondary");
     }
 
     @Test
-    void aSubmitButtonOutsideItsFormSubmitsIt() {
+    void givenASubmitButtonOutsideItsForm_whenItIsClicked_thenItSubmitsThatForm() {
+        // given
         Model<String> name = Model.of("");
-        Form<Void> form = new Form<>("form");
-        form.add(new TextField<>("name", name));
-        WebMarkupContainer toolbar = new WebMarkupContainer("toolbar");
-        toolbar.add(SwSubmitButton.onSubmit("save", "Save", form, target -> clicked = true));
-        WebMarkupContainer page = new WebMarkupContainer("page");
-        page.add(form, toolbar);
-        tester.startComponentInPage(page, Markup.of("<div wicket:id='page'><form wicket:id='form'><input wicket:id='name'/></form>"
-                + "<div wicket:id='toolbar'><button wicket:id='save'></button></div></div>"));
-
+        tester.startComponentInPage(formWithOutsideButton(name), Markup.of("<div wicket:id='page'><form wicket:id='form'>"
+                + "<input wicket:id='name'/></form><div wicket:id='toolbar'><button wicket:id='save'></button></div></div>"));
         tester.newFormTester("page:form").setValue("name", "Ada");
+
+        // when
         tester.executeAjaxEvent("page:toolbar:save", "click");
 
+        // then
         assertThat(clicked).isTrue();
         assertThat(name.getObject()).isEqualTo("Ada");
     }
 
     @Test
-    void inANestedFormTheSubmitButtonIsNoSubmitButtonOfTheOuterForm() {
+    void givenASubmitButtonInANestedForm_whenTheFormsRender_thenItIsNoSubmitButtonOfTheOuterForm() {
+        // given
         Form<Void> outer = new Form<>("outer");
         Form<Void> inner = new Form<>("inner");
         inner.add(new SwSubmitButton("save", "Save"));
         outer.add(inner);
-        tester.startComponentInPage(outer, Markup.of(
-                "<form wicket:id='outer'><form wicket:id='inner'><button wicket:id='save'></button></form></form>"));
 
+        // when
+        tester.startComponentInPage(outer, Markup.of("<form wicket:id='outer'><form wicket:id='inner'><button wicket:id='save'></button></form></form>"));
+
+        // then
         assertThat(tester.getTagByWicketId("save").getAttribute("type")).isEqualTo("button");
     }
 }

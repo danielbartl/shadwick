@@ -20,7 +20,9 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 import java.util.Locale;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 /** Roadmap L4: buttons that render busy for work the server knows is running, and the app-wide toast duration. */
 class LoadingButtonTest {
@@ -28,7 +30,9 @@ class LoadingButtonTest {
     private WicketTester tester;
 
     @BeforeEach
-    void setUp() { tester = new WicketTester(); }
+    void setUp() {
+        tester = new WicketTester();
+    }
 
     @AfterEach
     void tearDown() {
@@ -56,9 +60,40 @@ class LoadingButtonTest {
         }
     }
 
+    private static SwButton exportButton() {
+        return new SwButton("export", "Export") {
+            @Override
+            public void onClick(AjaxRequestTarget target) {
+            }
+        };
+    }
+
+    /** A loading Ajax submit button and a loading plain submit input. */
+    private static Form<Void> loadingForm() {
+        Form<Void> form = new Form<>("form");
+        form.add(SwSubmitButton.onSubmit("save", "Save", target -> { }).setLoading(true));
+        form.add(SwSubmitButton.onSubmit("plain", "Save", target -> { }).setLoading(true));
+        return form;
+    }
+
+    private void renderForm(Form<Void> form) {
+        tester.startComponentInPage(form, Markup.of(
+                "<form wicket:id='form'><button wicket:id='save'></button><input type='submit' wicket:id='plain'/></form>"));
+    }
+
+    private static String toastDuration() {
+        return ToastBehavior.script("Saved", null, null);
+    }
+
     @Test
-    void aLoadingButtonIsDisabledBusyAndStartsWithASpinner() {
-        tester.startPage(ExportPage.class);
+    void givenWorkRunning_whenThePageRenders_thenTheButtonIsDisabledBusyAndStartsWithASpinner() {
+        // given
+        ExportPage page = new ExportPage();
+
+        // when
+        tester.startPage(page);
+
+        // then
         TagTester export = tester.getTagByWicketId("export");
         assertThat(export.getAttribute("disabled")).isNotNull();
         assertThat(export.getAttribute("aria-busy")).isEqualTo("true");
@@ -68,28 +103,55 @@ class LoadingButtonTest {
     }
 
     @Test
-    void whileLoadingWicketRefusesTheActionAndAfterwardsItRunsAgain() {
-        ExportPage page = tester.startPage(ExportPage.class);
+    void givenWorkRunning_whenThePageRenders_thenTheButtonIsLoadingAndWicketRefusesItsAction() {
+        // given
+        ExportPage page = new ExportPage();
+
+        // when
+        tester.startPage(page);
+
+        // then
         assertThat(page.export.isLoading()).isTrue();
         assertThat(page.export.canCallListener()).isFalse();
+    }
 
-        // The work ends: the page refreshes the button over Ajax
+    @Test
+    void givenWorkRunning_whenItEndsAndThePageRefreshesTheButton_thenItIsEnabledWithoutSpinner() {
+        // given
+        tester.startPage(ExportPage.class);
+
+        // when
         tester.clickLink("finish");
-        page = (ExportPage) tester.getLastRenderedPage();
+
+        // then
         TagTester export = tester.getTagByWicketId("export");
         assertThat(export.getAttribute("disabled")).isNull();
         assertThat(export.getAttribute("aria-busy")).isNull();
         assertThat(export.getValue()).isEqualTo("Export");
-        tester.clickLink("export");
-        assertThat(page.exports).isEqualTo(1);
     }
 
     @Test
-    void aDisabledLinkSaysSoAndTheTextIsLocalized() {
+    void givenTheWorkEnded_whenTheButtonIsClicked_thenItsActionRuns() {
+        // given
+        tester.startPage(ExportPage.class);
+        tester.clickLink("finish");
+
+        // when
+        tester.clickLink("export");
+
+        // then
+        assertThat(((ExportPage) tester.getLastRenderedPage()).exports).isEqualTo(1);
+    }
+
+    @Test
+    void givenAGermanSession_whenALoadingLinkRenders_thenItHasNoAddressSaysItIsDisabledAndBusyInGerman() {
+        // given
         tester.getSession().setLocale(Locale.GERMAN);
-        tester.startComponentInPage(new SwButton("export", "Export") {
-            @Override public void onClick(AjaxRequestTarget target) { }
-        }.setLoading(true), Markup.of("<a wicket:id='export'></a>"));
+
+        // when
+        tester.startComponentInPage(exportButton().setLoading(true), Markup.of("<a wicket:id='export'></a>"));
+
+        // then
         TagTester export = tester.getTagByWicketId("export");
         assertThat(export.getAttribute("href")).isNull();
         assertThat(export.getAttribute("aria-disabled")).isEqualTo("true");
@@ -98,17 +160,29 @@ class LoadingButtonTest {
     }
 
     @Test
-    void aSubmitButtonCanLoadToo() {
-        Form<Void> form = new Form<>("form");
-        form.add(SwSubmitButton.onSubmit("save", "Save", target -> { }).setLoading(true));
-        form.add(SwSubmitButton.onSubmit("plain", "Save", target -> { }).setLoading(true));
-        tester.startComponentInPage(form, Markup.of(
-                "<form wicket:id='form'><button wicket:id='save'></button><input type='submit' wicket:id='plain'/></form>"));
+    void givenALoadingSubmitButton_whenTheFormRenders_thenItIsDisabledBusyAndStartsWithASpinner() {
+        // given
+        Form<Void> form = loadingForm();
+
+        // when
+        renderForm(form);
+
+        // then
         TagTester save = tester.getTagByWicketId("save");
         assertThat(save.getAttribute("disabled")).isNotNull();
         assertThat(save.getAttribute("aria-busy")).isEqualTo("true");
         assertThat(save.getValue()).startsWith("<span class=\"sw-busy-indicator\">").endsWith("Save");
-        // No spinner can go inside an input; it is still busy and disabled
+    }
+
+    @Test
+    void givenALoadingSubmitInput_whenTheFormRenders_thenItIsDisabledAndBusyWithoutASpinner() {
+        // given
+        Form<Void> form = loadingForm();
+
+        // when
+        renderForm(form);
+
+        // then
         TagTester plain = tester.getTagByWicketId("plain");
         assertThat(plain.getAttribute("disabled")).isNotNull();
         assertThat(plain.getAttribute("aria-busy")).isEqualTo("true");
@@ -116,10 +190,14 @@ class LoadingButtonTest {
     }
 
     @Test
-    void withoutLoadingTheMarkupIsUnchanged() {
-        tester.startComponentInPage(new SwButton("export", "Export") {
-            @Override public void onClick(AjaxRequestTarget target) { }
-        }.setLoading(Model.of((Boolean) null)), Markup.of("<button wicket:id='export'></button>"));
+    void givenANullLoadingModel_whenTheButtonRenders_thenItsMarkupIsUnchanged() {
+        // given
+        SwButton button = exportButton().setLoading(Model.of((Boolean) null));
+
+        // when
+        tester.startComponentInPage(button, Markup.of("<button wicket:id='export'></button>"));
+
+        // then
         TagTester export = tester.getTagByWicketId("export");
         assertThat(export.getAttribute("disabled")).isNull();
         assertThat(export.getAttribute("aria-busy")).isNull();
@@ -128,29 +206,70 @@ class LoadingButtonTest {
     }
 
     @Test
-    void aPageWithALoadingButtonSurvivesSerialization() {
+    void givenAPageWithALoadingButton_whenItIsSerializedAndRestored_thenTheButtonIsStillLoading() {
+        // given
         tester.startPage(ExportPage.class);
         var serializer = tester.getApplication().getFrameworkSettings().getSerializer();
+
+        // when
         ExportPage restored = (ExportPage) serializer.deserialize(serializer.serialize(tester.getLastRenderedPage()));
+
+        // then
         assertThat(restored.export.isLoading()).isTrue();
     }
 
     @Test
-    void toastsWithoutTheirOwnDurationUseTheApplicationsDefault() {
-        assertThat(Shadwick.install(tester.getApplication()).getToastDuration()).isEqualTo(Duration.ofSeconds(5));
-        assertThat(ToastBehavior.script("Saved", null, null)).contains("\"duration\":5000");
+    void whenShadwickIsInstalled_thenToastsLastFiveSeconds() {
+        // when
+        var settings = Shadwick.install(tester.getApplication());
 
-        Shadwick.install(tester.getApplication()).setToastDuration(Duration.ofSeconds(8));
-        assertThat(ToastBehavior.script("Saved", null, null)).contains("\"duration\":8000");
-        assertThat(ToastBehavior.script("Saved", null, null, Duration.ofSeconds(2))).contains("\"duration\":2000");
-
-        Shadwick.install(tester.getApplication()).setToastDuration(Duration.ZERO);
-        assertThat(ToastBehavior.script("Saved", null, null)).contains("\"duration\":0");
+        // then
+        assertThat(settings.getToastDuration()).isEqualTo(Duration.ofSeconds(5));
+        assertThat(toastDuration()).contains("\"duration\":5000");
     }
 
     @Test
-    void theApplicationsToastDurationFollowsTheToastRules() {
+    void givenAnApplicationToastDuration_whenAToastWithoutItsOwnIsMade_thenItUsesTheApplicationsDuration() {
+        // given
+        Shadwick.install(tester.getApplication()).setToastDuration(Duration.ofSeconds(8));
+
+        // when
+        String script = toastDuration();
+
+        // then
+        assertThat(script).contains("\"duration\":8000");
+    }
+
+    @Test
+    void givenAnApplicationToastDuration_whenAToastWithItsOwnIsMade_thenItUsesItsOwn() {
+        // given
+        Shadwick.install(tester.getApplication()).setToastDuration(Duration.ofSeconds(8));
+
+        // when
+        String script = ToastBehavior.script("Saved", null, null, Duration.ofSeconds(2));
+
+        // then
+        assertThat(script).contains("\"duration\":2000");
+    }
+
+    @Test
+    void givenAZeroApplicationToastDuration_whenAToastIsMade_thenItStaysUntilClosed() {
+        // given
+        Shadwick.install(tester.getApplication()).setToastDuration(Duration.ZERO);
+
+        // when
+        String script = toastDuration();
+
+        // then
+        assertThat(script).contains("\"duration\":0");
+    }
+
+    @Test
+    void givenTheSettings_whenANegativeTooShortTooLongOrNullToastDurationIsSet_thenItIsRefusedAndTheDefaultStays() {
+        // given
         var settings = Shadwick.install(tester.getApplication());
+
+        // when / then
         assertThatIllegalArgumentException().isThrownBy(() -> settings.setToastDuration(Duration.ofSeconds(-1)));
         assertThatIllegalArgumentException().isThrownBy(() -> settings.setToastDuration(Duration.ofNanos(1)));
         assertThatIllegalArgumentException().isThrownBy(() -> settings.setToastDuration(Duration.ofDays(30)));
