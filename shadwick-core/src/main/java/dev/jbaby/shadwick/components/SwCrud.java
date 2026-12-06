@@ -54,9 +54,8 @@ import java.util.Objects;
  * themselves.</li>
  * <li>Save validates the fields, each showing its own error. Only when they are all valid are they written to the
  * record and {@link #setOnSave} called; Cancel leaves the record as it was. Report an error there, e.g.
- * {@code nameField.getInput().error("Already taken")} to show it at the field, or on the editor's form
- * ({@code crud.getEditor().getForm().error(...)}) to show it in a summary above the fields; either keeps the dialog
- * open. Otherwise it closes, the table is re-rendered and screen readers hear "Saved …".</li>
+ * {@code nameField.getInput().error("Already taken")} to show it at the field, or on the editor or its form
+ * ({@code crud.getEditor().error(...)}) to show it in a summary above the fields; either keeps the dialog open. Otherwise it closes, the table is re-rendered and screen readers hear "Saved …".</li>
  * <li>A record to edit is loaded through the provider's {@code model(...)}, so with a
  * {@code LoadableDetachableModel} it is fresh from the database when it is saved. Fields are written to that object
  * before {@code onSave} runs, so give the editor a copy or a freshly loaded entity, not an object other users of the
@@ -346,9 +345,20 @@ public class SwCrud<T, S> extends Panel {
             return;
         }
         onSave.accept(target, record);
+        moveDialogErrorsToTheForm();
         if (!hasErrors()) {
             announce(target, new StringResourceModel("SwCrud.saved", this).setParameters(title.apply(record)).getObject());
         }
+    }
+
+    /**
+     * Errors onSave reported on the dialog itself go to its form, whose summary shows them; otherwise the dialog would
+     * stay open without saying why, or a page's feedback panel behind it would show them.
+     */
+    private void moveDialogErrorsToTheForm() {
+        List<FeedbackMessage> errors = editor.getFeedbackMessages().messages(FeedbackMessage::isError);
+        editor.getFeedbackMessages().clear(FeedbackMessage::isError);
+        errors.forEach(error -> editor.getForm().error(error.getMessage()));
     }
 
     /** Whether onSave refused: the same errors the dialog stays open for (its own, not left-over session ones). */

@@ -43,8 +43,8 @@ public class CustomerFields extends Panel {
 
 - **Saving.** Save validates the fields, each showing its own error. Only when all are valid are they written to the
   record and `onSave` called. To refuse a save, report an error there: on a field's input
-  (`nameField.getInput().error("Already taken")`) to show it at the field, or on the editor's form
-  (`crud.getEditor().getForm().error(...)`) to show it in a summary above the fields. Either keeps the dialog open.
+  (`nameField.getInput().error("Already taken")`) to show it at the field, or on the editor or its form
+  (`crud.getEditor().error(...)`) to show it in a summary above the fields. Either keeps the dialog open.
   Otherwise it closes, the rows re-render and screen readers hear "Saved Acme." (`SwCrud.saved`); the toolbar, with
   the search and New, stays as it is.
 - **Which record.** A record to edit is loaded through the provider's `model(...)`, so with a

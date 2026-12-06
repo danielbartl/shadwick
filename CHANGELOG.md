@@ -171,6 +171,9 @@ Development continues on `0.3.0-SNAPSHOT`.
 
 ### Fixed
 
+- `SwCrud` shows an error that `setOnSave` reports on the editor dialog itself (`crud.getEditor().error(...)`) in the
+  summary above the fields. Before, the dialog stayed open without showing it, or a feedback panel of the page behind
+  the dialog showed it.
 - A minified stylesheet (`.min.css`, served in deployment mode) can no longer lose a rule. Lightning CSS, which Tailwind
   minifies with, occasionally drops one, depending on a random seed in each process
   ([lightningcss#1235](https://github.com/parcel-bundler/lightningcss/issues/1235)). About one clean build in twenty had a
