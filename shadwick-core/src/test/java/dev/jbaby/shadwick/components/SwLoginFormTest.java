@@ -21,6 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -37,7 +38,10 @@ class SwLoginFormTest {
 
     @AfterEach
     void noInlineStylesOrHandlers() {
-        assertThat(tester.getLastResponseAsString()).doesNotContain("style=").doesNotContainPattern("\\son[a-z]+=");
+        if (tester.getLastResponse() != null) {
+            assertThat(html()).doesNotContain("style=").doesNotContainPattern("\\son[a-z]+=");
+        }
+        tester.destroy();
     }
 
     /** A sign-in page checking "ada"/"secret", remembering the attempts. */
@@ -128,175 +132,285 @@ class SwLoginFormTest {
         tester.executeAjaxEvent("login:form:signIn", "click");
     }
 
-    /** The names of the inputs in the response. */
-    private List<String> inputNames() {
-        return java.util.regex.Pattern.compile("<input\\b[^>]*?\\sname=\"([^\"]*)\"").matcher(tester.getLastResponseAsString())
-                .results().map(match -> match.group(1)).toList();
+    private String html() {
+        return tester.getLastResponseAsString();
     }
 
-    private TagTester input(String name) {
-        TagTester input = TagTester.createTagByAttribute(tester.getLastResponseAsString(), "name", name);
-        assertThat(input).as("input " + name).isNotNull();
-        return input;
+    private TagTester usernameInput() {
+        return TagTester.createTagByAttribute(html(), "autocomplete", "username");
+    }
+
+    private TagTester passwordInput() {
+        return TagTester.createTagByAttribute(html(), "type", "password");
+    }
+
+    private String failure() {
+        return tester.getTagByWicketId("failed").getValue();
+    }
+
+    private long updatedComponents() {
+        return Pattern.compile("<component id=").matcher(html()).results().count();
+    }
+
+    private void submitNatively(String username, String password) {
+        FormTester form = tester.newFormTester("login:form");
+        form.setValue("username:input", username);
+        form.setValue("password:input", password);
+        form.submit("signIn");
     }
 
     @Test
-    void theFormHelpsPasswordManagers() {
+    void whenTheFormRenders_thenItsFieldsHelpPasswordManagers() {
+        // when
         tester.startPage(LoginPage.class);
 
-        TagTester username = tester.getTagById(tester.getComponentFromLastRenderedPage("login:form:username:input").getMarkupId());
-        TagTester password = tester.getTagById(tester.getComponentFromLastRenderedPage("login:form:password:input").getMarkupId());
-        assertThat(username.getAttribute("autocomplete")).isEqualTo("username");
-        assertThat(username.getAttribute("autocapitalize")).isEqualTo("none");
-        assertThat(username.getAttribute("spellcheck")).isEqualTo("false");
-        assertThat(password.getAttribute("type")).isEqualTo("password");
-        assertThat(password.getAttribute("autocomplete")).isEqualTo("current-password");
-        // Labelled fields in a field group
-        assertThat(tester.getLastResponseAsString()).contains(">Username</label>", ">Password</label>", ">Sign in</button>");
-        assertThat(tester.getTagByWicketId("form").getAttribute("class")).isEqualTo("sw-field-group sw-login-form");
-        tester.assertInvisible("login:form:failed");
-        tester.assertInvisible("login:form:options");
-        tester.assertInvisible("login:form:post");
-        // A Wicket form: no URL to post to, no extra fields
-        assertThat(tester.getTagByWicketId("form").getAttribute("action")).doesNotContain("/login");
-        assertThat(tester.getLastResponseAsString()).doesNotContain("name=\"username\"");
+        // then
+        assertThat(usernameInput().getAttribute("autocapitalize")).isEqualTo("none");
+        assertThat(usernameInput().getAttribute("spellcheck")).isEqualTo("false");
+        assertThat(passwordInput().getAttribute("autocomplete")).isEqualTo("current-password");
     }
 
     @Test
-    void aFailedSignInSaysSoWithoutDetailsClearsThePasswordAndFocusesIt() {
-        LoginPage page = tester.startPage(LoginPage.class);
+    void whenTheFormRenders_thenItIsAFieldGroupOfLabelledFieldsAndASignInButton() {
+        // when
+        tester.startPage(LoginPage.class);
 
+        // then
+        assertThat(html()).contains(">Username</label>", ">Password</label>", ">Sign in</button>");
+        assertThat(tester.getTagByWicketId("form").getAttribute("class")).isEqualTo("sw-field-group sw-login-form");
+    }
+
+    @Test
+    void whenTheFormRenders_thenItHasNoFailureRememberMeOrPlainSubmitButton() {
+        // when
+        tester.startPage(LoginPage.class);
+
+        // then
+        assertThat(tester.getTagByWicketId("failed")).isNull();
+        assertThat(tester.getTagByWicketId("options")).isNull();
+        assertThat(tester.getTagByWicketId("post")).isNull();
+    }
+
+    @Test
+    void whenTheFormRenders_thenItIsAWicketFormWithoutUrlOrPlainFieldNames() {
+        // when
+        tester.startPage(LoginPage.class);
+
+        // then
+        assertThat(tester.getTagByWicketId("form").getAttribute("action")).doesNotContain("/login");
+        assertThat(html()).doesNotContain("name=\"username\"");
+    }
+
+    @Test
+    void givenTheForm_whenSigningInFails_thenOnlyTheAlertAndPasswordAreUpdatedAndThePasswordIsFocused() {
+        // given
+        LoginPage page = tester.startPage(LoginPage.class);
+        String password = passwordInput().getAttribute("id");
+
+        // when
         signIn("ada", "wrong");
 
+        // then
         assertThat(page.attempts).containsExactly("ada/wrong/false");
         assertThat(page.signedIn).isFalse();
-        // Only the alert and the password are updated, so the rest keeps its state
-        tester.assertComponentOnAjaxResponse("login:form:failed");
-        tester.assertComponentOnAjaxResponse("login:form:password");
-        assertThat(tester.getLastResponseAsString()).doesNotContain("autocomplete=\"username\"");
-        String focus = "Wicket.Focus.setFocusOnId('" + tester.getComponentFromLastRenderedPage("login:form:password:input").getMarkupId() + "')";
-        assertThat(tester.getLastResponseAsString()).contains(focus);
+        assertThat(updatedComponents()).isEqualTo(2);
+        assertThat(html()).contains("Wrong username or password.", "type=\"password\"").doesNotContain("autocomplete=\"username\"");
+        assertThat(html()).contains("Wicket.Focus.setFocusOnId('" + password + "')");
+    }
 
+    @Test
+    void givenAFailedSignIn_whenThePageRendersAgain_thenADestructiveAlertSaysSoWithoutDetailsAndThePasswordIsEmpty() {
+        // given
+        LoginPage page = tester.startPage(LoginPage.class);
+        signIn("ada", "wrong");
+
+        // when
         tester.startPage(page);
+
+        // then
         TagTester failed = tester.getTagByWicketId("failed");
         assertThat(failed.getValue()).contains("Wrong username or password.");
         assertThat(failed.getAttribute("role")).isEqualTo("alert");
         assertThat(failed.getAttribute("data-variant")).isEqualTo("destructive");
-        String passwordId = tester.getComponentFromLastRenderedPage("login:form:password:input").getMarkupId();
-        assertThat(tester.getTagById(passwordId).getAttribute("value")).isNullOrEmpty();
+        assertThat(passwordInput().getAttribute("value")).isNullOrEmpty();
     }
 
     @Test
-    void aSuccessfulSignInContinuesAndHidesAnEarlierFailure() {
+    void givenAFailedSignIn_whenSigningInSucceedsOnAPageThatStays_thenTheAlertIsHiddenAgain() {
+        // given
         LoginPage page = tester.startPage(LoginPage.class);
         signIn("ada", "wrong");
+        String failed = tester.getTagByWicketId("failed").getAttribute("id");
+
+        // when
         signIn("ada", "secret");
+
+        // then
         assertThat(page.signedIn).isTrue();
         assertThat(page.attempts).containsExactly("ada/wrong/false", "ada/secret/false");
-        // This page's onSignedIn stays on the page: the alert is updated to its hidden placeholder
-        tester.assertComponentOnAjaxResponse("login:form:failed");
-        assertThat(tester.getLastResponseAsString()).doesNotContain("Wrong username or password.");
+        assertThat(html()).contains("<component id=\"" + failed + "\"").doesNotContain("Wrong username or password.");
     }
 
     @Test
-    void aSuccessfulSignInContinuesToThePageTheUserWasGoingTo() {
+    void givenAMembersPageThatSentTheUserToSignIn_whenSigningInSucceeds_thenTheMembersPageRenders() {
+        // given
         tester.startPage(MembersPage.class);
-        tester.assertRenderedPage(SignInPage.class);
 
+        // when
         signIn("ada", "secret");
 
-        tester.assertRenderedPage(MembersPage.class);
+        // then
+        assertThat(tester.getLastRenderedPage()).isInstanceOf(MembersPage.class);
     }
 
     @Test
-    void aSuccessfulSignInWithoutAPageToGoBackToGoesHome() {
+    void givenNoPageToGoBackTo_whenSigningInSucceeds_thenTheHomePageRenders() {
+        // given
         tester.startPage(SignInPage.class);
+
+        // when
         signIn("ada", "secret");
-        tester.assertRenderedPage(tester.getApplication().getHomePage());
+
+        // then
+        assertThat(tester.getLastRenderedPage()).isInstanceOf(tester.getApplication().getHomePage());
     }
 
     @Test
-    void aSuccessfulSignInChangesTheSessionIdButKeepsTheSession() {
-        // The HTTP session a servlet container would have; MockApplication's store creates none
+    void givenAnHttpSession_whenSigningInSucceeds_thenTheSessionIdChangesButTheSessionIsKept() {
+        // given
         tester.getHttpSession().setTemporary(false);
         tester.startPage(SignInPage.class);
         String idBefore = tester.getHttpSession().getId();
 
+        // when
         signIn("ada", "secret");
 
+        // then
         assertThat(tester.getHttpSession().getId()).isNotEqualTo(idBefore);
         assertThat(tester.getSession().getMetaData(USER)).isEqualTo("ada");
     }
 
     @Test
-    void emptyCredentialsAreNotTried() {
+    void givenTheForm_whenSignInIsPressedWithoutCredentials_thenNothingIsTriedAndEachFieldSaysItIsRequired() {
+        // given
         LoginPage page = tester.startPage(LoginPage.class);
+
+        // when
         signIn("", "");
+
+        // then
         assertThat(page.attempts).isEmpty();
-        // Each field shows its own error
-        assertThat(tester.getLastResponseAsString()).contains("'Username' is required.", "'Password' is required.");
+        assertThat(html()).contains("'Username' is required.", "'Password' is required.");
     }
 
     @Test
-    void withoutJavaScriptTheFormSignsInNatively() {
+    void givenNoJavaScript_whenSigningInFails_thenThePageShowsTheFailure() {
+        // given
         LoginPage page = tester.startPage(LoginPage.class);
-        FormTester form = tester.newFormTester("login:form");
-        form.setValue("username:input", "ada");
-        form.setValue("password:input", "wrong");
-        form.submit("signIn");
 
+        // when
+        submitNatively("ada", "wrong");
+
+        // then
         assertThat(page.attempts).containsExactly("ada/wrong/false");
-        assertThat(tester.getTagByWicketId("failed").getValue()).contains("Wrong username or password.");
+        assertThat(failure()).contains("Wrong username or password.");
+    }
 
-        form = tester.newFormTester("login:form");
-        form.setValue("username:input", "ada");
-        form.setValue("password:input", "secret");
-        form.submit("signIn");
+    @Test
+    void givenNoJavaScriptAndAFailedSignIn_whenSigningInSucceeds_thenTheUserIsSignedIn() {
+        // given
+        LoginPage page = tester.startPage(LoginPage.class);
+        submitNatively("ada", "wrong");
+
+        // when
+        submitNatively("ada", "secret");
+
+        // then
         assertThat(page.signedIn).isTrue();
     }
 
     @Test
-    void itWorksInsideAPagesForm() {
+    void givenAFormInsideAPagesForm_whenSigningInSucceeds_thenTheUserIsSignedIn() {
+        // given
         LoginPage page = tester.startPage(new LoginPage(true));
         FormTester form = tester.newFormTester("outer:login:form");
         form.setValue("username:input", "ada");
         form.setValue("password:input", "secret");
+
+        // when
         tester.executeAjaxEvent("outer:login:form:signIn", "click");
+
+        // then
         assertThat(page.signedIn).isTrue();
     }
 
     @Test
-    void theFormOffersRememberMeAndAForgotLink() {
+    void givenAForgotPasswordPage_whenTheFormRenders_thenItLinksThereWithALinkButton() {
+        // given
         LoginPage page = new LoginPage();
-        page.login.setRememberMe(true).setForgotPasswordLink(ForgotPage.class);
+        page.login.setForgotPasswordLink(ForgotPage.class);
+
+        // when
         tester.startPage(page);
+
+        // then
         TagTester forgot = tester.getTagByWicketId("forgot");
         assertThat(forgot.getValue()).contains("Forgot your password?");
         assertThat(forgot.getAttribute("href")).contains("ForgotPage");
         assertThat(forgot.getAttribute("class")).isEqualTo("sw-button");
         assertThat(forgot.getAttribute("data-variant")).isEqualTo("link");
+    }
 
-        FormTester form = tester.newFormTester("login:form");
-        form.setValue("options:rememberMe:input", true);
+    @Test
+    void givenRememberMeTicked_whenSigningIn_thenSignInIsAskedToRemember() {
+        // given
+        LoginPage page = new LoginPage();
+        page.login.setRememberMe(true);
+        tester.startPage(page);
+        tester.newFormTester("login:form").setValue("options:rememberMe:input", true);
+
+        // when
         signIn("ada", "secret");
+
+        // then
         assertThat(page.attempts).containsExactly("ada/secret/true");
     }
 
     @Test
-    void theUsernameCanBeNamedAndTheTextsAreTranslated() {
+    void givenAGermanSessionAndAUsernameLabel_whenTheFormRenders_thenItUsesTheLabelAndGermanTexts() {
+        // given
         tester.getSession().setLocale(Locale.GERMANY);
         LoginPage page = new LoginPage();
         page.login.setUsernameLabel("E-Mail");
+
+        // when
         tester.startPage(page);
-        assertThat(tester.getLastResponseAsString()).contains(">E-Mail</label>", ">Passwort</label>", ">Anmelden</button>");
-        signIn("ada", "wrong");
-        tester.startPage(page);
-        assertThat(tester.getTagByWicketId("failed").getValue()).contains("Benutzername oder Passwort ist falsch.");
+
+        // then
+        assertThat(html()).contains(">E-Mail</label>", ">Passwort</label>", ">Anmelden</button>");
     }
 
     @Test
-    void aFormThatCanNotSignInFailsFast() {
-        assertThatThrownBy(() -> tester.startComponentInPage(new SwLoginForm("login")))
+    void givenAGermanSessionAndAFailedSignIn_whenThePageRendersAgain_thenTheFailureIsInGerman() {
+        // given
+        tester.getSession().setLocale(Locale.GERMANY);
+        LoginPage page = tester.startPage(LoginPage.class);
+        signIn("ada", "wrong");
+
+        // when
+        tester.startPage(page);
+
+        // then
+        assertThat(failure()).contains("Benutzername oder Passwort ist falsch.");
+    }
+
+    @Test
+    void givenAFormWithoutSignInOrUrl_whenItRenders_thenItFailsSayingHowToSignIn() {
+        // given
+        SwLoginForm login = new SwLoginForm("login");
+
+        // when / then
+        assertThatThrownBy(() -> tester.startComponentInPage(login))
                 .hasRootCauseInstanceOf(IllegalStateException.class)
                 .hasRootCauseMessage("Sign-in form 'login' can't sign in: override signIn(...), create it with "
                         + "SwLoginForm.signIn(id, ...), or post to a URL with setSignInUrl(...)");
@@ -304,7 +418,8 @@ class SwLoginFormTest {
 
     // --- Posting to a URL, e.g. Spring Security's form login ---
 
-    private SwLoginForm postingForm() {
+    /** Posts to /login with a CSRF field and remember-me. */
+    private static SwLoginForm postingForm() {
         Map<String, String> csrf = new LinkedHashMap<>();
         csrf.put("_csrf", "token-1");
         return new SwLoginForm("login")
@@ -313,58 +428,121 @@ class SwLoginFormTest {
                 .setRememberMe(true);
     }
 
-    @Test
-    void postingToAUrlMakesAPlainFormWithPlainNames() {
-        tester.startComponentInPage(postingForm());
+    /** The names of the inputs in the response. */
+    private List<String> inputNames() {
+        return Pattern.compile("<input\\b[^>]*?\\sname=\"([^\"]*)\"").matcher(html()).results().map(match -> match.group(1)).toList();
+    }
 
+    private TagTester input(String name) {
+        return TagTester.createTagByAttribute(html(), "name", name);
+    }
+
+    @Test
+    void givenASignInUrl_whenTheFormRenders_thenItPostsThereRelativeToTheServletContext() {
+        // given
+        SwLoginForm login = postingForm();
+
+        // when
+        tester.startComponentInPage(login);
+
+        // then
         TagTester form = tester.getTagByWicketId("form");
-        // Relative to the servlet context
         assertThat(form.getAttribute("action")).isEqualTo(tester.getRequest().getContextPath() + "/login");
         assertThat(form.getAttribute("method")).isEqualTo("post");
+    }
+
+    @Test
+    void givenASignInUrl_whenTheFormRenders_thenItsFieldsHavePlainNamesAndAreNativelyRequired() {
+        // given
+        SwLoginForm login = postingForm();
+
+        // when
+        tester.startComponentInPage(login);
+
+        // then
         assertThat(input("username").getAttribute("autocomplete")).isEqualTo("username");
         assertThat(input("username").getAttribute("required")).isEqualTo("required");
         assertThat(input("password").getAttribute("type")).isEqualTo("password");
         assertThat(input("password").getAttribute("required")).isEqualTo("required");
         assertThat(input("remember-me").getAttribute("type")).isEqualTo("checkbox");
+    }
+
+    @Test
+    void givenASignInUrlAndSignInFields_whenTheFormRenders_thenTheFieldsAreHiddenInputs() {
+        // given
+        SwLoginForm login = postingForm();
+
+        // when
+        tester.startComponentInPage(login);
+
+        // then
         assertThat(input("_csrf").getAttribute("type")).isEqualTo("hidden");
         assertThat(input("_csrf").getAttribute("value")).isEqualTo("token-1");
-        // A plain submit button: no Ajax submits the form to Wicket
-        tester.assertInvisible("login:form:signIn");
+    }
+
+    @Test
+    void givenASignInUrl_whenTheFormRenders_thenAPlainSubmitButtonSendsItWithoutAjaxOrFailure() {
+        // given
+        SwLoginForm login = postingForm();
+
+        // when
+        tester.startComponentInPage(login);
+
+        // then
+        assertThat(tester.getTagByWicketId("signIn")).isNull();
         TagTester post = tester.getTagByWicketId("post");
         assertThat(post.getAttribute("type")).isEqualTo("submit");
         assertThat(post.getAttribute("class")).isEqualTo("sw-button");
         assertThat(post.getValue()).isEqualTo("Sign in");
-        assertThat(tester.getLastResponseAsString()).doesNotContain("Wicket.Ajax");
-        tester.assertInvisible("login:form:failed");
+        assertThat(html()).doesNotContain("Wicket.Ajax");
+        assertThat(tester.getTagByWicketId("failed")).isNull();
     }
 
     @Test
-    void theFieldNamesCanBeChangedAndTheFailureShown() {
-        tester.startComponentInPage(postingForm().setFieldNames("email", "secret", "stay").setFailed(true));
-        assertThat(inputNames())
-                .contains("email", "secret", "stay", "_csrf")
-                .doesNotContain("username", "password", "remember-me");
-        assertThat(tester.getTagByWicketId("failed").getValue()).contains("Wrong username or password.");
+    void givenOtherFieldNamesAndAFailure_whenThePostingFormRenders_thenItUsesTheNamesAndShowsTheFailure() {
+        // given
+        SwLoginForm login = postingForm().setFieldNames("email", "secret", "stay").setFailed(true);
+
+        // when
+        tester.startComponentInPage(login);
+
+        // then
+        assertThat(inputNames()).contains("email", "secret", "stay", "_csrf").doesNotContain("username", "password", "remember-me");
+        assertThat(failure()).contains("Wrong username or password.");
     }
 
     @Test
-    void postingToAUrlTheWicketFormRefusesItsListener() {
+    void givenARenderedPostingForm_whenItsWicketFormIsAskedToCallItsListener_thenItRefuses() {
+        // given
         tester.startComponentInPage(postingForm());
         Form<?> form = (Form<?>) tester.getComponentFromLastRenderedPage("login:form");
-        assertThat(form.canCallListener()).isFalse();
+
+        // when
+        boolean callable = form.canCallListener();
+
+        // then
+        assertThat(callable).isFalse();
     }
 
     @Test
-    void postingToAUrlCantBeInsideAnotherForm() {
+    void givenAPostingFormInsideAPagesForm_whenItRenders_thenItFailsNamingTheOuterForm() {
+        // given
         LoginPage page = new LoginPage(true);
         page.login.setSignInUrl("/login");
-        assertThatThrownBy(() -> tester.startPage(page))
-                .hasStackTraceContaining("posts to a URL, so it can't be inside form 'outer'");
+
+        // when / then
+        assertThatThrownBy(() -> tester.startPage(page)).hasStackTraceContaining("posts to a URL, so it can't be inside form 'outer'");
     }
 
     @Test
-    void absoluteUrlsAreKept() {
-        tester.startComponentInPage(postingForm().setSignInUrl("https://id.example.com/login"));
+    void givenAnAbsoluteSignInUrl_whenTheFormRenders_thenItIsKept() {
+        // given
+        SwLoginForm login = postingForm().setSignInUrl("https://id.example.com/login");
+
+        // when
+        tester.startComponentInPage(login);
+
+        // then
         assertThat(tester.getTagByWicketId("form").getAttribute("action")).isEqualTo("https://id.example.com/login");
     }
 }
