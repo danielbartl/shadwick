@@ -4,9 +4,7 @@ shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwChartFormatTes
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwChartPercentTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwChartReferenceTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwChartTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwForecastTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwHeatmapChartTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwPieChartTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwRadarChartTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwRadialChartTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwScatterChartTest.java
