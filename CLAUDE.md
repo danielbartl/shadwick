@@ -15,7 +15,8 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
   planning: app icon registry, SwAppLayout top-bar start slot, small native select, …). Follow its rules.
   Checkpoint (2026-12-06, all committed locally): every roadmap item is done (N1, N2, O1–O11, L1–L5, T1–T4,
   S1–S4), plus the usability cleanup (1df8de4). Batch checks passed after L5 (QuickParity 441, Showcase vega+sketch
-  833); O4, L1–L3, T1–T4 and S1–S4 are checked with QuickParity only, so Showcase runs again before any push. `PARITY.md` (Shadleaf 1.2.0, 325 attributes) is updated as items close: edit its rows by hand and
+  833); O4, L1–L3, T1–T4 and S1–S4 are checked with QuickParity only, so Showcase runs again before any push. Next: H1–H3
+  (before the HelpDesk port; Siva theme belongs to the port, license to be clarified before the port goes public). `PARITY.md` (Shadleaf 1.2.0, 325 attributes) is updated as items close: edit its rows by hand and
   recount the summary from the rows (Shadleaf's attribute tables are its templates' `<sl:prop>` declarations).
 - Open: one local release build once dropped `.sw-checkbox:focus-visible{border-color:var(--ring)}` from
   `shadwick-maia-embedded.min.css`; later builds/CI were identical. Possibly a race in the parallel CSS build

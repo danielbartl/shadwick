@@ -40,6 +40,9 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | S2 | Code block | Optional | S | — | Done |
 | S3 | Item family | Optional | M | — | Done |
 | S4 | `PARITY.md` against Shadleaf 1.2.0 | Needed | S | T1, S1–S3 | Done |
+| H1 | Styled error pages | Needed | S–M | A decision (see item) | Todo |
+| H2 | `SwFilter`: counts and bookmarkable links | Needed | S | A decision (see item) | Todo |
+| H3 | Sign-in form (`OatLoginForm`) and a sign-in page recipe | Needed | S–M | A decision (see item) | Todo |
 | W1 | WebMCP declarative tools (prototype idea) | Later | M | The declarative API in the WebMCP spec | Idea |
 
 ## Rules for every item
@@ -748,6 +751,66 @@ Done on 2026-12-05 against Shadleaf 1.2.0 (b3065f5c): Shadleaf generates its att
 `collapsible variant`, `toaster rich-colors`, the status variants of `alert` and `badge`) plus a Progress page without
 props of its own. 55 pages, 325 attributes: 258 Same, 66 By design, 1 Partial (the icon set, L3), 0 Missing. No new gap.
 
+## Before the HelpDesk port (added 2026-12-06)
+
+Checked against HelpDesk `0d6a44b` (2026-12-04): since this roadmap was planned it only added themes (T1–T4 cover
+them). Its own CSS is now covered by L1 (KPI tiles), L2 (chat and comments), O4 (stacks, toolbars, row actions,
+muted and numeric text) and the description list. Three gaps remain that every Wicket application has too.
+
+Decided (maintainer, 2026-12-06): HelpDesk's Siva theme is part of the port, not of Shadwick: the port loads it as a
+`Theme` with its rules rewritten against the `sw-` styling hooks and its font self-hosted (no Google Fonts request).
+The maintainer clarifies HelpDesk's license with its author before anything of the port is made public.
+
+### H1 — Styled error pages
+
+Need: Needed · Size: S–M
+
+HelpDesk has 403, 404 and 500 pages. Wicket's own error pages (`AccessDeniedPage`, `PageExpiredErrorPage`,
+`InternalErrorPage`) are unstyled, Shadwick has none, and Wicket has no 404 page (the servlet container's error
+mapping or Spring Boot's error handling shows one).
+
+Scope:
+
+- [ ] Decide: pages installed by one `ShadwickSettings` call (for example `useErrorPages()`) versus public page
+      classes the application registers in `getApplicationSettings()`; whether a page can sit inside the
+      application's own layout (a base class or a factory); a 404 page for the container's error mapping.
+- [ ] Access denied, page expired, internal error and not found, built from the empty state and a link home, in all
+      nine languages; no stack trace in deployment; the right HTTP status.
+- [ ] Tests (WicketTester status codes and texts, QuickParity in all skins), `docs` guide section, `CHANGELOG.md`,
+      API baseline.
+
+### H2 — `SwFilter`: counts and bookmarkable links
+
+Need: Needed · Size: S
+
+HelpDesk filters tickets by status and the dashboard by period with a row of links, each with a count
+("Open 12"), the chosen one marked `aria-current="page"`, so a filtered list has its own URL. `SwFilter<T>`
+(0.2.0, Wicket Oat's `OatFilter`) is a radio group over Ajax with a model; it has neither counts nor links.
+
+Scope:
+
+- [ ] `setCount(SerializableFunction<T, Number>)`: a count after each chip's label, read once per request, part of
+      its accessible name.
+- [ ] Decide: links instead of radios, from a page parameter (for example `setLinks(pageClass, "status")`) or a
+      separate component; native links with `aria-current`, working without JavaScript.
+- [ ] Tests, `docs/components/filter.md`, `CHANGELOG.md`, API baseline.
+
+### H3 — Sign-in form and a sign-in page recipe
+
+Need: Needed · Size: S–M
+
+Wicket Oat has `OatLoginForm` (username, password, remember me, "forgot your password?", `signIn(...)`, a new
+session id after sign-in, a failure message that doesn't tell which field was wrong); Shadwick has no counterpart.
+HelpDesk's sign-in page is a centred card on a public layout and posts to Spring Security's login URL.
+
+Scope:
+
+- [ ] Decide: `SwLoginForm` with Oat's API (`signIn` in Wicket, for wicket-auth-roles) and also a native post to a URL
+      with extra fields (Spring Security's form login and CSRF token), as `SwUserMenu.setSignOutUrl` does (O2).
+- [ ] Autocomplete hints, the failure message as an alert, all nine languages.
+- [ ] A layout recipe "Sign-in page" (`/recipes/sign-in`) with the form in a card on a public page.
+- [ ] Tests (WicketTester, QuickParity with and without JavaScript), docs, `CHANGELOG.md`, API baseline.
+
 ## Ideas for later (added 2026-12-06)
 
 Not planned for 0.3.0. An idea becomes an item only when the maintainer asks for it.
@@ -786,7 +849,7 @@ trial; then decide the API (or an explicitly experimental package outside the ba
 
 - Spring Security session bridge, sign-in and sign-out, the Wicket filter beside `DispatcherServlet`, Spring
   Data paging and a signed-in `WicketTester`: the Wicket Spring Boot starter or wicket-testkit.
-- HelpDesk's access rules, badge mappings, page styling, URLs, attachments and emails: the HelpDesk fork.
+- HelpDesk's access rules, badge mappings, page styling, Siva theme, URLs, attachments and emails: the HelpDesk fork.
 
 ## Appendix: HelpDesk's Shadleaf families and their Shadwick counterparts
 
