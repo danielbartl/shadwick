@@ -59,7 +59,7 @@ class CalendarHeatmapBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void daysAreExploredByWeekAndDayAndTheGridScrollsOnAPhone(String engine, String skin, String mode, int width) {
+    void whenTheCalendarIsExplored_thenTheKeysMoveByWeekAndDayAndTheGridScrollsOnAPhone(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000)); var p = context.newPage()) {
             var errors = errors(p);
             p.navigate(url("skin=" + skin + "&mode=" + mode + "&lang=en-US"));
@@ -100,7 +100,7 @@ class CalendarHeatmapBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
-    void daysWithoutAReportAreNotMeasuredAndTheQuarterMovesForwardOverAjax(String engine) {
+    void givenDaysWithoutAReport_whenTheQuarterMovesForwardWithAjax_thenThoseDaysAreNotMeasured(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 1000)); var p = context.newPage()) {
             var errors = errors(p);
             p.navigate(url("skin=vega&mode=light&lang=en-US"));
@@ -126,7 +126,7 @@ class CalendarHeatmapBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
-    void weeksStartOnTheLocalesDayAndRightToLeftReversesTheWeeks(String engine) {
+    void whenTheCalendarRendersInALocale_thenWeeksStartOnItsDayAndRightToLeftReversesThem(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 1000)); var p = context.newPage()) {
             p.navigate(url("skin=vega&mode=light&lang=de-DE"));
             Locator year = calendar(p, "A year of contributions");
@@ -144,7 +144,7 @@ class CalendarHeatmapBrowserTest {
     }
 
     @Test
-    void withoutJavaScriptEveryDayIsInTheTable() {
+    void givenNoScript_whenTheCalendarRenders_thenEveryDayIsInTheTable() {
         try (var context = chromium.newContext(new Browser.NewContextOptions().setJavaScriptEnabled(false)); var p = context.newPage()) {
             p.navigate(url("skin=vega&mode=light&lang=en-US"));
             Locator year = calendar(p, "A year of contributions");

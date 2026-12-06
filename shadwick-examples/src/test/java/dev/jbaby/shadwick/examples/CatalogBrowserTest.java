@@ -44,7 +44,7 @@ class CatalogBrowserTest {
         return Arrays.stream(Skin.values()).flatMap(skin -> Stream.of(Arguments.of(skin.id(), "light", 1440), Arguments.of(skin.id(), "dark", 390)));
     }
     @ParameterizedTest @MethodSource("skins")
-    void catalogAndCodeFitInEverySkin(String skin, String mode, int width) {
+    void whenTheCatalogAndItsCodeRenderInEachSkin_thenTheyFit(String skin, String mode, int width) {
         try (var context = chromium.newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE)); var page = context.newPage()) {
             List<String> errors = new ArrayList<>(); page.onPageError(errors::add);
             page.onConsoleMessage(message -> { if (message.type().equals("error")) errors.add(message.text()); });
@@ -62,7 +62,7 @@ class CatalogBrowserTest {
         }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void studioRootCatalogSearchAndCodeToolsWorkTogether(String engine) {
+    void whenTheStudioCatalogSearchAndCodeToolsAreUsed_thenTheyWorkTogether(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1440, 1000)); var page = context.newPage()) {
             Response root = page.navigate(url(""));
             assertThat(root.status()).isEqualTo(200); assertThat(root.request().redirectedFrom()).isNull();
@@ -93,7 +93,7 @@ class CatalogBrowserTest {
         }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void mobileNavigationClipboardFallbackAndPreferencesRemainUsable(String engine) {
+    void givenAPhoneOrNoClipboard_whenTheCatalogIsUsed_thenNavigationCopyingAndPreferencesWork(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 850)); var page = context.newPage()) {
             page.navigate(url("buttons?skin=nova&mode=dark&lang=de"));
             assertThat(page.locator("#catalog-query")).not().isVisible();
@@ -114,7 +114,7 @@ class CatalogBrowserTest {
         }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void sourcesAndNavigationWorkWithoutJavascript(String engine) {
+    void givenNoScript_whenTheCatalogIsUsed_thenSourcesAndNavigationWork(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(390, 900).setJavaScriptEnabled(false)); var page = context.newPage()) {
             page.navigate(url("buttons"));
             assertThat(page.locator(".ex-source-file code").first()).containsText("class ButtonPage");
@@ -127,7 +127,7 @@ class CatalogBrowserTest {
             assertThat(page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")).isEqualTo(true);
         }
     }
-    @Test void everyCatalogRouteLoadsItsOwnSourceInTheBrowser() {
+    @Test void whenEachCatalogRouteLoads_thenItShowsItsOwnSource() {
         try (var context = chromium.newContext(); var page = context.newPage()) {
             List<String> errors = new ArrayList<>(); page.onPageError(errors::add);
             for (var example : CatalogPages.ALL) {

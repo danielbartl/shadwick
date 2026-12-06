@@ -56,7 +56,7 @@ class ForecastChartBrowserTest {
                 Stream.of(Arguments.of(engine, skin, "light", 1440), Arguments.of(engine, skin, "dark", 390))));
     }
     @ParameterizedTest @MethodSource("appearances")
-    void lineAndAreaHandoffsUseTheActualPointWithoutAddingAReportedValue(String engine, String skin, String mode, int width) {
+    void whenForecastsRender_thenLineAndAreaHandoffsUseTheActualPointWithoutAddingAValue(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000)
                 .setReducedMotion(ReducedMotion.REDUCE)); var p = context.newPage()) {
             var errors = errors(p); p.navigate(url(skin, mode));
@@ -84,7 +84,7 @@ class ForecastChartBrowserTest {
         }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void keyboardStatusAndAjaxMoveTheHandoffWithoutNavigationOrUnrelatedReplacement(String engine) {
+    void whenTheHandoffMovesByKeyboardOrAjax_thenOnlyTheForecastChangesWithoutNavigating(String engine) {
         var settings = ShadwickSettings.get(app); settings.setBundle(Bundle.EMBEDDED);
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950)
                 .setReducedMotion(ReducedMotion.REDUCE)); var p = context.newPage()) {
@@ -107,7 +107,7 @@ class ForecastChartBrowserTest {
         } finally { settings.setBundle(Bundle.STANDALONE); }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void nativePlotTitlesAndTableKeepTheBorrowedAnchorOutOfReportedData(String engine) {
+    void givenNoScript_whenForecastsRender_thenTitlesAndTableLeaveTheBorrowedAnchorOut(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950).setJavaScriptEnabled(false)); var p = context.newPage()) {
             p.navigate(url("vega", "light")); p.locator("main").evaluate("n=>n.dir='rtl'");
             var c = chart(p, "Actual into forecast"); anchor(c, 2);

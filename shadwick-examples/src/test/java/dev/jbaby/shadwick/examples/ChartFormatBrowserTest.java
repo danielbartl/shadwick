@@ -73,7 +73,7 @@ class ChartFormatBrowserTest {
                 Stream.of(Arguments.of(engine, skin, "light", 1440), Arguments.of(engine, skin, "dark", 390))));
     }
     @ParameterizedTest @MethodSource("appearances")
-    void compactAxesAndDetailedTooltipsLeaveTablesAndLabelsUnchanged(String engine, String skin, String mode, int width) {
+    void whenAxesAreCompactAndTooltipsDetailed_thenTheTablesAndLabelsAreUnchanged(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000)
                 .setTimezoneId("America/Los_Angeles").setReducedMotion(ReducedMotion.REDUCE)); var p = context.newPage()) {
             var errors = errors(p); p.navigate(url(skin, mode, "en"));
@@ -116,7 +116,7 @@ class ChartFormatBrowserTest {
         }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void germanKeyboardAndTouchKeepTheirFormatsAfterPartialAjaxAndRepeatedInitialization(String engine) {
+    void givenGerman_whenChartsAreUpdatedWithAjaxAndInitializedAgain_thenKeyboardAndTouchKeepTheirFormats(String engine) {
         var settings = ShadwickSettings.get(app); settings.setBundle(Bundle.EMBEDDED);
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950).setHasTouch(true)
                 .setTimezoneId("Pacific/Honolulu").setLocale("en-US").setReducedMotion(ReducedMotion.REDUCE)); var p = context.newPage()) {
@@ -166,7 +166,7 @@ class ChartFormatBrowserTest {
         } finally { settings.setBundle(Bundle.STANDALONE); }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void nativeTitlesAndExactDataUseServerFormatsWithoutScriptsOrBrowserDateParsing(String engine) {
+    void givenNoScript_whenChartsRender_thenTitlesAndExactDataUseTheServersFormats(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950)
                 .setTimezoneId("America/Los_Angeles").setJavaScriptEnabled(false)); var p = context.newPage()) {
             p.navigate(url("vega", "light", "en")); p.locator("main").evaluate("n=>n.dir='rtl'");

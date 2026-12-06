@@ -56,7 +56,7 @@ class WorkflowBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void theWizardChecksEachStepAndMovesTheFocus(String engine, String skin, String mode, int width) {
+    void whenTheWizardIsFollowed_thenItChecksEachStepAndMovesTheFocus(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000)); var p = context.newPage()) {
             var errors = new ArrayList<String>();
             p.onPageError(errors::add);
@@ -112,7 +112,7 @@ class WorkflowBrowserTest {
     interface Button { Locator get(); }
 
     @ParameterizedTest @MethodSource("skins")
-    void theFilterNarrowsTheInboxAndTheDetailsTakeTheirPlaceOnAPhone(String engine, String skin, String mode, int width) {
+    void whenTheInboxIsFiltered_thenItNarrowsAndOnAPhoneTheDetailsTakeItsPlace(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000)); var p = context.newPage()) {
             var errors = new ArrayList<String>();
             p.onPageError(errors::add);
@@ -162,7 +162,7 @@ class WorkflowBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
-    void withoutJavaScriptEveryActionStillWorks(String engine) {
+    void givenNoScript_whenEachActionIsUsed_thenItWorks(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setJavaScriptEnabled(false).setViewportSize(360, 1000));
              var p = context.newPage()) {
             p.navigate(url("vega", "light"));

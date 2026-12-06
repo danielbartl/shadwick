@@ -3,15 +3,10 @@ package dev.jbaby.shadwick;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import java.util.Set;
-import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -30,7 +25,6 @@ class TestShapeTest {
             "@(?:Test|ParameterizedTest|RepeatedTest)\\b(?:\\([^)]*\\))?(?:\\s*@[\\w.]+(?:\\([^)]*\\))?)*\\s*"
                     + "(?:public\\s+|protected\\s+)?void\\s+(\\w+)\\s*\\(");
     private static final List<Path> TEST_ROOTS = List.of(Path.of("src/test/java"), Path.of("../shadwick-examples/src/test/java"));
-    private static final String PENDING = "/dev/jbaby/shadwick/test-shape-pending.txt";
 
     record Problem(String file, String test, String issue) {
         @Override public String toString() { return file + " " + test + ": " + issue; }
@@ -38,25 +32,12 @@ class TestShapeTest {
 
     @Test
     void whenTheTestSourcesAreRead_thenEveryTestHasAGivenWhenThenNameAndBlocks() throws IOException {
-        // given
-        Set<String> pending = pending();
-
         // when
         List<Problem> problems = new ArrayList<>();
-        Set<String> compliantButPending = new TreeSet<>();
-        for (Path file : testSources()) {
-            String name = relative(file);
-            List<Problem> found = problems(name, Files.readString(file));
-            if (pending.contains(name)) {
-                if (found.isEmpty()) compliantButPending.add(name);
-            } else {
-                problems.addAll(found);
-            }
-        }
+        for (Path file : testSources()) problems.addAll(problems(relative(file), Files.readString(file)));
 
         // then
         assertThat(problems).as("tests without the given/when/then shape").isEmpty();
-        assertThat(compliantButPending).as("files that comply now: remove them from " + PENDING).isEmpty();
     }
 
     static List<Problem> problems(String file, String source) {
@@ -194,16 +175,6 @@ class TestShapeTest {
 
     private static String relative(Path file) {
         return Path.of("").toAbsolutePath().getParent().relativize(file.toAbsolutePath().normalize()).toString().replace('\\', '/');
-    }
-
-    private static Set<String> pending() throws IOException {
-        try (InputStream in = Objects.requireNonNull(TestShapeTest.class.getResourceAsStream(PENDING), PENDING)) {
-            Set<String> files = new TreeSet<>();
-            for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\n")) {
-                if (!line.isBlank() && !line.startsWith("#")) files.add(line.strip());
-            }
-            return files;
-        }
     }
 
     @Test

@@ -65,7 +65,7 @@ class FormLayoutBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void responsiveFieldsSitBesideTheirControlInAWideGroupAndStackInANarrowOne(String engine, String skin, String mode, int width) {
+    void givenResponsiveFields_whenTheirGroupIsWideOrNarrow_thenLabelsSitBesideOrAboveTheirControls(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000)); var p = context.newPage()) {
             var errors = errors(p);
             p.navigate(url(skin, mode, "en-US"));
@@ -99,7 +99,7 @@ class FormLayoutBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void theErrorSummaryListsTheFormsErrorsTakesFocusAndLinksToTheFields(String engine, String skin, String mode, int width) {
+    void givenAnInvalidForm_whenItIsSubmitted_thenTheErrorSummaryListsTheErrorsTakesFocusAndLinksToTheFields(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000)); var p = context.newPage()) {
             var errors = errors(p);
             p.navigate(url(skin, mode, "en-US"));
@@ -148,7 +148,7 @@ class FormLayoutBrowserTest {
     }
 
     @ParameterizedTest @CsvSource({"chromium,de-DE,Es ist ein Problem aufgetreten", "firefox,ja-JP,問題があります", "chromium,hr-HR,Postoji problem"})
-    void theSummarysTitleFollowsTheLocale(String engine, String locale, String title) {
+    void whenTheErrorSummaryShowsInALocale_thenItsTitleIsInThatLanguage(String engine, String locale, String title) {
         try (var context = browser(engine).newContext(); var p = context.newPage()) {
             p.navigate(url("vega", "light", locale));
             Locator form = p.locator("form[aria-labelledby=summary-heading]");

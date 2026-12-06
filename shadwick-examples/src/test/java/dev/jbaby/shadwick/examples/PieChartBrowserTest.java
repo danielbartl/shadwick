@@ -59,7 +59,7 @@ class PieChartBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("appearances")
-    void filledPiesAndExactSharesFitEverySkin(String engine, String skin, String mode, int width) {
+    void whenPiesRenderInEachSkin_thenTheyAndTheirExactSharesFit(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000)
                 .setReducedMotion(ReducedMotion.REDUCE)); var page = context.newPage()) {
             var errors = errors(page);
@@ -90,7 +90,7 @@ class PieChartBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void keyboardTouchRtlAndAjaxReplacementUseTheSharedInteractionLifecycle(String engine) {
+    void whenPiesAreUsedByKeyboardTouchRtlAndAjax_thenTheyShareTheInteractionLifecycle(String engine) {
         var settings = ShadwickSettings.get(app);
         settings.setBundle(Bundle.EMBEDDED);
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950)
@@ -140,7 +140,7 @@ class PieChartBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void nativeSectorsAndLocalizedExactDataWorkWithoutJavaScript(String engine) {
+    void givenNoScript_whenPiesRender_thenSectorsAndLocalizedDataWork(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950)
                 .setJavaScriptEnabled(false)); var page = context.newPage()) {
             page.navigate(url("vega", "light") + "&lang=de");

@@ -69,7 +69,7 @@ class ChartAppearanceBrowserTest {
                 Stream.of(Arguments.of(engine, skin, "light", 1440), Arguments.of(engine, skin, "dark", 390))));
     }
     @ParameterizedTest @MethodSource("appearances")
-    void brandColorsNaturalCurvesAndNativePixelCornersFitTheSkins(String engine, String skin, String mode, int width) throws Exception {
+    void whenStyledChartsRenderInEachSkin_thenBrandColorsCurvesAndPixelCornersFit(String engine, String skin, String mode, int width) throws Exception {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000)
                 .setReducedMotion(ReducedMotion.REDUCE)); var p = context.newPage()) {
             var errors = errors(p); p.navigate(url(skin, mode));
@@ -124,7 +124,7 @@ class ChartAppearanceBrowserTest {
         }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void themesRtlResizeAndPartialAjaxKeepColorsCornersAndObserversCurrent(String engine) throws Exception {
+    void whenThemesDirectionSizeOrAjaxChange_thenColorsCornersAndObserversStayCurrent(String engine) throws Exception {
         var settings = ShadwickSettings.get(app); settings.setBundle(Bundle.EMBEDDED);
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950)
                 .setHasTouch(true).setReducedMotion(ReducedMotion.REDUCE)); var p = context.newPage()) {
@@ -172,7 +172,7 @@ class ChartAppearanceBrowserTest {
         } finally { settings.setBundle(Bundle.STANDALONE); }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void colorsAndPixelCornersRemainNativeWithoutScripts(String engine) throws Exception {
+    void givenNoScript_whenStyledChartsRender_thenColorsAndPixelCornersStayNative(String engine) throws Exception {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950).setJavaScriptEnabled(false)); var p = context.newPage()) {
             var errors = errors(p); p.navigate(url("nova", "dark")); p.locator("main").evaluate("n=>n.dir='rtl'");
             var live = chart(p, "An adaptable report"); corners(live.locator(".sw-chart-native-bars .sw-chart-bar:visible").first(), 0x34d399, false, true);

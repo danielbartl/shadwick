@@ -62,7 +62,7 @@ class PercentChartBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("appearances")
-    void percentageGeometryAndOriginalCountsFitEverySkin(String engine, String skin, String mode, int width) {
+    void whenPercentChartsRenderInEachSkin_thenTheirGeometryAndCountsFit(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000)
                 .setReducedMotion(ReducedMotion.REDUCE)); var page = context.newPage()) {
             var errors = errors(page);
@@ -96,7 +96,7 @@ class PercentChartBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void keyboardTouchRtlAndAjaxRecomputeEachCategoryWithoutReplacingOtherCharts(String engine) {
+    void whenPercentChartsChangeByKeyboardTouchRtlOrAjax_thenEachCategoryIsRecomputedAlone(String engine) {
         var settings = ShadwickSettings.get(app);
         settings.setBundle(Bundle.EMBEDDED);
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950)
@@ -153,7 +153,7 @@ class PercentChartBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void localizedPercentAxesAndOriginalZeroMissingValuesRemainNative(String engine) {
+    void givenNoScript_whenPercentChartsRender_thenLocalizedAxesAndZeroAndMissingValuesAreNative(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950)
                 .setJavaScriptEnabled(false)); var page = context.newPage()) {
             page.navigate(url("vega", "light") + "&lang=de");

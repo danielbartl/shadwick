@@ -62,7 +62,7 @@ class LayoutRecipeBrowserTest {
     }
 
     @ParameterizedTest(name = "{0} {1} {2} {3}") @MethodSource("cases")
-    void eachRecipeNavigatesCollapsesAndOpensItsPanelInEverySkin(String engine, String skin, String recipe, String mode, int width) {
+    void whenEachRecipeIsUsedInEachSkin_thenItNavigatesCollapsesAndOpensItsPanel(String engine, String skin, String recipe, String mode, int width) {
         var options = new Browser.NewContextOptions().setViewportSize(width, 900)
                 .setColorScheme(mode.equals("dark") ? ColorScheme.DARK : ColorScheme.LIGHT);
         try (var context = (engine.equals("chromium") ? chromium : firefox).newContext(options); var p = context.newPage()) {
@@ -160,7 +160,7 @@ class LayoutRecipeBrowserTest {
 
     @ParameterizedTest @ValueSource(strings = {"collapses-to-icons", "grouped-by-section", "collapsible-sub-menus",
             "secondary-navigation", "table-of-contents", "header-navigation"})
-    void withoutJavaScriptEveryRecipeStillNavigates(String recipe) {
+    void givenNoScript_whenEachRecipeIsUsed_thenItNavigates(String recipe) {
         try (var context = chromium.newContext(new Browser.NewContextOptions().setJavaScriptEnabled(false).setViewportSize(1280, 900));
              var p = context.newPage()) {
             p.navigate(url("recipes/" + recipe));

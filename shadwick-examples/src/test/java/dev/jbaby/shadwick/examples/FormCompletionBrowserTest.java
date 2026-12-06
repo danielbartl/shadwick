@@ -47,7 +47,7 @@ class FormCompletionBrowserTest {
                 Arguments.of(engine, skin.name().toLowerCase(Locale.ROOT), "dark", 390))));
     }
     @ParameterizedTest @MethodSource("skins")
-    void composedFieldsValidateSubmitResetAndDisableAcrossSkins(String engine, String skin, String mode, int width) {
+    void whenComposedFieldsAreUsedInEachSkin_thenTheyValidateSubmitResetAndDisable(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE)); var p = context.newPage()) {
             var errors = errors(p); p.navigate(url(skin, mode, "en-US"));
             var form = p.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName("Ajax quote"));
@@ -72,7 +72,7 @@ class FormCompletionBrowserTest {
         }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void compoundValidationReplacementAndSerializationKeepAriaCurrent(String engine) {
+    void whenCompoundFieldsAreValidatedReplacedAndRestored_thenTheirAriaStateStaysCurrent(String engine) {
         try (var context = browser(engine).newContext(); var p = context.newPage()) {
             var errors = errors(p);
             p.navigate(url("vega", "light", "en-US"));
@@ -101,7 +101,7 @@ class FormCompletionBrowserTest {
         return Stream.of("chromium", "firefox").flatMap(engine -> Stream.of("en-US", "de-DE", "fr-FR", "es-ES", "it-IT", "ja-JP", "nl-NL", "pt-PT", "hr-HR").map(locale -> Arguments.of(engine, locale)));
     }
     @ParameterizedTest @MethodSource("locales")
-    void nativeNoScriptSubmissionUsesTheSelectedLocale(String engine, String locale) {
+    void givenNoScript_whenTheFormIsSubmitted_thenItUsesTheSelectedLocale(String engine, String locale) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setJavaScriptEnabled(false)); var p = context.newPage()) {
             p.navigate(url("nova", "light", locale)); var form = p.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName("Normal quote"));
             String amount = locale.startsWith("en") || locale.startsWith("ja") ? "1234.50" : "1234,50";
@@ -114,7 +114,7 @@ class FormCompletionBrowserTest {
         }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void forcedColorsEmbeddedAndRtlRetainNativeControls(String engine) {
+    void givenForcedColorsEmbeddedOrRtl_whenTheFormRenders_thenItKeepsNativeControls(String engine) {
         var settings = ShadwickSettings.get(app); settings.setBundle(Bundle.EMBEDDED);
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950)); var p = context.newPage()) {
             var errors = errors(p); p.navigate(url("sketch", "dark", "de-DE")); p.locator("html").evaluate("n=>n.dir='rtl'");

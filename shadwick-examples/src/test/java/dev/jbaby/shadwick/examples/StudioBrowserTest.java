@@ -52,7 +52,7 @@ class StudioBrowserTest {
         assertThat(new AxeBuilder(page).withTags(WCAG).analyze().getViolations()).as("accessibility at " + page.url()).isEmpty();
     }
     @ParameterizedTest(name="{0} {1} {2}px {3}") @MethodSource("views")
-    void fourScreensFitAndRemainAccessible(String skin, String mode, int width, String language) {
+    void whenTheFourScreensRender_thenTheyFitAndAreAccessible(String skin, String mode, int width, String language) {
         try (var context = chromium.newContext(options(width)); var page = context.newPage()) {
             List<String> errors = new ArrayList<>(); page.onPageError(errors::add); page.onConsoleMessage(m -> { if (m.type().equals("error")) errors.add(m.text()); });
             for (String view : List.of("overview", "projects", "project", "invoices")) {
@@ -66,7 +66,7 @@ class StudioBrowserTest {
         }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void connectedJourneyCreatesEditsCompletesDownloadsPaysAndResets(String engine) throws Exception {
+    void whenAStudioJourneyRuns_thenItCreatesEditsCompletesDownloadsPaysAndResets(String engine) throws Exception {
         Browser browser = engine.equals("firefox") ? firefox : chromium;
         try (var context = browser.newContext(options(1440)); var page = context.newPage(); var otherVisitor = browser.newContext(options(390)); var other = otherVisitor.newPage()) {
             List<String> errors = new ArrayList<>(); page.onPageError(errors::add);
@@ -127,7 +127,7 @@ class StudioBrowserTest {
         }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void languagePickerTranslatesTheApplicationAndPreservesRecords(String engine) {
+    void whenAnotherLanguageIsPicked_thenTheStudioIsTranslatedAndTheRecordsAreKept(String engine) {
         Browser browser = engine.equals("firefox") ? firefox : chromium;
         try (var context = browser.newContext(options(390)); var page = context.newPage()) {
             var errors = new ArrayList<String>(); page.onPageError(errors::add);
@@ -166,7 +166,7 @@ class StudioBrowserTest {
             assertThat(errors).isEmpty();
         }
     }
-    @Test void directRenderingIsScopedToReadOnlyProjectNavigations() {
+    @Test void whenProjectsAreBrowsed_thenOnlyReadOnlyNavigationsRenderDirectly() {
         try (var context = chromium.newContext()) {
             var options = RequestOptions.create().setMaxRedirects(0);
             assertThat(context.request().get(url("projects"), options).status()).isEqualTo(200);
@@ -181,7 +181,7 @@ class StudioBrowserTest {
         return Stream.of("chromium", "firefox").flatMap(engine -> Stream.of(false, true).flatMap(script -> Stream.of("en", "de").map(language -> Arguments.of(engine, script, language))));
     }
     @ParameterizedTest @MethodSource("searchRequests")
-    void projectSearchReturnsOne200AndKeepsHistoryAndActions(String engine, boolean script, String language) {
+    void whenProjectsAreSearched_thenOneResponseAnswersAndHistoryAndActionsAreKept(String engine, boolean script, String language) {
         Browser browser = engine.equals("firefox") ? firefox : chromium;
         boolean german = language.equals("de");
         try (var context = browser.newContext(options(1440).setJavaScriptEnabled(script)); var page = context.newPage()) {
@@ -233,7 +233,7 @@ class StudioBrowserTest {
         }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void taskAndPaymentCommandsPatchOnlyChangedComponentsWithoutNavigating(String engine) {
+    void whenTasksAreCompletedAndInvoicesPaid_thenOnlyTheChangedPartsUpdateWithoutNavigating(String engine) {
         Browser browser = engine.equals("firefox") ? firefox : chromium;
         try (var context = browser.newContext(options(1440)); var page = context.newPage()) {
             page.navigate(url("project") + "&skin=vega");
@@ -297,7 +297,7 @@ class StudioBrowserTest {
         }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void tableControlsAndRepeatedSkinChangesDoNotNavigate(String engine) {
+    void whenTableControlsAndSkinsChangeRepeatedly_thenThePageDoesNotNavigate(String engine) {
         Browser browser = engine.equals("firefox") ? firefox : chromium;
         try (var context = browser.newContext(options(1440)); var page = context.newPage()) {
             page.navigate(url("invoices") + "&skin=vega");
@@ -335,7 +335,7 @@ class StudioBrowserTest {
         }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void studioNavigationAndHistoryKeepTheApplicationShell(String engine) {
+    void whenTheStudioIsNavigatedAndHistoryUsed_thenTheApplicationShellStays(String engine) {
         Browser browser = engineBrowser(engine);
         try (var context = browser.newContext(options(1440)); var page = context.newPage()) {
             page.navigate(url("overview"));
@@ -357,7 +357,7 @@ class StudioBrowserTest {
     }
     private Browser engineBrowser(String engine) { return engine.equals("firefox") ? firefox : chromium; }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void everySearchReturnsRenderedResultsWithoutDocumentNavigation(String engine) {
+    void whenEachSearchRuns_thenItsResultsRenderWithoutDocumentNavigation(String engine) {
         try (var context = engineBrowser(engine).newContext(options(1440)); var page = context.newPage()) {
             page.navigate("http://localhost:" + port + "/studio?view=projects&skin=nova&lang=en");
             assertThat(page.locator(".studio-project-card")).hasCount(4);
@@ -387,7 +387,7 @@ class StudioBrowserTest {
         }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void successiveAjaxSearchesKeepTheInputsAndUnrelatedRegions(String engine) {
+    void whenSearchesFollowEachOtherWithAjax_thenTheInputsAndOtherRegionsAreKept(String engine) {
         Browser browser = engineBrowser(engine);
         try (var context = browser.newContext(options(1440)); var page = context.newPage()) {
             page.navigate(url("projects") + "&q=Fern");
@@ -404,7 +404,7 @@ class StudioBrowserTest {
             assertThat(documents).isEmpty();
         }
     }
-    @Test void mobileKeyboardNavigationValidationAndPreferencesWork() {
+    @Test void givenAPhone_whenTheStudioIsUsedWithTheKeyboard_thenNavigationValidationAndPreferencesWork() {
         try (var context = chromium.newContext(options(320)); var page = context.newPage()) {
             page.navigate(url("overview") + "&mode=light");
             page.locator(".sw-sidebar-trigger").focus(); page.keyboard().press("Enter");
@@ -425,7 +425,7 @@ class StudioBrowserTest {
             assertThat(page.locator("head link[href*=shadwick-nova]")).hasCount(1); audit(page);
         }
     }
-    @Test void nativeBrowsingFiltersAndDownloadsWorkWithoutScript() {
+    @Test void givenNoScript_whenTheStudioIsBrowsed_thenFiltersAndDownloadsWork() {
         try (var context = chromium.newContext(options(320).setJavaScriptEnabled(false)); var page = context.newPage()) {
             page.navigate(url("projects"));
             page.getByText("Demo settings", new Page.GetByTextOptions().setExact(true)).click();

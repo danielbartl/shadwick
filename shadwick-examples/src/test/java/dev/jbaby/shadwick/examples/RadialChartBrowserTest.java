@@ -69,7 +69,7 @@ class RadialChartBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("appearances")
-    void sharedScalesFullAndPartialArcsFitEverySkin(String engine, String skin, String mode, int width) {
+    void whenRadialChartsRenderInEachSkin_thenSharedScalesAndArcsFit(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000)
                 .setReducedMotion(ReducedMotion.REDUCE)); var page = context.newPage()) {
             var errors = errors(page);
@@ -125,7 +125,7 @@ class RadialChartBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void keyboardTouchRtlResizeAndAjaxKeepEveryRingReachable(String engine) {
+    void whenRadialChartsAreUsedByKeyboardTouchRtlResizeAndAjax_thenEveryRingStaysReachable(String engine) {
         var settings = ShadwickSettings.get(app);
         settings.setBundle(Bundle.EMBEDDED);
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950)
@@ -199,7 +199,7 @@ class RadialChartBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void localizedTitlesScalesAndOriginalValuesRemainNative(String engine) {
+    void givenNoScript_whenRadialChartsRender_thenLocalizedTitlesScalesAndValuesAreNative(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950)
                 .setJavaScriptEnabled(false)); var page = context.newPage()) {
             page.navigate(url("vega", "light") + "&lang=de");

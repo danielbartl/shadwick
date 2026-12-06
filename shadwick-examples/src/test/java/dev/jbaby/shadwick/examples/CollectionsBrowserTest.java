@@ -68,7 +68,7 @@ class CollectionsBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void theFeedLoadsABatchAtATimeAndMovesTheFocusToIt(String engine, String skin, String mode, int width) {
+    void whenMoreOfTheFeedIsLoaded_thenTheNextBatchComesAndTakesTheFocus(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000)); var p = context.newPage()) {
             var errors = errors(p);
             p.navigate(url(skin, mode));
@@ -104,7 +104,7 @@ class CollectionsBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
-    void loadingAsYouScrollLeavesTheFocusWhereItIs(String engine) {
+    void whenTheFeedLoadsAsYouScroll_thenTheFocusStaysWhereItIs(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 800)); var p = context.newPage()) {
             var errors = errors(p);
             p.navigate(url("vega", "light"));
@@ -134,7 +134,7 @@ class CollectionsBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void theCustomersAreCreatedEditedAndDeletedInDialogs(String engine, String skin, String mode, int width) {
+    void whenCustomersAreCreatedEditedAndDeleted_thenEachHappensInADialog(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000)); var p = context.newPage()) {
             var errors = errors(p);
             p.navigate(url(skin, mode));
@@ -222,7 +222,7 @@ class CollectionsBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
-    void withoutJavaScriptLoadMoreRendersThePageAtTheNextBatch(String engine) {
+    void givenNoScript_whenLoadMoreIsFollowed_thenThePageRendersAtTheNextBatch(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setJavaScriptEnabled(false).setViewportSize(360, 900));
              var p = context.newPage()) {
             p.navigate(url("vega", "light"));

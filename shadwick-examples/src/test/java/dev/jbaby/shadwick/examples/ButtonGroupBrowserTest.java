@@ -50,7 +50,7 @@ class ButtonGroupBrowserTest {
                 Arguments.of(engine, skin.name().toLowerCase(Locale.ROOT), "dark", 320))));
     }
     @ParameterizedTest @MethodSource("skins")
-    void groupsJoinAndSplitActionsWorkWithKeyboardAcrossSkins(String engine, String skin, String mode, int width) {
+    void whenGroupsRenderInEachSkin_thenTheyJoinAndSplitActionsWorkWithTheKeyboard(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1050).setReducedMotion(ReducedMotion.REDUCE)); var p = context.newPage()) {
             var errors = errors(p); p.navigate(url(skin, mode, "en-US"));
             var records = p.getByRole(AriaRole.GROUP, new Page.GetByRoleOptions().setName("Browse records").setExact(true));
@@ -96,7 +96,7 @@ class ButtonGroupBrowserTest {
         }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void splitCommandsDoNotSubmitAndGroupedSubmitButtonsValidateAndReset(String engine) {
+    void whenSplitCommandsAndGroupedSubmitButtonsAreUsed_thenCommandsDoNotSubmitAndButtonsValidateAndReset(String engine) {
         try (var context = browser(engine).newContext(); var p = context.newPage()) {
             var errors = errors(p); p.navigate(url("vega", "light", "en-US"));
             var form = p.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName("Quote actions"));
@@ -118,7 +118,7 @@ class ButtonGroupBrowserTest {
         return Stream.of("chromium", "firefox").flatMap(engine -> Stream.of("en-US", "de-DE", "fr-FR", "es-ES", "it-IT", "ja-JP", "nl-NL", "pt-PT", "hr-HR").map(locale -> Arguments.of(engine, locale)));
     }
     @ParameterizedTest @MethodSource("locales")
-    void nativeGroupedFormWorksWithoutScriptAndSplitTriggerKeepsItsLocale(String engine, String locale) {
+    void givenNoScript_whenTheGroupedFormIsUsed_thenItSubmitsNativelyAndTheSplitTriggerKeepsItsLocale(String engine, String locale) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setJavaScriptEnabled(false)); var p = context.newPage()) {
             p.navigate(url("nova", "light", locale));
             var form = p.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName("Quote actions"));
@@ -132,7 +132,7 @@ class ButtonGroupBrowserTest {
         }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void embeddedRtlAndForcedColorsKeepJoinsFocusAndMenuAccess(String engine) {
+    void givenEmbeddedRtlOrForcedColors_whenGroupsRender_thenJoinsFocusAndMenusStayUsable(String engine) {
         ShadwickSettings.get(app).setBundle(Bundle.EMBEDDED);
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 1050).setReducedMotion(ReducedMotion.REDUCE)); var p = context.newPage()) {
             var errors = errors(p); p.navigate(url("sketch", "dark", "en-US")); p.locator("html").evaluate("n=>n.dir='rtl'"); audit(p);

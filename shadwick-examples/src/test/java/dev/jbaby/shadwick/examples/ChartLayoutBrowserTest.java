@@ -51,7 +51,7 @@ class ChartLayoutBrowserTest {
     double number(Locator element, String script) { return ((Number) element.evaluate(script)).doubleValue(); }
 
     @ParameterizedTest @MethodSource("skins")
-    void categoryLinesTickMarginsAndThePlotMarginFollowTheSettings(String engine, String skin, String mode, int width) {
+    void whenLayoutSettingsChange_thenCategoryLinesTickMarginsAndThePlotMarginFollow(String engine, String skin, String mode, int width) {
         try (var context = (engine.equals("chromium") ? chromium : firefox).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000));
              var p = context.newPage()) {
             var errors = new ArrayList<String>();

@@ -167,7 +167,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "busy controls, {0}, {1}")
     @MethodSource("everySkinAndMode")
-    void busyActionsDropDuplicatesRecoverAndSurviveReplacement(String skin, String mode) {
+    void whenBusyActionsAreRepeatedFailOrAreReplaced_thenDuplicatesAreDroppedAndTheyRecover(String skin, String mode) {
         check("status-controls", skin, mode, tab -> {
             var pending = new java.util.concurrent.atomic.AtomicReference<com.microsoft.playwright.Route>();
             var requests = new java.util.concurrent.atomic.AtomicInteger();
@@ -199,7 +199,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "busy cancellation/error, {0}, {1}")
     @MethodSource("everySkinAndMode")
-    void busyControlsRestoreAfterCancelledPreconditionsAndTransportFailure(String skin, String mode) {
+    void givenACancelledPreconditionOrATransportFailure_whenABusyControlIsUsed_thenItIsRestored(String skin, String mode) {
         check("status-controls", skin, mode, new Browser.NewContextOptions(), tab -> {
             tab.locator("#busy-cancel").click(); assertThat(tab.locator("#busy-cancel")).not().hasAttribute("aria-busy", "true");
             var abort = new java.util.concurrent.atomic.AtomicBoolean(true);
@@ -214,7 +214,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "rating validation/submission, {0}, {1}")
     @MethodSource("everySkinAndMode")
-    void ratingValidationKeyboardAndNativeSubmittersWorkWithBusyFeedback(String skin, String mode) {
+    void whenARatingIsValidatedAndSubmittedByKeyboardOrNatively_thenTheBusyFeedbackWorks(String skin, String mode) {
         check("status-controls", skin, mode, tab -> {
             Locator form = tab.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName("Rating form"));
             Locator save = form.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Save rating with Ajax"));
@@ -239,7 +239,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "value controls responsive/RTL, {0}, {1}")
     @MethodSource("everySkinAndMode")
-    void valueControlsRefreshAndKeepAccessibleValuesInRtlForcedColorsAndReducedMotion(String skin, String mode) {
+    void whenValueControlsRefreshInRtlForcedColorsAndReducedMotion_thenTheirValuesStayAccessible(String skin, String mode) {
         check("status-controls", skin, mode, new Browser.NewContextOptions().setViewportSize(390, 850)
                 .setReducedMotion(com.microsoft.playwright.options.ReducedMotion.REDUCE), tab -> {
             tab.locator("html").evaluate("n=>n.dir='rtl'");
@@ -265,7 +265,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "native rating without script, {0}, {1}")
     @MethodSource("everySkinAndMode")
-    void ratingsAndMeasurementsRemainUsableWithoutScript(String skin, String mode) {
+    void givenNoScript_whenRatingsAndMeasurementsAreUsed_thenTheyWork(String skin, String mode) {
         check("status-controls", skin, mode, new Browser.NewContextOptions().setJavaScriptEnabled(false).setViewportSize(390, 850), tab -> {
             Locator form = tab.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName("Rating form"));
             form.getByLabel("Your name", new Locator.GetByLabelOptions().setExact(true)).fill("Grace");
@@ -282,7 +282,7 @@ class ShowcaseBrowserTest {
             "it,Caricamento,'4,5 su 5 stelle',Stelle: 1", "ja,読み込み中,5 つ星のうち 4.5,星の数：1",
             "nl,Laden,'4,5 van 5 sterren',Sterren: 1", "pt,Carregando,'4,5 de 5 estrelas',Estrelas: 1",
             "hr-HR,Učitavanje,'4,5 od 5 zvjezdica',Broj zvjezdica: 1"})
-    void statusControlMessagesFollowTheLocale(String language, String loading, String rating, String star) {
+    void whenStatusControlsRenderInALocale_thenTheirMessagesAreInThatLanguage(String language, String loading, String rating, String star) {
         check("status-controls", "sketch", "dark", new Browser.NewContextOptions().setViewportSize(390, 850), tab -> {
             tab.navigate(url("status-controls", "sketch", "dark") + "&lang=" + language);
             assertThat(tab.locator(".sw-rating").first()).hasAttribute("aria-label", rating);
@@ -301,7 +301,7 @@ class ShowcaseBrowserTest {
     @ParameterizedTest(name = "library controls in {0}")
     @CsvSource({"de,Suchen…,Abbrechen", "es,Buscar…,Cancelar", "fr,Rechercher…,Annuler", "it,Cerca…,Annulla",
             "ja,検索…,キャンセル", "nl,Zoeken…,Annuleren", "pt,Pesquisar…,Cancelar", "hr,Pretraži…,Odustani"})
-    void translatedControlsSurviveAjaxAndRemainAccessible(String language, String placeholder, String cancel) {
+    void givenTranslatedControls_whenTheyAreUpdatedWithAjax_thenTheyStayTranslatedAndAccessible(String language, String placeholder, String cancel) {
         check("internationalization", "vega", "light", tab -> {
             tab.navigate(url("internationalization", "vega", "light") + "&lang=" + language);
             assertThat(tab.locator("html")).hasAttribute("lang", language);
@@ -325,7 +325,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "Japanese mobile, {0}, {1}")
     @MethodSource("everySkinAndMode")
-    void japaneseUploadsToastsAndPaginationWorkOnNarrowScreens(String skin, String mode) {
+    void givenJapaneseOnANarrowScreen_whenUploadsToastsAndPaginationAreUsed_thenTheyWork(String skin, String mode) {
         check("internationalization", skin, mode, new Browser.NewContextOptions().setViewportSize(390, 850), tab -> {
             tab.navigate(url("internationalization", skin, mode) + "&lang=ja");
             Locator upload = tab.locator(".sw-file-upload");
@@ -347,7 +347,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "Croatian mobile, {0}, {1}")
     @MethodSource("everySkinAndMode")
-    void croatianControlsUseRegionalFallbackAndKeepDiacritics(String skin, String mode) {
+    void givenCroatian_whenControlsRender_thenTheyUseTheRegionalFallbackAndKeepDiacritics(String skin, String mode) {
         check("internationalization", skin, mode, new Browser.NewContextOptions().setViewportSize(390, 850), tab -> {
             tab.navigate(url("internationalization", skin, mode) + "&lang=hr-HR");
             assertThat(tab.locator("html")).hasAttribute("lang", "hr-HR");
@@ -372,7 +372,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "native language picker, {0}, {1}, {2}")
     @MethodSource("nativeLanguagesInEverySkinAndMode")
-    void languageSelectionAndComboboxFallbackWorkWithoutScript(String skin, String mode, String language) {
+    void givenNoScript_whenALanguageIsChosenAndAComboboxUsed_thenBothWork(String skin, String mode, String language) {
         check("internationalization", skin, mode, new Browser.NewContextOptions().setJavaScriptEnabled(false).setViewportSize(390, 850), tab -> {
             tab.navigate(url("internationalization", skin, mode) + "&lang=de-AT");
             assertThat(tab.locator("html")).hasAttribute("lang", "de-AT");
@@ -393,14 +393,14 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "/{0} in {1}, {2}")
     @MethodSource("pagesInEverySkinAndMode")
-    void noAccessibilityViolationsAndNoConsoleErrors(String page, String skin, String mode) {
+    void whenEachPageRendersInEachSkin_thenAxeFindsNoViolationsAndTheConsoleNoErrors(String page, String skin, String mode) {
         check(page, skin, mode, tab -> {
         });
     }
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void aDialogOpensInTheBrowserAndClosesWithEscape(String skin, String mode) {
+    void whenADialogIsOpenedInTheBrowser_thenItOpensAndEscapeClosesIt(String skin, String mode) {
         check("dialog", skin, mode, tab -> {
             tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("About Shadwick")).click();
             Locator dialog = tab.getByRole(AriaRole.DIALOG, new Page.GetByRoleOptions().setName("About Shadwick"));
@@ -416,7 +416,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void aDialogOpensOverAjaxAndConfirms(String skin, String mode) {
+    void whenADialogIsOpenedWithAjaxAndConfirmed_thenItConfirms(String skin, String mode) {
         check("dialog", skin, mode, tab -> {
             tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Delete project")).click();
             Locator dialog = tab.getByRole(AriaRole.DIALOG, new Page.GetByRoleOptions().setName("Delete the project?"));
@@ -431,7 +431,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void aDialogWithAFormStaysOpenOnAnErrorAndKeepsTheFocus(String skin, String mode) {
+    void givenADialogWithAnInvalidForm_whenItIsConfirmed_thenItStaysOpenAndKeepsTheFocus(String skin, String mode) {
         check("dialog", skin, mode, tab -> {
             tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Edit profile")).click();
             Locator dialog = tab.getByRole(AriaRole.DIALOG, new Page.GetByRoleOptions().setName("Edit profile"));
@@ -458,7 +458,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void anAjaxSubmitShowsErrorsInPlaceAndKeepsWhatWasTyped(String skin, String mode) {
+    void givenInvalidInput_whenItIsSubmittedWithAjax_thenErrorsShowInPlaceAndTheTypingIsKept(String skin, String mode) {
         check("form", skin, mode, tab -> {
             Locator form = tab.locator("form").nth(1);
             Locator email = form.getByLabel("Email");
@@ -483,7 +483,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void avatarFallbacksHandleBrokenPicturesAndCachedAjaxReplacements(String skin, String mode) {
+    void givenBrokenOrCachedPictures_whenAvatarsRenderOrAreReplacedWithAjax_thenTheFallbacksShow(String skin, String mode) {
         check("display", skin, mode, tab -> {
             Locator avatar = tab.locator(".sw-avatar").first();
             Locator image = avatar.locator("img");
@@ -504,7 +504,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void feedbackPanelsAndToastsShowMessagesOnceAndDismissWithTheKeyboard(String skin, String mode) {
+    void whenFeedbackIsShown_thenPanelsAndToastsShowEachMessageOnceAndDismissWithTheKeyboard(String skin, String mode) {
         check("feedback", skin, mode, tab -> {
             tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Save project")).click();
             assertThat(tab.locator(".sw-feedback")).containsText("Please fix the errors below.");
@@ -545,7 +545,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void embeddedBundlesLeaveTheHostPagesMarginsAlone(String skin, String mode) {
+    void givenTheEmbeddedBundle_whenAHostPageRenders_thenItsMarginsAreUntouched(String skin, String mode) {
         dev.jbaby.shadwick.ShadwickSettings settings = dev.jbaby.shadwick.ShadwickSettings.get(wicketApp);
         settings.setBundle(dev.jbaby.shadwick.Bundle.EMBEDDED);
         try {
@@ -565,7 +565,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void choicesValidateAndSaveWithNormalAndAjaxSubmission(String skin, String mode) {
+    void whenChoicesAreSubmittedNormallyAndWithAjax_thenTheyValidateAndSave(String skin, String mode) {
         check("choices", skin, mode, tab -> {
             Locator normal = tab.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName("Normal preferences"));
             normal.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Save preferences")).click();
@@ -601,7 +601,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void switchesAndRadioChoicesUpdateOverAjaxUsingTheKeyboard(String skin, String mode) {
+    void whenSwitchesAndRadiosAreChangedWithTheKeyboard_thenTheyUpdateWithAjax(String skin, String mode) {
         check("choices", skin, mode, tab -> {
             Locator form = tab.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName("Live preferences"));
             Locator toggle = form.getByRole(AriaRole.SWITCH);
@@ -619,7 +619,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void choicesKeepNativeDisabledSemanticsAndSupportRtlAndForcedColors(String skin, String mode) {
+    void givenDisabledChoicesRtlOrForcedColors_whenChoicesRender_thenTheyKeepNativeSemantics(String skin, String mode) {
         check("choices", skin, mode, tab -> {
             Locator disabled = tab.getByRole(AriaRole.CHECKBOX, new Page.GetByRoleOptions().setName("Managed by your workspace"));
             assertThat(disabled).isDisabled();
@@ -642,7 +642,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void everydayInputsValidateWithoutLosingAjaxPasswordsOrFocus(String skin, String mode) {
+    void whenEverydayInputsAreValidatedWithAjax_thenPasswordsAndFocusAreKept(String skin, String mode) {
         check("inputs", skin, mode, tab -> {
             for (String name : List.of("Normal settings", "Ajax settings")) {
                 Locator form = tab.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName(name));
@@ -673,7 +673,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void nativeSelectionsValidateAndKeepAjaxSelectionAndFocus(String skin, String mode) {
+    void whenNativeSelectionsAreValidatedWithAjax_thenTheSelectionAndFocusAreKept(String skin, String mode) {
         check("selections", skin, mode, tab -> {
             for (String name : List.of("Normal selections", "Ajax selections")) {
                 Locator form = tab.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName(name));
@@ -709,7 +709,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void allNativeSelectionTypesUpdateImmediatelyOverAjax(String skin, String mode) {
+    void whenEachNativeSelectionTypeChanges_thenItUpdatesWithAjaxAtOnce(String skin, String mode) {
         check("selections", skin, mode, tab -> {
             Locator form = tab.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName("Immediate selections"));
             Locator summary = form.getByRole(AriaRole.STATUS).last();
@@ -735,7 +735,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void nativeSelectionsSupportKeyboardAndForcedColors(String skin, String mode) {
+    void givenTheKeyboardOrForcedColors_whenNativeSelectionsAreUsed_thenTheyWork(String skin, String mode) {
         check("selections", skin, mode, tab -> {
             Locator form = tab.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName("Normal selections"));
             Locator team = form.getByLabel("Team", new Locator.GetByLabelOptions().setExact(true));
@@ -768,7 +768,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void nativeDateTimesValidateAndSubmitWithoutLosingAjaxFocus(String skin, String mode) {
+    void whenNativeDatesAndTimesAreValidatedAndSubmittedWithAjax_thenTheFocusIsKept(String skin, String mode) {
         check("dates", skin, mode, tab -> {
             for (String name : List.of("Normal schedule", "Ajax schedule")) {
                 Locator form = tab.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName(name));
@@ -803,7 +803,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void immediateDateValidationClearsErrorsAndKeepsTheNativeInput(String skin, String mode) {
+    void givenAnInvalidDate_whenItIsCorrected_thenTheErrorClearsAtOnceAndTheNativeInputIsKept(String skin, String mode) {
         check("dates", skin, mode, tab -> {
             Locator form = tab.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName("Immediate date validation"));
             Locator date = form.getByLabel("Preview date", new Locator.GetByLabelOptions().setExact(true));
@@ -828,7 +828,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void togglesAndInputGroupsValidateAndSaveWithoutLosingAjaxState(String skin, String mode) {
+    void whenTogglesAndInputGroupsAreValidatedAndSaved_thenTheirAjaxStateIsKept(String skin, String mode) {
         check("groups", skin, mode, tab -> {
             for (String name : List.of("Normal composition", "Ajax composition")) {
                 Locator form = tab.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName(name));
@@ -866,7 +866,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void nativeToggleKeysUpdateModelsAndKeepFocus(String skin, String mode) {
+    void whenTogglesArePressedWithTheirKeys_thenTheValuesUpdateAndTheFocusIsKept(String skin, String mode) {
         check("groups", skin, mode, tab -> {
             Locator form = tab.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName("Immediate formatting"));
             Locator summary = form.getByRole(AriaRole.STATUS).last();
@@ -891,7 +891,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void inputGroupAddonsFocusControlsAndKeepButtonActionsAfterAjaxReplacement(String skin, String mode) {
+    void givenInputGroupsReplacedWithAjax_whenTheirAddonsAreUsed_thenTheyFocusTheControlsAndButtonsAct(String skin, String mode) {
         check("groups", skin, mode, tab -> {
             Locator form = tab.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName("Normal composition"));
             Locator workspace = form.getByLabel("Workspace", new Locator.GetByLabelOptions().setExact(true));
@@ -922,7 +922,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void togglesKeepJoinedRtlBordersAndForcedColorStates(String skin, String mode) {
+    void givenRtlOrForcedColors_whenTogglesRender_thenJoinedBordersAndStatesShow(String skin, String mode) {
         check("groups", skin, mode, tab -> {
             Locator form = tab.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName("Normal composition"));
             Locator group = form.getByRole(AriaRole.RADIOGROUP, new Locator.GetByRoleOptions().setName("Alignment"));
@@ -943,7 +943,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void nativeAndSingleAjaxUploadsProcessActualMultipartFiles(String skin, String mode) {
+    void whenFilesAreUploadedNativelyOrWithAjax_thenTheRealMultipartFilesAreProcessed(String skin, String mode) {
         check("uploads", skin, mode, tab -> {
             Locator form = tab.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName("Native upload"));
             Locator input = form.getByLabel("Documents", new Locator.GetByLabelOptions().setExact(true));
@@ -967,7 +967,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void ajaxDropzonesKeepFilesAfterErrorsAndClearCompletedSelections(String skin, String mode) {
+    void whenAjaxDropzonesFailOrComplete_thenTheyKeepTheFilesOrClearTheSelection(String skin, String mode) {
         check("uploads", skin, mode, tab -> {
             Locator form = tab.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName("Ajax dropzone"));
             Locator input = form.getByLabel("Documents", new Locator.GetByLabelOptions().setExact(true));
@@ -999,7 +999,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void dropzonesMergeDropsRejectHintsAndRemoveFilesWithKeyboardFocus(String skin, String mode) {
+    void whenFilesAreDroppedRejectedOrRemoved_thenDropzonesMergeHintAndKeepTheKeyboardFocus(String skin, String mode) {
         check("uploads", skin, mode, tab -> {
             Locator form = tab.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName("Ajax dropzone"));
             Locator input = form.getByLabel("Documents", new Locator.GetByLabelOptions().setExact(true));
@@ -1048,7 +1048,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void nativeUploadsValidateTypeCountAndSizeAndReportMultipartLimits(String skin, String mode) {
+    void whenNativeUploadsBreakALimit_thenTypeCountSizeAndMultipartLimitsAreReported(String skin, String mode) {
         check("uploads", skin, mode, tab -> {
             Locator form = tab.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName("Native upload"));
             Locator input = form.getByLabel("Documents", new Locator.GetByLabelOptions().setExact(true));
@@ -1087,7 +1087,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void confirmOverlaysFocusCancelIgnoreTheBackdropAndForgetCancelledActions(String skin, String mode) {
+    void whenAConfirmationOpensAndIsCancelled_thenCancelHasTheFocusTheBackdropIsIgnoredAndTheActionForgotten(String skin, String mode) {
         check("overlays", skin, mode, tab -> {
             Locator opener = tab.locator("section[aria-labelledby='confirm-heading'] > .ex-row")
                     .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Delete draft").setExact(true));
@@ -1119,7 +1119,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void confirmOverlaysDoNotAnswerAChainedQuestionOnADoubleClick(String skin, String mode) {
+    void givenAChainedConfirmation_whenTheFirstIsDoubleClicked_thenTheSecondIsNotAnswered(String skin, String mode) {
         check("overlays", skin, mode, tab -> {
             tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Two-step confirmation")).click();
             Locator dialog = tab.getByRole(AriaRole.ALERTDIALOG);
@@ -1137,7 +1137,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void sheetsValidateInPlaceKeepActionsVisibleAndRestoreNestedFocus(String skin, String mode) {
+    void whenSheetsAreValidatedAndNestedOverlaysClose_thenErrorsShowInPlaceActionsStayVisibleAndFocusReturns(String skin, String mode) {
         check("overlays", skin, mode, tab -> {
             tab.setViewportSize(390, 700);
             Locator opener = tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Edit project").setExact(true));
@@ -1177,7 +1177,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void sheetsFollowEveryEdgeAndTextDirectionAndSurviveAjaxRefresh(String skin, String mode) {
+    void whenSheetsOpenFromEachEdgeInEachDirectionAndRefresh_thenTheyFollowAndStayOpen(String skin, String mode) {
         check("overlays", skin, mode, tab -> {
             for (String direction : List.of("ltr", "rtl")) {
                 tab.locator("html").evaluate("(n, dir) => n.dir = dir", direction);
@@ -1213,7 +1213,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void popoversValidateInPlaceRefreshContentAndCloseAfterAnAjaxSave(String skin, String mode) {
+    void whenAPopoverFormIsSavedWithAjax_thenItValidatesInPlaceRefreshesAndCloses(String skin, String mode) {
         check("popups", skin, mode, tab -> {
             Locator trigger = tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Quick edit").setExact(true));
             trigger.click();
@@ -1241,7 +1241,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void popoversDismissWithoutMakingThePageInertAndNestedEscapeKeepsTheParentOpen(String skin, String mode) {
+    void whenPopoversAreDismissed_thenThePageStaysInteractiveAndANestedEscapeKeepsTheParentOpen(String skin, String mode) {
         check("popups", skin, mode, tab -> {
             Locator trigger = tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Quick edit").setExact(true));
             Locator popup = tab.getByRole(AriaRole.DIALOG, new Page.GetByRoleOptions().setName("Quick project edit"));
@@ -1271,7 +1271,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void tooltipsShowOnKeyboardFocusAndEscapeLeavesTheirContainingPopoverOpen(String skin, String mode) {
+    void whenATooltipsTriggerIsFocused_thenItShowsAndEscapeLeavesItsPopoverOpen(String skin, String mode) {
         check("popups", skin, mode, tab -> {
             tab.keyboard().press("Tab");
             Locator export = tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Export").setExact(true));
@@ -1297,7 +1297,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void tooltipsRemainHoverableAndLabelModeDoesNotRepeatAnAccessibleName(String skin, String mode) {
+    void whenTooltipsAreHovered_thenTheyStayOpenAndLabelModeDoesNotRepeatTheName(String skin, String mode) {
         check("popups", skin, mode, tab -> {
             Locator export = tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Export").setExact(true));
             export.hover();
@@ -1340,7 +1340,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void tooltipModelsSurviveAjaxReplacementAndRemovedHintsLeaveNoOrphan(String skin, String mode) {
+    void whenTooltipsAreReplacedOrRemovedWithAjax_thenTheirTextsFollowAndNoOrphanIsLeft(String skin, String mode) {
         check("popups", skin, mode, tab -> {
             Locator export = tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Export").setExact(true));
             export.hover();
@@ -1369,7 +1369,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void popupAnchorsFlipAndStayInsideSmallViewportsInBothTextDirections(String skin, String mode) {
+    void givenASmallViewport_whenPopupsOpenInEitherDirection_thenTheyFlipAndStayInside(String skin, String mode) {
         check("popups", skin, mode, tab -> {
             tab.setViewportSize(390, 700);
             for (String direction : List.of("ltr", "rtl")) {
@@ -1404,7 +1404,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void touchPopoversWorkWithoutShowingHoverTooltips(String skin, String mode) {
+    void givenATouchScreen_whenPopoversAreTapped_thenTheyOpenWithoutHoverTooltips(String skin, String mode) {
         check("popups", skin, mode, new Browser.NewContextOptions().setHasTouch(true).setViewportSize(390, 700), tab -> {
             tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Export").setExact(true)).tap();
             assertThat(exampleStatus(tab)).hasText("Export preview requested.");
@@ -1422,7 +1422,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void dropdownKeyboardNavigationTypeaheadAndActivation(String skin, String mode) {
+    void whenADropdownIsUsedWithTheKeyboard_thenArrowsTypeaheadAndActivationWork(String skin, String mode) {
         check("menus", skin, mode, tab -> {
             Locator trigger = tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Project actions").setExact(true));
             Locator menu = tab.getByRole(AriaRole.MENU, new Page.GetByRoleOptions().setName("Project actions").setExact(true));
@@ -1460,7 +1460,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void dropdownPointerDisabledActionsAndRepeatedClicks(String skin, String mode) {
+    void whenADropdownIsUsedWithThePointer_thenDisabledActionsAndRepeatedClicksAreHandled(String skin, String mode) {
         check("menus", skin, mode, tab -> {
             Locator trigger = tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Project actions").setExact(true));
             trigger.click();
@@ -1485,7 +1485,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void dropdownCheckedItemsUseServerStateAndSpaceActivatesLinks(String skin, String mode) {
+    void whenCheckedItemsAndLinksAreActivated_thenTheyUseTheServerStateAndSpaceFollowsLinks(String skin, String mode) {
         check("menus", skin, mode, tab -> {
             Locator trigger = tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("View options"));
             Locator menu = tab.getByRole(AriaRole.MENU, new Page.GetByRoleOptions().setName("View options"));
@@ -1514,7 +1514,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void dropdownNavigationAndTabDismissal(String skin, String mode) {
+    void givenAnOpenDropdown_whenTabIsPressedOrALinkFollowed_thenItCloses(String skin, String mode) {
         check("menus", skin, mode, tab -> {
             Locator project = tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Project actions").setExact(true));
             project.press("ArrowDown");
@@ -1543,7 +1543,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void dropdownAjaxReplacementAndEmptyModels(String skin, String mode) {
+    void whenADropdownIsReplacedWithAjaxOrHasNoItems_thenItStaysUsable(String skin, String mode) {
         check("menus", skin, mode, tab -> {
             assertThat(tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("No available actions"))).isDisabled();
             Locator trigger = tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Project actions").setExact(true));
@@ -1564,7 +1564,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void dropdownActionsOpenConfirmationsAndMenusStayInsideTheirSheet(String skin, String mode) {
+    void givenADropdownInASheet_whenItsActionsAreUsed_thenConfirmationsOpenAndMenusStayInside(String skin, String mode) {
         check("menus", skin, mode, tab -> {
             Locator project = tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Project actions").setExact(true));
             project.press("ArrowUp");
@@ -1595,7 +1595,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void dropdownTouchPositioningAndForcedColors(String skin, String mode) {
+    void givenATouchScreenOrForcedColors_whenADropdownOpens_thenItIsPlacedAndDrawnCorrectly(String skin, String mode) {
         check("menus", skin, mode, new Browser.NewContextOptions().setHasTouch(true).setViewportSize(390, 700), tab -> {
             for (String direction : List.of("ltr", "rtl")) {
                 tab.locator("html").evaluate("(n, dir) => n.dir = dir", direction);
@@ -1623,7 +1623,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void toastVariantsAreTextOnlyAndDoNotTakeFocus(String skin, String mode) {
+    void whenEachToastVariantShows_thenItIsTextOnlyAndDoesNotTakeTheFocus(String skin, String mode) {
         check("toasts", skin, mode, tab -> {
             for (String variant : List.of("default", "success", "info", "warning", "error")) {
                 Locator trigger = tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Show " + variant + " toast").setExact(true));
@@ -1646,7 +1646,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void toastKeyboardDismissalReturnsFocusAndOutsideEscapeLeavesThemAlone(String skin, String mode) {
+    void whenAToastIsDismissedWithTheKeyboard_thenTheFocusReturnsAndEscapeElsewhereLeavesIt(String skin, String mode) {
         check("toasts", skin, mode, tab -> {
             Locator trigger = tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Show three toasts"));
             trigger.click();
@@ -1674,7 +1674,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void toastTimersPauseOnHoverFocusAndHiddenPages(String skin, String mode) {
+    void givenTimedToasts_whenTheyAreHoveredFocusedOrThePageHidden_thenTheirTimersPause(String skin, String mode) {
         check("toasts", skin, mode, tab -> {
             tab.clock().install(new com.microsoft.playwright.Clock.InstallOptions().setTime(1000000));
             tab.clock().pauseAt(1000000);
@@ -1709,7 +1709,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void toastModalContextStaysInteractiveAndEscapeDismissesOnlyTheToast(String skin, String mode) {
+    void givenAModalDialog_whenAToastShows_thenItIsInteractiveAndEscapeDismissesOnlyIt(String skin, String mode) {
         check("toasts", skin, mode, tab -> {
             tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Keep until dismissed")).click();
             tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Open toast dialog")).click();
@@ -1744,7 +1744,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void toastFullRenderAjaxReplacementAndRemovedViewportLeaveNoStaleMessages(String skin, String mode) {
+    void whenThePageOrItsToastsAreRenderedReplacedOrRemoved_thenNoStaleMessageRemains(String skin, String mode) {
         check("toasts", skin, mode, tab -> {
             tab.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Full page toast")).click();
             assertThat(tab.locator(".sw-toast")).containsText("A notification from a full page render.");
@@ -1768,7 +1768,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void toastMobileOverflowRtlAndForcedColors(String skin, String mode) {
+    void givenAPhoneRtlOrForcedColors_whenManyToastsShow_thenTheyFitAndStayVisible(String skin, String mode) {
         check("toasts", skin, mode, new Browser.NewContextOptions().setHasTouch(true).setViewportSize(320, 500), tab -> {
             tab.locator("html").evaluate("n=>n.dir='rtl'");
             tab.evaluate("for(let i=0;i<10;i++) Shadwick.toast('LongFilename'.repeat(30),{title:'Message '+i,variant:'warning',duration:0})");
@@ -1793,7 +1793,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void shellSkipLinkIsFirstAndMovesFocusPastGlobalNavigation(String skin, String mode) {
+    void whenTheSkipLinkIsUsed_thenItIsFirstAndMovesTheFocusPastTheNavigation(String skin, String mode) {
         check("shell", skin, mode, tab -> {
             tab.keyboard().press("Tab");
             Locator skip = tab.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Skip to main content").setExact(true));
@@ -1814,7 +1814,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void shellBreadcrumbOverflowNavigatesWithKeyboardAndKeepsCurrentSemantics(String skin, String mode) {
+    void givenALongBreadcrumb_whenItsOverflowIsUsedWithTheKeyboard_thenItNavigatesAndKeepsTheCurrentPage(String skin, String mode) {
         check("shell", skin, mode, tab -> {
             Locator trail = tab.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Workspace path").setExact(true));
             assertThat(trail.locator("[aria-current='page']")).hasCount(1);
@@ -1844,7 +1844,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void shellBreadcrumbAjaxClearsRestoresAndDismissesReplacedMenus(String skin, String mode) {
+    void whenABreadcrumbIsClearedRestoredOrReplacedWithAjax_thenItsReplacedMenusClose(String skin, String mode) {
         check("shell", skin, mode, tab -> {
             Locator trail = tab.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Workspace path").setExact(true));
             trail.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Show more levels")).click();
@@ -1869,7 +1869,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void shellHeadersAndLongBreadcrumbsWrapAndReverseInRtl(String skin, String mode) {
+    void whenHeadersAndLongBreadcrumbsRenderRightToLeft_thenTheyWrapAndReverse(String skin, String mode) {
         check("shell", skin, mode, new Browser.NewContextOptions().setViewportSize(320, 700), tab -> {
             tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Use long labels")).click();
             assertThat(exampleStatus(tab)).hasText("Long labels applied.");
@@ -1886,7 +1886,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void shellSkipAndBreadcrumbLinksWorkWithoutJavaScriptAndHaveForcedColorFocus(String skin, String mode) {
+    void givenNoScriptOrForcedColors_whenSkipAndBreadcrumbLinksAreUsed_thenTheyWorkAndShowTheFocus(String skin, String mode) {
         check("shell", skin, mode, new Browser.NewContextOptions().setJavaScriptEnabled(false), tab -> {
             tab.keyboard().press("Tab");
             Locator skip = tab.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Skip to main content"));
@@ -1917,7 +1917,7 @@ class ShowcaseBrowserTest {
     }
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void sidebarDesktopCollapsePreservesNamesAndRemembersThePreference(String skin, String mode) {
+    void whenTheDesktopSidebarCollapses_thenItKeepsTheNamesAndRemembersThePreference(String skin, String mode) {
         check("sidebar", skin, mode, tab -> {
             Locator nav = tab.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Workspace sidebar"));
             Locator trigger = tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Toggle sidebar"));
@@ -1942,7 +1942,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void sidebarMobileTrapsFocusAndRestoresOnlyOwnedInertState(String skin, String mode) {
+    void givenAPhone_whenTheSidebarOpensAndCloses_thenItTrapsTheFocusAndRestoresOnlyItsOwnInertState(String skin, String mode) {
         check("sidebar", skin, mode, new Browser.NewContextOptions().setViewportSize(390, 800), tab -> {
             Locator nav = tab.locator(".sw-sidebar"), trigger = tab.locator(".sw-sidebar-trigger");
             tab.evaluate("() => { const e=document.createElement('div'); e.id='preexisting-inert'; e.inert=true; document.body.appendChild(e); }");
@@ -1967,7 +1967,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void sidebarBadgesUpdateWithoutClosingAndReplacingThePanelReleasesFocus(String skin, String mode) {
+    void whenSidebarBadgesUpdateOrThePanelIsReplaced_thenItStaysOpenOrReleasesTheFocus(String skin, String mode) {
         check("sidebar", skin, mode, new Browser.NewContextOptions().setViewportSize(390, 800), tab -> {
             Locator nav = tab.locator(".sw-sidebar"), trigger = tab.locator(".sw-sidebar-trigger"); trigger.click();
             assertThat(nav.locator(".sw-sidebar-menu-badge")).hasText("3");
@@ -1990,7 +1990,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void sidebarOffcanvasNoneEndAndRtlLayoutsFit(String skin, String mode) {
+    void whenEachSidebarLayoutRendersInEitherDirection_thenItFits(String skin, String mode) {
         check("sidebar", skin, mode, tab -> {
             tab.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Off-canvas").setExact(true)).click();
             Locator trigger = tab.locator(".sw-sidebar-trigger"), nav = tab.locator(".sw-sidebar");
@@ -2014,7 +2014,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void sidebarNativeNavigationWorksWithoutJavaScript(String skin, String mode) {
+    void givenNoScript_whenTheSidebarIsUsed_thenItsLinksNavigate(String skin, String mode) {
         check("sidebar", skin, mode, new Browser.NewContextOptions().setJavaScriptEnabled(false).setViewportSize(390, 800), tab -> {
             tab.context().addCookies(List.of(new com.microsoft.playwright.options.Cookie("sw-sidebar-state", "collapsed")
                     .setUrl(url("sidebar", skin, mode))));
@@ -2030,7 +2030,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void sidebarNestedMenusAndToastsHandleEscapeBeforeThePanel(String skin, String mode) {
+    void givenNestedMenusOrToastsInTheSidebar_whenEscapeIsPressed_thenTheyCloseBeforeThePanel(String skin, String mode) {
         check("sidebar", skin, mode, new Browser.NewContextOptions().setViewportSize(390, 800), tab -> {
             Locator nav = tab.locator(".sw-sidebar"); tab.locator(".sw-sidebar-trigger").click();
             nav.evaluate("n => n.insertAdjacentHTML('beforeend', `<button id='nested-trigger' type='button' popovertarget='nested-menu' aria-haspopup='menu' aria-expanded='false'>More actions</button><div id='nested-menu' class='sw-dropdown-menu-content' popover='auto' role='menu' aria-label='More actions' tabindex='-1'><button type='button' role='menuitem'>A nested action</button></div>`)");
@@ -2062,7 +2062,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void sidebarForcedColorsAndReducedMotionKeepCurrentAndFocusedLinksVisible(String skin, String mode) {
+    void givenForcedColorsOrReducedMotion_whenTheSidebarRenders_thenCurrentAndFocusedLinksShow(String skin, String mode) {
         check("sidebar", skin, mode, tab -> {
             tab.emulateMedia(new Page.EmulateMediaOptions().setForcedColors(ForcedColors.ACTIVE)
                     .setReducedMotion(com.microsoft.playwright.options.ReducedMotion.REDUCE));
@@ -2091,7 +2091,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void sidebarOpeningPreservesFocusMovedIntoANestedMenu(String skin, String mode) {
+    void givenTheFocusInANestedMenu_whenTheSidebarOpens_thenTheFocusStaysThere(String skin, String mode) {
         check("user-menu", skin, mode, new Browser.NewContextOptions().setViewportSize(390, 800), tab -> {
             // Hold the panel's immediate timers while a user opens a nested menu, then release them.
             tab.locator(".sw-sidebar-trigger").evaluate("n => { const schedule = window.setTimeout; window.panelTimers = [];"
@@ -2114,7 +2114,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void userMenuHeaderKeyboardAndNativeSignOutSignInWork(String skin, String mode) {
+    void whenTheHeaderUserMenuIsUsedWithTheKeyboard_thenSigningOutAndInWork(String skin, String mode) {
         check("user-menu", skin, mode, tab -> {
             List<String> posts = new ArrayList<>();
             tab.onRequest(request -> { if ("POST".equals(request.method())) posts.add(request.url()); });
@@ -2142,7 +2142,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void userMenuSidebarHintAndMenuNeverShowTogether(String skin, String mode) {
+    void whenTheSidebarUserMenuOpens_thenItsHintAndMenuNeverShowTogether(String skin, String mode) {
         check("user-menu", skin, mode, tab -> {
             tab.locator(".sw-sidebar-trigger").click();
             Locator root = tab.locator("#sidebar-user"), trigger = root.locator(".sw-user-menu-trigger"), menu = root.locator("[role=menu]");
@@ -2169,7 +2169,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void userMenuMobileStaysInsideThePanelAndEscapeClosesOneLayer(String skin, String mode) {
+    void givenAPhone_whenTheUserMenuOpens_thenItStaysInsideThePanelAndEscapeClosesOneLayer(String skin, String mode) {
         check("user-menu", skin, mode, new Browser.NewContextOptions().setViewportSize(390, 800), tab -> {
             tab.locator(".sw-sidebar-trigger").click();
             Locator nav = tab.locator(".sw-sidebar"), root = tab.locator("#sidebar-user"), trigger = root.locator(".sw-user-menu-trigger"), menu = root.locator("[role=menu]");
@@ -2192,7 +2192,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void userMenuModelsRefreshPicturesInitialsAndAnonymousStateOverAjax(String skin, String mode) {
+    void whenTheUserChangesWithAjax_thenTheMenuRefreshesItsPictureInitialsAndAnonymousState(String skin, String mode) {
         check("user-menu", skin, mode, tab -> {
             Locator header = tab.locator("#header-user"), trigger = header.locator(".sw-user-menu-trigger");
             trigger.click();
@@ -2214,7 +2214,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void userMenuNativeMobileSignOutWorksWithoutJavaScript(String skin, String mode) {
+    void givenNoScriptOnAPhone_whenTheUserSignsOut_thenItWorks(String skin, String mode) {
         check("user-menu", skin, mode, new Browser.NewContextOptions().setJavaScriptEnabled(false).setViewportSize(390, 800), tab -> {
             tab.locator(".sw-sidebar-trigger").click();
             Locator root = tab.locator("#sidebar-user"); root.locator(".sw-user-menu-trigger").click();
@@ -2226,7 +2226,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void userMenuBrokenPicturesLongNamesRtlAndForcedColorsRemainUsable(String skin, String mode) {
+    void givenBrokenPicturesLongNamesRtlOrForcedColors_whenTheUserMenuIsUsed_thenItWorks(String skin, String mode) {
         check("user-menu", skin, mode, tab -> {
             tab.route("**/clover*.svg*", route -> route.fulfill(new com.microsoft.playwright.Route.FulfillOptions()
                     .setStatus(200).setContentType("image/png").setBody("An undecodable image")));
@@ -2260,7 +2260,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void modeControlsChooseWithTheKeyboardAndStayInSync(String skin, String mode) {
+    void whenAModeIsChosenWithTheKeyboard_thenEveryModeControlStaysInSync(String skin, String mode) {
         check("mode", skin, mode, tab -> {
             Locator trigger = tab.locator("#mode-primary [popovertarget]"), button = tab.locator("#mode-button button");
             trigger.focus(); tab.keyboard().press("ArrowDown");
@@ -2283,7 +2283,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void modeSystemChangesCrossTabsAndPrintingKeepThePreference(String skin, String mode) {
+    void whenTheSystemModeChangesAnotherTabChoosesOrThePageIsPrinted_thenThePreferenceIsKept(String skin, String mode) {
         check("mode", skin, mode, tab -> {
             chooseMode(tab, "mode-primary", "system");
             tab.emulateMedia(new Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT));
@@ -2313,7 +2313,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void modeAppliesBeforeBodyParsingAndSurvivesAjaxNavigationAndHistory(String skin, String mode) {
+    void whenPagesLoadUpdateWithAjaxOrComeFromHistory_thenTheModeAppliesBeforeTheBody(String skin, String mode) {
         check("mode", skin, mode, tab -> {
             chooseMode(tab, "mode-primary", "dark");
             tab.addInitScript("new MutationObserver((records, observer) => { if(document.body) { window.themeAtBody=document.documentElement.classList.contains('dark'); observer.disconnect(); } }).observe(document,{childList:true,subtree:true}); requestAnimationFrame(function capture(){if(!document.body){requestAnimationFrame(capture);return;}window.themeAtFrame=document.documentElement.classList.contains('dark');});");
@@ -2337,7 +2337,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void modeStorageFailuresKeepAnInPageChoiceAndInvalidValuesUseTheDefault(String skin, String mode) {
+    void givenFailingStorageOrAnInvalidValue_whenAModeIsChosen_thenThePageKeepsItOrUsesTheDefault(String skin, String mode) {
         check("mode", skin, mode, tab -> {
             tab.evaluate("() => localStorage.setItem('shadwick-example-mode','not-a-mode')");
             tab.reload(); assertThat(tab.locator("html")).hasAttribute("data-sw-mode-mode", mode);
@@ -2356,7 +2356,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void modeWithoutJavaScriptHidesControlsAndRetainsNativeNavigation(String skin, String mode) {
+    void givenNoScript_whenModeControlsRender_thenTheyAreHiddenAndNavigationWorks(String skin, String mode) {
         check("mode", skin, mode, new Browser.NewContextOptions().setJavaScriptEnabled(false).setViewportSize(390, 800), tab -> {
             assertThat(tab.locator("#mode-primary [popovertarget]")).isHidden();
             assertThat(tab.locator("#mode-button button")).isHidden();
@@ -2368,7 +2368,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void modeForcedColorsRtlAndSmallScreensKeepTheMenuUsable(String skin, String mode) {
+    void givenForcedColorsRtlOrASmallScreen_whenTheModeMenuIsUsed_thenItWorks(String skin, String mode) {
         check("mode", skin, mode, new Browser.NewContextOptions().setViewportSize(320, 700), tab -> {
             tab.locator("html").evaluate("n => n.dir='rtl'");
             tab.emulateMedia(new Page.EmulateMediaOptions().setForcedColors(ForcedColors.ACTIVE)
@@ -2394,7 +2394,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void layoutSubmenusNavigateAndOpenTheirCurrentSection(String skin, String mode) {
+    void whenLayoutSubmenusAreUsed_thenTheyNavigateAndOpenTheCurrentSection(String skin, String mode) {
         check("layouts", skin, mode, tab -> {
             Locator nav = tab.locator("#layout-navigation");
             Locator projects = nav.locator("summary.sw-sidebar-menu-button");
@@ -2420,7 +2420,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void layoutIconRailExpandsOnSubmenuActivation(String skin, String mode) {
+    void givenTheIconRail_whenASubmenuIsActivated_thenTheRailExpands(String skin, String mode) {
         check("layouts", skin, mode, tab -> {
             tab.locator("#layout-trigger").click();
             assertThat(tab.locator("#layout-provider")).hasAttribute("data-state", "collapsed");
@@ -2439,7 +2439,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void layoutPanelActionsRefreshBadgesAndKeepThePanelOpen(String skin, String mode) {
+    void whenLayoutPanelActionsRun_thenBadgesRefreshAndThePanelStaysOpen(String skin, String mode) {
         check("layouts", skin, mode, new Browser.NewContextOptions().setViewportSize(390, 850), tab -> {
             Locator nav = tab.locator("#layout-navigation"); tab.locator("#layout-trigger").click();
             assertThat(nav.locator("[aria-current=page]")).isFocused();
@@ -2460,7 +2460,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void layoutHeaderRowIgnoresCollapseAndScrollsWithoutWideningThePage(String skin, String mode) {
+    void givenTheHeaderLayout_whenItsNavigationIsLong_thenItIgnoresCollapseAndScrollsWithoutWideningThePage(String skin, String mode) {
         check("header-layout", skin, mode, new Browser.NewContextOptions().setViewportSize(900, 850), tab -> {
             tab.evaluate("() => document.cookie='shadwick-layout-sidebar=collapsed;path=/'"); tab.reload();
             Locator nav = tab.locator("#layout-navigation"), trigger = tab.locator("#layout-trigger");
@@ -2483,7 +2483,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void layoutHeaderPanelReleasesInertnessAcrossResizeAjaxAndNavigation(String skin, String mode) {
+    void givenTheHeaderLayoutsPanel_whenThePageResizesUpdatesOrNavigates_thenTheInertStateIsReleased(String skin, String mode) {
         check("header-layout", skin, mode, new Browser.NewContextOptions().setViewportSize(390, 850), tab -> {
             Locator nav = tab.locator("#layout-navigation"), trigger = tab.locator("#layout-trigger");
             trigger.click(); assertThat(nav.locator("[aria-current=page]")).isFocused();
@@ -2506,7 +2506,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void layoutNativeNavigationAndDisclosuresWorkWithoutJavaScript(String skin, String mode) {
+    void givenNoScript_whenTheLayoutIsUsed_thenNavigationAndDisclosuresWork(String skin, String mode) {
         check("layouts", skin, mode, new Browser.NewContextOptions().setJavaScriptEnabled(false).setViewportSize(390, 850), tab -> {
             tab.keyboard().press("Tab"); tab.keyboard().press("Enter");
             assertThat(tab.locator("main")).isFocused();
@@ -2522,7 +2522,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void layoutRtlForcedColorsAndPrintingRetainReadableContent(String skin, String mode) {
+    void givenRtlForcedColorsOrPrint_whenTheLayoutRenders_thenItsContentIsReadable(String skin, String mode) {
         check("header-layout", skin, mode, new Browser.NewContextOptions().setViewportSize(320, 850), tab -> {
             tab.locator("html").evaluate("n => n.dir='rtl'");
             tab.emulateMedia(new Page.EmulateMediaOptions().setForcedColors(ForcedColors.ACTIVE)
@@ -2542,7 +2542,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void disclosureTabsUseRovingKeyboardFocusAndPreservePanelValues(String skin, String mode) {
+    void whenTabsAreUsedWithTheKeyboard_thenTheFocusRovesAndPanelValuesAreKept(String skin, String mode) {
         check("disclosure", skin, mode, tab -> {
             Locator account = tab.locator("#settings-tabs-tab-0"), preferences = tab.locator("#settings-tabs-tab-1");
             tab.locator("#settings-note-0").fill("Keep this little idea");
@@ -2563,7 +2563,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void disclosureTabLinksReplaceTheAddressAndRetainNativeModifierNavigation(String skin, String mode) {
+    void whenTabLinksAreFollowed_thenTheAddressIsReplacedAndModifierClicksNavigateNatively(String skin, String mode) {
         check("disclosure", skin, mode, tab -> {
             java.util.concurrent.atomic.AtomicInteger documents = new java.util.concurrent.atomic.AtomicInteger();
             tab.onRequest(request -> { if (request.isNavigationRequest() && request.resourceType().equals("document")) documents.incrementAndGet(); });
@@ -2582,7 +2582,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void disclosureManualVerticalTabsAndNestedTabsKeepSeparateState(String skin, String mode) {
+    void givenManualVerticalAndNestedTabs_whenTheyAreUsed_thenEachKeepsItsOwnState(String skin, String mode) {
         check("disclosure", skin, mode, tab -> {
             Locator overview = tab.locator("#manual-tabs-tab-0"), activity = tab.locator("#manual-tabs-tab-1");
             overview.focus(); tab.keyboard().press("ArrowDown"); assertThat(activity).isFocused();
@@ -2607,7 +2607,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void disclosureFindMatchesRevealNestedPanelsAndAjaxResetsTheServerSelection(String skin, String mode) {
+    void whenFindMatchesHiddenTextOrAjaxResetsTheTabs_thenNestedPanelsOpenOrTheServerSelectionReturns(String skin, String mode) {
         check("disclosure", skin, mode, tab -> {
             tab.evaluate("() => {window.tabShows=0;document.addEventListener('sw-tabs-show',()=>window.tabShows++,true);}");
             tab.evaluate("() => location.hash='settings-note-1'");
@@ -2629,7 +2629,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void disclosureAccordionsUseNativeExclusiveMultipleAndIndependentGroups(String skin, String mode) {
+    void whenAccordionsAreUsed_thenExclusiveMultipleAndIndependentGroupsBehaveNatively(String skin, String mode) {
         check("disclosure", skin, mode, tab -> {
             Locator items = tab.locator("#faq-single > details");
             assertThat(items.nth(0)).hasJSProperty("open", true);
@@ -2658,7 +2658,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void disclosureDisabledSummariesKeepTheirStateAndClosedContentOutOfThePage(String skin, String mode) {
+    void givenDisabledSummaries_whenTheyAreActivated_thenTheirStateAndClosedContentAreKept(String skin, String mode) {
         check("disclosure", skin, mode, tab -> {
             Locator disabled = tab.locator("details[data-disabled]");
             assertThat(disabled).hasCount(3);
@@ -2676,7 +2676,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void disclosureLinksAndNativeSectionsWorkWithoutJavaScript(String skin, String mode) {
+    void givenNoScript_whenTabLinksAndSectionsAreUsed_thenTheyWork(String skin, String mode) {
         check("disclosure", skin, mode, new Browser.NewContextOptions().setJavaScriptEnabled(false).setViewportSize(390, 850), tab -> {
             tab.locator("#settings-tabs-tab-1").click();
             assertThat(tab.locator("#settings-tabs-tab-1")).hasAttribute("aria-selected", "true");
@@ -2692,7 +2692,7 @@ class ShowcaseBrowserTest {
 
     @ParameterizedTest(name = "{0}, {1}")
     @MethodSource("everySkinAndMode")
-    void disclosureSmallRtlForcedColorAndReducedMotionKeepVisibleFocus(String skin, String mode) {
+    void givenASmallScreenRtlForcedColorsOrReducedMotion_whenDisclosuresAreUsed_thenTheFocusShows(String skin, String mode) {
         check("disclosure", skin, mode, new Browser.NewContextOptions().setViewportSize(320, 850), tab -> {
             tab.locator("html").evaluate("n => n.dir='rtl'");
             tab.emulateMedia(new Page.EmulateMediaOptions().setForcedColors(ForcedColors.ACTIVE)
@@ -2716,7 +2716,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void attachmentActionsDownloadsPreviewsAndAjaxRemovalStaySeparate(String skin, String mode) {
+    void whenAttachmentsAreDownloadedPreviewedOrRemovedWithAjax_thenEachActionStaysSeparate(String skin, String mode) {
         check("attachments", skin, mode, tab -> {
             Locator photo = tab.locator("#photo-attachment");
             Locator trigger = photo.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Preview Wicklow hills.svg"));
@@ -2747,7 +2747,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void attachmentServerStatesResetBusyAndAnnounceOneReadableStatus(String skin, String mode) {
+    void whenAnAttachmentsServerStateChanges_thenItLeavesBusyAndAnnouncesOneReadableStatus(String skin, String mode) {
         check("attachments", skin, mode, tab -> {
             Locator file = tab.locator("#status-attachment");
             assertThat(file).hasAttribute("data-state", "idle");
@@ -2772,7 +2772,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void attachmentGroupsWrapScrollAndFollowNativeKeyboardFocus(String skin, String mode) {
+    void whenAttachmentGroupsRender_thenTheyWrapOrScrollAndFollowTheKeyboardFocus(String skin, String mode) {
         check("attachments", skin, mode, tab -> {
             Locator row = tab.locator("#attachment-row"); Locator grid = tab.locator("#attachment-gallery");
             assertThat(row).hasAttribute("role", "group"); assertThat(row).hasAttribute("tabindex", "0");
@@ -2795,7 +2795,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void attachmentThumbnailsRecoverFromErrorsAndCachedAjaxReplacements(String skin, String mode) {
+    void givenBrokenOrCachedThumbnails_whenAttachmentsRenderOrAreReplacedWithAjax_thenTheyRecover(String skin, String mode) {
         check("attachments", skin, mode, tab -> {
             Locator image = tab.locator("#photo-attachment img");
             assertThat(image).hasAttribute("data-status", "loaded");
@@ -2813,7 +2813,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void attachmentNativePreviewsAndDownloadsWorkWithoutJavaScript(String skin, String mode) {
+    void givenNoScript_whenAttachmentsArePreviewedAndDownloaded_thenBothWork(String skin, String mode) {
         check("attachments", skin, mode, new Browser.NewContextOptions().setJavaScriptEnabled(false), tab -> {
             var saved = tab.waitForDownload(() -> tab.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Download Wicklow hills.svg")).click());
             assertThat(saved.suggestedFilename()).isEqualTo("wicklow-hills.svg");
@@ -2824,7 +2824,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void attachmentReducedMotionAndForcedColorsKeepStateAndFocusReadable(String skin, String mode) {
+    void givenReducedMotionOrForcedColors_whenAttachmentsRender_thenTheirStateAndFocusShow(String skin, String mode) {
         check("attachments", skin, mode, new Browser.NewContextOptions().setReducedMotion(com.microsoft.playwright.options.ReducedMotion.REDUCE).setForcedColors(ForcedColors.ACTIVE), tab -> {
             tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Next file status")).click();
             assertThat(tab.locator("#status-attachment")).hasAttribute("aria-busy", "true");
@@ -2841,7 +2841,7 @@ class ShowcaseBrowserTest {
 
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void attachmentEmbeddedAndPrintLayoutsKeepFilesReadable(String skin, String mode) {
+    void givenTheEmbeddedBundleOrPrint_whenAttachmentsRender_thenTheFilesAreReadable(String skin, String mode) {
         var settings = dev.jbaby.shadwick.ShadwickSettings.get(wicketApp);
         settings.setBundle(dev.jbaby.shadwick.Bundle.EMBEDDED);
         try {
@@ -2870,7 +2870,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void advancedTableDraftsValidateCancelAndSaveWithKeyboard(String skin, String mode) {
+    void whenRowsAreEditedWithTheKeyboard_thenDraftsValidateCancelAndSave(String skin, String mode) {
         check("advanced-tables", skin, mode, tab -> {
             Locator row = tab.locator(".sw-table > tbody > tr:not(.sw-table-row-details)").filter(new Locator.FilterOptions().setHasText("Customer portal"));
             row.locator(".sw-table-details-button").click();
@@ -2890,7 +2890,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void advancedTableChooserSelectionAndFilteredCsvWorkTogether(String skin, String mode) {
+    void whenColumnsAreChosenAndRowsSelectedAndFiltered_thenTheCsvFollowsThem(String skin, String mode) {
         check("advanced-tables", skin, mode, tab -> {
             tab.getByRole(AriaRole.CHECKBOX, new Page.GetByRoleOptions().setName("Select Customer portal").setExact(true)).check();
             tab.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Columns").setExact(true)).click();
@@ -2915,7 +2915,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void advancedTableNativeDetailsEditingAndColumnChoicesWorkWithoutScript(String skin, String mode) {
+    void givenNoScript_whenTheTableIsEditedAndItsColumnsChosen_thenDetailsEditingAndColumnsWork(String skin, String mode) {
         check("advanced-tables", skin, mode, new Browser.NewContextOptions().setJavaScriptEnabled(false).setReducedMotion(ReducedMotion.REDUCE), tab -> {
             Locator row = tab.locator(".sw-table > tbody > tr:not(.sw-table-row-details)").filter(new Locator.FilterOptions().setHasText("Customer portal"));
             row.locator(".sw-table-details-button").click(); assertThat(tab.locator(".ex-work-details")).containsText("TASK-1001");
@@ -2931,7 +2931,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void advancedTableMobileLayoutAndEditingHaveNoPageOverflow(String skin, String mode) {
+    void givenAPhone_whenTheTableIsShownAndEdited_thenThePageDoesNotOverflow(String skin, String mode) {
         check("advanced-tables", skin, mode, new Browser.NewContextOptions().setViewportSize(390, 900), tab -> {
             tab.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Show details for Customer portal").setExact(true)).click();
             Locator row=tab.locator(".sw-table > tbody > tr:not(.sw-table-row-details)").filter(new Locator.FilterOptions().setHasText("Customer portal"));
@@ -2951,7 +2951,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void dataBookmarkableSortingPagingFiltersAndHistoryKeepTheView(String skin, String mode) {
+    void whenADataTableIsSortedPagedAndFilteredByLinks_thenTheAddressAndHistoryKeepTheView(String skin, String mode) {
         check("data", skin, mode, tab -> {
             Locator table = tab.locator("#invoice-table");
             Locator amount = table.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Amount").setExact(true));
@@ -2979,7 +2979,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void dataAjaxSortingPagingSelectionAndBulkActionsKeepFocusAndKeys(String skin, String mode) {
+    void whenADataTableIsSortedPagedSelectedAndActedOnWithAjax_thenTheFocusAndKeysAreKept(String skin, String mode) {
         check("data", skin, mode, tab -> {
             tab.navigate(url("data", skin, mode) + "&navigation=ajax"); String original = tab.url();
             Locator table = tab.locator("#invoice-table");
@@ -3004,7 +3004,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void dataCrudValidatesDialogsPreservesActionFocusAndConfirmsDeletion(String skin, String mode) {
+    void whenRowsAreCreatedEditedAndDeleted_thenDialogsValidateTheFocusReturnsAndDeletionIsConfirmed(String skin, String mode) {
         check("data", skin, mode, tab -> {
             Locator table = tab.locator("#invoice-table");
             Locator row = table.locator("tbody > tr").filter(new Locator.FilterOptions().setHasText("INV-2002"));
@@ -3042,7 +3042,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void dataWideTablesPinSelectionAndKeepRowMenusWithinTheViewport(String skin, String mode) {
+    void givenAWideTable_whenItScrolls_thenTheSelectionIsPinnedAndRowMenusStayInView(String skin, String mode) {
         check("data", skin, mode, new Browser.NewContextOptions().setViewportSize(375, 850), tab -> {
             Locator table = tab.locator("#invoice-table"); Locator scroll = table.locator(".sw-table-container");
             scroll.evaluate("n => n.scrollLeft = 250");
@@ -3060,7 +3060,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void dataNativeLinksAndAjaxFallbacksWorkWithoutJavaScript(String skin, String mode) {
+    void givenNoScript_whenTheDataTableIsUsed_thenItsLinksAndAjaxFallbacksWork(String skin, String mode) {
         check("data", skin, mode, new Browser.NewContextOptions().setJavaScriptEnabled(false), tab -> {
             Locator table = tab.locator("#invoice-table");
             table.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Customer").setExact(true)).click();
@@ -3077,7 +3077,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void dataPaginationQualifiersKeepListsIndependentAndSizesResetOnlyTheirPage(String skin, String mode) {
+    void givenTwoPagedLists_whenOneIsPagedOrResized_thenTheOtherIsUnchanged(String skin, String mode) {
         check("pagination", skin, mode, tab -> {
             tab.navigate(url("pagination", skin, mode) + "&tag=green&tag=blue");
             Locator projects = tab.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Project pages").setExact(true));
@@ -3096,7 +3096,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void dataPlainTablesKeepCompactNestedGroupedRtlAndPrintLayouts(String skin, String mode) {
+    void whenPlainTablesRenderCompactNestedGroupedRtlOrPrinted_thenTheirLayoutsHold(String skin, String mode) {
         check("tables", skin, mode, new Browser.NewContextOptions().setViewportSize(375, 850), tab -> {
             double normal = ((Number) tab.locator("#normal-table tbody > tr").first().evaluate("n => n.getBoundingClientRect().height")).doubleValue();
             double compact = ((Number) tab.locator("#compact-table tbody > tr").first().evaluate("n => n.getBoundingClientRect().height")).doubleValue(); assertThat(compact).isLessThan(normal);
@@ -3116,7 +3116,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void dataEmbeddedBundleKeepsHostMarginsAndAccessibleControls(String skin, String mode) {
+    void givenTheEmbeddedBundle_whenATableRenders_thenTheHostsMarginsAndAccessibleControlsAreKept(String skin, String mode) {
         var settings = dev.jbaby.shadwick.ShadwickSettings.get(wicketApp); settings.setBundle(dev.jbaby.shadwick.Bundle.EMBEDDED);
         try {
             check("data", skin, mode, new Browser.NewContextOptions().setViewportSize(390, 850).setReducedMotion(com.microsoft.playwright.options.ReducedMotion.REDUCE), tab -> {
@@ -3143,7 +3143,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void customSelectNativeKeyboardResetAndSubmission(String skin, String mode) {
+    void whenANativeCustomSelectIsUsedResetAndSubmitted_thenItWorks(String skin, String mode) {
         check("custom-select", skin, mode, tab -> {
             Locator form = tab.locator("form[aria-label='Normal workspace']"), wrapper = form.locator(".sw-select-wrapper");
             Locator control = customSelectControl(wrapper);
@@ -3159,7 +3159,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void customSelectFallbackKeyboardTypeaheadAndCommit(String skin, String mode) {
+    void givenTheFallbackPicker_whenItIsUsedWithTheKeyboard_thenTypeaheadAndCommittingWork(String skin, String mode) {
         check("custom-select", skin, mode, tab -> {
             customSelectFallback(tab, skin, mode);
             Locator wrapper = tab.locator("form[aria-label='Normal workspace'] .sw-select-wrapper"), control = customSelectControl(wrapper);
@@ -3181,7 +3181,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void customSelectFallbackPointerEventsCancellationAndReset(String skin, String mode) {
+    void givenTheFallbackPicker_whenItIsUsedWithThePointer_thenEventsCancellingAndResettingWork(String skin, String mode) {
         check("custom-select", skin, mode, tab -> {
             customSelectFallback(tab, skin, mode);
             Locator form = tab.locator("form[aria-label='Normal workspace']"), wrapper = form.locator(".sw-select-wrapper"), control = customSelectControl(wrapper);
@@ -3199,7 +3199,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void customSelectFallbackKeepsALateNativeButtonOutOfTheTabOrder(String skin, String mode) {
+    void givenTheFallbackPicker_whenTheNativeButtonArrivesLate_thenItStaysOutOfTheTabOrder(String skin, String mode) {
         // Under load the parser can add a select's own button after its wrapper was enhanced (the cause of an
         // intermittent aria-hidden-focus failure). Replacing it after enhancement reproduces that deterministically.
         check("custom-select", skin, mode, tab -> {
@@ -3214,7 +3214,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void customSelectAjaxFeedbackAndReplacementInBothPickerModes(String skin, String mode) {
+    void givenEitherPicker_whenItIsValidatedOrReplacedWithAjax_thenFeedbackAndReplacementWork(String skin, String mode) {
         check("custom-select", skin, mode, tab -> {
             for (boolean fallback : new boolean[]{false,true}) {
                 if (fallback) customSelectFallback(tab, skin, mode);
@@ -3242,7 +3242,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void customSelectFallbackAriaDisabledAndDynamicOptions(String skin, String mode) {
+    void givenTheFallbackPicker_whenOptionsAreDisabledOrChange_thenItFollows(String skin, String mode) {
         check("custom-select", skin, mode, tab -> {
             customSelectFallback(tab, skin, mode);
             Locator wrapper = tab.locator("form[aria-label='Normal workspace'] .sw-select-wrapper"), control = customSelectControl(wrapper);
@@ -3264,7 +3264,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void customSelectWithoutScriptSubmitsNativeValues(String skin, String mode) {
+    void givenNoScript_whenACustomSelectIsSubmitted_thenItsNativeValueIsSent(String skin, String mode) {
         check("custom-select", skin, mode, new Browser.NewContextOptions().setJavaScriptEnabled(false).setViewportSize(390,850), tab -> {
             Locator form = tab.locator("form[aria-label='Normal workspace']");
             form.locator("select").selectOption("support");
@@ -3275,7 +3275,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void customSelectFallbackMobileEmbeddedAndForcedColors(String skin, String mode) {
+    void givenAPhoneTheEmbeddedBundleOrForcedColors_whenTheFallbackPickerIsUsed_thenItWorks(String skin, String mode) {
         var settings = dev.jbaby.shadwick.ShadwickSettings.get(wicketApp); settings.setBundle(dev.jbaby.shadwick.Bundle.EMBEDDED);
         try {
         check("custom-select", skin, mode, new Browser.NewContextOptions().setViewportSize(320,850).setReducedMotion(com.microsoft.playwright.options.ReducedMotion.REDUCE), tab -> {
@@ -3295,7 +3295,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void customSelectNestedOverlaysDismissOnlyOneLayer(String skin, String mode) {
+    void givenACustomSelectInAnOverlay_whenEscapeIsPressed_thenOnlyOneLayerCloses(String skin, String mode) {
         check("custom-select", skin, mode, tab -> {
             for (boolean fallback : new boolean[]{false,true}) {
                 if (fallback) customSelectFallback(tab, skin, mode);
@@ -3314,7 +3314,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void customSelectWithoutEnhancementApisKeepsTheNativeField(String skin, String mode) {
+    void givenNoEnhancementApis_whenACustomSelectRenders_thenTheNativeFieldIsKept(String skin, String mode) {
         check("custom-select", skin, mode, tab -> {
             tab.addInitScript("const originalSupports=CSS.supports.bind(CSS); CSS.supports=(...args)=>args.join(' ').includes('base-select')?false:originalSupports(...args); HTMLElement.prototype.showPopover=undefined; HTMLElement.prototype.hidePopover=undefined;");
             tab.navigate(url("custom-select",skin,mode) + "&fresh=native-fallback");
@@ -3335,7 +3335,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void comboboxLocalFilteringExplicitChoiceAndEvents(String skin,String mode) {
+    void whenALocalComboboxIsFilteredAndAChoiceMade_thenOnlyAnExplicitChoiceCountsAndEventsFire(String skin,String mode) {
         check("combobox",skin,mode,tab->{
             Locator root=combo(tab.locator("form[aria-label='Normal combobox']"),0),input=comboInput(root);
             root.locator("select").evaluate("s=>{window.comboEvents={input:0,change:0}; for(const k of ['input','change']) s.addEventListener(k,()=>window.comboEvents[k]++);}");
@@ -3351,7 +3351,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void comboboxMultipleChipsAndKeyboardRemoval(String skin,String mode) {
+    void givenAMultipleCombobox_whenChoicesAreAddedAndRemovedWithTheKeyboard_thenChipsFollow(String skin,String mode) {
         check("combobox",skin,mode,tab->{
             Locator root=combo(tab.locator("form[aria-label='Normal combobox']"),1),input=comboInput(root);
             input.fill("Design");input.press("Enter");input.fill("Support");input.press("Enter");
@@ -3367,7 +3367,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void comboboxNormalSubmissionAndReset(String skin,String mode) {
+    void whenAComboboxIsSubmittedAndReset_thenItsValuesFollow(String skin,String mode) {
         check("combobox",skin,mode,tab->{
             Locator form=tab.locator("form[aria-label='Normal combobox']");chooseCombo(combo(form,0),"turk");
             Locator input=comboInput(combo(form,1));input.fill("Engineering");input.press("Enter");input.press("Escape");
@@ -3380,7 +3380,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void comboboxAjaxFeedbackLiveValidationAndReplacement(String skin,String mode) {
+    void whenAComboboxIsValidatedLiveOrReplacedWithAjax_thenItsFeedbackShowsInPlace(String skin,String mode) {
         check("combobox",skin,mode,tab->{
             Locator form=tab.locator("form[aria-label='Ajax combobox']");
             form.getByRole(AriaRole.BUTTON,new Locator.GetByRoleOptions().setName("Save choices")).click();
@@ -3398,7 +3398,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void comboboxServerSearchPreservesChoicesAndResetDefaults(String skin,String mode) {
+    void givenAServerSearch_whenItIsUsedAndReset_thenChoicesAndDefaultsAreKept(String skin,String mode) {
         check("combobox",skin,mode,tab->{
             Locator form=tab.locator("form[aria-label='Server combobox']"),one=combo(form,0),many=combo(form,1),input=comboInput(one);
             input.fill("sao");assertThat(one.locator("[data-active]")).hasText("São Paulo");assertThat(one.locator("select")).hasValue("berlin");
@@ -3412,7 +3412,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void comboboxEnhancedBeforeItsOptionsWereParsedStillResetsToThem(String skin,String mode) {
+    void givenAComboboxEnhancedBeforeItsOptionsParsed_whenItIsReset_thenItReturnsToThem(String skin,String mode) {
         check("combobox",skin,mode,tab->{
             Locator form=tab.locator("form[aria-label='Server combobox']");
             // While the page streams in, the select can be enhanced before the parser has added its options. Rebuild
@@ -3429,7 +3429,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void comboboxRemoteNewerQueryWinsAndErrorsAreRecoverable(String skin,String mode) {
+    void givenRemoteSearches_whenTheyOverlapOrFail_thenTheNewestWinsAndErrorsRecover(String skin,String mode) {
         check("combobox",skin,mode,new Browser.NewContextOptions(),tab->{
             Locator root=combo(tab.locator("form[aria-label='Server combobox']"),0),input=comboInput(root);
             tab.route("**/*",route->{
@@ -3444,7 +3444,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void comboboxDynamicAriaFieldsetDisablingAndIme(String skin,String mode) {
+    void whenAComboboxsAriaFieldsetOrCompositionChanges_thenItFollows(String skin,String mode) {
         check("combobox",skin,mode,tab->{
             Locator root=combo(tab.locator("form[aria-label='Normal combobox']"),0),input=comboInput(root);
             root.locator("select").evaluate("s=>{s.setAttribute('aria-label','Explicit city');s.setAttribute('aria-describedby',s.getAttribute('aria-describedby'));}");assertThat(input).hasAttribute("aria-label","Explicit city");
@@ -3458,7 +3458,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void comboboxNestedDialogAndPopoverDismissOneLayer(String skin,String mode) {
+    void givenAComboboxInADialogOrPopover_whenEscapeIsPressed_thenOnlyOneLayerCloses(String skin,String mode) {
         check("combobox",skin,mode,tab->{
             tab.getByRole(AriaRole.BUTTON,new Page.GetByRoleOptions().setName("Open combobox dialog")).click();
             Locator dialog=tab.locator("#combobox-dialog"),input=dialog.locator(".sw-combobox-input");input.fill("Dublin");input.press("Escape");assertThat(dialog).isVisible();assertThat(input).isFocused();
@@ -3469,7 +3469,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void comboboxWithoutScriptRetainsNativeSingleAndMultipleSubmission(String skin,String mode) {
+    void givenNoScript_whenSingleAndMultipleComboboxesAreSubmitted_thenTheirNativeValuesAreSent(String skin,String mode) {
         check("combobox",skin,mode,new Browser.NewContextOptions().setJavaScriptEnabled(false).setViewportSize(390,850),tab->{
             Locator form=tab.locator("form[aria-label='Normal combobox']");combo(form,0).locator("select").selectOption("dublin");combo(form,1).locator("select").selectOption(new String[]{"0","2"});
             form.getByRole(AriaRole.BUTTON,new Locator.GetByRoleOptions().setName("Save choices")).click();assertThat(form.getByRole(AriaRole.STATUS).last()).hasText("Saved: Dublin; Design, Support");assertThat(tab.locator(".sw-combobox-input")).hasCount(0);
@@ -3477,7 +3477,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void comboboxMobileEmbeddedForcedColorsAndReducedMotion(String skin,String mode) {
+    void givenAPhoneTheEmbeddedBundleForcedColorsOrReducedMotion_whenAComboboxIsUsed_thenItWorks(String skin,String mode) {
         var settings=dev.jbaby.shadwick.ShadwickSettings.get(wicketApp);settings.setBundle(dev.jbaby.shadwick.Bundle.EMBEDDED);
         try { check("combobox",skin,mode,new Browser.NewContextOptions().setViewportSize(320,850).setReducedMotion(com.microsoft.playwright.options.ReducedMotion.REDUCE),tab->{
             tab.locator("html").evaluate("n=>n.dir='rtl'");Locator root=combo(tab.locator("form[aria-label='Normal combobox']"),1),input=comboInput(root);
@@ -3488,7 +3488,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void comboboxSlowSearchCannotReplaceNewResultsAndSearchEventsAddParameters(String skin,String mode) {
+    void givenASlowSearch_whenANewerOneAnswersFirst_thenItsResultsStayAndEventsCanAddParameters(String skin,String mode) {
         check("combobox",skin,mode,tab->{
             var slow=new java.util.concurrent.atomic.AtomicReference<com.microsoft.playwright.Route>();
             var sawParameter=new java.util.concurrent.atomic.AtomicBoolean();
@@ -3505,7 +3505,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void comboboxWithoutPopoverApiLeavesNativeFieldsAccessible(String skin,String mode) {
+    void givenNoPopoverApi_whenComboboxesRender_thenTheirNativeFieldsStayAccessible(String skin,String mode) {
         check("combobox",skin,mode,tab->{
             tab.addInitScript("HTMLElement.prototype.showPopover=undefined; HTMLElement.prototype.hidePopover=undefined;");
             tab.navigate(url("combobox",skin,mode)+"&fresh=native");
@@ -3521,7 +3521,7 @@ class ShowcaseBrowserTest {
     private Locator calendarDay(Locator root,String date){return root.locator(".sw-calendar-day-button[data-date='"+date+"']:not([data-outside])").first();}
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void calendarKeyboardRovingFocusBoundsAndDisabledDates(String skin,String mode){
+    void whenACalendarIsUsedWithTheKeyboard_thenTheFocusRovesWithinItsBoundsAndSkipsDisabledDates(String skin,String mode){
         check("calendar",skin,mode,tab->{
             Locator field=calendarField(tab.locator("main"),"Delivery day"),root=field.locator(".sw-calendar");
             Locator chosen=calendarDay(root,"2026-11-10");chosen.focus();tab.keyboard().press("ArrowRight");assertThat(calendarDay(root,"2026-11-11")).isFocused();
@@ -3534,7 +3534,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void calendarRangeSwapsEndpointsAndWritesBothBeforeEvents(String skin,String mode){
+    void givenARangeCalendar_whenTheEndIsPickedFirst_thenTheEndpointsSwapAndBothAreWrittenBeforeEvents(String skin,String mode){
         check("calendar",skin,mode,tab->{
             Locator field=calendarField(tab.locator("main"),"Planning window"),root=field.locator(".sw-calendar");
             root.evaluate("r=>{window.rangeEvents=[];for(const i of r.querySelectorAll('input[type=date]'))i.addEventListener('change',()=>window.rangeEvents.push([...r.querySelectorAll('input[type=date]')].map(n=>n.value)));}");
@@ -3546,7 +3546,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void calendarPickerKeyboardPickCancelReopenAndRequiredDate(String skin,String mode){
+    void whenADatePickerIsUsedWithTheKeyboard_thenPickingCancellingReopeningAndRequiringWork(String skin,String mode){
         check("calendar",skin,mode,tab->{
             Locator form=tab.locator("form[aria-label='Normal booking']"),field=calendarField(form,"Departure"),trigger=field.locator(".sw-date-picker-trigger"),root=field.locator(".sw-calendar");
             trigger.focus();trigger.press("Enter");assertThat(calendarDay(root,"2026-11-10")).isFocused();tab.keyboard().press("ArrowRight");tab.keyboard().press("Enter");
@@ -3561,7 +3561,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void calendarRangePickerClosesOnlyOnCompletedRangeAndNormalSubmit(String skin,String mode){
+    void givenARangePicker_whenARangeIsPicked_thenItClosesOnlyWhenCompleteAndSubmitsNormally(String skin,String mode){
         check("calendar",skin,mode,tab->{
             Locator form=tab.locator("form[aria-label='Normal booking']"),field=calendarField(form,"Stay"),root=field.locator(".sw-calendar"),trigger=field.locator(".sw-date-picker-trigger");trigger.click();
             calendarDay(root,"2026-11-16").click();assertThat(field.locator(".sw-date-picker-content")).isVisible();calendarDay(root,"2026-11-20").click();
@@ -3571,7 +3571,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void calendarAjaxValidationPreservesPickerAndNativeRangeFeedback(String skin,String mode){
+    void whenPickersAreValidatedWithAjax_thenThePickerAndTheRangeFeedbackAreKept(String skin,String mode){
         check("calendar",skin,mode,tab->{
             Locator form=tab.locator("form[aria-label='Ajax booking']"),day=calendarField(form,"Departure"),stay=calendarField(form,"Stay");
             day.locator("input[type=date]").evaluate("n=>{n.value='2026-11-14';n.dispatchEvent(new Event('change',{bubbles:true}));}");
@@ -3586,7 +3586,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void calendarPickerResetProgrammaticValueAndLiveAjaxReplacement(String skin,String mode){
+    void whenAPickerIsResetSetByScriptOrReplacedWithAjax_thenItFollows(String skin,String mode){
         check("calendar",skin,mode,tab->{
             Locator form=tab.locator("form[aria-label='Normal booking']"),day=calendarField(form,"Departure");day.locator(".sw-date-picker-trigger").click();calendarDay(day,"2026-11-16").click();
             form.getByRole(AriaRole.BUTTON,new Locator.GetByRoleOptions().setName("Reset")).click();assertThat(day.locator(".sw-date-picker-trigger")).containsText("Nov 10, 2026");
@@ -3598,7 +3598,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void calendarCaptionSelectsLeapDayAndLocaleWeekRules(String skin,String mode){
+    void whenTheCalendarsMonthAndYearAreChosen_thenLeapDaysAndTheLocalesWeekRulesHold(String skin,String mode){
         check("calendar",skin,mode,tab->{
             Locator field=calendarField(tab.locator("main"),"Date of birth");field.locator(".sw-date-picker-trigger").click();
             assertThat(calendarDay(field,"1996-02-29")).isFocused();field.locator(".sw-calendar-dropdown[data-unit=year] select").selectOption("2000");
@@ -3608,7 +3608,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void calendarLabelFocusReadonlyDisabledAndDynamicFieldset(String skin,String mode){
+    void givenReadOnlyDisabledOrFieldsetChanges_whenAPickersLabelIsClicked_thenItFollows(String skin,String mode){
         check("calendar",skin,mode,tab->{
             Locator inline=calendarField(tab.locator("main"),"Delivery day");inline.locator("label.sw-field-label").click();assertThat(calendarDay(inline,"2026-11-10")).isFocused();
             Locator read=calendarField(tab.locator("main"),"Reference date");calendarDay(read,"2026-11-10").click();assertThat(read.locator("input[type=date]")).hasValue("2026-11-05");
@@ -3619,7 +3619,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void calendarNestedOverlaysDismissPickerBeforeParent(String skin,String mode){
+    void givenAPickerInAnOverlay_whenEscapeIsPressed_thenThePickerClosesBeforeTheOverlay(String skin,String mode){
         check("calendar",skin,mode,tab->{
             tab.getByRole(AriaRole.BUTTON,new Page.GetByRoleOptions().setName("Open calendar dialog")).click();Locator dialog=tab.locator("#calendar-dialog");dialog.locator(".sw-date-picker-trigger").click();
             tab.keyboard().press("Escape");assertThat(dialog).isVisible();assertThat(dialog.locator(".sw-date-picker-trigger")).isFocused();dialog.getByRole(AriaRole.BUTTON,new Locator.GetByRoleOptions().setName("Close dialog")).click();
@@ -3628,7 +3628,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void calendarWithoutScriptNativeInputsSubmitAndValidate(String skin,String mode){
+    void givenNoScript_whenDatesAreSubmitted_thenTheNativeInputsSubmitAndValidate(String skin,String mode){
         check("calendar",skin,mode,new Browser.NewContextOptions().setJavaScriptEnabled(false).setViewportSize(390,850),tab->{
             Locator form=tab.locator("form[aria-label='Normal booking']"),day=calendarField(form,"Departure");day.locator(".sw-date-picker-trigger").click();day.locator("input[type=date]").fill("2026-11-16");
             tab.locator("h1").click();form.getByRole(AriaRole.BUTTON,new Locator.GetByRoleOptions().setName("Save booking")).click();assertThat(form.getByRole(AriaRole.STATUS).last()).hasText("Saved: 2026-11-16; 2026-11-10 – 2026-11-12");assertThat(tab.locator(".sw-calendar-months")).hasCount(0);
@@ -3636,7 +3636,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void calendarUtcArithmeticSurvivesTimeZonesDstAndEarlyYears(String skin,String mode){
+    void givenOtherTimeZonesDaylightSavingOrEarlyYears_whenCalendarsRender_thenTheirDatesAreRight(String skin,String mode){
         check("calendar",skin,mode,new Browser.NewContextOptions().setTimezoneId("Pacific/Apia"),tab->{
             Locator field=calendarField(tab.locator("main"),"Date of birth");field.locator("input[type=date]").evaluate("n=>{n.value='2011-12-30';n.dispatchEvent(new Event('change',{bubbles:true}));}");
             field.locator(".sw-date-picker-trigger").click();assertThat(calendarDay(field,"2011-12-30")).hasAttribute("aria-label",java.util.regex.Pattern.compile(".*December 30, 2011"));calendarDay(field,"2011-12-30").click();
@@ -3662,7 +3662,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void calendarMobileEmbeddedRtlForcedColorsAndReducedMotion(String skin,String mode){
+    void givenAPhoneTheEmbeddedBundleRtlForcedColorsOrReducedMotion_whenACalendarIsUsed_thenItWorks(String skin,String mode){
         var settings=dev.jbaby.shadwick.ShadwickSettings.get(wicketApp);settings.setBundle(dev.jbaby.shadwick.Bundle.EMBEDDED);
         try{check("calendar",skin,mode,new Browser.NewContextOptions().setViewportSize(320,850).setReducedMotion(com.microsoft.playwright.options.ReducedMotion.REDUCE),tab->{
             tab.locator("html").evaluate("n=>n.dir='rtl'");Locator field=calendarField(tab.locator("main"),"Delivery day");calendarDay(field,"2026-11-10").focus();tab.keyboard().press("ArrowRight");assertThat(calendarDay(field,"2026-11-09")).isFocused();
@@ -3672,7 +3672,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void calendarLiveRangeValidationReadsCurrentPairAndRecovers(String skin,String mode){
+    void givenLiveRangeValidation_whenTheRangeChanges_thenItReadsTheCurrentPairAndRecovers(String skin,String mode){
         check("calendar",skin,mode,tab->{
             Locator form=tab.locator("form[aria-label='Live range']"),field=calendarField(form,"Live stay");field.locator(".sw-date-picker-trigger").click();
             calendarDay(field,"2026-11-16").click();assertThat(field.locator(".sw-date-picker-content")).isVisible();assertThat(field.locator(".sw-date-picker-trigger")).hasAttribute("aria-invalid","true");
@@ -3682,7 +3682,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void calendarWithoutPopoverApiKeepsNativePickerFieldsVisible(String skin,String mode){
+    void givenNoPopoverApi_whenPickersRender_thenTheirNativeFieldsStayVisible(String skin,String mode){
         check("calendar",skin,mode,tab->{
             tab.addInitScript("HTMLElement.prototype.showPopover=undefined;HTMLElement.prototype.hidePopover=undefined;");tab.navigate(url("calendar",skin,mode)+"&fresh=native");
             Locator form=tab.locator("form[aria-label='Normal booking']"),day=calendarField(form,"Departure");assertThat(day.locator("input[type=date]")).isVisible();
@@ -3691,7 +3691,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void monthViewBookmarkableLinksPreserveFiltersAndIndependentMonths(String skin,String mode){
+    void whenAMonthViewsLinksAreFollowed_thenFiltersAndTheOtherViewsMonthAreKept(String skin,String mode){
         check("month-view",skin,mode,tab->{
             tab.navigate(url("month-view",skin,mode)+"&team=ops&month=2026-11&rota=2026-12");
             Locator agenda=tab.locator(".sw-month-view").first();
@@ -3705,7 +3705,7 @@ class ShowcaseBrowserTest {
         });
     }
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void monthViewAjaxRefreshRebuildsCustomDayContent(String skin,String mode){
+    void whenAMonthViewIsRefreshedWithAjax_thenItsCustomDayContentIsRebuilt(String skin,String mode){
         check("month-view",skin,mode,tab->{
             Locator live=tab.locator(".sw-month-view").last();assertThat(live.locator("caption")).hasText("November 2026");
             tab.getByText("Next month over Ajax",new Page.GetByTextOptions().setExact(true)).click();
@@ -3714,7 +3714,7 @@ class ShowcaseBrowserTest {
         });
     }
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void monthViewWorksWithoutScriptAndInvalidQueryFallsBack(String skin,String mode){
+    void givenNoScriptOrAnInvalidQuery_whenAMonthViewIsUsed_thenItWorksOrFallsBack(String skin,String mode){
         check("month-view",skin,mode,new Browser.NewContextOptions().setJavaScriptEnabled(false),tab->{
             tab.navigate(url("month-view",skin,mode)+"&month=invalid&team=ops");
             Locator view=tab.locator(".sw-month-view").first();assertThat(view.locator("caption")).hasText("November 2026");
@@ -3723,7 +3723,7 @@ class ShowcaseBrowserTest {
         });
     }
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void monthViewYearLimitsAndNarrowRtlTouchLayout(String skin,String mode){
+    void givenYearLimitsOrANarrowRtlTouchScreen_whenAMonthViewIsUsed_thenItStaysInsideAndFits(String skin,String mode){
         check("month-view",skin,mode,new Browser.NewContextOptions().setViewportSize(320,850).setHasTouch(true),tab->{
             tab.locator("main").evaluate("n=>n.dir='rtl'");
             org.assertj.core.api.Assertions.assertThat(tab.evaluate("()=>document.documentElement.scrollWidth<=innerWidth+1")).isEqualTo(true);
@@ -3735,7 +3735,7 @@ class ShowcaseBrowserTest {
         });
     }
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void chartKeyboardExploresExactValuesAndEscapeDismisses(String skin,String mode){
+    void whenAChartIsExploredWithTheKeyboard_thenItShowsExactValuesAndEscapeDismisses(String skin,String mode){
         check("charts",skin,mode,tab->{
             Locator chart=tab.locator(".sw-chart").first(),plot=chart.locator(".sw-chart-plot"),tip=chart.locator(".sw-chart-tooltip-content");
             plot.focus();assertThat(tip).containsText("January");assertThat(tip).containsText("186");
@@ -3746,7 +3746,7 @@ class ShowcaseBrowserTest {
         });
     }
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void chartPointerLegendAndNativeDataDisclosureAgree(String skin,String mode){
+    void whenAChartIsUsedWithThePointerLegendOrDataTable_thenTheyAgree(String skin,String mode){
         check("charts",skin,mode,tab->{
             Locator chart=tab.locator(".sw-chart").first();chart.locator(".sw-chart-hit[data-index='2']").hover();
             assertThat(chart.locator(".sw-chart-tooltip-content")).containsText("March");assertThat(chart.locator(".sw-chart-tooltip-content")).containsText("237");
@@ -3755,7 +3755,7 @@ class ShowcaseBrowserTest {
         });
     }
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void chartInitializationWaitsForCompleteHeaderAndRows(String skin,String mode){
+    void givenAChartStillParsing_whenItIsEnhanced_thenItWaitsForItsHeaderAndRows(String skin,String mode){
         check("charts",skin,mode,tab->{
             tab.locator(".sw-chart").first().evaluate("""
                 chart=>{
@@ -3773,7 +3773,7 @@ class ShowcaseBrowserTest {
         });
     }
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void chartAjaxReplacementRemovesStaleState(String skin,String mode){
+    void whenAChartIsReplacedWithAjax_thenNoStaleStateRemains(String skin,String mode){
         check("charts",skin,mode,tab->{
             Locator chart=tab.locator(".sw-chart").filter(new Locator.FilterOptions().setHasText("Live report"));
             chart.locator(".sw-chart-plot").focus();assertThat(chart.locator(".sw-chart-tooltip-content")).containsText("January");
@@ -3784,13 +3784,13 @@ class ShowcaseBrowserTest {
         });
     }
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void chartNativeSvgAndDataRemainUsefulWithoutJavascript(String skin,String mode){
+    void givenNoScript_whenChartsRender_thenTheirSvgAndDataAreUseful(String skin,String mode){
         check("charts",skin,mode,new Browser.NewContextOptions().setJavaScriptEnabled(false),tab->{
             Locator chart=tab.locator(".sw-chart").first();assertThat(chart.locator("svg")).isVisible();chart.locator("summary").click();assertThat(chart.locator("table")).isVisible();assertThat(chart.locator("tbody tr").first()).containsText("186");
         });
     }
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void chartMobileEmbeddedRtlAndForcedColors(String skin,String mode){
+    void givenAPhoneTheEmbeddedBundleRtlOrForcedColors_whenChartsRender_thenTheyFitAndShow(String skin,String mode){
         var settings=dev.jbaby.shadwick.ShadwickSettings.get(wicketApp);settings.setBundle(dev.jbaby.shadwick.Bundle.EMBEDDED);
         try{check("charts",skin,mode,new Browser.NewContextOptions().setViewportSize(320,850).setHasTouch(true).setReducedMotion(com.microsoft.playwright.options.ReducedMotion.REDUCE),tab->{
             tab.locator("main").evaluate("n=>n.dir='rtl'");Locator chart=tab.locator(".sw-chart").first();assertThat(chart.locator("svg")).hasAttribute("data-rtl","true");
@@ -3801,7 +3801,7 @@ class ShowcaseBrowserTest {
         });}finally{settings.setBundle(dev.jbaby.shadwick.Bundle.STANDALONE);}
     }
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void chartEscapeDismissesTooltipBeforeItsNativeDialog(String skin,String mode){
+    void givenAChartInADialog_whenEscapeIsPressed_thenTheTooltipClosesBeforeTheDialog(String skin,String mode){
         check("charts",skin,mode,tab->{
             tab.evaluate("()=>{const d=document.createElement('dialog');d.id='chart-dialog';d.setAttribute('aria-label','Chart dialog');d.append(document.querySelector('.sw-chart'));document.body.append(d);d.showModal();}");
             tab.locator("#chart-dialog .sw-chart-plot").focus();tab.keyboard().press("Escape");assertThat(tab.locator("#chart-dialog")).isVisible();assertThat(tab.locator("#chart-dialog .sw-chart-tooltip-content")).isHidden();
@@ -3811,7 +3811,7 @@ class ShowcaseBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void skinControlsUseTheirOwnGeometry(String skin,String mode){
+    void whenControlsRenderInEachSkin_thenTheyUseTheSkinsGeometry(String skin,String mode){
         check("buttons",skin,mode,tab->{
             Locator sizes=tab.locator("section[aria-labelledby='sizes-heading']");
             int[] heights = switch (skin) {
@@ -3835,7 +3835,7 @@ class ShowcaseBrowserTest {
         });
     }
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void skinCardFooterMatchesItsIdentity(String skin,String mode){
+    void whenCardFootersRenderInEachSkin_thenTheyMatchTheSkin(String skin,String mode){
         check("display",skin,mode,tab->{
             Locator card=tab.locator(".sw-card").first(),footer=card.locator(".sw-card-footer");
             assertThat(card).hasCSS("padding-top",switch(skin){case "vega","maia","luma","sketch"->"24px";case "rhea"->"20px";case "sera"->"32px";default->"16px";});
@@ -3846,7 +3846,7 @@ class ShowcaseBrowserTest {
         });
     }
     @ParameterizedTest @MethodSource("everySkinAndMode")
-    void skinFieldsPreserveReadonlyDisabledAndMobileType(String skin,String mode){
+    void whenFieldsRenderInEachSkin_thenReadOnlyDisabledAndMobileTypeHold(String skin,String mode){
         check("inputs",skin,mode,new Browser.NewContextOptions().setViewportSize(390,850),tab->{
             Locator input=tab.locator("input[type=email]").first();
             assertThat(input).hasCSS("font-size",switch(skin){case "lyra"->"12px";case "mira"->"14px";default->"16px";});assertThat(input).hasCSS("height",switch(skin){case "vega","maia","luma","sketch"->"36px";case "mira"->"28px";case "sera"->"40px";default->"32px";});

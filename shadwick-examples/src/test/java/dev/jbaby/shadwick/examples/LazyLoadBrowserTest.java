@@ -58,7 +58,7 @@ class LazyLoadBrowserTest {
                 Arguments.of(engine,s.id(),"light",1440),Arguments.of(engine,s.id(),"dark",320))));
     }
     @ParameterizedTest @MethodSource("skins")
-    void skeletonsLoadFormsReadinessReplacementAndRetryAcrossSkins(String engine,String skin,String mode,int width){
+    void whenLazyPanelsLoadInEachSkin_thenSkeletonsFormsReadinessReplacementAndRetryWork(String engine,String skin,String mode,int width){
         try(var context=browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width,1000).setReducedMotion(ReducedMotion.REDUCE));var p=context.newPage()){
             var errors=errors(p);var held=holdFirstAjax(p);var response=p.navigate(url(skin,mode,"en-US"));
             assertThat(response.headers().get("content-security-policy")).contains("script-src");
@@ -103,7 +103,7 @@ class LazyLoadBrowserTest {
         return Stream.of("chromium","firefox").flatMap(engine->Stream.of("en-US","de-DE","fr-FR","es-ES","it-IT","ja-JP","nl-NL","pt-PT","hr-HR").map(locale->Arguments.of(engine,locale)));
     }
     @ParameterizedTest @MethodSource("locales")
-    void nativeFallbackAndLoadedFormsWorkWithoutScriptInEveryLocale(String engine,String locale){
+    void givenNoScript_whenReportsAreLoadedInEachLocale_thenTheFallbackAndTheLoadedFormsWork(String engine,String locale){
         try(var context=browser(engine).newContext(new Browser.NewContextOptions().setJavaScriptEnabled(false));var p=context.newPage()){
             p.navigate(url("nova","light",locale));var revenue=p.locator("#revenue-example");var queued=p.locator("#queued-example");
             String load=Map.of("en","Load content","de","Inhalt laden","fr","Charger le contenu","es","Cargar contenido","it","Carica contenuto","ja","コンテンツを読み込む","nl","Inhoud laden","pt","Carregar conteúdo","hr","Učitaj sadržaj").get(locale.substring(0,2));
@@ -120,7 +120,7 @@ class LazyLoadBrowserTest {
     }
     static Stream<Arguments> embedded(){return Stream.of("chromium","firefox").flatMap(engine->Stream.of("vega","sera","sketch").map(skin->Arguments.of(engine,skin)));}
     @ParameterizedTest @MethodSource("embedded")
-    void embeddedRtlForcedColorsAndReducedMotionKeepTheLoadingStateLegible(String engine,String skin){
+    void givenEmbeddedRtlForcedColorsOrReducedMotion_whenPanelsLoad_thenTheLoadingStateStaysLegible(String engine,String skin){
         ShadwickSettings.get(app).setBundle(Bundle.EMBEDDED);
         try(var context=browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320,1000).setReducedMotion(ReducedMotion.REDUCE));var p=context.newPage()){
             var errors=errors(p);var held=holdFirstAjax(p);p.navigate(url(skin,"dark","en-US"));p.waitForCondition(()->!held.isEmpty());

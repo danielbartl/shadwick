@@ -52,7 +52,7 @@ class RecordDisplayBrowserTest {
                 Arguments.of(engine, skin.id(), "light", 1440), Arguments.of(engine, skin.id(), "dark", 320))));
     }
     @ParameterizedTest @MethodSource("skins")
-    void recordDetailsAndHistoryStayNativeResponsiveAndCurrentAfterAjax(String engine, String skin, String mode, int width) {
+    void whenARecordIsUpdatedWithAjax_thenItsDetailsAndHistoryStayNativeResponsiveAndCurrent(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width,1000).setReducedMotion(ReducedMotion.REDUCE)); var p = context.newPage()) {
             var errors = errors(p); var response = p.navigate(url(skin, mode, "en-US"));
             assertThat(response.headers().get("content-security-policy")).contains("script-src");
@@ -96,7 +96,7 @@ class RecordDisplayBrowserTest {
         return Stream.of("chromium", "firefox").flatMap(engine -> Stream.of("en-US", "de-DE", "fr-FR", "es-ES", "it-IT", "ja-JP", "nl-NL", "pt-PT", "hr-HR").map(locale -> Arguments.of(engine, locale)));
     }
     @ParameterizedTest @MethodSource("locales")
-    void nativeSubmissionAndDetailsRemainUsableWithoutScriptInEveryLocale(String engine, String locale) {
+    void givenNoScript_whenARecordIsEditedInEachLocale_thenSubmittingAndTheDetailsWork(String engine, String locale) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setJavaScriptEnabled(false)); var p = context.newPage()) {
             // Every navigation request and its status: on a failure they tell a missing submit, a re-created page and
             // a submit of the old value apart (CI once showed the old name for the whole wait, which never reproduced)
@@ -127,7 +127,7 @@ class RecordDisplayBrowserTest {
         return Stream.of("chromium","firefox").flatMap(engine -> Stream.of("vega","sera","sketch").map(skin -> Arguments.of(engine,skin)));
     }
     @ParameterizedTest @MethodSource("embedded")
-    void embeddedRtlForcedColorsAndPrintingRetainReadableDetailsAndMarkers(String engine, String skin) {
+    void givenEmbeddedRtlForcedColorsOrPrint_whenARecordRenders_thenDetailsAndMarkersAreReadable(String engine, String skin) {
         ShadwickSettings.get(app).setBundle(Bundle.EMBEDDED);
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320,1000)); var p = context.newPage()) {
             var errors = errors(p); p.navigate(url(skin,"dark","en-US")); p.locator("html").evaluate("n=>n.dir='rtl'"); audit(p);

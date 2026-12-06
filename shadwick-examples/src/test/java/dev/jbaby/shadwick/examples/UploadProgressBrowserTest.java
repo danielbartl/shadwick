@@ -111,7 +111,7 @@ class UploadProgressBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void filesShowAsAttachmentsInAListOrAGridWithCanvasPreviews(String engine, String skin, String mode, int width) {
+    void whenFilesAreChosen_thenTheyShowAsAttachmentsInAListOrAGridWithCanvasPreviews(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000)); var p = context.newPage()) {
             var errors = errors(p);
             p.navigate(url(skin, mode));
@@ -157,7 +157,7 @@ class UploadProgressBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("chromiumSkins")
-    void eachFileShowsItsProgressThenProcessingThenUploaded(String skin) {
+    void whenFilesAreUploaded_thenEachShowsItsProgressThenProcessingThenUploaded(String skin) {
         try (var context = chromium.newContext(new Browser.NewContextOptions().setViewportSize(1280, 1000)); var p = context.newPage()) {
             var errors = errors(p);
             p.navigate(url(skin, "light"));
@@ -199,7 +199,7 @@ class UploadProgressBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"vega", "sketch"})
-    void cancelStopsTheUploadAndLeavesTheFilesReadyToSendAgain(String skin) {
+    void givenAnUpload_whenItIsCancelled_thenItStopsAndTheFilesAreReadyToSendAgain(String skin) {
         try (var context = chromium.newContext(new Browser.NewContextOptions().setViewportSize(1280, 1000)); var p = context.newPage()) {
             var errors = errors(p);
             p.navigate(url(skin, "light"));
@@ -231,7 +231,7 @@ class UploadProgressBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
-    void aFailedRequestKeepsTheFilesAndProcessingShowsWhileTheServerWorks(String engine) {
+    void givenAFailingOrSlowServer_whenFilesAreUploaded_thenTheFilesAreKeptOrShowProcessing(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 1000)); var p = context.newPage()) {
             var errors = errors(p);
             p.navigate(url("vega", "light") + "&lang=de-DE");

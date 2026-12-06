@@ -50,7 +50,7 @@ class DonutChartBrowserTest {
                 Stream.of(Arguments.of(engine, skin.id(), "light", 1440), Arguments.of(engine, skin.id(), "dark", 390))));
     }
     @ParameterizedTest @MethodSource("appearances")
-    void nativeDonutsAndLegendsFitEverySkin(String engine, String skin, String mode, int width) {
+    void whenDonutsRenderInEachSkin_thenTheyAndTheirLegendsFit(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000)
                 .setReducedMotion(ReducedMotion.REDUCE)); var page = context.newPage()) {
             var errors = errors(page); page.navigate(url(skin, mode));
@@ -76,7 +76,7 @@ class DonutChartBrowserTest {
         }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void keyboardRtlTouchReplacementAndNativeDialogEscapeRemainLocal(String engine) {
+    void whenDonutsAreUsedByKeyboardTouchRtlReplacementAndInADialog_thenEachStaysLocal(String engine) {
         var settings = ShadwickSettings.get(app); settings.setBundle(Bundle.EMBEDDED);
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950)
                 .setHasTouch(true).setReducedMotion(ReducedMotion.REDUCE)); var page = context.newPage()) {
@@ -109,7 +109,7 @@ class DonutChartBrowserTest {
         } finally { settings.setBundle(Bundle.STANDALONE); }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void exactValuesAndEmptyStatesRemainUsefulWithoutScript(String engine) {
+    void givenNoScript_whenDonutsRender_thenExactValuesAndEmptyStatesAreUseful(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950).setJavaScriptEnabled(false)); var page = context.newPage()) {
             page.navigate(url("vega", "light") + "&lang=de"); page.locator("main").evaluate("n=>n.dir='rtl'");
             var grouped = chart(page, "Revenue by region");

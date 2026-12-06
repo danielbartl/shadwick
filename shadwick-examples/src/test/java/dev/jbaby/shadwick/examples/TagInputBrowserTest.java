@@ -47,7 +47,7 @@ class TagInputBrowserTest {
         return Stream.of("chromium","firefox").flatMap(engine->Arrays.stream(Skin.values()).filter(s->selected.contains(s.id())).flatMap(s->Stream.of(Arguments.of(engine,s.id(),"light",1440),Arguments.of(engine,s.id(),"dark",320))));
     }
     @ParameterizedTest @MethodSource("skins")
-    void chipsDraftsValidationResetReplacementAndNativeSubmissionAcrossSkins(String engine,String skin,String mode,int width){
+    void whenTagsAreEditedInEachSkin_thenChipsDraftsValidationResetReplacementAndSubmittingWork(String engine,String skin,String mode,int width){
         try(var context=browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width,1000).setReducedMotion(ReducedMotion.REDUCE));var p=context.newPage()){
             var errors=errors(p);var response=p.navigate(url(skin,mode,"en-US"));assertThat(response.headers().get("content-security-policy")).contains("script-src");
             var ajax=p.locator("#ajax-example");var input=editor(ajax);String id=input.getAttribute("id");
@@ -88,7 +88,7 @@ class TagInputBrowserTest {
     }
     static Stream<Arguments> locales(){return Stream.of("chromium","firefox").flatMap(e->Stream.of("en-US","de-DE","fr-FR","es-ES","it-IT","ja-JP","nl-NL","pt-PT","hr-HR").map(l->Arguments.of(e,l)));}
     @ParameterizedTest @MethodSource("locales")
-    void nativeInputSubmitsAndValidatesWithoutJavaScriptInEveryLocale(String engine,String lang){
+    void givenNoScript_whenTagsAreSubmittedInEachLocale_thenTheNativeInputSubmitsAndValidates(String engine,String lang){
         try(var context=browser(engine).newContext(new Browser.NewContextOptions().setJavaScriptEnabled(false));var p=context.newPage()){
             p.navigate(url("nova","light",lang));var form=p.locator("#native-example");var field=form.getByLabel("Project tags",new Locator.GetByLabelOptions().setExact(true));
             assertThat(form.locator(".sw-combobox-control")).hasCount(0);field.fill(", ,");action(form,"Save normally").click();assertThat(field).hasAttribute("aria-invalid","true");
@@ -99,7 +99,7 @@ class TagInputBrowserTest {
         }
     }
     @ParameterizedTest @ValueSource(strings={"chromium","firefox"})
-    void compositionPasteExternalChangesHistoryClonesAndFieldsetChangesKeepValues(String engine){
+    void whenTagsAreComposedPastedChangedClonedOrDisabled_thenTheirValuesAreKept(String engine){
         try(var context=browser(engine).newContext();var p=context.newPage()){
             var errors=errors(p);p.navigate(url("vega","light","en-US"));var form=p.locator("#ajax-example");var input=editor(form);
             input.focus();input.evaluate("n=>{n.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true}));n.value='日本,語';n.dispatchEvent(new InputEvent('input',{bubbles:true,isComposing:true}));n.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',isComposing:true,bubbles:true}))}");
@@ -123,7 +123,7 @@ class TagInputBrowserTest {
     }
     static Stream<Arguments> embedded(){return Stream.of("chromium","firefox").flatMap(e->Stream.of("vega","sera","sketch").map(s->Arguments.of(e,s)));}
     @ParameterizedTest @MethodSource("embedded")
-    void embeddedRtlForcedColorsKeepChipsFocusAndWrappingUsable(String engine,String skin){
+    void givenEmbeddedRtlOrForcedColors_whenTagsRender_thenChipsFocusAndWrappingStayUsable(String engine,String skin){
         ShadwickSettings.get(app).setBundle(Bundle.EMBEDDED);
         try(var context=browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320,1000).setReducedMotion(ReducedMotion.REDUCE));var p=context.newPage()){
             var errors=errors(p);p.navigate(url(skin,"dark","en-US"));p.locator("html").evaluate("n=>n.dir='rtl'");

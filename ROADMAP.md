@@ -647,8 +647,8 @@ the same variants as `Sw.toast` (an error is `error`, no longer `destructive`).
       whole toast (`data-rich-colors` on the toaster).
 - [x] `SwFeedbackPanel` and feedback toasts map Wicket's levels to the variants (debug stays plain).
 - [x] L1 revisited: a good change on `SwStatCard` is `success`, a bad one `destructive`, none `outline`.
-- [x] Tests: `CssBundleTest` (every skin and bundle), core tests, QuickParity `statusColoursTellBadgesAlertsAndToastsApart`
-      and `richColoursColourTheWholeToast` (all skins, axe contrast); docs, `CHANGELOG.md`, API baseline.
+- [x] Tests: `CssBundleTest` (every skin and bundle), core tests, QuickParity `whenStatusVariantsRender_thenTheirColoursTellBadgesAlertsAndToastsApart`
+      and `givenRichColours_whenAToastShows_thenTheWholeToastIsColoured` (all skins, axe contrast); docs, `CHANGELOG.md`, API baseline.
 
 ### T2 — Application themes: a theme stylesheet setting and store
 
@@ -780,8 +780,8 @@ Scope:
       (404): a centred empty state (`h1`) and a link home, in all nine languages, `noindex`, the page's skin, theme
       and the visitor's stored or system mode.
 - [x] Tests: `ErrorPagesTest` (installation, statuses, texts, German, the real 403/410/500 flows, an own 429 page),
-      QuickParity `errorPagesAnswerWithTheirStatusInTheSkinModeAndLanguage` (all skins, both engines, axe) and
-      `errorPagesWorkWithoutScript`; guide `docs/components/error-pages.md`, `/error-pages` example with a real 404
+      QuickParity `whenErrorPagesAreRequested_thenTheyAnswerWithTheirStatusInTheSkinModeAndLanguage` (all skins, both engines, axe) and
+      `givenNoScript_whenErrorPagesAreRequested_thenTheyWork`; guide `docs/components/error-pages.md`, `/error-pages` example with a real 404
       (the examples app's Studio mapper no longer answers unknown addresses), `CHANGELOG.md`, API baseline.
 
 ### H2 — `SwFilter`: counts and bookmarkable links
@@ -801,8 +801,8 @@ Scope:
       drawn like `SwFilter`'s chips (current = filled, `aria-current="page"`, a rule in every skin), keeping the page's
       other parameters (`setResetParameters` drops some). Its read-only model is the value in the address: a missing
       or unknown one is "All", or the first value without "All". Shared code in package-private `FilterChips`.
-- [x] Tests (`SwFilterTest`, `SwLinkFilterTest`, QuickParity `filterChipsShowCountsAndALinkFilterPutsTheChoiceInTheAddress`
-      + `aLinkFilterWorksWithoutScript`), `docs/components/filter.md`, the workflow example's "Filtered by the address"
+- [x] Tests (`SwFilterTest`, `SwLinkFilterTest`, QuickParity `whenFiltersAreChosen_thenChipsShowCountsAndALinkFilterPutsTheChoiceInTheAddress`
+      + `givenNoScript_whenALinkFilterIsChosen_thenItFilters`), `docs/components/filter.md`, the workflow example's "Filtered by the address"
       section, `CHANGELOG.md`, API baseline, styling hooks.
 
 ### H3 — Sign-in form and a sign-in page recipe
@@ -823,8 +823,8 @@ Scope:
       (Oat's texts, plus Croatian); `setUsernameLabel`. The form is a `sw-field-group`, so each skin's spacing applies.
 - [x] Layout recipe "Sign-in page" (`/recipes/sign-in`, `SignInPage` + a small reset page) with the form in a card on
       a public page, following the stored mode.
-- [x] Tests (`SwLoginFormTest`, QuickParity `theSignInPageSignsInShowsAFailureAndOffersItsOptions` +
-      `theSignInFormWorksWithoutScript`), `docs/components/sign-in-form.md`, `docs/layouts/sign-in.md`,
+- [x] Tests (`SwLoginFormTest`, QuickParity `whenTheSignInPageIsUsed_thenItSignsInShowsAFailureAndOffersItsOptions` +
+      `givenNoScript_whenTheSignInFormIsSubmitted_thenItSignsIn`), `docs/components/sign-in-form.md`, `docs/layouts/sign-in.md`,
       `CHANGELOG.md`, API baseline, styling hooks.
 
 ## Ideas for later (added 2026-12-06)

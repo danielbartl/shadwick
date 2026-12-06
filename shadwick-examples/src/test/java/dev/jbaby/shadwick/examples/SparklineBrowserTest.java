@@ -49,7 +49,7 @@ class SparklineBrowserTest {
                 Stream.of(Arguments.of(engine, skin.id(), "light", 1440), Arguments.of(engine, skin.id(), "dark", 390))));
     }
     @ParameterizedTest @MethodSource("appearances")
-    void trendsAndNativeSizeLabelsFitEverySkin(String engine, String skin, String mode, int width) {
+    void whenSparklinesRenderInEachSkin_thenTrendsAndLabelsFit(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000)
                 .setReducedMotion(ReducedMotion.REDUCE)); var p = context.newPage()) {
             var errors = errors(p); p.navigate(url(skin, mode));
@@ -80,7 +80,7 @@ class SparklineBrowserTest {
         }
         """;
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void labelLayoutResizesMirrorsAndRefreshesWithoutReplacingOtherRegions(String engine) {
+    void whenSparklinesResizeMirrorOrRefresh_thenTheirLabelsFollowWithoutReplacingOtherRegions(String engine) {
         var settings = ShadwickSettings.get(app); settings.setBundle(Bundle.EMBEDDED);
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950)
                 .setReducedMotion(ReducedMotion.REDUCE)); var p = context.newPage()) {
@@ -134,7 +134,7 @@ class SparklineBrowserTest {
         } finally { settings.setBundle(Bundle.STANDALONE); }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void nativeTrendsAndSelectedValuesNeedNoJavascript(String engine) {
+    void givenNoScript_whenSparklinesRender_thenTrendsAndSelectedValuesShow(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950).setJavaScriptEnabled(false)); var p = context.newPage()) {
             p.navigate(url("vega", "light")); p.locator("main").evaluate("n=>n.dir='rtl'");
             assertThat(p.locator(".sw-sparkline").first().locator("svg")).hasCount(2);

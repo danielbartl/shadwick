@@ -75,7 +75,7 @@ class HeatmapChartBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("appearances")
-    void matrixLabelsValuesAndFiveBandsFitEverySkin(String engine, String skin, String mode, int width) {
+    void whenHeatmapsRenderInEachSkin_thenLabelsValuesAndFiveBandsFit(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000)
                 .setReducedMotion(ReducedMotion.REDUCE)); var page = context.newPage()) {
             var errors = errors(page);
@@ -131,7 +131,7 @@ class HeatmapChartBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void twoDimensionalNavigationRtlTouchAndAjaxKeepCellsReachable(String engine) {
+    void whenHeatmapsAreUsedByKeyboardTouchRtlAndAjax_thenEveryCellStaysReachable(String engine) {
         var settings = ShadwickSettings.get(app);
         settings.setBundle(Bundle.EMBEDDED);
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950)
@@ -208,7 +208,7 @@ class HeatmapChartBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void localizedNativeTableValuesTitlesAndMissingMarksWorkWithoutScript(String engine) {
+    void givenNoScript_whenHeatmapsRender_thenLocalizedValuesTitlesAndMissingMarksAreNative(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950)
                 .setJavaScriptEnabled(false)); var page = context.newPage()) {
             page.navigate(url("vega", "light") + "&lang=de");

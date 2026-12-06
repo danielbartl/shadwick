@@ -51,7 +51,7 @@ class HorizontalChartBrowserTest {
                 Stream.of(Arguments.of(engine, skin.id(), "light", 1440), Arguments.of(engine, skin.id(), "dark", 390))));
     }
     @ParameterizedTest @MethodSource("appearances")
-    void horizontalRowsAndTheirLabelsFitEverySkin(String engine, String skin, String mode, int width) {
+    void whenHorizontalChartsRenderInEachSkin_thenRowsAndLabelsFit(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000)
                 .setReducedMotion(ReducedMotion.REDUCE)); var page = context.newPage()) {
             var errors = errors(page); page.navigate(url(skin, mode));
@@ -83,7 +83,7 @@ class HorizontalChartBrowserTest {
         }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void rowKeyboardTouchRtlAndAjaxKeepTheirOwnState(String engine) {
+    void whenRowsAreUsedByKeyboardTouchRtlAndAjax_thenEachChartKeepsItsOwnState(String engine) {
         var settings = ShadwickSettings.get(app); settings.setBundle(Bundle.EMBEDDED);
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950)
                 .setHasTouch(true).setReducedMotion(ReducedMotion.REDUCE)); var page = context.newPage()) {
@@ -126,7 +126,7 @@ class HorizontalChartBrowserTest {
         } finally { settings.setBundle(Bundle.STANDALONE); }
     }
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void nativeHorizontalChartsAndWrappedRtlLabelsWorkWithoutScript(String engine) {
+    void givenNoScript_whenHorizontalChartsRender_thenTheyAndWrappedRtlLabelsWork(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950)
                 .setJavaScriptEnabled(false)); var page = context.newPage()) {
             page.navigate(url("vega", "light") + "&lang=de");

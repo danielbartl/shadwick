@@ -65,7 +65,7 @@ class DocumentationBrowserTest {
     }
     private Browser.NewContextOptions view(int width,ColorScheme scheme){return new Browser.NewContextOptions().setViewportSize(width,1000).setColorScheme(scheme).setReducedMotion(ReducedMotion.REDUCE);}
     @ParameterizedTest(name="docs {0}, {1}px, {2}") @MethodSource("guideViews")
-    void everyGuideHasAccessibleContentAndFitsTheViewport(String route,int width,ColorScheme scheme) {
+    void whenEachGuideRenders_thenItIsAccessibleAndFitsTheViewport(String route,int width,ColorScheme scheme) {
         try(var context=browser.newContext(view(width,scheme));var tab=context.newPage()) {
             var errors=new ArrayList<String>();tab.onPageError(errors::add);tab.onConsoleMessage(m->{if("error".equals(m.type()))errors.add(m.text());});
             assertThat(tab.navigate(base+"docs/"+route).status()).isEqualTo(200);
@@ -76,7 +76,7 @@ class DocumentationBrowserTest {
             assertThat(errors).as("Console errors at "+route).isEmpty();
         }
     }
-    @Test void keyboardSearchCopyAndApiDisclosuresWork() {
+    @Test void whenTheDocsAreUsedWithTheKeyboard_thenSearchCopyAndApiDisclosuresWork() {
         try(var context=browser.newContext(view(390,ColorScheme.DARK));var tab=context.newPage()) {
             context.grantPermissions(List.of("clipboard-read","clipboard-write"));tab.navigate(base+"docs/");
             tab.keyboard().press("Control+k");var input=tab.getByRole(AriaRole.SEARCHBOX,new Page.GetByRoleOptions().setName("Search documentation"));
@@ -93,7 +93,7 @@ class DocumentationBrowserTest {
             assertThat(new AxeBuilder(tab).withTags(WCAG).analyze().getViolations()).isEmpty();
         }
     }
-    @Test void failedSearchRecoversAndEscapeRestoresNavigation() {
+    @Test void givenAFailingSearch_whenItRecoversOrEscapeIsPressed_thenSearchAndNavigationComeBack() {
         try(var context=browser.newContext(view(1440,ColorScheme.LIGHT));var tab=context.newPage()) {
             tab.route("**/docs/search-index.json?*",route->route.fulfill(new Route.FulfillOptions().setStatus(503).setBody("unavailable")));
             tab.navigate(base+"docs?q=SwSelect");assertThat(tab.url()).endsWith("/docs/?q=SwSelect");var input=tab.getByRole(AriaRole.SEARCHBOX,new Page.GetByRoleOptions().setName("Search documentation"));
@@ -103,7 +103,7 @@ class DocumentationBrowserTest {
             input.press("Escape");assertThat(input).hasValue("");assertThat(tab.locator(".docs-sections")).isVisible();
         }
     }
-    @Test void deniedClipboardSelectsTheExampleAndExplainsHowToCopy() {
+    @Test void givenADeniedClipboard_whenAnExampleIsCopied_thenItIsSelectedWithHowToCopyIt() {
         try(var context=browser.newContext(view(1440,ColorScheme.LIGHT));var tab=context.newPage()) {
             tab.addInitScript("Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw new Error('denied')}}})");
             tab.navigate(base+"docs/components/buttons/");String example=tab.locator(".code-example code").first().textContent();
@@ -113,7 +113,7 @@ class DocumentationBrowserTest {
         }
     }
     @ParameterizedTest @ValueSource(ints={1440,320})
-    void documentationAndApiReferencesWorkWithoutJavaScript(int width) {
+    void givenNoScript_whenTheDocsAreRead_thenGuidesAndApiReferencesWork(int width) {
         try(var context=browser.newContext(view(width,ColorScheme.LIGHT).setJavaScriptEnabled(false));var tab=context.newPage()) {
             tab.navigate(base+"docs/");assertThat(tab.locator(".docs-search")).isHidden();tab.locator(".docs-nav summary").click();
             tab.getByRole(AriaRole.NAVIGATION,new Page.GetByRoleOptions().setName("Documentation").setExact(true)).getByRole(AriaRole.LINK,new Locator.GetByRoleOptions().setName("Custom select").setExact(true)).click();

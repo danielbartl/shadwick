@@ -73,7 +73,7 @@ class ToastStackBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void theNewestToastIsInFrontAndTheStackSpreadsOutOnHoverAndFocus(String engine, String skin, String mode, int width) {
+    void whenToastsStack_thenTheNewestIsInFrontAndTheStackSpreadsOnHoverAndFocus(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 900)); var p = context.newPage()) {
             var errors = errors(p);
             p.navigate(url(skin, mode));
@@ -127,7 +127,7 @@ class ToastStackBrowserTest {
     }
 
     @Test
-    void waitingToastsKeepTheirTimeUntilTheyShow() {
+    void givenMoreToastsThanShow_whenTheyWait_thenTheyKeepTheirTimeUntilTheyShow() {
         try (var context = chromium.newContext(); var p = context.newPage()) {
             p.navigate(url("vega", "light"));
             p.clock().install(new Clock.InstallOptions().setTime(1000000));
@@ -153,7 +153,7 @@ class ToastStackBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("positions")
-    void toastsAppearAtEachPositionAndStartAndEndFollowTheTextDirection(String engine, String dir) {
+    void whenToastsShowAtEachPosition_thenStartAndEndFollowTheTextDirection(String engine, String dir) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 800)); var p = context.newPage()) {
             var errors = errors(p);
             p.navigate(url("vega", "light"));
@@ -182,7 +182,7 @@ class ToastStackBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
-    void thePagesPositionChoiceMovesItsToastsOverAjaxAndNarrowScreensUseTheFullWidth(String engine) {
+    void whenThePagesPositionChangesWithAjax_thenItsToastsMoveAndNarrowScreensUseTheFullWidth(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 800)); var p = context.newPage()) {
             var errors = errors(p);
             p.navigate(url("vega", "light"));
@@ -206,7 +206,7 @@ class ToastStackBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
-    void reducedMotionOnlyFadesAndADialogKeepsItsOwnStack(String engine) {
+    void givenReducedMotionOrADialog_whenToastsShow_thenTheyOnlyFadeOrStackInTheDialog(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setReducedMotion(ReducedMotion.REDUCE)); var p = context.newPage()) {
             var errors = errors(p);
             p.navigate(url("vega", "light"));
@@ -230,7 +230,7 @@ class ToastStackBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
-    void withoutConstructableStylesheetsToastsStayAPlainColumn(String engine) {
+    void givenNoConstructableStylesheets_whenToastsShow_thenTheyStayAPlainColumn(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 800)); var p = context.newPage()) {
             var errors = errors(p);
             p.addInitScript("window.CSSStyleSheet = undefined;");

@@ -72,7 +72,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void statCardsShowTheFigureItsChangeAndTrend(String engine, String skin, String mode, int width) {
+    void whenStatCardsRender_thenTheyShowTheFigureItsChangeAndTrend(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
             var errors = errors(p);
@@ -142,7 +142,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void panelCollapsibleIsAMutedPanelWithAFullWidthTrigger(String engine, String skin, String mode, int width) {
+    void whenAPanelCollapsibleRenders_thenItIsAMutedPanelWithAFullWidthTrigger(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
             var errors = errors(p);
@@ -190,7 +190,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void progressBarsHaveTheSkinsHeightAndAMutedTrack(String engine, String skin, String mode, int width) {
+    void whenProgressBarsRender_thenTheyHaveTheSkinsHeightAndAMutedTrack(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
             var errors = errors(p);
@@ -213,7 +213,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void codeBlocksKeepWhitespaceScrollLongLinesAndCopy(String engine, String skin, String mode, int width) {
+    void whenCodeBlocksRender_thenTheyKeepWhitespaceScrollLongLinesAndCopy(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
             if (engine.equals("chromium")) context.grantPermissions(List.of("clipboard-read", "clipboard-write"));
@@ -291,7 +291,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
-    void codeBlocksShowNoCopyButtonWithoutScriptOrClipboard(String engine) {
+    void givenNoScriptOrClipboard_whenCodeBlocksRender_thenTheyShowNoCopyButton(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 900).setJavaScriptEnabled(false));
              var p = context.newPage()) {
             p.navigate(url("code-block", "vega", "light", "en-US"));
@@ -312,7 +312,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void itemsLayOutMediaContentAndActions(String engine, String skin, String mode, int width) {
+    void whenItemsRender_thenTheyLayOutMediaContentAndActions(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
             var errors = errors(p);
@@ -421,7 +421,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
-    void itemLinksWorkWithoutScript(String engine) {
+    void givenNoScript_whenAnItemLinkIsFollowed_thenItNavigates(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 900).setJavaScriptEnabled(false));
              var p = context.newPage()) {
             p.navigate(url("items", "vega", "light", "en-US"));
@@ -433,7 +433,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void messagesThreadChatPendingAndComposer(String engine, String skin, String mode, int width) {
+    void whenMessagesAreSentInAThreadAndAChat_thenTurnsPendingRepliesAndTheComposerWork(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
             var errors = errors(p);
@@ -530,7 +530,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
-    void messagesPostWithoutScript(String engine) {
+    void givenNoScript_whenACommentIsPosted_thenItShowsAfterTheReload(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 900).setJavaScriptEnabled(false));
              var p = context.newPage()) {
             p.navigate(url("messages", "vega", "light", "en-US"));
@@ -542,7 +542,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void filterChipsShowCountsAndALinkFilterPutsTheChoiceInTheAddress(String engine, String skin, String mode, int width) {
+    void whenFiltersAreChosen_thenChipsShowCountsAndALinkFilterPutsTheChoiceInTheAddress(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
             var errors = errors(p);
@@ -626,7 +626,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
-    void aLinkFilterWorksWithoutScript(String engine) {
+    void givenNoScript_whenALinkFilterIsChosen_thenItFilters(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 900).setJavaScriptEnabled(false));
              var p = context.newPage()) {
             p.navigate(url("workflow", "vega", "light", "en-US"));
@@ -641,7 +641,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void theSignInPageSignsInShowsAFailureAndOffersItsOptions(String engine, String skin, String mode, int width) {
+    void whenTheSignInPageIsUsed_thenItSignsInShowsAFailureAndOffersItsOptions(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 900).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
             // A public page outside the showcase: the skin comes from the session, the mode as SwModeToggle stores it
@@ -714,7 +714,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
-    void theSignInFormWorksWithoutScript(String engine) {
+    void givenNoScript_whenTheSignInFormIsSubmitted_thenItSignsIn(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 900).setJavaScriptEnabled(false));
              var p = context.newPage()) {
             p.navigate("http://localhost:" + port + "/recipes/sign-in");
@@ -744,7 +744,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void errorPagesAnswerWithTheirStatusInTheSkinModeAndLanguage(String engine, String skin, String mode, int width) {
+    void whenErrorPagesAreRequested_thenTheyAnswerWithTheirStatusInTheSkinModeAndLanguage(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 900));
              var p = context.newPage()) {
             // The error pages follow the visitor's mode as SwModeToggle stores it in the browser (the showcase keeps
@@ -797,7 +797,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
-    void errorPagesWorkWithoutScript(String engine) {
+    void givenNoScript_whenErrorPagesAreRequested_thenTheyWork(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 900).setJavaScriptEnabled(false));
              var p = context.newPage()) {
             p.navigate(url("error-pages", "vega", "light", "en-US"));
@@ -810,7 +810,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void layoutHelpersStackWrapAndFitTheGrid(String engine, String skin, String mode, int width) {
+    void whenLayoutHelpersRender_thenTheyStackWrapAndFitTheGrid(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
             var errors = errors(p);
@@ -869,7 +869,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
-    void layoutHelpersFollowTheWritingDirectionInTheEmbeddedBundle(String engine) {
+    void givenTheEmbeddedBundle_whenLayoutHelpersRenderRightToLeft_thenTheyFollowTheWritingDirection(String engine) {
         dev.jbaby.shadwick.ShadwickSettings.get(app).setBundle(dev.jbaby.shadwick.Bundle.EMBEDDED);
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1440, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
@@ -893,7 +893,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void statusColoursTellBadgesAlertsAndToastsApart(String engine, String skin, String mode, int width) {
+    void whenStatusVariantsRender_thenTheirColoursTellBadgesAlertsAndToastsApart(String engine, String skin, String mode, int width) {
         String colours = "n => getComputedStyle(n).color + ' ' + getComputedStyle(n).backgroundColor";
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
@@ -933,7 +933,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void richColoursColourTheWholeToast(String engine, String skin, String mode, int width) {
+    void givenRichColours_whenAToastShows_thenTheWholeToastIsColoured(String engine, String skin, String mode, int width) {
         dev.jbaby.shadwick.ShadwickSettings.get(app).setToastRichColors(true);
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
@@ -964,7 +964,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void aButtonCanRenderBusyForWorkTheServerKnowsIsRunning(String engine, String skin, String mode, int width) {
+    void givenWorkTheServerKnowsIsRunning_whenTheButtonRenders_thenItIsBusy(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
             var errors = errors(p);
@@ -1001,7 +1001,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void emptyStatesShowMediaAsItIsAndPagersTakeASize(String engine, String skin, String mode, int width) {
+    void whenEmptyStatesAndPagersRender_thenMediaShowsAsItIsAndPagersTakeTheirSize(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
             var errors = errors(p);
@@ -1032,7 +1032,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void cardHeadersAndFootersCanDrawADividingLine(String engine, String skin, String mode, int width) {
+    void givenBorderedCardParts_whenCardsRender_thenHeadersAndFootersDrawADividingLine(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
             var errors = errors(p);
@@ -1057,7 +1057,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void sidebarEntriesTakeASizeALookAndCanBeDisabledOrGrouped(String engine, String skin, String mode, int width) {
+    void whenSidebarEntriesRender_thenTheyTakeASizeALookAndCanBeDisabledOrGrouped(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
             var errors = errors(p);
@@ -1106,7 +1106,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void aTooltipLinesUpWithItsTriggersStartOrEnd(String engine, String skin, String mode, int width) {
+    void givenAnAlignment_whenATooltipOpens_thenItLinesUpWithItsTriggersStartOrEnd(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
             var errors = errors(p);
@@ -1139,7 +1139,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void titlesTakeTheirHeadingLevelOrArePlainText(String engine, String skin, String mode, int width) {
+    void givenHeadingLevels_whenTitlesRender_thenTheyTakeTheirLevelOrArePlainText(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
             var errors = errors(p);
@@ -1169,7 +1169,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void aLegendCanLookLikeALabelADropzoneHasItsOwnTextsAndAComboboxCanDropItsChevron(String engine, String skin, String mode, int width) {
+    void whenFormDetailsAreSet_thenALegendLooksLikeALabelADropzoneHasItsTextsAndAComboboxDropsItsChevron(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
             var errors = errors(p);
@@ -1209,7 +1209,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void composedTriggersAndDialogButtonsTakeASizeAndMenuLabelsCanBeInset(String engine, String skin, String mode, int width) {
+    void givenSizesAndInsetLabels_whenTriggersDialogsAndMenusRender_thenTheyTakeThem(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
             var errors = errors(p);
@@ -1257,7 +1257,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void aSmallNativeSelectIsShorterThanTheDefaultAndStillWorks(String engine, String skin, String mode, int width) {
+    void givenASmallNativeSelect_whenItRendersAndIsUsed_thenItIsShorterThanTheDefaultAndWorks(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
             var errors = errors(p);
@@ -1279,7 +1279,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void theExtraButtonSizesKeepTheirOrderAndIconButtonsStaySquare(String engine, String skin, String mode, int width) {
+    void whenEveryButtonSizeRenders_thenTheSizesKeepTheirOrderAndIconButtonsStaySquare(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
             var errors = errors(p);
@@ -1317,7 +1317,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void extraSmallButtonsStillJoinInAGroup(String engine, String skin, String mode, int width) {
+    void givenExtraSmallButtons_whenTheyAreGrouped_thenTheyJoin(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000)); var p = context.newPage()) {
             p.navigate(url("button-groups", skin, mode, "en-US"));
             var records = p.getByRole(AriaRole.GROUP, new Page.GetByRoleOptions().setName("Browse records").setExact(true));
@@ -1332,7 +1332,7 @@ class QuickParityBrowserTest {
     }
 
     @Test
-    void onATouchScreenSmallIconButtonsAreEasierToTapThanTheyLook() {
+    void givenATouchScreen_whenSmallIconButtonsRender_thenTheyAreEasierToTapThanTheyLook() {
         // Chromium reports pointer: coarse for a mobile touch context; Firefox has no such emulation
         for (boolean touch : List.of(true, false)) {
             var options = new Browser.NewContextOptions().setViewportSize(390, 900);
@@ -1360,7 +1360,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
-    void aPageCanArriveWithASheetAlreadyOpen(String engine) {
+    void givenASheetOpenedOnTheServer_whenThePageLoads_thenTheSheetIsAlreadyOpen(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 900)); var p = context.newPage()) {
             var errors = errors(p);
             p.navigate(url("overlays", "vega", "light", "en-US"));
@@ -1386,7 +1386,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
-    void signOutPostsToTheApplicationsOwnUrlWithItsToken(String engine) {
+    void givenASignOutUrl_whenTheUserSignsOut_thenTheMenuPostsToItWithItsToken(String engine) {
         for (boolean script : List.of(true, false)) {
             try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 1000).setJavaScriptEnabled(script));
                  var p = context.newPage()) {
@@ -1415,7 +1415,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
-    void aSelectAllCheckboxShowsTheMixedStateFromTheServer(String engine) {
+    void givenSomeRowsSelected_whenTheTableRenders_thenTheSelectAllCheckboxIsMixed(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 1000)); var p = context.newPage()) {
             var errors = errors(p);
             p.navigate(url("choices", "vega", "light", "en-US"));
@@ -1455,7 +1455,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void aSmallConfirmationIsNarrowerWithEqualButtonsAndAnIconAboveItsTitle(String engine, String skin, String mode, int width) {
+    void givenASmallConfirmation_whenItOpens_thenItIsNarrowerWithEqualButtonsAndAnIconAboveItsTitle(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 900).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
             var errors = errors(p);
@@ -1518,7 +1518,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
-    void anEmptyStateCanLeaveOutItsOutlineAndIconsTakeAnExplicitSize(String engine) {
+    void givenNoOutlineAndExplicitIconSizes_whenEmptyStatesAndIconsRender_thenTheyFollowThem(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 1000)); var p = context.newPage()) {
             var errors = errors(p);
             p.navigate(url("display", "vega", "light", "en-US"));
@@ -1551,7 +1551,7 @@ class QuickParityBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("skins")
-    void exampleThemesRestyleTheComponentsAndPassAxe(String engine, String skin, String mode, int width) {
+    void givenAnExampleTheme_whenTheComponentsRender_thenTheyAreRestyledAndPassAxe(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
              var p = context.newPage()) {
             var errors = errors(p);

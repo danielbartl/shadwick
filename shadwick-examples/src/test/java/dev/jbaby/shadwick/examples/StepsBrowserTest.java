@@ -49,7 +49,7 @@ class StepsBrowserTest {
     }
     static Stream<Arguments> skins(){var selected=Arrays.asList(System.getProperty("shadwick.browser.skins","vega,lyra,nova,maia,mira,luma,rhea,sera,sketch").split(","));return Stream.of("chromium","firefox").flatMap(e->Arrays.stream(Skin.values()).filter(s->selected.contains(s.id())).flatMap(s->Stream.of(Arguments.of(e,s.id(),"light",1440),Arguments.of(e,s.id(),"dark",320))));}
     @ParameterizedTest @MethodSource("skins")
-    void statesLayoutValidationAndCompletedStepNavigationWorkAcrossSkins(String engine,String skin,String mode,int width){
+    void whenStepsAreUsedInEachSkin_thenStatesLayoutValidationAndGoingBackWork(String engine,String skin,String mode,int width){
         try(var context=browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width,1000).setReducedMotion(ReducedMotion.REDUCE));var p=context.newPage()){
             var errors=errors(p);var response=p.navigate(url(skin,mode,"en-US"));assertThat(response.headers().get("content-security-policy")).contains("script-src");layout(p);audit(p);
             assertThat(p.locator("#shipping-example .sw-step").evaluateAll("nodes=>nodes.map(n=>n.dataset.state)")).isEqualTo(List.of("done","done","current","upcoming"));
@@ -72,7 +72,7 @@ class StepsBrowserTest {
     }
     static Stream<Arguments> locales(){return Stream.of("chromium","firefox").flatMap(e->Stream.of("en-US","de-DE","fr-FR","es-ES","it-IT","ja-JP","nl-NL","pt-PT","hr-HR").map(l->Arguments.of(e,l)));}
     @ParameterizedTest @MethodSource("locales")
-    void noScriptShowsLocalizedStatesWithoutFakeLinksAndNativeFormsStillAdvance(String engine,String locale){
+    void givenNoScript_whenStepsRender_thenLocalizedStatesHaveNoFakeLinksAndFormsAdvance(String engine,String locale){
         try(var context=browser(engine).newContext(new Browser.NewContextOptions().setJavaScriptEnabled(false));var p=context.newPage()){
             p.navigate(url("nova","light",locale));var flow=p.locator("#workflow-example");
             assertThat(flow.getByRole(AriaRole.LINK)).hasCount(0);assertThat(flow.locator("noscript .sw-step-link")).hasCount(1);assertThat(flow.locator("noscript .sw-step-title")).isVisible();
@@ -85,7 +85,7 @@ class StepsBrowserTest {
     }
     static Stream<Arguments> embedded(){return Stream.of("chromium","firefox").flatMap(e->Stream.of("vega","sera","sketch").map(s->Arguments.of(e,s)));}
     @ParameterizedTest @MethodSource("embedded")
-    void embeddedRtlForcedColorsAndPrintingKeepCurrentStateAndConnectorsVisible(String engine,String skin){
+    void givenEmbeddedRtlForcedColorsOrPrint_whenStepsRender_thenTheCurrentStateAndConnectorsShow(String engine,String skin){
         ShadwickSettings.get(app).setBundle(Bundle.EMBEDDED);
         try(var context=browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320,1000).setReducedMotion(ReducedMotion.REDUCE));var p=context.newPage()){
             var errors=errors(p);p.navigate(url(skin,"dark","en-US"));p.locator("html").evaluate("n=>n.dir='rtl'");layout(p);audit(p);

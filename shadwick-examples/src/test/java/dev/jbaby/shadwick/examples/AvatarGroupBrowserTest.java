@@ -59,7 +59,7 @@ class AvatarGroupBrowserTest {
         return Stream.of("chromium","firefox").flatMap(e->Arrays.stream(Skin.values()).filter(s->selected.contains(s.id())).flatMap(s->Stream.of(Arguments.of(e,s.id(),"light",1440),Arguments.of(e,s.id(),"dark",320))));
     }
     @ParameterizedTest @MethodSource("skins")
-    void sizesOverlapLinksFallbacksAndAjaxUpdatesWorkAcrossSkins(String engine,String skin,String mode,int width){
+    void whenAvatarGroupsRenderInEachSkin_thenSizesOverlapLinksFallbacksAndAjaxUpdatesWork(String engine,String skin,String mode,int width){
         try(var context=browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width,1000).setReducedMotion(ReducedMotion.REDUCE));var p=context.newPage()){
             var errors=errors(p);var response=p.navigate(url(skin,mode,"en-US"));assertThat(response.headers().get("content-security-policy")).contains("script-src");
             var first=p.locator("#sizes-example .sw-avatar").first();assertThat(first.locator("img")).hasAttribute("data-status","loaded");assertThat(first.locator(".sw-avatar-fallback")).isHidden();
@@ -79,7 +79,7 @@ class AvatarGroupBrowserTest {
         }
     }
     @ParameterizedTest @ValueSource(strings={"chromium","firefox"})
-    void delayedImagesKeepNamedFallbacksUntilTheyLoad(String engine){
+    void givenSlowImages_whenAvatarsRender_thenNamedFallbacksShowUntilTheImagesLoad(String engine){
         try(var context=browser(engine).newContext();var p=context.newPage()){
             var held=new ArrayList<Route>();p.route("**/*avatar*svg*",held::add);
             p.navigate(url("vega","light","en-US"),new Page.NavigateOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED));
@@ -91,7 +91,7 @@ class AvatarGroupBrowserTest {
     }
     static Stream<Arguments> locales(){return Stream.of("chromium","firefox").flatMap(e->Stream.of("en-US","de-DE","fr-FR","es-ES","it-IT","ja-JP","nl-NL","pt-PT","hr-HR").map(l->Arguments.of(e,l)));}
     @ParameterizedTest @MethodSource("locales")
-    void nativeMemberLinksAndOverflowWorkWithoutScriptInEveryLocale(String engine,String locale){
+    void givenNoScript_whenAvatarGroupsAreUsedInEachLocale_thenMemberLinksAndTheOverflowWork(String engine,String locale){
         try(var context=browser(engine).newContext(new Browser.NewContextOptions().setJavaScriptEnabled(false));var p=context.newPage()){
             p.navigate(url("nova","light",locale));geometry(p);link(p,"View GH: Grace Hopper").click();assertThat(p.locator("#team-example p[role=status]")).hasText("Selected Grace Hopper.");
             link(p,"Show 2 more members (+2)").click();assertThat(p.locator("#team-example .sw-avatar-group > li")).hasCount(5);assertThat(p.locator("html")).hasAttribute("lang",locale);
@@ -99,7 +99,7 @@ class AvatarGroupBrowserTest {
     }
     static Stream<Arguments> embedded(){return Stream.of("chromium","firefox").flatMap(e->Stream.of("vega","sera","sketch").map(s->Arguments.of(e,s)));}
     @ParameterizedTest @MethodSource("embedded")
-    void embeddedRtlWrappingAndForcedColorsKeepLinksAndMemberOutlinesVisible(String engine,String skin){
+    void givenEmbeddedRtlWrappingOrForcedColors_whenAvatarGroupsRender_thenLinksAndOutlinesStayVisible(String engine,String skin){
         ShadwickSettings.get(app).setBundle(Bundle.EMBEDDED);
         try(var context=browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320,1000).setReducedMotion(ReducedMotion.REDUCE));var p=context.newPage()){
             var errors=errors(p);p.navigate(url(skin,"dark","en-US"));p.locator("html").evaluate("n=>n.dir='rtl'");geometry(p);audit(p);

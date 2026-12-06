@@ -59,7 +59,7 @@ class ReferenceChartBrowserTest {
     }
 
     @ParameterizedTest @MethodSource("appearances")
-    void referenceLinesBandsAndCaptionsFitEverySkin(String engine, String skin, String mode, int width) {
+    void whenReferenceChartsRenderInEachSkin_thenLinesBandsAndCaptionsFit(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000)
                 .setReducedMotion(ReducedMotion.REDUCE)); var page = context.newPage()) {
             var errors = errors(page);
@@ -94,7 +94,7 @@ class ReferenceChartBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void keyboardTouchRtlAndAjaxUpdateGuidesWithoutChangingOtherCharts(String engine) {
+    void whenReferencesChangeByKeyboardTouchRtlOrAjax_thenOnlyTheirChartsGuidesChange(String engine) {
         var settings = ShadwickSettings.get(app);
         settings.setBundle(Bundle.EMBEDDED);
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950)
@@ -145,7 +145,7 @@ class ReferenceChartBrowserTest {
     }
 
     @ParameterizedTest @ValueSource(strings={"chromium", "firefox"})
-    void referencesAndOriginalDataRemainReadableWithoutJavaScript(String engine) {
+    void givenNoScript_whenReferenceChartsRender_thenReferencesAndDataAreReadable(String engine) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(320, 950)
                 .setJavaScriptEnabled(false)); var page = context.newPage()) {
             page.navigate(url("vega", "light") + "&lang=de");
