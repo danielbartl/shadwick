@@ -17,22 +17,23 @@ class PublicApiTest {
     private static final Path BASELINE = Path.of("src/test/resources/dev/jbaby/shadwick/compatibility/api-0.1.txt");
     private static final String HEADER = "# Shadwick 0.1 candidate API. Update only after reviewing the compatibility impact.\n";
 
-    @Test
-    void publicApiMatchesTheReviewedBaseline() throws Exception {
-        var actual = signatures();
-        if (Boolean.getBoolean("shadwick.api.update")) {
-            Files.createDirectories(BASELINE.getParent());
-            Files.writeString(BASELINE, HEADER + String.join("\n", actual) + "\n", StandardCharsets.UTF_8);
-        }
-        assertThat(Files.exists(BASELINE)).as("API baseline; see docs/CONTRIBUTING.md before updating it").isTrue();
-        var expected = Files.readAllLines(BASELINE, StandardCharsets.UTF_8).stream()
-                .filter(line -> !line.isBlank() && !line.startsWith("#")).toList();
-        assertThat(actual).as("public/protected API; review removals, additions, generics and subclass hooks")
-                .containsExactlyElementsOf(expected);
+    /** A compiled class file's magic number and major version. */
+    private record ClassFile(Path path, int magic, int major) {
     }
 
-    @Test
-    void exportedSignaturesAreUsableOutsideTheLibraryPackage() throws Exception {
+    /** The reviewed baseline, first rewritten from the compiled API when -Dshadwick.api.update=true. */
+    private static List<String> baseline() throws Exception {
+        if (Boolean.getBoolean("shadwick.api.update")) {
+            Files.createDirectories(BASELINE.getParent());
+            Files.writeString(BASELINE, HEADER + String.join("\n", signatures()) + "\n", StandardCharsets.UTF_8);
+        }
+        assertThat(Files.exists(BASELINE)).as("API baseline; see docs/CONTRIBUTING.md before updating it").isTrue();
+        return Files.readAllLines(BASELINE, StandardCharsets.UTF_8).stream()
+                .filter(line -> !line.isBlank() && !line.startsWith("#")).toList();
+    }
+
+    /** Where an exported signature names a type an application outside the library's packages can't use. */
+    private static List<String> inaccessibleTypesInSignatures() throws Exception {
         List<String> problems = new ArrayList<>();
         for (Class<?> type : exportedTypes()) {
             check(type.getGenericSuperclass(), type.getName(), new HashSet<>(), problems);
@@ -47,16 +48,51 @@ class PublicApiTest {
                 checkExecutable(constructor, problems);
             for (TypeVariable<?> parameter : type.getTypeParameters()) check(parameter, type.getName(), new HashSet<>(), problems);
         }
+        return problems;
+    }
+
+    private static List<ClassFile> readClassFiles() throws Exception {
+        List<ClassFile> read = new ArrayList<>();
+        for (Path path : classFiles()) try (var input = new DataInputStream(Files.newInputStream(path))) {
+            int magic = input.readInt();
+            input.readUnsignedShort();
+            read.add(new ClassFile(path, magic, input.readUnsignedShort()));
+        }
+        return read;
+    }
+
+    @Test
+    void givenTheReviewedBaseline_whenTheCompiledApiIsListed_thenItMatchesTheBaseline() throws Exception {
+        // given
+        List<String> expected = baseline();
+
+        // when
+        List<String> actual = signatures();
+
+        // then
+        assertThat(actual).as("public/protected API; review removals, additions, generics and subclass hooks")
+                .containsExactlyElementsOf(expected);
+    }
+
+    @Test
+    void whenTheExportedSignaturesAreChecked_thenEveryTypeInThemIsUsableOutsideTheLibrary() throws Exception {
+        // when
+        List<String> problems = inaccessibleTypesInSignatures();
+
+        // then
         assertThat(problems).as("inaccessible types in exported signatures").isEmpty();
     }
 
     @Test
-    void everyLibraryClassCanBeLoadedOnJava21() throws Exception {
-        for (Path path : classFiles()) try (var input = new DataInputStream(Files.newInputStream(path))) {
-            assertThat(input.readInt()).as("class magic: %s", path).isEqualTo(0xCAFEBABE);
-            input.readUnsignedShort();
-            assertThat(input.readUnsignedShort()).as("Java 21 bytecode ceiling: %s", path).isLessThanOrEqualTo(65);
-        }
+    void whenTheLibrarysClassFilesAreRead_thenEachIsAClassJava21CanLoad() throws Exception {
+        // when
+        List<ClassFile> files = readClassFiles();
+
+        // then
+        assertThat(files).isNotEmpty().allSatisfy(file -> {
+            assertThat(file.magic()).as("class magic: %s", file.path()).isEqualTo(0xCAFEBABE);
+            assertThat(file.major()).as("Java 21 bytecode ceiling: %s", file.path()).isLessThanOrEqualTo(65);
+        });
     }
 
     private static List<String> signatures() throws Exception {

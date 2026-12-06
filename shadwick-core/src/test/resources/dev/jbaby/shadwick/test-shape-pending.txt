@@ -1,12 +1,4 @@
 # Test files not yet in the given/when/then shape (TestShapeTest). Remove a file once it complies.
-shadwick-core/src/test/java/dev/jbaby/shadwick/behaviors/AjaxBusyBehaviorTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/behaviors/ButtonAccessibleNameTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/behaviors/ButtonBehaviorTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/behaviors/LayoutHelpersTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/behaviors/ToastBehaviorTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/behaviors/TooltipBehaviorTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/compatibility/PublicApiTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/compatibility/StylingHooksTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/AppShellTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/ButtonActionsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwCalendarHeatmapTest.java
@@ -85,13 +77,6 @@ shadwick-core/src/test/java/dev/jbaby/shadwick/components/table/SwAdvancedTableT
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/table/SwDataTableTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/TriggerSizeTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/ValueControlsTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/CssBundleTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/IconFileTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/pages/ErrorPagesTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/ShadwickTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/TranslationsTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/util/ComponentIdsTest.java
-shadwick-core/src/test/java/org/example/shadwick/ApiConsumerTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/AvatarGroupBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/AvatarGroupPageTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/BasePageLifecycleTest.java

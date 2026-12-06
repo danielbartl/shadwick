@@ -10,6 +10,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -39,16 +40,26 @@ class ButtonBehaviorTest {
         return link;
     }
 
+    /** Renders a link with the behavior on this tag, and returns the tag as rendered. */
     private TagTester render(ButtonBehavior behavior, String tag) {
-        tester.startComponentInPage(link(behavior), Markup.of("<" + tag + " wicket:id=\"button\">Save</" + tag + ">"));
+        return render(link(behavior), "<" + tag + " wicket:id=\"button\">Save</" + tag + ">");
+    }
+
+    private TagTester render(Link<Void> link, String markup) {
+        tester.startComponentInPage(link, Markup.of(markup));
         return tester.getTagByWicketId("button");
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"a", "button"})
-    void theDefaultsWriteOnlyTheClass(String tag) {
-        TagTester button = render(Sw.Behaviors.button(), tag);
+    void givenTheDefaults_whenTheButtonRenders_thenItHasOnlyTheClass(String tag) {
+        // given
+        ButtonBehavior behavior = Sw.Behaviors.button();
 
+        // when
+        TagTester button = render(behavior, tag);
+
+        // then
         assertThat(button.getAttribute("class")).isEqualTo("sw-button");
         assertThat(button.getAttribute("data-variant")).isNull();
         assertThat(button.getAttribute("data-size")).isNull();
@@ -56,76 +67,113 @@ class ButtonBehaviorTest {
 
     @ParameterizedTest
     @EnumSource(value = ButtonBehavior.Variant.class, names = "DEFAULT", mode = EnumSource.Mode.EXCLUDE)
-    void everyVariantIsADataAttribute(ButtonBehavior.Variant variant) {
-        TagTester button = render(Sw.Behaviors.button(variant), "button");
+    void givenAVariant_whenTheButtonRenders_thenTheVariantIsADataAttribute(ButtonBehavior.Variant variant) {
+        // given
+        ButtonBehavior behavior = Sw.Behaviors.button(variant);
 
+        // when
+        TagTester button = render(behavior, "button");
+
+        // then
         assertThat(button.getAttribute("data-variant")).isEqualTo(variant.name().toLowerCase());
     }
 
-    @Test
-    void theSizesAreShadcns() {
-        assertThat(render(new ButtonBehavior().setSize(ButtonBehavior.Size.SMALL), "a").getAttribute("data-size")).isEqualTo("sm");
-        assertThat(render(new ButtonBehavior().setSize(ButtonBehavior.Size.LARGE), "a").getAttribute("data-size")).isEqualTo("lg");
-        assertThat(render(new ButtonBehavior().setSize(ButtonBehavior.Size.EXTRA_SMALL), "a").getAttribute("data-size")).isEqualTo("xs");
+    @ParameterizedTest
+    @CsvSource({"SMALL, sm", "LARGE, lg", "EXTRA_SMALL, xs", "ICON, icon", "ICON_EXTRA_SMALL, icon-xs",
+            "ICON_SMALL, icon-sm", "ICON_LARGE, icon-lg"})
+    void givenASize_whenTheButtonRenders_thenItsDataSizeIsShadcns(ButtonBehavior.Size size, String shadcn) {
+        // given
+        ButtonBehavior behavior = new ButtonBehavior().setSize(size);
+
+        // when
+        TagTester button = render(behavior, "a");
+
+        // then
+        assertThat(button.getAttribute("data-size")).isEqualTo(shadcn);
     }
 
     @Test
-    void theIconSizesAreShadcnsToo() {
-        assertThat(render(new ButtonBehavior().setSize(ButtonBehavior.Size.ICON_EXTRA_SMALL), "a").getAttribute("data-size")).isEqualTo("icon-xs");
-        assertThat(render(new ButtonBehavior().setSize(ButtonBehavior.Size.ICON_SMALL), "a").getAttribute("data-size")).isEqualTo("icon-sm");
-        assertThat(render(new ButtonBehavior().setSize(ButtonBehavior.Size.ICON_LARGE), "a").getAttribute("data-size")).isEqualTo("icon-lg");
-    }
+    void whenTheSizesAreListed_thenTheyGoFromSmallToLargeTextButtonsFirst() {
+        // when
+        ButtonBehavior.Size[] sizes = ButtonBehavior.Size.values();
 
-    @Test
-    void sizesAreListedFromSmallToLargeTextButtonsFirst() {
-        assertThat(ButtonBehavior.Size.values()).extracting(ButtonBehavior.Size::name).containsExactly(
+        // then
+        assertThat(sizes).extracting(ButtonBehavior.Size::name).containsExactly(
                 "EXTRA_SMALL", "SMALL", "DEFAULT", "LARGE", "ICON_EXTRA_SMALL", "ICON_SMALL", "ICON", "ICON_LARGE");
     }
 
     @Test
-    void anIconButtonIsSquare() {
+    void givenAnOutlineIconButton_whenItRenders_thenItIsSquareAndOutlined() {
+        // given
         Link<Void> link = link(new ButtonBehavior(ButtonBehavior.Variant.OUTLINE).setSize(ButtonBehavior.Size.ICON));
-        tester.startComponentInPage(link, Markup.of("<button wicket:id=\"button\" aria-label=\"Delete\"><svg></svg></button>"));
 
-        TagTester button = tester.getTagByWicketId("button");
+        // when
+        TagTester button = render(link, "<button wicket:id=\"button\" aria-label=\"Delete\"><svg></svg></button>");
+
+        // then
         assertThat(button.getAttribute("data-size")).isEqualTo("icon");
         assertThat(button.getAttribute("data-variant")).isEqualTo("outline");
     }
 
     @Test
-    void theMarkupsOwnClassesStay() {
-        tester.startComponentInPage(link(Sw.Behaviors.button()), Markup.of("<a wicket:id=\"button\" class=\"wide\">Save</a>"));
+    void givenMarkupWithItsOwnClass_whenTheButtonRenders_thenThatClassStays() {
+        // given
+        Link<Void> link = link(Sw.Behaviors.button());
 
-        assertThat(tester.getTagByWicketId("button").getAttribute("class")).isEqualTo("wide sw-button");
+        // when
+        TagTester button = render(link, "<a wicket:id=\"button\" class=\"wide\">Save</a>");
+
+        // then
+        assertThat(button.getAttribute("class")).isEqualTo("wide sw-button");
     }
 
     @Test
-    void aDisabledLinkIsAriaDisabled() {
+    void givenADisabledLink_whenItRenders_thenItIsAriaDisabledWithoutAnHref() {
+        // given
         Link<Void> link = link(Sw.Behaviors.button());
         link.setEnabled(false);
-        tester.startComponentInPage(link, Markup.of("<a wicket:id=\"button\">Save</a>"));
 
-        TagTester button = tester.getTagByWicketId("button");
+        // when
+        TagTester button = render(link, "<a wicket:id=\"button\">Save</a>");
+
+        // then
         assertThat(button.getAttribute("aria-disabled")).isEqualTo("true");
         assertThat(button.getAttribute("href")).isNull();
     }
 
     @Test
-    void anEnabledLinkIsNotAriaDisabled() {
-        assertThat(render(Sw.Behaviors.button(), "a").getAttribute("aria-disabled")).isNull();
+    void givenAnEnabledLink_whenItRenders_thenItIsNotAriaDisabled() {
+        // given
+        ButtonBehavior behavior = Sw.Behaviors.button();
+
+        // when
+        TagTester button = render(behavior, "a");
+
+        // then
+        assertThat(button.getAttribute("aria-disabled")).isNull();
     }
 
     @Test
-    void theButtonAddsTheStylesheetWithoutInstall() {
-        tester.startPage(ButtonPage.class);
+    void givenNoShadwickInstall_whenAPageWithAButtonRenders_thenTheButtonAddsTheStylesheet() {
+        // given
+        Class<ButtonPage> page = ButtonPage.class;
 
+        // when
+        tester.startPage(page);
+
+        // then
         assertThat(tester.getLastResponseAsString()).containsPattern("css/shadwick-vega[^\"]*\\.css");
     }
 
     @Test
-    void theButtonRendersNoInlineStylesOrHandlers() {
-        render(Sw.Behaviors.button(ButtonBehavior.Variant.DESTRUCTIVE).setSize(ButtonBehavior.Size.LARGE), "button");
+    void givenAVariantAndASize_whenTheButtonRenders_thenItHasNoInlineStylesOrHandlers() {
+        // given
+        ButtonBehavior behavior = Sw.Behaviors.button(ButtonBehavior.Variant.DESTRUCTIVE).setSize(ButtonBehavior.Size.LARGE);
 
+        // when
+        render(behavior, "button");
+
+        // then
         assertThat(tester.getLastResponseAsString()).doesNotContain("style=").doesNotContainPattern("\\son[a-z]+=");
     }
 }

@@ -1,13 +1,21 @@
 package dev.jbaby.shadwick;
 
+import org.apache.wicket.RuntimeConfigurationType;
 import org.apache.wicket.mock.MockApplication;
 import org.apache.wicket.request.Url;
+import org.apache.wicket.request.resource.ResourceReference;
 import org.apache.wicket.request.resource.UrlResourceReference;
 import org.apache.wicket.settings.RequestCycleSettings;
 import org.apache.wicket.util.tester.WicketTester;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
@@ -17,6 +25,7 @@ import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 class ShadwickTest {
 
     private WicketTester tester;
+    private WicketTester other;
 
     @BeforeEach
     void setUp() {
@@ -36,97 +45,25 @@ class ShadwickTest {
     @AfterEach
     void tearDown() {
         tester.destroy();
+        if (other != null) other.destroy();
     }
 
-    @Test
-    void installKeepsWicketsStrictCspUnchanged() {
-        tester.startPage(PlainPage.class);
-        String csp = tester.getLastResponse().getHeader("Content-Security-Policy");
-
-        assertThat(csp)
-                .contains("script-src 'strict-dynamic' 'nonce-")
-                .contains("style-src 'nonce-")
-                .contains("img-src 'self';")
-                .doesNotContain("data:")
-                .doesNotContain("unsafe-inline")
-                .doesNotContain("unsafe-eval");
+    private ShadwickSettings settings() {
+        return ShadwickSettings.get(tester.getApplication());
     }
 
-    @Test
-    void installLeavesAPolicyTheApplicationTurnedOffOff() {
-        WicketTester withoutCsp = new WicketTester(new MockApplication() {
-            @Override
-            protected void init() {
-                super.init(); // turns the policy off, as an application can
-                Shadwick.install(this);
-                getRequestCycleSettings().setRenderStrategy(RequestCycleSettings.RenderStrategy.ONE_PASS_RENDER);
-            }
-        });
-        withoutCsp.startPage(PlainPage.class);
-
-        assertThat(withoutCsp.getLastResponse().getHeader("Content-Security-Policy")).isNull();
-        withoutCsp.destroy();
+    private String html() {
+        return tester.getLastResponseAsString();
     }
 
-    @Test
-    void installAddsTheDefaultSkinsStylesheetToEveryPage() {
-        tester.startPage(PlainPage.class);
-
-        assertThat(tester.getLastResponseAsString()).containsPattern("css/shadwick-vega[^\"]*\\.css").doesNotContain("shadwick-lyra");
-    }
-
-    @Test
-    void theConfiguredSkinsStylesheetIsAdded() {
-        ShadwickSettings.get(tester.getApplication()).setSkin(Skin.LYRA);
-        tester.startPage(PlainPage.class);
-
-        assertThat(tester.getLastResponseAsString()).containsPattern("css/shadwick-lyra[^\"]*\\.css").doesNotContain("shadwick-vega");
-    }
-
-    @Test
-    void anApplicationCanChooseTheEmbeddedBundleIndependentlyOfItsSkin() {
-        ShadwickSettings.get(tester.getApplication()).setSkin(Skin.LYRA).setBundle(Bundle.EMBEDDED);
-        tester.startPage(ButtonPage.class);
-        assertThat(tester.getLastResponseAsString()).containsOnlyOnce("shadwick-lyra-embedded").doesNotContain("shadwick-vega");
-    }
-
-    @Test
-    void embeddedResourceReferencesCanBeReplacedThroughWicket() {
-        ShadwickSettings.get(tester.getApplication()).setBundle(Bundle.EMBEDDED);
-        tester.getApplication().addResourceReplacement(Shadwick.css(Skin.VEGA, Bundle.EMBEDDED),
-                new UrlResourceReference(Url.parse("https://cdn.example.com/embedded.css")));
-        tester.startPage(PlainPage.class);
-        assertThat(tester.getLastResponseAsString()).contains("https://cdn.example.com/embedded.css");
-    }
-
-    @Test
-    void theSkinStoreChoosesTheSkinPerRequest() {
-        Skin[] stored = {Skin.LYRA};
-        ShadwickSettings.get(tester.getApplication()).setSkinStore(new SkinStore() {
-            @Override
-            public Skin load() {
-                return stored[0];
-            }
-
-            @Override
-            public void save(Skin skin) {
-                stored[0] = skin;
-            }
-        });
-
-        tester.startPage(PlainPage.class);
-        assertThat(tester.getLastResponseAsString()).contains("shadwick-lyra").doesNotContain("shadwick-vega");
-
-        // Nothing stored: the app-wide skin
-        stored[0] = null;
-        tester.startPage(PlainPage.class);
-        assertThat(tester.getLastResponseAsString()).contains("shadwick-vega").doesNotContain("shadwick-lyra");
+    private String csp() {
+        return tester.getLastResponse().getHeader("Content-Security-Policy");
     }
 
     /** A skin store holding one skin for every request, as a session would for one user. */
-    private static SkinStore memoryStore() {
+    private static SkinStore memoryStore(Skin initial) {
         return new SkinStore() {
-            private Skin skin;
+            private Skin skin = initial;
 
             @Override
             public Skin load() {
@@ -140,36 +77,10 @@ class ShadwickTest {
         };
     }
 
-    @Test
-    void anAjaxUpdateKeepsTheSkinThePageWasRenderedWith() {
-        ShadwickSettings.get(tester.getApplication()).setSkinStore(memoryStore());
-        SkinSwitchPage page = tester.startPage(SkinSwitchPage.class);
-        assertThat(tester.getLastResponseAsString()).contains("shadwick-vega");
-
-        tester.clickLink("switch");
-
-        // The browser has vega's stylesheet: lyra's on top would mix the two
-        tester.assertComponentOnAjaxResponse("switch");
-        assertThat(tester.getLastResponseAsString()).contains("shadwick-vega").doesNotContain("shadwick-lyra");
-
-        // Rendered as a whole again, the page has the new skin
-        tester.startPage(page);
-        assertThat(tester.getLastResponseAsString()).contains("shadwick-lyra").doesNotContain("shadwick-vega");
-    }
-
-    @Test
-    void switchingTheSkinNeedsASkinStore() {
-        tester.startPage(PlainPage.class);
-
-        assertThatIllegalStateException()
-                .isThrownBy(() -> ShadwickSettings.get(tester.getApplication()).setCurrentSkin(Skin.LYRA))
-                .withMessageContaining("setSkinStore");
-    }
-
     /** A theme store holding one theme name for every request, as a session would for one user. */
-    private static ThemeStore memoryThemeStore() {
+    private static ThemeStore memoryThemeStore(String initial) {
         return new ThemeStore() {
-            private String name;
+            private String name = initial;
 
             @Override
             public String load() {
@@ -183,164 +94,511 @@ class ShadwickTest {
         };
     }
 
-    @Test
-    void withoutAThemeOnlyTheSkinsStylesheetIsAdded() {
-        assertThat(ShadwickSettings.get(tester.getApplication()).getDefaultTheme()).isNull();
-        tester.startPage(PlainPage.class);
-        assertThat(tester.getLastResponseAsString()).contains("shadwick-vega").doesNotContain("themes/");
+    /** Fern by default, ocean selectable, chosen per user by a theme store holding this name. */
+    private ShadwickSettings fernAndOcean(String stored) {
+        return settings().setDefaultTheme(ThemeSwitchPage.FERN).addTheme(ThemeSwitchPage.OCEAN)
+                .setThemeStore(memoryThemeStore(stored));
+    }
+
+    private static byte[] serialized(Object object) {
+        var bytes = new ByteArrayOutputStream();
+        try (var out = new ObjectOutputStream(bytes)) {
+            out.writeObject(object);
+        } catch (IOException e) {
+            throw new AssertionError(e);
+        }
+        return bytes.toByteArray();
     }
 
     @Test
-    void theDefaultThemesStylesheetComesRightAfterTheSkinsWithTheNonce() {
-        ShadwickSettings.get(tester.getApplication()).setDefaultTheme(ThemeSwitchPage.FERN);
+    void givenShadwickInstalled_whenAPageRenders_thenWicketsStrictCspIsUnchanged() {
+        // given
+        Class<PlainPage> page = PlainPage.class;
+
+        // when
+        tester.startPage(page);
+
+        // then
+        assertThat(csp())
+                .contains("script-src 'strict-dynamic' 'nonce-")
+                .contains("style-src 'nonce-")
+                .contains("img-src 'self';")
+                .doesNotContain("data:")
+                .doesNotContain("unsafe-inline")
+                .doesNotContain("unsafe-eval");
+    }
+
+    @Test
+    void givenAnApplicationThatTurnedItsPolicyOff_whenAPageRenders_thenShadwickLeavesItOff() {
+        // given
+        other = new WicketTester(new MockApplication() {
+            @Override
+            protected void init() {
+                super.init(); // turns the policy off, as an application can
+                Shadwick.install(this);
+                getRequestCycleSettings().setRenderStrategy(RequestCycleSettings.RenderStrategy.ONE_PASS_RENDER);
+            }
+        });
+
+        // when
+        other.startPage(PlainPage.class);
+
+        // then
+        assertThat(other.getLastResponse().getHeader("Content-Security-Policy")).isNull();
+    }
+
+    @Test
+    void givenShadwickInstalled_whenAPageWithoutComponentsRenders_thenItHasTheDefaultSkinsStylesheet() {
+        // given
+        Class<PlainPage> page = PlainPage.class;
+
+        // when
+        tester.startPage(page);
+
+        // then
+        assertThat(html()).containsPattern("css/shadwick-vega[^\"]*\\.css").doesNotContain("shadwick-lyra");
+    }
+
+    @Test
+    void givenAConfiguredSkin_whenAPageRenders_thenItHasThatSkinsStylesheet() {
+        // given
+        settings().setSkin(Skin.LYRA);
+
+        // when
+        tester.startPage(PlainPage.class);
+
+        // then
+        assertThat(html()).containsPattern("css/shadwick-lyra[^\"]*\\.css").doesNotContain("shadwick-vega");
+    }
+
+    @Test
+    void givenASkinAndTheEmbeddedBundle_whenAPageWithAButtonRenders_thenItHasThatSkinsEmbeddedStylesheetOnce() {
+        // given
+        settings().setSkin(Skin.LYRA).setBundle(Bundle.EMBEDDED);
+
+        // when
         tester.startPage(ButtonPage.class);
 
-        String html = tester.getLastResponseAsString();
-        assertThat(html).containsOnlyOnce("themes/fern").containsOnlyOnce("shadwick-vega");
-        assertThat(html.indexOf("themes/fern")).isGreaterThan(html.indexOf("shadwick-vega"));
-        assertThat(html).containsPattern("<link [^>]*themes/fern[^>]*nonce=\"[^\"]+\"");
-        assertThat(tester.getLastResponse().getHeader("Content-Security-Policy")).doesNotContain("unsafe-inline");
+        // then
+        assertThat(html()).containsOnlyOnce("shadwick-lyra-embedded").doesNotContain("shadwick-vega");
     }
 
     @Test
-    void theThemeComesWithTheEmbeddedBundleAndWhereAComponentAddsTheStylesheet() {
-        ShadwickSettings.get(tester.getApplication()).setDefaultTheme(ThemeSwitchPage.FERN)
-                .setBundle(Bundle.EMBEDDED).setAddResources(false);
-        tester.startPage(PlainPage.class);
-        assertThat(tester.getLastResponseAsString()).doesNotContain("themes/fern");
+    void givenTheEmbeddedStylesheetReplacedThroughWicket_whenAPageRenders_thenItLinksTheReplacement() {
+        // given
+        settings().setBundle(Bundle.EMBEDDED);
+        tester.getApplication().addResourceReplacement(Shadwick.css(Skin.VEGA, Bundle.EMBEDDED),
+                new UrlResourceReference(Url.parse("https://cdn.example.com/embedded.css")));
 
+        // when
+        tester.startPage(PlainPage.class);
+
+        // then
+        assertThat(html()).contains("https://cdn.example.com/embedded.css");
+    }
+
+    @Test
+    void givenTheStylesheetReplacedWithACdnsCopy_whenAPageRenders_thenItLinksTheCdnOnly() {
+        // given
+        tester.getApplication().addResourceReplacement(Shadwick.css(Skin.VEGA),
+                new UrlResourceReference(Url.parse("https://cdn.example.com/shadwick-vega.css")));
+
+        // when
+        tester.startPage(PlainPage.class);
+
+        // then
+        assertThat(html()).contains("https://cdn.example.com/shadwick-vega.css")
+                .doesNotContainPattern("Shadwick/css/shadwick-vega[^\"]*\\.css");
+    }
+
+    @Test
+    void givenASkinStoreHoldingASkin_whenAPageRenders_thenItHasThatSkin() {
+        // given
+        settings().setSkinStore(memoryStore(Skin.LYRA));
+
+        // when
+        tester.startPage(PlainPage.class);
+
+        // then
+        assertThat(html()).contains("shadwick-lyra").doesNotContain("shadwick-vega");
+    }
+
+    @Test
+    void givenASkinStoreHoldingNothing_whenAPageRenders_thenItHasTheApplicationsSkin() {
+        // given
+        settings().setSkinStore(memoryStore(null));
+
+        // when
+        tester.startPage(PlainPage.class);
+
+        // then
+        assertThat(html()).contains("shadwick-vega").doesNotContain("shadwick-lyra");
+    }
+
+    @Test
+    void givenAPageRenderedWithASkin_whenAnAjaxClickSwitchesTheSkin_thenTheResponseKeepsTheSkinTheBrowserHas() {
+        // given
+        settings().setSkinStore(memoryStore(null));
+        tester.startPage(SkinSwitchPage.class);
+
+        // when
+        tester.clickLink("switch");
+
+        // then
+        // The browser has vega's stylesheet: lyra's on top would mix the two
+        assertThat(html()).containsPattern("<component id=\"switch\\w*\"")
+                .contains("shadwick-vega").doesNotContain("shadwick-lyra");
+    }
+
+    @Test
+    void givenASkinSwitchedOverAjax_whenThePageRendersAsAWholeAgain_thenItHasTheNewSkin() {
+        // given
+        settings().setSkinStore(memoryStore(null));
+        SkinSwitchPage page = tester.startPage(SkinSwitchPage.class);
+        tester.clickLink("switch");
+
+        // when
+        tester.startPage(page);
+
+        // then
+        assertThat(html()).contains("shadwick-lyra").doesNotContain("shadwick-vega");
+    }
+
+    @Test
+    void givenNoSkinStore_whenTheSkinIsSwitched_thenItFailsNamingTheSetting() {
+        // given
+        tester.startPage(PlainPage.class);
+
+        // when / then
+        assertThatIllegalStateException().isThrownBy(() -> settings().setCurrentSkin(Skin.LYRA))
+                .withMessageContaining("setSkinStore");
+    }
+
+    @Test
+    void whenAnApplicationStarts_thenItHasNoDefaultTheme() {
+        // when
+        Theme theme = settings().getDefaultTheme();
+
+        // then
+        assertThat(theme).isNull();
+    }
+
+    @Test
+    void givenNoTheme_whenAPageRenders_thenOnlyTheSkinsStylesheetIsAdded() {
+        // given
+        Class<PlainPage> page = PlainPage.class;
+
+        // when
+        tester.startPage(page);
+
+        // then
+        assertThat(html()).contains("shadwick-vega").doesNotContain("themes/");
+    }
+
+    @Test
+    void givenADefaultTheme_whenAPageRenders_thenItsStylesheetFollowsTheSkinsWithTheNonce() {
+        // given
+        settings().setDefaultTheme(ThemeSwitchPage.FERN);
+
+        // when
         tester.startPage(ButtonPage.class);
-        String html = tester.getLastResponseAsString();
-        assertThat(html).containsOnlyOnce("shadwick-vega-embedded").containsOnlyOnce("themes/fern");
-        assertThat(html.indexOf("themes/fern")).isGreaterThan(html.indexOf("shadwick-vega-embedded"));
+
+        // then
+        assertThat(html()).containsOnlyOnce("themes/fern").containsOnlyOnce("shadwick-vega");
+        assertThat(html().indexOf("themes/fern")).isGreaterThan(html().indexOf("shadwick-vega"));
+        assertThat(html()).containsPattern("<link [^>]*themes/fern[^>]*nonce=\"[^\"]+\"");
+        assertThat(csp()).doesNotContain("unsafe-inline");
     }
 
     @Test
-    void theThemeStoreChoosesTheThemePerUser() {
-        ShadwickSettings settings = ShadwickSettings.get(tester.getApplication())
-                .setDefaultTheme(ThemeSwitchPage.FERN).addTheme(ThemeSwitchPage.OCEAN).setThemeStore(memoryThemeStore());
-        tester.startPage(PlainPage.class);
-        assertThat(tester.getLastResponseAsString()).contains("themes/fern").doesNotContain("themes/ocean");
+    void givenAThemeAndStylesheetsAddedOnlyByComponents_whenAPageWithoutComponentsRenders_thenItHasNoTheme() {
+        // given
+        settings().setDefaultTheme(ThemeSwitchPage.FERN).setBundle(Bundle.EMBEDDED).setAddResources(false);
 
-        settings.getThemeStore().save("ocean");
+        // when
         tester.startPage(PlainPage.class);
-        assertThat(tester.getLastResponseAsString()).contains("themes/ocean").doesNotContain("themes/fern");
+
+        // then
+        assertThat(html()).doesNotContain("themes/fern");
+    }
+
+    @Test
+    void givenAThemeAndStylesheetsAddedOnlyByComponents_whenAPageWithAButtonRenders_thenTheThemeFollowsTheEmbeddedSkin() {
+        // given
+        settings().setDefaultTheme(ThemeSwitchPage.FERN).setBundle(Bundle.EMBEDDED).setAddResources(false);
+
+        // when
+        tester.startPage(ButtonPage.class);
+
+        // then
+        assertThat(html()).containsOnlyOnce("shadwick-vega-embedded").containsOnlyOnce("themes/fern");
+        assertThat(html().indexOf("themes/fern")).isGreaterThan(html().indexOf("shadwick-vega-embedded"));
+    }
+
+    @Test
+    void givenAThemeStoreHoldingNothing_whenAPageRenders_thenItHasTheDefaultTheme() {
+        // given
+        fernAndOcean(null);
+
+        // when
+        tester.startPage(PlainPage.class);
+
+        // then
+        assertThat(html()).contains("themes/fern").doesNotContain("themes/ocean");
+    }
+
+    @Test
+    void givenAThemeStoreHoldingAnAddedTheme_whenAPageRenders_thenItHasThatTheme() {
+        // given
+        ShadwickSettings settings = fernAndOcean("ocean");
+
+        // when
+        tester.startPage(PlainPage.class);
+
+        // then
+        assertThat(html()).contains("themes/ocean").doesNotContain("themes/fern");
         assertThat(settings.getCurrentTheme()).isEqualTo(ThemeSwitchPage.OCEAN);
+    }
 
-        // A name no theme has any more falls back to the default
-        settings.getThemeStore().save("retired");
-        assertThat(settings.getCurrentTheme()).isEqualTo(ThemeSwitchPage.FERN);
+    @Test
+    void givenAThemeStoreHoldingANameNoThemeHasAnyMore_whenAPageRenders_thenItHasTheDefaultTheme() {
+        // given
+        ShadwickSettings settings = fernAndOcean("retired");
+
+        // when
         tester.startPage(PlainPage.class);
-        assertThat(tester.getLastResponseAsString()).contains("themes/fern");
 
-        // null goes back to the default
-        settings.setCurrentTheme(ThemeSwitchPage.OCEAN).setCurrentTheme(null);
+        // then
+        assertThat(html()).contains("themes/fern");
+        assertThat(settings.getCurrentTheme()).isEqualTo(ThemeSwitchPage.FERN);
+    }
+
+    @Test
+    void givenAChosenTheme_whenTheCurrentThemeIsSetToNull_thenTheStoreIsClearedAndTheDefaultIsCurrent() {
+        // given
+        ShadwickSettings settings = fernAndOcean(null).setCurrentTheme(ThemeSwitchPage.OCEAN);
+
+        // when
+        settings.setCurrentTheme(null);
+
+        // then
         assertThat(settings.getThemeStore().load()).isNull();
         assertThat(settings.getCurrentTheme()).isEqualTo(ThemeSwitchPage.FERN);
     }
 
     @Test
-    void anAjaxUpdateKeepsTheThemeThePageWasRenderedWith() {
-        ShadwickSettings.get(tester.getApplication()).setDefaultTheme(ThemeSwitchPage.FERN)
-                .addTheme(ThemeSwitchPage.OCEAN).setThemeStore(memoryThemeStore());
-        ThemeSwitchPage page = tester.startPage(ThemeSwitchPage.class);
-        assertThat(tester.getLastResponseAsString()).contains("themes/fern");
+    void givenAPageRenderedWithATheme_whenAnAjaxClickSwitchesTheTheme_thenTheResponseKeepsTheThemeTheBrowserHas() {
+        // given
+        fernAndOcean(null);
+        tester.startPage(ThemeSwitchPage.class);
 
+        // when
         tester.clickLink("switch");
-        tester.assertComponentOnAjaxResponse("switch");
-        assertThat(tester.getLastResponseAsString()).doesNotContain("themes/ocean");
 
+        // then
+        assertThat(html()).containsPattern("<component id=\"switch\\w*\"").doesNotContain("themes/ocean");
+    }
+
+    @Test
+    void givenAThemeSwitchedOverAjax_whenThePageRendersAsAWholeAgain_thenItHasTheNewTheme() {
+        // given
+        fernAndOcean(null);
+        ThemeSwitchPage page = tester.startPage(ThemeSwitchPage.class);
+        tester.clickLink("switch");
+
+        // when
         tester.startPage(page);
-        assertThat(tester.getLastResponseAsString()).contains("themes/ocean").doesNotContain("themes/fern");
 
-        // The page keeps its theme with it when it is stored
-        var bytes = new java.io.ByteArrayOutputStream();
-        try (var out = new java.io.ObjectOutputStream(bytes)) {
-            out.writeObject(page);
-        } catch (java.io.IOException e) {
-            throw new AssertionError(e);
-        }
-        assertThat(bytes.size()).isPositive();
+        // then
+        assertThat(html()).contains("themes/ocean").doesNotContain("themes/fern");
     }
 
     @Test
-    void switchingTheThemeNeedsAStoreAndASelectableTheme() {
-        ShadwickSettings settings = ShadwickSettings.get(tester.getApplication());
+    void givenAPageThatSwitchedItsTheme_whenItIsStored_thenItSerializesWithItsTheme() {
+        // given
+        fernAndOcean(null);
+        ThemeSwitchPage page = tester.startPage(ThemeSwitchPage.class);
+        tester.clickLink("switch");
+
+        // when
+        byte[] stored = serialized(page);
+
+        // then
+        assertThat(stored).isNotEmpty();
+    }
+
+    @Test
+    void givenNoThemeStore_whenTheThemeIsSwitched_thenItFailsNamingTheSetting() {
+        // given
         tester.startPage(PlainPage.class);
-        assertThatIllegalStateException().isThrownBy(() -> settings.setCurrentTheme(ThemeSwitchPage.OCEAN))
-                .withMessageContaining("setThemeStore");
 
-        settings.setThemeStore(memoryThemeStore());
-        assertThatIllegalArgumentException().isThrownBy(() -> settings.setCurrentTheme(ThemeSwitchPage.OCEAN))
-                .withMessageContaining("addTheme");
-        Theme impostor = new Theme("ocean", "Other ocean", ThemeSwitchPage.FERN.stylesheet());
-        settings.addTheme(ThemeSwitchPage.OCEAN).addTheme(ThemeSwitchPage.OCEAN);
-        assertThat(settings.getThemes()).containsExactly(ThemeSwitchPage.OCEAN);
-        assertThatIllegalArgumentException().isThrownBy(() -> settings.setCurrentTheme(impostor));
-        assertThatIllegalArgumentException().isThrownBy(() -> settings.addTheme(impostor)).withMessageContaining("ocean");
-        assertThat(settings.findTheme("ocean")).isEqualTo(ThemeSwitchPage.OCEAN);
-        assertThat(settings.findTheme("fern")).isNull();
-        settings.setDefaultTheme(ThemeSwitchPage.FERN);
-        assertThat(settings.findTheme("fern")).isEqualTo(ThemeSwitchPage.FERN);
+        // when / then
+        assertThatIllegalStateException().isThrownBy(() -> settings().setCurrentTheme(ThemeSwitchPage.OCEAN))
+                .withMessageContaining("setThemeStore");
     }
 
     @Test
-    void aThemeHasAPlainNameALabelAndAStylesheet() {
-        var css = ThemeSwitchPage.FERN.stylesheet();
-        assertThat(new Theme("brand-2", "Brand", css).name()).isEqualTo("brand-2");
-        for (String bad : new String[] {"Brand", "brand theme", "-brand", "brand-", "", "brand_2"}) {
-            assertThatIllegalArgumentException().as(bad).isThrownBy(() -> new Theme(bad, "Brand", css));
-        }
+    void givenAThemeStore_whenSwitchingToAThemeThatWasNotAdded_thenItFailsNamingAddTheme() {
+        // given
+        settings().setThemeStore(memoryThemeStore(null));
+
+        // when / then
+        assertThatIllegalArgumentException().isThrownBy(() -> settings().setCurrentTheme(ThemeSwitchPage.OCEAN))
+                .withMessageContaining("addTheme");
+    }
+
+    @Test
+    void givenAThemeAddedTwice_whenTheThemesAreListed_thenItIsListedOnce() {
+        // given
+        settings().addTheme(ThemeSwitchPage.OCEAN).addTheme(ThemeSwitchPage.OCEAN);
+
+        // when
+        var themes = settings().getThemes();
+
+        // then
+        assertThat(themes).containsExactly(ThemeSwitchPage.OCEAN);
+    }
+
+    @Test
+    void givenAnAddedTheme_whenSwitchingToAnotherThemeWithItsName_thenItIsRefused() {
+        // given
+        settings().setThemeStore(memoryThemeStore(null)).addTheme(ThemeSwitchPage.OCEAN);
+        Theme impostor = new Theme("ocean", "Other ocean", ThemeSwitchPage.FERN.stylesheet());
+
+        // when / then
+        assertThatIllegalArgumentException().isThrownBy(() -> settings().setCurrentTheme(impostor));
+    }
+
+    @Test
+    void givenAnAddedTheme_whenAnotherThemeWithItsNameIsAdded_thenItIsRefusedNamingIt() {
+        // given
+        settings().addTheme(ThemeSwitchPage.OCEAN);
+        Theme impostor = new Theme("ocean", "Other ocean", ThemeSwitchPage.FERN.stylesheet());
+
+        // when / then
+        assertThatIllegalArgumentException().isThrownBy(() -> settings().addTheme(impostor)).withMessageContaining("ocean");
+    }
+
+    @Test
+    void givenAnAddedTheme_whenThemesAreFoundByName_thenOnlyThatOneIsFound() {
+        // given
+        settings().addTheme(ThemeSwitchPage.OCEAN);
+
+        // when
+        Theme ocean = settings().findTheme("ocean");
+        Theme fern = settings().findTheme("fern");
+
+        // then
+        assertThat(ocean).isEqualTo(ThemeSwitchPage.OCEAN);
+        assertThat(fern).isNull();
+    }
+
+    @Test
+    void givenADefaultTheme_whenItIsFoundByName_thenItIsFound() {
+        // given
+        settings().setDefaultTheme(ThemeSwitchPage.FERN);
+
+        // when
+        Theme fern = settings().findTheme("fern");
+
+        // then
+        assertThat(fern).isEqualTo(ThemeSwitchPage.FERN);
+    }
+
+    @Test
+    void givenAPlainName_whenAThemeIsMade_thenItHasThatName() {
+        // given
+        String name = "brand-2";
+
+        // when
+        Theme theme = new Theme(name, "Brand", ThemeSwitchPage.FERN.stylesheet());
+
+        // then
+        assertThat(theme.name()).isEqualTo("brand-2");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Brand", "brand theme", "-brand", "brand-", "", "brand_2"})
+    void givenANameThatIsNotPlain_whenAThemeIsMade_thenItIsRefused(String name) {
+        // given
+        ResourceReference css = ThemeSwitchPage.FERN.stylesheet();
+
+        // when / then
+        assertThatIllegalArgumentException().isThrownBy(() -> new Theme(name, "Brand", css));
+    }
+
+    @Test
+    void givenABlankLabel_whenAThemeIsMade_thenItIsRefused() {
+        // given
+        ResourceReference css = ThemeSwitchPage.FERN.stylesheet();
+
+        // when / then
         assertThatIllegalArgumentException().isThrownBy(() -> new Theme("brand", " ", css));
+    }
+
+    @Test
+    void whenAThemeIsMadeWithoutAStylesheet_thenItIsRefused() {
+        // when / then
         assertThatNullPointerException().isThrownBy(() -> new Theme("brand", "Brand", null));
     }
 
     @Test
-    void theStylesheetCanBeReplacedForExampleWithACdn() {
-        tester.getApplication().addResourceReplacement(Shadwick.css(Skin.VEGA),
-                new UrlResourceReference(Url.parse("https://cdn.example.com/shadwick-vega.css")));
+    void givenStylesheetsNotAddedToEveryPage_whenAPageWithoutComponentsRenders_thenItHasNoStylesheet() {
+        // given
+        settings().setAddResources(false);
+
+        // when
         tester.startPage(PlainPage.class);
 
-        assertThat(tester.getLastResponseAsString())
-                .contains("https://cdn.example.com/shadwick-vega.css")
-                .doesNotContainPattern("Shadwick/css/shadwick-vega[^\"]*\\.css");
+        // then
+        assertThat(html()).doesNotContain("shadwick-vega");
     }
 
     @Test
-    void addingTheStylesheetToEveryPageCanBeTurnedOff() {
-        ShadwickSettings.get(tester.getApplication()).setAddResources(false);
-        tester.startPage(PlainPage.class);
+    void givenStylesheetsNotAddedToEveryPage_whenAPageWithAButtonRenders_thenTheButtonAddsTheStylesheetOnce() {
+        // given
+        settings().setAddResources(false);
 
-        assertThat(tester.getLastResponseAsString()).doesNotContain("shadwick-vega");
-    }
-
-    @Test
-    void turnedOffTheStylesheetIsStillAddedWhereAComponentIsUsed() {
-        ShadwickSettings.get(tester.getApplication()).setAddResources(false);
+        // when
         tester.startPage(ButtonPage.class);
 
-        assertThat(tester.getLastResponseAsString()).containsOnlyOnce("shadwick-vega");
+        // then
+        assertThat(html()).containsOnlyOnce("shadwick-vega");
     }
 
     @Test
-    void theStylesheetIsAddedOnceWithComponentsAndInstall() {
-        tester.startPage(ButtonPage.class);
+    void givenShadwickInstalled_whenAPageWithAButtonRenders_thenTheStylesheetIsAddedOnce() {
+        // given
+        Class<ButtonPage> page = ButtonPage.class;
 
-        assertThat(tester.getLastResponseAsString()).containsOnlyOnce("shadwick-vega");
+        // when
+        tester.startPage(page);
+
+        // then
+        assertThat(html()).containsOnlyOnce("shadwick-vega");
     }
 
     @Test
-    void accessibilityChecksFailInDevelopmentAndWarnInDeployment() {
+    void whenAnApplicationRunsInDevelopment_thenAccessibilityChecksFail() {
+        // when
         // WicketTester's MockApplication runs in development mode
-        assertThat(ShadwickSettings.get(tester.getApplication()).getAccessibilityChecks()).isEqualTo(AccessibilityChecks.FAIL);
+        AccessibilityChecks checks = settings().getAccessibilityChecks();
 
-        WicketTester deployment = new WicketTester(new MockApplication() {
+        // then
+        assertThat(checks).isEqualTo(AccessibilityChecks.FAIL);
+    }
+
+    @Test
+    void whenAnApplicationRunsInDeployment_thenAccessibilityChecksOnlyWarn() {
+        // when
+        other = new WicketTester(new MockApplication() {
             @Override
-            public org.apache.wicket.RuntimeConfigurationType getConfigurationType() {
-                return org.apache.wicket.RuntimeConfigurationType.DEPLOYMENT;
+            public RuntimeConfigurationType getConfigurationType() {
+                return RuntimeConfigurationType.DEPLOYMENT;
             }
         });
-        assertThat(ShadwickSettings.get(deployment.getApplication()).getAccessibilityChecks()).isEqualTo(AccessibilityChecks.WARN);
-        deployment.destroy();
+
+        // then
+        assertThat(ShadwickSettings.get(other.getApplication()).getAccessibilityChecks()).isEqualTo(AccessibilityChecks.WARN);
     }
 }

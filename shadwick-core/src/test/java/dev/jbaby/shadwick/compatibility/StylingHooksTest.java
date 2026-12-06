@@ -89,36 +89,30 @@ class StylingHooksTest {
         }
     }
 
-    @Test
-    void stylingHooksMatchTheApprovedList() throws IOException {
-        List<String> actual = lines();
+    /** Rules that select hooks in nested rules, alternatives, descendants, negations and relational selectors. */
+    private static final String SAMPLE = """
+            @layer components {
+              .sw-card-header { gap: 1px; &[data-border] { padding: 0; } }
+              :is(.sw-hstack, .sw-vstack)[data-gap='sm'] { gap: 2px; }
+              .sw-table > thead > tr > th[data-align="end"] { text-align: end; }
+              .sw-badge:not([data-variant]) { color: red; }
+              [data-chart-key-enhanced] > [data-chart-index] { opacity: 1; }
+              .sw-toast:has(> [data-sw-hidden]) { content: "{"; }
+            }
+            """;
+
+    /** The reviewed list, first rewritten from the CSS when -Dshadwick.hooks.update=true. */
+    private static List<String> approvedList() throws IOException {
         if (UPDATE) {
-            Files.writeString(BASELINE, HEADER + String.join("\n", actual) + "\n", StandardCharsets.UTF_8);
+            Files.writeString(BASELINE, HEADER + String.join("\n", lines()) + "\n", StandardCharsets.UTF_8);
         }
         assertThat(Files.exists(BASELINE)).as("styling hooks baseline").isTrue();
-        List<String> expected = Files.readAllLines(BASELINE, StandardCharsets.UTF_8).stream()
+        return Files.readAllLines(BASELINE, StandardCharsets.UTF_8).stream()
                 .filter(line -> !line.isBlank() && !line.startsWith("#")).toList();
-        assertThat(actual).as("Styling hooks changed. A removed or renamed hook breaks applications' CSS: list it under"
-                + " \"Changed\" in CHANGELOG.md. Then update with -Dshadwick.hooks.update=true.").isEqualTo(expected);
     }
 
-    @Test
-    void everyStyledClassAndAttributeBelongsToAGuide() {
-        List<String> orphans = new ArrayList<>();
-        hooks.classes().keySet().stream().filter(name -> guideOfClass(name) == null).forEach(orphans::add);
-        hooks.standalone().stream().filter(name -> guideOfAttribute(name) == null).map(name -> "[" + name + "]").forEach(orphans::add);
-        assertThat(orphans).as("Give these a guide: add a prefix to the guide's \"hooks\" in docs/catalog.json").isEmpty();
-    }
-
-    @Test
-    void everyListedStateIsStyled() {
-        Set<String> styled = new HashSet<>(hooks.standalone());
-        hooks.classes().values().forEach(attributes -> styled.addAll(attributes.keySet()));
-        assertThat(styled).as("STATES names an attribute that no CSS selects any more").containsAll(STATES);
-    }
-
-    @Test
-    void everyGuideListsItsStylingHooks() throws IOException {
+    /** The guides whose generated section differs from the CSS; rewritten instead when -Dshadwick.hooks.update=true. */
+    private static List<String> outdatedGuides() throws IOException {
         List<String> outdated = new ArrayList<>();
         for (String slug : guides.keySet()) {
             Path guide = DOCS.resolve(slug + ".md");
@@ -132,37 +126,147 @@ class StylingHooksTest {
                 }
             }
         }
-        assertThat(outdated).as("Guides whose \"Styling hooks\" section is out of date: run with -Dshadwick.hooks.update=true")
-                .isEmpty();
+        return outdated;
+    }
+
+    /** Markdown files with a generated section although docs/catalog.json gives them no hooks. */
+    private static List<String> generatedSectionsWithoutHooks() throws IOException {
         try (Stream<Path> files = Files.walk(DOCS)) {
-            assertThat(files.filter(file -> file.toString().endsWith(".md"))
+            return files.filter(file -> file.toString().endsWith(".md"))
                     .filter(file -> !guides.containsKey(DOCS.relativize(file).toString().replace('\\', '/').replaceAll("\\.md$", "")))
-                    .filter(file -> readFile(file).contains(START)).map(Path::toString).toList())
-                    .as("Generated \"Styling hooks\" sections in guides that claim no hooks in docs/catalog.json: remove them")
-                    .isEmpty();
+                    .filter(file -> readFile(file).contains(START)).map(Path::toString).toList();
         }
     }
 
     @Test
-    void readsNestedRulesAlternativesAndTheElementAnAttributeIsOn() {
-        String css = """
-                @layer components {
-                  .sw-card-header { gap: 1px; &[data-border] { padding: 0; } }
-                  :is(.sw-hstack, .sw-vstack)[data-gap='sm'] { gap: 2px; }
-                  .sw-table > thead > tr > th[data-align="end"] { text-align: end; }
-                  .sw-badge:not([data-variant]) { color: red; }
-                  [data-chart-key-enhanced] > [data-chart-index] { opacity: 1; }
-                  .sw-toast:has(> [data-sw-hidden]) { content: "{"; }
-                }
-                """;
-        StylingHooks.Hooks found = StylingHooks.collect(List.of(css));
+    void givenTheApprovedList_whenTheHooksAreCollectedFromTheCss_thenTheyMatchIt() throws IOException {
+        // given
+        List<String> expected = approvedList();
+
+        // when
+        List<String> actual = lines();
+
+        // then
+        assertThat(actual).as("Styling hooks changed. A removed or renamed hook breaks applications' CSS: list it under"
+                + " \"Changed\" in CHANGELOG.md. Then update with -Dshadwick.hooks.update=true.").isEqualTo(expected);
+    }
+
+    @Test
+    void whenTheHooksAreCollectedFromTheCss_thenEveryClassAndUnclassedAttributeBelongsToAGuide() {
+        // when
+        List<String> orphans = new ArrayList<>();
+        hooks.classes().keySet().stream().filter(name -> guideOfClass(name) == null).forEach(orphans::add);
+        hooks.standalone().stream().filter(name -> guideOfAttribute(name) == null).map(name -> "[" + name + "]").forEach(orphans::add);
+
+        // then
+        assertThat(orphans).as("Give these a guide: add a prefix to the guide's \"hooks\" in docs/catalog.json").isEmpty();
+    }
+
+    @Test
+    void whenTheHooksAreCollectedFromTheCss_thenEveryListedStateIsStillSelected() {
+        // when
+        Set<String> styled = new HashSet<>(hooks.standalone());
+        hooks.classes().values().forEach(attributes -> styled.addAll(attributes.keySet()));
+
+        // then
+        assertThat(styled).as("STATES names an attribute that no CSS selects any more").containsAll(STATES);
+    }
+
+    @Test
+    void givenTheGuidesInTheCatalog_whenTheirStylingHooksSectionsAreGenerated_thenEachIsUpToDate() throws IOException {
+        // given
+        Set<String> slugs = guides.keySet();
+
+        // when
+        List<String> outdated = outdatedGuides();
+
+        // then
+        assertThat(slugs).isNotEmpty();
+        assertThat(outdated).as("Guides whose \"Styling hooks\" section is out of date: run with -Dshadwick.hooks.update=true")
+                .isEmpty();
+    }
+
+    @Test
+    void whenTheDocsAreSearched_thenOnlyGuidesWithHooksInTheCatalogHaveAGeneratedSection() throws IOException {
+        // when
+        List<String> stray = generatedSectionsWithoutHooks();
+
+        // then
+        assertThat(stray).as("Generated \"Styling hooks\" sections in guides that claim no hooks in docs/catalog.json: remove them")
+                .isEmpty();
+    }
+
+    @Test
+    void givenRulesSelectingHooks_whenTheyAreCollected_thenEveryClassTheySelectIsFound() {
+        // given
+        List<String> css = List.of(SAMPLE);
+
+        // when
+        StylingHooks.Hooks found = StylingHooks.collect(css);
+
+        // then
         assertThat(found.classes()).containsOnlyKeys("sw-card-header", "sw-hstack", "sw-vstack", "sw-table", "sw-badge", "sw-toast");
+    }
+
+    @Test
+    void givenANestedAttributeRule_whenItIsCollected_thenTheAttributeBelongsToTheEnclosingClass() {
+        // given
+        List<String> css = List.of(SAMPLE);
+
+        // when
+        StylingHooks.Hooks found = StylingHooks.collect(css);
+
+        // then
         assertThat(found.classes().get("sw-card-header")).containsOnlyKeys("data-border");
+    }
+
+    @Test
+    void givenAnAttributeOnAlternativeClasses_whenItIsCollected_thenEachClassHasItWithItsValue() {
+        // given
+        List<String> css = List.of(SAMPLE);
+
+        // when
+        StylingHooks.Hooks found = StylingHooks.collect(css);
+
+        // then
         assertThat(found.classes().get("sw-hstack").get("data-gap")).containsExactly("sm");
         assertThat(found.classes().get("sw-vstack").get("data-gap")).containsExactly("sm");
+    }
+
+    @Test
+    void givenAnAttributeOnADescendantElement_whenItIsCollected_thenItBelongsToTheClassAboveIt() {
+        // given
+        List<String> css = List.of(SAMPLE);
+
+        // when
+        StylingHooks.Hooks found = StylingHooks.collect(css);
+
+        // then
         assertThat(found.classes().get("sw-table").get("data-align")).containsExactly("end");
+    }
+
+    @Test
+    void givenAttributesInsideNotAndHas_whenTheyAreCollected_thenTheyAreNoHooksOfTheClass() {
+        // given
+        List<String> css = List.of(SAMPLE);
+
+        // when
+        StylingHooks.Hooks found = StylingHooks.collect(css);
+
+        // then
         assertThat(found.classes().get("sw-badge")).isEmpty();
         assertThat(found.classes().get("sw-toast")).isEmpty();
+    }
+
+    @Test
+    void givenAttributesOnNoClass_whenTheyAreCollected_thenTheyAreStandaloneHooks() {
+        // given
+        List<String> css = List.of(SAMPLE);
+
+        // when
+        StylingHooks.Hooks found = StylingHooks.collect(css);
+
+        // then
         assertThat(found.standalone()).containsExactly("data-chart-index", "data-chart-key-enhanced");
     }
 

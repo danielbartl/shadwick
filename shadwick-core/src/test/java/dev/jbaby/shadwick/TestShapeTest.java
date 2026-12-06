@@ -63,6 +63,8 @@ class TestShapeTest {
         boolean browser = source.contains("@Tag(\"browser\")");
         // Code only: a test method in a string or comment, such as the samples below, isn't one
         String code = mask(source);
+        // The blocks are read from the source, with each text block on one line so its blank lines aren't separators
+        String blocks = flattenTextBlocks(source, code);
         List<Problem> problems = new ArrayList<>();
         Matcher test = TEST.matcher(code);
         while (test.find()) {
@@ -70,7 +72,7 @@ class TestShapeTest {
             if (!NAME.matcher(name).matches()) problems.add(new Problem(file, name, "the name isn't given…_when…_then…"));
             if (browser) continue;
             int open = code.indexOf('{', skipParameters(code, test.end()));
-            String body = source.substring(open + 1, closingBrace(code, open));
+            String body = blocks.substring(open + 1, closingBrace(code, open));
             String issue = blockIssue(body, name.startsWith("given"));
             if (issue != null) problems.add(new Problem(file, name, issue));
         }
@@ -164,6 +166,17 @@ class TestShapeTest {
         return code.toString();
     }
 
+    /** The source with the line breaks inside text blocks as spaces; {@code code} is its {@link #mask}. */
+    static String flattenTextBlocks(String source, String code) {
+        StringBuilder flat = new StringBuilder(source);
+        // In masked code, three quotes in a row only open or close a text block
+        for (int open = code.indexOf("\"\"\""); open >= 0; open = code.indexOf("\"\"\"", code.indexOf("\"\"\"", open + 3) + 3)) {
+            int close = code.indexOf("\"\"\"", open + 3);
+            for (int i = open + 3; i < close; i++) if (flat.charAt(i) == '\n') flat.setCharAt(i, ' ');
+        }
+        return flat.toString();
+    }
+
     private static void blank(StringBuilder code, int from, int to) {
         for (int i = from; i < to; i++) if (code.charAt(i) != '\n') code.setCharAt(i, ' ');
     }
@@ -213,6 +226,21 @@ class TestShapeTest {
                     @Test void whenNothingIsSet_thenItFails() {
                         // when / then
                         assertThatThrownBy(() -> render(null)).hasMessage("No page");
+                    }
+
+                    @Test void givenAFileWithABlankLine_whenItIsRead_thenItHasTwoEntries() {
+                        // given
+                        var file = \"""
+                                one=1
+
+                                two=2
+                                \""";
+
+                        // when
+                        var entries = read(file);
+
+                        // then
+                        assertThat(entries).hasSize(2);
                     }
                 }
                 """;

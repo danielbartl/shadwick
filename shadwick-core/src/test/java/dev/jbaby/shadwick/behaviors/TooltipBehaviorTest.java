@@ -9,88 +9,216 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.Duration;
+import java.util.Locale;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 class TooltipBehaviorTest {
     private WicketTester tester;
-    @BeforeEach void setUp() { tester = new WicketTester(); }
-    @AfterEach void tearDown() { tester.destroy(); }
 
-    @Test void aTooltipKeepsANativeFallbackAndEscapesItsPlainTextConfiguration() {
+    @BeforeEach
+    void setUp() {
+        tester = new WicketTester();
+    }
+
+    @AfterEach
+    void tearDown() {
+        tester.destroy();
+    }
+
+    private static Label labelWith(TooltipBehavior tooltip) {
         Label label = new Label("hint", "Help");
-        label.add(Sw.Behaviors.tooltip("Read <this> & \"that\""));
+        label.add(tooltip);
+        return label;
+    }
+
+    /** Renders the label and returns its tag. */
+    private TagTester render(Label label) {
         tester.startComponentInPage(label);
-        TagTester tag = tester.getTagByWicketId("hint");
+        return tester.getTagByWicketId("hint");
+    }
+
+    @Test
+    void givenATooltip_whenItsTriggerRenders_thenTheTriggerHasAnIdAndTheTextAsANativeTitle() {
+        // given
+        Label label = labelWith(Sw.Behaviors.tooltip("Read the guide"));
+
+        // when
+        TagTester tag = render(label);
+
+        // then
         assertThat(tag.getAttribute("id")).isNotEmpty();
-        assertThat(tag.getAttribute("title")).isEqualTo(tag.getAttribute("data-sw-tooltip"));
+        assertThat(tag.getAttribute("data-sw-tooltip")).isEqualTo("Read the guide");
+        assertThat(tag.getAttribute("title")).isEqualTo("Read the guide");
+    }
+
+    @Test
+    void givenATooltip_whenItsTriggerRenders_thenItShowsAboveAfter300MillisecondsAsADescription() {
+        // given
+        Label label = labelWith(Sw.Behaviors.tooltip("Read the guide"));
+
+        // when
+        TagTester tag = render(label);
+
+        // then
         assertThat(tag.getAttribute("data-tooltip-placement")).isEqualTo("top");
         assertThat(tag.getAttribute("data-tooltip-delay")).isEqualTo("300");
         assertThat(tag.getAttribute("data-tooltip-mode")).isEqualTo("description");
+    }
+
+    @Test
+    void givenATooltipWithMarkupCharacters_whenItsTriggerRenders_thenTheTextIsEscapedWithoutInlineScript() {
+        // given
+        Label label = labelWith(Sw.Behaviors.tooltip("Read <this> & \"that\""));
+
+        // when
+        render(label);
+
+        // then
         assertThat(tester.getLastResponseAsString()).contains("&lt;this&gt;", "&amp;", "&quot;that&quot;")
                 .doesNotContain("style=").doesNotContainPattern("\\son[a-z]+=");
-        // Client initialization appends a tooltip reference without replacing existing help/error references.
+    }
+
+    @Test
+    void givenATooltip_whenItsTriggerRenders_thenItLeavesAriaDescribedbyToTheScriptThatKeepsOtherReferences() {
+        // given
+        Label label = labelWith(Sw.Behaviors.tooltip("Read the guide"));
+
+        // when
+        TagTester tag = render(label);
+
+        // then
         assertThat(tag.getAttribute("aria-describedby")).isNull();
     }
 
-    @Test void aTooltipIsCentredUnlessAlignedToTheTriggersStartOrEnd() {
-        Label label = new Label("hint", "Help");
-        TooltipBehavior tooltip = new TooltipBehavior("Details");
-        label.add(tooltip);
-        tester.startComponentInPage(label);
-        assertThat(tester.getTagByWicketId("hint").getAttribute("data-tooltip-align")).isNull();
+    @Test
+    void givenATooltipWithoutAnAlignment_whenItsTriggerRenders_thenItIsCentred() {
+        // given
+        Label label = labelWith(new TooltipBehavior("Details"));
 
-        assertThat(tooltip.setAlign(TooltipBehavior.Align.START)).isSameAs(tooltip);
-        tester.startComponentInPage(label);
-        assertThat(tester.getTagByWicketId("hint").getAttribute("data-tooltip-align")).isEqualTo("start");
-        tooltip.setAlign(TooltipBehavior.Align.END);
-        tester.startComponentInPage(label);
-        assertThat(tester.getTagByWicketId("hint").getAttribute("data-tooltip-align")).isEqualTo("end");
-        tooltip.setAlign(TooltipBehavior.Align.CENTER);
-        tester.startComponentInPage(label);
-        assertThat(tester.getTagByWicketId("hint").getAttribute("data-tooltip-align")).isNull();
-        assertThatNullPointerException().isThrownBy(() -> tooltip.setAlign(null));
+        // when
+        TagTester tag = render(label);
+
+        // then
+        assertThat(tag.getAttribute("data-tooltip-align")).isNull();
     }
 
-    @ParameterizedTest @EnumSource(TooltipBehavior.Placement.class)
-    void placementRetainsOatsTooltipApi(TooltipBehavior.Placement placement) {
-        Label label = new Label("hint", "Help");
-        label.add(new TooltipBehavior("Details").setPlacement(placement).setDelay(Duration.ZERO).setMode(TooltipBehavior.Mode.LABEL));
-        tester.startComponentInPage(label);
-        TagTester tag = tester.getTagByWicketId("hint");
-        assertThat(tag.getAttribute("data-tooltip-placement")).isEqualTo(placement.name().toLowerCase(java.util.Locale.ROOT));
+    @ParameterizedTest
+    @CsvSource(value = {"START, start", "END, end", "CENTER, null"}, nullValues = "null")
+    void givenAnAlignment_whenTheTriggerRenders_thenOnlyStartAndEndAreWritten(TooltipBehavior.Align align, String written) {
+        // given
+        Label label = labelWith(new TooltipBehavior("Details").setAlign(align));
+
+        // when
+        TagTester tag = render(label);
+
+        // then
+        assertThat(tag.getAttribute("data-tooltip-align")).isEqualTo(written);
+    }
+
+    @ParameterizedTest
+    @EnumSource(TooltipBehavior.Placement.class)
+    void givenOatsPlacementDelayAndMode_whenTheTriggerRenders_thenTheyAreDataAttributes(TooltipBehavior.Placement placement) {
+        // given
+        Label label = labelWith(new TooltipBehavior("Details").setPlacement(placement).setDelay(Duration.ZERO)
+                .setMode(TooltipBehavior.Mode.LABEL));
+
+        // when
+        TagTester tag = render(label);
+
+        // then
+        assertThat(tag.getAttribute("data-tooltip-placement")).isEqualTo(placement.name().toLowerCase(Locale.ROOT));
         assertThat(tag.getAttribute("data-tooltip-delay")).isEqualTo("0");
         assertThat(tag.getAttribute("data-tooltip-mode")).isEqualTo("label");
     }
 
-    @ParameterizedTest @NullAndEmptySource @ValueSource(strings = {"  "})
-    void anAbsentLabelAddsNoTooltip(String text) {
-        Label label = new Label("hint", "Help");
-        label.add(new TooltipBehavior(text));
-        tester.startComponentInPage(label);
-        assertThat(tester.getTagByWicketId("hint").getAttribute("data-sw-tooltip")).isNull();
-        assertThat(tester.getTagByWicketId("hint").getAttribute("title")).isNull();
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"  "})
+    void givenNoText_whenTheTriggerRenders_thenItHasNoTooltipAndNoTitle(String text) {
+        // given
+        Label label = labelWith(new TooltipBehavior(text));
+
+        // when
+        TagTester tag = render(label);
+
+        // then
+        assertThat(tag.getAttribute("data-sw-tooltip")).isNull();
+        assertThat(tag.getAttribute("title")).isNull();
     }
 
-    @Test void labelsAreReactiveAndDetachAndDelayBoundsAreChecked() {
-        int[] detached = {0};
-        Model<String> text = new Model<>("Before") { @Override public void detach() { detached[0]++; } };
-        Label label = new Label("hint", "Help");
-        TooltipBehavior behavior = Sw.Behaviors.tooltip(text);
-        label.add(behavior);
-        tester.startComponentInPage(label);
-        assertThat(detached[0]).isPositive();
+    @Test
+    void givenATooltipFromAModelThatChanged_whenTheTriggerRendersAgain_thenItShowsTheNewText() {
+        // given
+        Model<String> text = Model.of("Before");
+        Label label = labelWith(Sw.Behaviors.tooltip(text));
+        render(label);
         text.setObject("After");
-        tester.startComponentInPage(label);
-        assertThat(tester.getTagByWicketId("hint").getAttribute("title")).isEqualTo("After");
-        assertThatIllegalArgumentException().isThrownBy(() -> behavior.setDelay(Duration.ofMillis(-1)));
-        assertThatIllegalArgumentException().isThrownBy(() -> behavior.setDelay(Duration.ofDays(100)));
-        assertThatNullPointerException().isThrownBy(() -> behavior.setPlacement(null));
-        assertThatNullPointerException().isThrownBy(() -> behavior.setMode(null));
+
+        // when
+        TagTester tag = render(label);
+
+        // then
+        assertThat(tag.getAttribute("title")).isEqualTo("After");
+    }
+
+    @Test
+    void givenATooltipFromAModel_whenTheTriggerHasRendered_thenTheModelIsDetached() {
+        // given
+        int[] detached = {0};
+        Model<String> text = new Model<>("Before") {
+            @Override
+            public void detach() {
+                detached[0]++;
+            }
+        };
+        Label label = labelWith(Sw.Behaviors.tooltip(text));
+
+        // when
+        render(label);
+
+        // then
+        assertThat(detached[0]).isPositive();
+    }
+
+    @ParameterizedTest
+    @ValueSource(longs = {-1, 100L * 24 * 60 * 60 * 1000})
+    void givenATooltip_whenTheDelayIsNegativeOrDays_thenItIsRefused(long millis) {
+        // given
+        TooltipBehavior tooltip = new TooltipBehavior("Details");
+
+        // when / then
+        assertThatIllegalArgumentException().isThrownBy(() -> tooltip.setDelay(Duration.ofMillis(millis)));
+    }
+
+    @Test
+    void givenATooltip_whenThePlacementModeOrAlignmentIsNull_thenItIsRefused() {
+        // given
+        TooltipBehavior tooltip = new TooltipBehavior("Details");
+
+        // when / then
+        assertThatNullPointerException().isThrownBy(() -> tooltip.setPlacement(null));
+        assertThatNullPointerException().isThrownBy(() -> tooltip.setMode(null));
+        assertThatNullPointerException().isThrownBy(() -> tooltip.setAlign(null));
+    }
+
+    @Test
+    void givenATooltip_whenItIsAligned_thenTheSameTooltipIsReturnedForChaining() {
+        // given
+        TooltipBehavior tooltip = new TooltipBehavior("Details");
+
+        // when
+        TooltipBehavior aligned = tooltip.setAlign(TooltipBehavior.Align.START);
+
+        // then
+        assertThat(aligned).isSameAs(tooltip);
     }
 }
