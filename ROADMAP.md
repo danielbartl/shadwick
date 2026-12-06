@@ -42,7 +42,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | S4 | `PARITY.md` against Shadleaf 1.2.0 | Needed | S | T1, S1–S3 | Done |
 | H1 | Styled error pages | Needed | S–M | A decision (see item) | Done |
 | H2 | `SwFilter`: counts and bookmarkable links | Needed | S | A decision (see item) | Done |
-| H3 | Sign-in form (`OatLoginForm`) and a sign-in page recipe | Needed | S–M | A decision (see item) | Todo |
+| H3 | Sign-in form (`OatLoginForm`) and a sign-in page recipe | Needed | S–M | A decision (see item) | Done |
 | W1 | WebMCP declarative tools (prototype idea) | Later | M | The declarative API in the WebMCP spec | Idea |
 
 ## Rules for every item
@@ -807,19 +807,25 @@ Scope:
 
 ### H3 — Sign-in form and a sign-in page recipe
 
-Need: Needed · Size: S–M
+Need: Needed · Size: S–M · Status: **Done** (2026-12-06)
 
 Wicket Oat has `OatLoginForm` (username, password, remember me, "forgot your password?", `signIn(...)`, a new
-session id after sign-in, a failure message that doesn't tell which field was wrong); Shadwick has no counterpart.
+session id after sign-in, a failure message that doesn't tell which field was wrong); Shadwick had no counterpart.
 HelpDesk's sign-in page is a centred card on a public layout and posts to Spring Security's login URL.
 
 Scope:
 
-- [ ] Decide: `SwLoginForm` with Oat's API (`signIn` in Wicket, for wicket-auth-roles) and also a native post to a URL
-      with extra fields (Spring Security's form login and CSRF token), as `SwUserMenu.setSignOutUrl` does (O2).
-- [ ] Autocomplete hints, the failure message as an alert, all nine languages.
-- [ ] A layout recipe "Sign-in page" (`/recipes/sign-in`) with the form in a card on a public page.
-- [ ] Tests (WicketTester, QuickParity with and without JavaScript), docs, `CHANGELOG.md`, API baseline.
+- [x] Decided (2026-12-06): both modes in one `SwLoginForm`. Oat's API (`signIn` override or
+      `SwLoginForm.signIn(id, ...)`, signing in in the form's `onSubmit`, so over Ajax and natively; `onSignedIn()`
+      without a target) and `setSignInUrl` + `setSignInFields` (a native post with Spring Security's field names,
+      `setFieldNames`, `setFailed` for `?error`), as `SwUserMenu.setSignOutUrl` (O2). A form with neither fails fast.
+- [x] Autocomplete hints, the failure as a destructive alert (password emptied and focused), all nine languages
+      (Oat's texts, plus Croatian); `setUsernameLabel`. The form is a `sw-field-group`, so each skin's spacing applies.
+- [x] Layout recipe "Sign-in page" (`/recipes/sign-in`, `SignInPage` + a small reset page) with the form in a card on
+      a public page, following the stored mode.
+- [x] Tests (`SwLoginFormTest`, QuickParity `theSignInPageSignsInShowsAFailureAndOffersItsOptions` +
+      `theSignInFormWorksWithoutScript`), `docs/components/sign-in-form.md`, `docs/layouts/sign-in.md`,
+      `CHANGELOG.md`, API baseline, styling hooks.
 
 ## Ideas for later (added 2026-12-06)
 

@@ -55,6 +55,7 @@ final class CatalogPages {
         new Example("recipes/secondary-navigation", "Inset with secondary navigation", "Layout recipes", "Section pages with sub-menus, help links and the user menu.", SecondaryNavPage.class, "layouts/secondary-navigation"),
         new Example("recipes/table-of-contents", "Table of contents on the end", "Layout recipes", "A page's sections in a sidebar at the end of the line.", TableOfContentsPage.class, "layouts/table-of-contents"),
         new Example("recipes/header-navigation", "Navigation in the header", "Layout recipes", "A handful of pages as a row in the site header.", HeaderNavPage.class, "layouts/header-navigation"),
+        new Example("recipes/sign-in", "Sign-in page", "Layout recipes", "A public page with the sign-in form in a card.", SignInPage.class, "layouts/sign-in"),
         new Example("disclosure", "Tabs & disclosures", "Layout & navigation", "Tabs, accordions and standalone collapsibles.", DisclosurePage.class, "components/tabs"),
         new Example("workflow", "Wizard, filter & master–detail", "Inputs & forms", "A sign-up in steps, and an inbox narrowed by status beside the selected ticket.", WorkflowPage.class, "components/wizard"),
         new Example("steps", "Steps indicator", "Layout & navigation", "Numbered process stages and completed-step selection.", StepsPage.class, "components/steps"),

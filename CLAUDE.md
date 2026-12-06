@@ -15,7 +15,7 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
   planning: app icon registry, SwAppLayout top-bar start slot, small native select, …). Follow its rules.
   Checkpoint (2026-12-06, all committed locally): every roadmap item is done (N1, N2, O1–O11, L1–L5, T1–T4,
   S1–S4), plus the usability cleanup (1df8de4). Batch checks passed after L3 (QuickParity 809, Showcase vega+sketch
-  833, 2026-12-06; the calendar picker case now waits for the picker to close before axe). H1, H2 done (QuickParity 885, 2026-12-06); next: H3
+  833, 2026-12-06; the calendar picker case now waits for the picker to close before axe). H1–H3 done (QuickParity 923, 2026-12-06); next: the HelpDesk port (Showcase batch run first)
   (before the HelpDesk port; Siva theme belongs to the port, license to be clarified before the port goes public). `PARITY.md` (Shadleaf 1.2.0, 325 attributes) is updated as items close: edit its rows by hand and
   recount the summary from the rows (Shadleaf's attribute tables are its templates' `<sl:prop>` declarations).
 - Open: one local release build once dropped `.sw-checkbox:focus-visible{border-color:var(--ring)}` from
@@ -297,6 +297,10 @@ rules that are easy to break.
   (no underline, no browser outline) and `[aria-current='page']` beside `:checked` in every skin's toggle rules. A
   page with only such links is stateless: WicketTester renders a new instance after the redirect (configure tests
   through the page class, not an instance).
+- **Sign-in form (H3, 2026-12-06):** `SwLoginForm` signs in in the Wicket form's `onSubmit` (AjaxButton ignores a
+  native submit) and updates only the alert + password after a failure (`onAfterSubmit`). URL mode: plain names and
+  native `required` via a tag behavior on the inputs, a plain submit button instead of `SwSubmitButton`, the form's
+  listener refused. `signIn` isn't abstract (URL mode needs none); `onConfigure` fails fast when neither is set.
 - **Breaking changes:** see Working agreements. Done so far (2026-12-04): `MenuItem` got six record components
   (O10) and lost its 6/8-argument constructors; `SwIcon.register`, `Curve.STEP` and `dropdownMenuLabel(boolean)` were
   removed; `SwChart.ValueFormat` became `components.ValueFormat` (L1); `ButtonBehavior.Size` is ordered small to large;

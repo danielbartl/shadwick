@@ -1,0 +1,14 @@
+<wicket:panel xmlns:wicket="http://wicket.apache.org">
+  <form wicket:id="form" class="sw-field-group sw-login-form">
+    <div wicket:id="failed"></div>
+    <div wicket:id="username"></div>
+    <div wicket:id="password"></div>
+    <div wicket:id="options" class="sw-login-form-options">
+      <div wicket:id="rememberMe"></div>
+      <a wicket:id="forgot"><wicket:container wicket:id="label"></wicket:container></a>
+    </div>
+    <input wicket:id="signInFields" type="hidden">
+    <button wicket:id="signIn" type="submit"></button>
+    <button wicket:id="post" type="submit"><wicket:container wicket:id="label"></wicket:container></button>
+  </form>
+</wicket:panel>

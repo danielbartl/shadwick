@@ -60,6 +60,12 @@ Development continues on `0.3.0-SNAPSHOT`.
 
 ### Added
 
+- `SwLoginForm`, Wicket Oat's `OatLoginForm`: username, password, an optional "Remember me" and "Forgot your
+  password?" link. It signs in with Wicket (`signIn`, or `SwLoginForm.signIn(id, ...)`), over Ajax or natively, with
+  a new session id and a failure alert that doesn't say which field was wrong; or it posts natively to a URL
+  (`setSignInUrl`, `setSignInFields` for the CSRF token, Spring Security's field names, `setFailed`). The texts are in
+  all nine languages; styling hook `sw-login-form`. A new layout recipe, "Sign-in page" (`/recipes/sign-in`), puts it
+  in a card on a public page.
 - `SwLinkFilter`: the filter's row of chips as links, choosing a value by a page parameter (`?status=OPEN`), so a
   filtered list has its own address, works without JavaScript and goes back with the browser. The chosen chip is
   marked `aria-current="page"`; the page's other parameters stay (`setResetParameters` drops some, such as a page

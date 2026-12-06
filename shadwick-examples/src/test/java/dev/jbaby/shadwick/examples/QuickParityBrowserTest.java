@@ -640,6 +640,96 @@ class QuickParityBrowserTest {
         }
     }
 
+    @ParameterizedTest @MethodSource("skins")
+    void theSignInPageSignsInShowsAFailureAndOffersItsOptions(String engine, String skin, String mode, int width) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 900).setReducedMotion(ReducedMotion.REDUCE));
+             var p = context.newPage()) {
+            // A public page outside the showcase: the skin comes from the session, the mode as SwModeToggle stores it
+            p.addInitScript("localStorage.setItem('shadwick-mode', '" + mode + "')");
+            var errors = errors(p);
+            p.navigate(url("components", skin, mode, "en-US"));
+            p.navigate("http://localhost:" + port + "/recipes/sign-in");
+            assertThat(p.locator("link[rel=stylesheet]").first()).hasAttribute("href", Pattern.compile("/css/shadwick-" + skin + "[-.]"));
+            assertThat((Boolean) p.evaluate("document.documentElement.classList.contains('dark')")).isEqualTo(mode.equals("dark"));
+
+            Locator form = p.locator("form.sw-login-form");
+            Locator email = p.getByLabel("Email");
+            Locator password = p.getByLabel("Password", new Page.GetByLabelOptions().setExact(true));
+            Locator signIn = p.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Sign in"));
+            Locator forgot = p.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Forgot your password?"));
+            assertThat(p.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setLevel(1))).hasText("Sign in to Lantern");
+            assertThat(email).hasAttribute("autocomplete", "username");
+            assertThat(password).hasAttribute("autocomplete", "current-password");
+            assertThat(p.getByRole(AriaRole.CHECKBOX, new Page.GetByRoleOptions().setName("Remember me"))).not().isChecked();
+            assertThat(forgot).hasAttribute("data-variant", "link");
+            // The button spans the form; the link sits at the end of the options row
+            assertThat(number(signIn, "n => n.getBoundingClientRect().width")).isCloseTo(number(form, "n => n.getBoundingClientRect().width"), org.assertj.core.data.Offset.offset(1.0));
+            assertThat(number(forgot, "n => n.getBoundingClientRect().right")).isCloseTo(number(form, "n => n.getBoundingClientRect().right"), org.assertj.core.data.Offset.offset(1.0));
+            assertThat(p.locator("[style]")).hasCount(0);
+            settle(p);
+            audit(p);
+
+            // Empty fields aren't tried: each shows its own error
+            signIn.click();
+            idle(p);
+            assertThat(email).hasAttribute("aria-invalid", "true");
+            assertThat(password).hasAttribute("aria-invalid", "true");
+            assertThat(p.getByRole(AriaRole.ALERT)).hasCount(0);
+
+            // A wrong password: an alert that doesn't say which field was wrong, the password emptied and focused
+            email.fill("ada@example.com");
+            password.fill("wrong");
+            password.press("Enter");
+            idle(p);
+            Locator alert = form.getByRole(AriaRole.ALERT);
+            assertThat(alert).hasText("Wrong username or password.");
+            assertThat(alert).hasAttribute("data-variant", "destructive");
+            assertThat(password).hasValue("");
+            assertThat(password).isFocused();
+            assertThat(email).hasValue("ada@example.com");
+            assertThat(p.locator("[style]")).hasCount(0);
+            settle(p);
+            audit(p);
+            p.locator("main").screenshot(new Locator.ScreenshotOptions().setPath(Path.of("target/quick-parity-screenshots", "sign-in-" + engine + "-" + skin + "-" + width + ".png")));
+
+            // Right to left: the link at the other end
+            p.locator("main").evaluate("n => n.dir = 'rtl'");
+            assertThat(number(forgot, "n => n.getBoundingClientRect().left")).isCloseTo(number(form, "n => n.getBoundingClientRect().left"), org.assertj.core.data.Offset.offset(1.0));
+            p.locator("main").evaluate("n => n.dir = ''");
+
+            // The link leads to the reset page and back
+            forgot.click();
+            assertThat(p).hasURL(Pattern.compile("/recipes/sign-in/reset-password"));
+            audit(p);
+            p.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Back to sign in")).click();
+            assertThat(p).hasURL(Pattern.compile("/recipes/sign-in"));
+
+            // The right password signs in and goes on, here to the home page
+            p.getByLabel("Email").fill("ada@example.com");
+            p.getByLabel("Password", new Page.GetByLabelOptions().setExact(true)).fill("lantern");
+            p.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Sign in")).click();
+            assertThat(p).not().hasURL(Pattern.compile("/recipes/sign-in"));
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
+    void theSignInFormWorksWithoutScript(String engine) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 900).setJavaScriptEnabled(false));
+             var p = context.newPage()) {
+            p.navigate("http://localhost:" + port + "/recipes/sign-in");
+            p.getByLabel("Email").fill("ada@example.com");
+            p.getByLabel("Password", new Page.GetByLabelOptions().setExact(true)).fill("wrong");
+            p.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Sign in")).click();
+            assertThat(p.getByRole(AriaRole.ALERT)).hasText("Wrong username or password.");
+            assertThat(p.getByLabel("Password", new Page.GetByLabelOptions().setExact(true))).hasValue("");
+
+            p.getByLabel("Password", new Page.GetByLabelOptions().setExact(true)).fill("lantern");
+            p.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Sign in")).click();
+            assertThat(p).not().hasURL(Pattern.compile("/recipes/sign-in"));
+        }
+    }
+
     /** Opens an error page by a navigation and returns its HTTP status. */
     int errorPage(Page p, Runnable navigation) {
         return p.waitForResponse(r -> r.request().isNavigationRequest() && r.status() >= 400, navigation).status();

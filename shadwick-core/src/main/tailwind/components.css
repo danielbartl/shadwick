@@ -71,6 +71,7 @@
 @import "./components/item.css";
 @import "./components/message.css";
 @import "./components/error-page.css";
+@import "./components/login-form.css";
 @import "./components/rating.css";
 
 @import "./components/range.css";

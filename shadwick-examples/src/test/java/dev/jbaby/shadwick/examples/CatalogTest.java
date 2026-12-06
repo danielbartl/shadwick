@@ -59,8 +59,11 @@ class CatalogTest {
         String html = tester.getLastResponseAsString();
         assertThat(html).contains("href=\"https://danielbartl.github.io/shadwick/docs/" + recipe.guide() + "/\"")
                 .doesNotContain("style=").doesNotContainPattern("\\son[a-z]+=");
-        // The menu marks the page shown; a table of contents links to sections of one page instead
-        if (recipe.page() != TableOfContentsPage.class) assertThat(html).contains("aria-current=\"page\"");
+        // The menu marks the page shown; a table of contents links to sections of one page instead, and the sign-in
+        // page, before the application, has no menu
+        if (recipe.page() != TableOfContentsPage.class && recipe.page() != SignInPage.class) {
+            assertThat(html).contains("aria-current=\"page\"");
+        }
         var serializer = tester.getApplication().getFrameworkSettings().getSerializer();
         assertThat(serializer.deserialize(serializer.serialize(tester.getLastRenderedPage()))).isNotNull();
     }

@@ -54,6 +54,7 @@ record details, timelines, lazy panels, tags, avatar groups and process steps. S
 - [File upload](components/file-upload.md) — Native upload and dropzones, validation, metadata and storage callbacks.
 - [Ratings](components/ratings.md) — Half-star read-only ratings and native whole-star radio inputs.
 - [Wizard](components/wizard.md) — A form in several steps, each checked before the next, with Back, Next and Finish.
+- [Sign-in form](components/sign-in-form.md) — Username, password, remember me and a forgotten-password link, signing in with Wicket or posting to Spring Security.
 
 ## Data and planning
 
@@ -102,6 +103,7 @@ record details, timelines, lazy panels, tags, avatar groups and process steps. S
 - [Inset with secondary navigation](layouts/secondary-navigation.md) — Section pages, help links and the user menu.
 - [Table of contents on the end](layouts/table-of-contents.md) — A page's sections at the end of the line.
 - [Navigation in the header](layouts/header-navigation.md) — A handful of pages as a row in the site header.
+- [Sign-in page](layouts/sign-in.md) — A public page with the sign-in form in a card in the middle, without the application's layout.
 ## Display
 
 Related measurements and ratings: [Progress](components/progress.md), [Meters](components/meters.md) and [Ratings](components/ratings.md).

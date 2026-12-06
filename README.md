@@ -94,6 +94,13 @@ Show numbered process stages with localized state captions and optional complete
 
 [Steps indicator](docs/components/steps.md)
 
+### Sign-in form
+
+Username, password, remember me and a forgotten-password link, signing in with Wicket (as Wicket Oat's) or posting
+natively to Spring Security's form login, with a sign-in page recipe. New in 0.3.0, not yet released.
+
+[Sign-in form](docs/components/sign-in-form.md) · [Sign-in page](docs/layouts/sign-in.md)
+
 ### Wizard, filter and master–detail
 
 A form in several steps with Back, Next and Finish; a row of chips choosing one value; and a list beside the selected

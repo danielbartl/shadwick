@@ -401,6 +401,17 @@
     "example": "WorkflowPage"
   },
   {
+    "slug": "components/sign-in-form",
+    "title": "Sign-in form",
+    "group": "Forms and choices",
+    "description": "Username, password, remember me and a forgotten-password link, signing in with Wicket or posting to Spring Security.",
+    "apis": [
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/components/SwLoginForm.java"
+    ],
+    "hooks": ["sw-login-form"],
+    "example": "SignInPage"
+  },
+  {
     "slug": "components/calendar",
     "title": "Calendar and date picker",
     "group": "Data and planning",
@@ -813,6 +824,14 @@
     "description": "A handful of pages as a row of links in the site header, with the page as a card below.",
     "apis": [],
     "example": "HeaderNavPage"
+  },
+  {
+    "slug": "layouts/sign-in",
+    "title": "Sign-in page",
+    "group": "Layout recipes",
+    "description": "A public page with the sign-in form in a card in the middle, without the application's layout.",
+    "apis": [],
+    "example": "SignInPage"
   },
   {
     "slug": "components/cards",

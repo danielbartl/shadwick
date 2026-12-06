@@ -1,0 +1,23 @@
+/*
+  Sign-in form (SwLoginForm): structure only. The form is a field group, so each skin's field spacing applies; the
+  failure is an alert, the "Forgot your password?" link a link button. Own work.
+*/
+@layer components {
+  .sw-login-form {
+    @apply m-0;
+  }
+
+  .sw-login-form-options {
+    @apply flex flex-wrap items-center justify-between gap-2;
+  }
+
+  /* The link stays at the end, also without "Remember me", and wraps rather than overflow a narrow form (in skins with
+     wide, uppercase text). Element and class, so this beats the skins' button height. */
+  .sw-login-form-options > a.sw-button {
+    @apply ms-auto h-auto max-w-full text-end whitespace-normal;
+  }
+
+  .sw-login-form > .sw-button {
+    @apply w-full;
+  }
+}

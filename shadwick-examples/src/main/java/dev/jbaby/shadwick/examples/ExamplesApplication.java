@@ -42,6 +42,7 @@ public class ExamplesApplication extends WebApplication {
         // The servlet container's 404 is mapped here (ShadwickExamplesApplication); the internal error page is mounted
         // only for the error pages example, as development mode shows Wicket's page with the exception instead
         mountPage("/not-found", dev.jbaby.shadwick.pages.SwNotFoundPage.class);
+        mountPage("/recipes/sign-in/reset-password", ResetPasswordPage.class);
         mountPage("/error-pages/internal-error", dev.jbaby.shadwick.pages.SwInternalErrorPage.class);
         mountResource("/demo-sign-out", new ResourceReference(ExamplesApplication.class, "demo-sign-out") {
             @Override public IResource getResource() { return new DemoSignOutResource(); }

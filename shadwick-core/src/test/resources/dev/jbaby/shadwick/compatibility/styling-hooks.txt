@@ -681,6 +681,8 @@ components/sidebar .sw-sidebar-provider [data-state] state collapsed expanded
 components/sidebar .sw-sidebar-separator
 components/sidebar .sw-sidebar-trigger
 components/sidebar .sw-sidebar-trigger-icon
+components/sign-in-form .sw-login-form
+components/sign-in-form .sw-login-form-options
 components/stat-card .sw-stat-card-change
 components/stat-card .sw-stat-card-footer
 components/stat-card .sw-stat-card-hint
