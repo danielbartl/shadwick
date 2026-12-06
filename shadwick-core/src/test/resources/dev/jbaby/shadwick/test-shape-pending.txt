@@ -1,12 +1,10 @@
 # Test files not yet in the given/when/then shape (TestShapeTest). Remove a file once it complies.
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/ChoiceFieldsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/DateTimeFieldsTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/EverydayFieldsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/FileUploadFieldsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/FormLayoutTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/InputGroupsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/SelectFieldsTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/ToggleFieldsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/WicketIdiomsFieldTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/table/SwAdvancedTableTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/table/SwDataTableTest.java

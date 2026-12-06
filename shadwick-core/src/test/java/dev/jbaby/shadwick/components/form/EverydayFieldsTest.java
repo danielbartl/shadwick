@@ -5,11 +5,13 @@ import org.apache.wicket.markup.html.form.Form;
 import org.apache.wicket.model.CompoundPropertyModel;
 import org.apache.wicket.model.Model;
 import org.apache.wicket.util.tester.FormTester;
+import org.apache.wicket.util.tester.TagTester;
 import org.apache.wicket.util.tester.WicketTester;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.Serializable;
@@ -21,8 +23,27 @@ import static org.assertj.core.api.Assertions.assertThat;
 class EverydayFieldsTest {
     private WicketTester tester;
 
+    public static class Settings implements Serializable {
+        public Integer value = 3;
+    }
+
+    static class DetachFlag extends Model<Integer> {
+        boolean detached;
+
+        DetachFlag(Integer value) {
+            super(value);
+        }
+
+        @Override
+        public void detach() {
+            detached = true;
+        }
+    }
+
     @BeforeEach
-    void setUp() { tester = new WicketTester(); }
+    void setUp() {
+        tester = new WicketTester();
+    }
 
     @AfterEach
     void tearDown() {
@@ -32,7 +53,7 @@ class EverydayFieldsTest {
         tester.destroy();
     }
 
-    private BaseSwField<String, ?, ?> field(String type, Model<String> model) {
+    private static BaseSwField<String, ?, ?> field(String type, Model<String> model) {
         return switch (type) {
             case "email" -> new SwEmailField("value", "Email", model);
             case "url" -> new SwUrlField("value", "Website", model);
@@ -50,153 +71,267 @@ class EverydayFieldsTest {
         return tester.newFormTester("form");
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"email", "url", "password", "search", "tel"})
-    void nativeTypesShareLabelsDescriptionsAndEscaping(String type) {
-        var field = field(type, Model.of("<secret>\"&")).setDescription("Help <text>").setPlaceholder("Type here");
-        tester.startComponentInPage(field);
-        var input = tester.getTagByWicketId("input");
-        assertThat(input.getAttribute("type")).isEqualTo(type);
-        assertThat(input.getAttribute("class")).isEqualTo("sw-input");
-        assertThat(tester.getTagByWicketId("label").getAttribute("for")).isEqualTo(input.getAttribute("id"));
-        assertThat(input.getAttribute("aria-describedby")).contains(tester.getTagByWicketId("description").getAttribute("id"));
-        assertThat(tester.getTagByWicketId("description").getValue()).isEqualTo("Help &lt;text&gt;");
-        assertThat(input.getAttribute("placeholder")).isEqualTo("Type here");
-        if (type.equals("password")) {
-            assertThat(tester.getLastResponseAsString()).doesNotContain("secret");
-        } else {
-            assertThat(tester.getLastResponseAsString()).contains("&lt;secret&gt;");
-        }
+    private TagTester tag(String wicketId) {
+        return tester.getTagByWicketId(wicketId);
+    }
+
+    private String html() {
+        return tester.getLastResponseAsString();
+    }
+
+    private static void enter(FormTester form, String value) {
+        form.setValue("value:input", value);
+        form.submit();
+    }
+
+    /** A form with a field bound by a compound property model to these settings. */
+    private FormTester inheriting(Settings settings, SwNumberField<Integer> field) {
+        Form<Settings> form = new Form<>("form", new CompoundPropertyModel<>(settings));
+        form.add(field);
+        tester.startComponentInPage(form, Markup.of("<form wicket:id='form'><div wicket:id='value'></div></form>"));
+        return tester.newFormTester("form");
+    }
+
+    private static BaseSwField<String, ?, ?> described(String type) {
+        return field(type, Model.of("<secret>\"&")).setDescription("Help <text>").setPlaceholder("Type here");
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"email", "url"})
-    void invalidAddressesAreRejectedOnTheServer(String type) {
-        Model<String> model = Model.of("");
-        FormTester form = form(field(type, model));
-        form.setValue("value:input", "not an address");
-        form.submit();
-        assertThat(tester.getTagByWicketId("input").getAttribute("aria-invalid")).isEqualTo("true");
-        assertThat(tester.getTagByWicketId("error").getValue()).isNotEmpty();
-        assertThat(model.getObject()).isEmpty();
+    @ValueSource(strings = {"email", "url", "password", "search", "tel"})
+    void givenAFieldOfANativeType_whenItRenders_thenItsInputHasThatTypeAndIsLabelledDescribedAndPlaceheld(String type) {
+        // given
+        var field = described(type);
+
+        // when
+        tester.startComponentInPage(field);
+
+        // then
+        assertThat(tag("input").getAttribute("type")).isEqualTo(type);
+        assertThat(tag("input").getAttribute("class")).isEqualTo("sw-input");
+        assertThat(tag("label").getAttribute("for")).isEqualTo(tag("input").getAttribute("id"));
+        assertThat(tag("input").getAttribute("aria-describedby")).contains(tag("description").getAttribute("id"));
+        assertThat(tag("description").getValue()).isEqualTo("Help &lt;text&gt;");
+        assertThat(tag("input").getAttribute("placeholder")).isEqualTo("Type here");
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"email", "url", "search", "tel"})
-    void textModelsAcceptValidValues(String type) {
-        String value = switch (type) {
-            case "email" -> "ada@example.com";
-            case "url" -> "https://example.com";
-            case "tel" -> "+49 (30) 123-456";
-            default -> "wicket components";
-        };
+    void givenAValueWithMarkup_whenATextFieldRenders_thenTheValueIsEscaped(String type) {
+        // given
+        var field = described(type);
+
+        // when
+        tester.startComponentInPage(field);
+
+        // then
+        assertThat(html()).contains("&lt;secret&gt;");
+    }
+
+    @Test
+    void givenAPassword_whenThePasswordFieldRenders_thenThePasswordIsNotInThePage() {
+        // given
+        var field = described("password");
+
+        // when
+        tester.startComponentInPage(field);
+
+        // then
+        assertThat(html()).doesNotContain("secret");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"email", "url"})
+    void givenAnAddressField_whenSomethingThatIsNoAddressIsSubmitted_thenTheServerRefusesIt(String type) {
+        // given
         Model<String> model = Model.of("");
         FormTester form = form(field(type, model));
-        form.setValue("value:input", value);
-        form.submit();
+
+        // when
+        enter(form, "not an address");
+
+        // then
+        assertThat(tag("input").getAttribute("aria-invalid")).isEqualTo("true");
+        assertThat(tag("error").getValue()).isNotEmpty();
+        assertThat(model.getObject()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"email,ada@example.com", "url,https://example.com", "tel,+49 (30) 123-456", "search,wicket components"})
+    void givenATextField_whenAValidValueIsSubmitted_thenTheModelHasIt(String type, String value) {
+        // given
+        Model<String> model = Model.of("");
+        FormTester form = form(field(type, model));
+
+        // when
+        enter(form, value);
+
+        // then
         tester.assertNoErrorMessage();
         assertThat(model.getObject()).isEqualTo(value);
     }
 
     @Test
-    void passwordsAreRequiredByDefaultAndNeverEchoedAfterFailure() {
-        var field = new SwPasswordField("value", "Password", Model.of("do-not-echo"));
-        assertThat(field.getInput().isRequired()).isTrue();
-        FormTester form = form(field);
-        assertThat(tester.getLastResponseAsString()).doesNotContain("do-not-echo");
-        form.setValue("value:input", "");
-        form.submit();
-        assertThat(tester.getTagByWicketId("error").getValue()).contains("required");
-        assertThat(tester.getLastResponseAsString()).doesNotContain("do-not-echo");
+    void givenAPasswordFieldWithoutSettings_whenItIsSubmittedEmpty_thenItIsRequiredAndThePasswordIsNotEchoed() {
+        // given
+        FormTester form = form(new SwPasswordField("value", "Password", Model.of("do-not-echo")));
+
+        // when
+        enter(form, "");
+
+        // then
+        assertThat(tag("error").getValue()).contains("required");
+        assertThat(html()).doesNotContain("do-not-echo");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"0", "11", "nonsense"})
+    void givenANumberFieldFromOneToTen_whenAValueOutsideOrNoNumberIsSubmitted_thenItIsRefusedAndTheModelKept(String invalid) {
+        // given
+        Model<Integer> model = Model.of(2);
+        FormTester form = form(new SwNumberField<>("value", "Seats", model).setMin(1).setMax(10).setStep(1));
+
+        // when
+        enter(form, invalid);
+
+        // then
+        assertThat(tag("error").getValue()).isNotEmpty();
+        assertThat(model.getObject()).isEqualTo(2);
     }
 
     @Test
-    void numberBoundsRejectOutOfRangeValuesAndConvertValidInput() {
+    void givenANumberFieldFromOneToTen_whenSevenIsSubmitted_thenTheModelIsSeven() {
+        // given
         Model<Integer> model = Model.of(2);
-        var field = new SwNumberField<>("value", "Seats", model).setMin(1).setMax(10).setStep(1);
-        for (String invalid : new String[]{"0", "11", "nonsense"}) {
-            FormTester form = form(field);
-            form.setValue("value:input", invalid);
-            form.submit();
-            assertThat(tester.getTagByWicketId("error").getValue()).isNotEmpty();
-            assertThat(model.getObject()).isEqualTo(2);
-            field.getInput().clearInput();
-        }
-        FormTester form = form(field);
-        form.setValue("value:input", "7");
-        form.submit();
+        FormTester form = form(new SwNumberField<>("value", "Seats", model).setMin(1).setMax(10).setStep(1));
+
+        // when
+        enter(form, "7");
+
+        // then
         tester.assertNoErrorMessage();
         assertThat(model.getObject()).isEqualTo(7);
     }
 
     @Test
-    void decimalValuesUseHtmlNumberFormatEvenInAGermanSession() {
+    void givenAGermanSession_whenADecimalNumberFieldRenders_thenItsValueAndStepAreInHtmlNumberFormat() {
+        // given
+        tester.getSession().setLocale(Locale.GERMANY);
+
+        // when
+        form(new SwNumberField<>("value", "Budget", Model.of(new BigDecimal("12.5"))).setMin(BigDecimal.ZERO).setMax(new BigDecimal("100"))
+                .setStep(new BigDecimal("0.5")));
+
+        // then
+        assertThat(tag("input").getAttribute("value")).isEqualTo("12.5");
+        assertThat(tag("input").getAttribute("step")).isEqualTo("0.5");
+    }
+
+    @Test
+    void givenAGermanSession_whenADecimalInHtmlNumberFormatIsSubmitted_thenTheModelHasIt() {
+        // given
         tester.getSession().setLocale(Locale.GERMANY);
         Model<BigDecimal> model = Model.of(new BigDecimal("12.5"));
-        var field = new SwNumberField<>("value", "Budget", model).setMin(BigDecimal.ZERO).setMax(new BigDecimal("100"))
-                .setStep(new BigDecimal("0.5"));
-        FormTester form = form(field);
-        assertThat(tester.getTagByWicketId("input").getAttribute("value")).isEqualTo("12.5");
-        assertThat(tester.getTagByWicketId("input").getAttribute("step")).isEqualTo("0.5");
-        form.setValue("value:input", "14.5");
-        form.submit();
+        FormTester form = form(new SwNumberField<>("value", "Budget", model).setMin(BigDecimal.ZERO).setMax(new BigDecimal("100"))
+                .setStep(new BigDecimal("0.5")));
+
+        // when
+        enter(form, "14.5");
+
+        // then
         tester.assertNoErrorMessage();
         assertThat(model.getObject()).isEqualByComparingTo("14.5");
     }
 
     @Test
-    void emptyNumericModelsSupportExplicitTypesAndOptionalBlankInput() {
+    void givenAnEmptyModelAndAnExplicitType_whenANumberIsSubmitted_thenTheModelHasItInThatType() {
+        // given
         Model<Long> model = Model.of();
-        var field = new SwNumberField<>("value", "Count", model).setType(Long.class);
-        FormTester form = form(field);
-        form.setValue("value:input", "123");
-        form.submit();
+        FormTester form = form(new SwNumberField<>("value", "Count", model).setType(Long.class));
+
+        // when
+        enter(form, "123");
+
+        // then
         assertThat(model.getObject()).isEqualTo(123L);
-        form = tester.newFormTester("form");
-        form.setValue("value:input", "");
-        form.submit();
+    }
+
+    @Test
+    void givenAnOptionalNumberField_whenItIsSubmittedEmpty_thenTheModelIsCleared() {
+        // given
+        Model<Long> model = Model.of(5L);
+        FormTester form = form(new SwNumberField<>("value", "Count", model).setType(Long.class));
+
+        // when
+        enter(form, "");
+
+        // then
         tester.assertNoErrorMessage();
         assertThat(model.getObject()).isNull();
     }
 
     @Test
-    void numericConstraintModelsAreReactiveAndDetach() {
-        boolean[] detached = {false};
-        Model<Integer> max = new Model<>(10) {
-            @Override
-            public void detach() { detached[0] = true; }
-        };
-        var field = new SwNumberField<>("value", Model.of(2)).setMin(Model.of(0)).setMax(max).setStep(Model.of(2));
-        form(field);
-        assertThat(detached[0]).isTrue();
-        max.setObject(20);
-        tester.startPage(tester.getLastRenderedPage());
-        assertThat(tester.getTagByWicketId("input").getAttribute("max")).isEqualTo("20");
-        field.setStep(0);
-        tester.startPage(tester.getLastRenderedPage());
-        assertThat(tester.getTagByWicketId("input").getAttribute("step")).isEqualTo("any");
-    }
+    void givenAMaximumModel_whenTheNumberFieldRenders_thenItIsDetached() {
+        // given
+        var max = new DetachFlag(10);
 
-    public static class Settings implements Serializable {
-        public Integer value = 3;
+        // when
+        form(new SwNumberField<>("value", Model.of(2)).setMin(Model.of(0)).setMax(max).setStep(Model.of(2)));
+
+        // then
+        assertThat(max.detached).isTrue();
     }
 
     @Test
-    void numericModelsCanBeInheritedAndDisabledInputsCannotChangeThem() {
+    void givenAMaximumModelChangedAfterTheFieldWasMade_whenItRenders_thenItShowsTheNewMaximum() {
+        // given
+        var max = Model.of(10);
+        var field = new SwNumberField<>("value", Model.of(2)).setMin(Model.of(0)).setMax(max).setStep(Model.of(2));
+        max.setObject(20);
+
+        // when
+        form(field);
+
+        // then
+        assertThat(tag("input").getAttribute("max")).isEqualTo("20");
+    }
+
+    @Test
+    void givenAZeroStep_whenTheNumberFieldRenders_thenAnyStepIsAllowed() {
+        // given
+        var field = new SwNumberField<>("value", Model.of(2)).setStep(0);
+
+        // when
+        form(field);
+
+        // then
+        assertThat(tag("input").getAttribute("step")).isEqualTo("any");
+    }
+
+    @Test
+    void givenACompoundPropertyModel_whenANumberIsSubmitted_thenThePropertyHasIt() {
+        // given
         Settings settings = new Settings();
-        Form<Settings> form = new Form<>("form", new CompoundPropertyModel<>(settings));
+        FormTester form = inheriting(settings, new SwNumberField<Integer>("value").setMin(0).setMax(10));
+
+        // when
+        enter(form, "8");
+
+        // then
+        assertThat(settings.value).isEqualTo(8);
+    }
+
+    @Test
+    void givenADisabledNumberField_whenANumberIsForgedIntoTheRequest_thenThePropertyKeepsItsValue() {
+        // given
+        Settings settings = new Settings();
         var field = new SwNumberField<Integer>("value").setMin(0).setMax(10);
-        form.add(field);
-        tester.startComponentInPage(form, Markup.of("<form wicket:id='form'><div wicket:id='value'></div></form>"));
-        FormTester ft = tester.newFormTester("form");
-        ft.setValue("value:input", "8");
-        ft.submit();
-        assertThat(settings.value).isEqualTo(8);
         field.setEnabled(false);
-        tester.startPage(tester.getLastRenderedPage());
-        ft = tester.newFormTester("form");
-        ft.setValue("value:input", "9");
-        ft.submit();
-        assertThat(settings.value).isEqualTo(8);
+        FormTester form = inheriting(settings, field);
+
+        // when
+        enter(form, "9");
+
+        // then
+        assertThat(settings.value).isEqualTo(3);
     }
 }
