@@ -36,13 +36,10 @@ shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/ToggleFieldsTest.
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/WicketIdiomsFieldTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/ItemComponentsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/MessageComponentsTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/RecordDisplayTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwBreadcrumbTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwCrudTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwDialogTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwFilterTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwLoginFormTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwStatCardTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwUserMenuTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/table/SwAdvancedTableTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/table/SwDataTableTest.java
