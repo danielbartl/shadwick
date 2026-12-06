@@ -1,9 +1,6 @@
 # Test files not yet in the given/when/then shape (TestShapeTest). Remove a file once it complies.
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/AvatarGroupBrowserTest.java
-shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/AvatarGroupPageTest.java
-shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/BasePageLifecycleTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/ButtonGroupBrowserTest.java
-shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/ButtonGroupPageTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/CalendarHeatmapBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/CatalogBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/CatalogTest.java
@@ -30,18 +27,15 @@ shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/QuickParityBrowserTe
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/RadarChartBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/RadialChartBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/RecordDisplayBrowserTest.java
-shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/RecordDisplayPageTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/ReferenceChartBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/ScatterChartBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/ShowcaseBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/SparklineBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/StepsBrowserTest.java
-shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/StepsPageTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/StudioBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/StudioPageTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/StudioWorkspaceTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/TagInputBrowserTest.java
-shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/TagInputPageTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/ToastStackBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/UploadProgressBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/Wicket11IntegrationTest.java

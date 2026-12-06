@@ -1,41 +1,179 @@
 package dev.jbaby.shadwick.examples;
 
-import org.apache.wicket.markup.html.list.ListView;
 import org.apache.wicket.util.tester.WicketTester;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.regex.Pattern;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class AvatarGroupPageTest {
-    WicketTester tester;
-    @BeforeEach void start(){tester=new WicketTester(new ExamplesApplication());}
-    @AfterEach void stop(){tester.destroy();}
-    @Test void groupsShowAllSizesAndApplicationOwnedOverflow(){
-        tester.startPage(AvatarGroupPage.class);var page=tester.getLastRenderedPage();
-        assertThat(((ListView<?>)page.get("team:avatars")).size()).isEqualTo(3);
-        tester.clickLink("team:overflow:more");assertThat(((ListView<?>)page.get("team:avatars")).size()).isEqualTo(5);
-        assertThat(page.get("team:overflow").isVisible()).isFalse();
-        assertThat(page.get("receipt").getDefaultModelObjectAsString()).isEqualTo("Showing all five team members.");
+    /** A team member's link, as in "View AL: Ada Lovelace". */
+    private static final Pattern TEAM_MEMBER = Pattern.compile("aria-label=\"View [^ ]+: ");
+    private static final String AVATAR = "class=\"sw-avatar-group-item\"";
+
+    private WicketTester tester;
+
+    @BeforeEach
+    void start() {
+        tester = new WicketTester(new ExamplesApplication());
     }
-    @Test void memberLinksWorkAsNativeWicketLinks(){
-        tester.startPage(AvatarGroupPage.class);tester.clickLink("team:avatars:0:person");
-        assertThat(tester.getLastRenderedPage().get("receipt").getDefaultModelObjectAsString()).isEqualTo("Selected Ada Lovelace.");
+
+    @AfterEach
+    void stop() {
+        tester.destroy();
     }
-    @Test void ajaxClearRestoreAndReplacementKeepTheCurrentTree(){
-        tester.startPage(AvatarGroupPage.class);var page=tester.getLastRenderedPage();var old=page.get("changing:dynamic");
-        tester.executeAjaxEvent("clear","click");assertThat(((ListView<?>)page.get("changing:dynamic:avatars")).size()).isZero();
-        assertThat(page.get("changing:empty").isVisible()).isTrue();
-        tester.executeAjaxEvent("restore","click");assertThat(((ListView<?>)page.get("changing:dynamic:avatars")).size()).isEqualTo(3);
-        tester.executeAjaxEvent("replace","click");assertThat(page.get("changing:dynamic")).isNotSameAs(old);
+
+    private String html() {
+        return tester.getLastResponseAsString();
     }
-    @Test void renderedPageKeepsNativeAndAjaxCallbacksAfterSerialization(){
-        tester.startPage(AvatarGroupPage.class);var serializer=tester.getApplication().getFrameworkSettings().getSerializer();
-        var restored=(AvatarGroupPage)serializer.deserialize(serializer.serialize(tester.getLastRenderedPage()));tester.startPage(restored);
-        tester.clickLink("team:avatars:1:person");assertThat(restored.get("receipt").getDefaultModelObjectAsString()).isEqualTo("Selected Grace Hopper.");
-        tester.executeAjaxEvent("clear","click");tester.executeAjaxEvent("restore","click");tester.executeAjaxEvent("replace","click");
-        assertThat(((ListView<?>)restored.get("changing:dynamic:avatars")).size()).isEqualTo(3);
+
+    private int count(String text) {
+        return count(Pattern.compile(Pattern.quote(text)));
     }
-    @Test void catalogExposesPackagedSourceAndTheAvatarGuide(){
-        assertThat(CatalogPages.find(AvatarGroupPage.class).route()).isEqualTo("avatar-groups");
-        assertThat(ExampleSources.files(AvatarGroupPage.class)).extracting(ExampleSources.File::name).contains("AvatarGroupPage.java","AvatarGroupPage.html");
+
+    private int count(Pattern pattern) {
+        return (int) pattern.matcher(html()).results().count();
+    }
+
+    /** The page after a round trip through the application's serializer, rendered again. */
+    private void startRestoredPage() {
+        tester.startPage(AvatarGroupPage.class);
+        var serializer = tester.getApplication().getFrameworkSettings().getSerializer();
+        tester.startPage((AvatarGroupPage) serializer.deserialize(serializer.serialize(tester.getLastRenderedPage())));
+    }
+
+    @Test
+    void whenThePageRenders_thenTheTeamShowsThreeMembersAndALinkToTheOtherTwo() {
+        // when
+        tester.startPage(AvatarGroupPage.class);
+
+        // then
+        assertThat(count(TEAM_MEMBER)).isEqualTo(3);
+        assertThat(html()).contains("aria-label=\"Show 2 more members (+2)\"");
+    }
+
+    @Test
+    void givenTheTeam_whenItsOverflowLinkIsFollowed_thenAllFiveMembersShowAndTheLinkIsGone() {
+        // given
+        tester.startPage(AvatarGroupPage.class);
+
+        // when
+        tester.clickLink("team:overflow:more");
+
+        // then
+        assertThat(count(TEAM_MEMBER)).isEqualTo(5);
+        assertThat(html()).contains("aria-label=\"View SM: Sofía Martínez\"", ">Showing all five team members.<")
+                .doesNotContain("aria-label=\"Show 2 more members (+2)\"");
+    }
+
+    @Test
+    void givenTheTeam_whenAMemberLinkIsFollowed_thenThePageSaysWhoWasSelected() {
+        // given
+        tester.startPage(AvatarGroupPage.class);
+
+        // when
+        tester.clickLink("team:avatars:0:person");
+
+        // then
+        assertThat(html()).contains("Selected Ada Lovelace.");
+    }
+
+    @Test
+    void givenThreeReviewers_whenTheyAreClearedWithAjax_thenTheGroupIsEmptyAndSaysSo() {
+        // given
+        tester.startPage(AvatarGroupPage.class);
+
+        // when
+        tester.executeAjaxEvent("clear", "click");
+
+        // then
+        assertThat(count(AVATAR)).isZero();
+        assertThat(html()).contains("No reviewers assigned.");
+    }
+
+    @Test
+    void givenClearedReviewers_whenTheyAreRestoredWithAjax_thenTheGroupShowsThemAgain() {
+        // given
+        tester.startPage(AvatarGroupPage.class);
+        tester.executeAjaxEvent("clear", "click");
+
+        // when
+        tester.executeAjaxEvent("restore", "click");
+
+        // then
+        assertThat(count(AVATAR)).isEqualTo(3);
+        assertThat(html()).doesNotContain("No reviewers assigned.");
+    }
+
+    @Test
+    void givenThreeReviewers_whenTheGroupIsReplacedWithAjax_thenTheNewLargeGroupShowsTheSameReviewers() {
+        // given
+        tester.startPage(AvatarGroupPage.class);
+
+        // when
+        tester.executeAjaxEvent("replace", "click");
+
+        // then
+        assertThat(html()).contains("data-size=\"lg\" aria-label=\"Current reviewers\"");
+        assertThat(count(AVATAR)).isEqualTo(3);
+    }
+
+    @Test
+    void givenARestoredPage_whenAMemberLinkIsFollowed_thenThePageSaysWhoWasSelected() {
+        // given
+        startRestoredPage();
+
+        // when
+        tester.clickLink("team:avatars:1:person");
+
+        // then
+        assertThat(html()).contains("Selected Grace Hopper.");
+    }
+
+    @Test
+    void givenARestoredPageWithClearedReviewers_whenTheyAreRestoredWithAjax_thenTheGroupShowsThemAgain() {
+        // given
+        startRestoredPage();
+        tester.executeAjaxEvent("clear", "click");
+
+        // when
+        tester.executeAjaxEvent("restore", "click");
+
+        // then
+        assertThat(count(AVATAR)).isEqualTo(3);
+    }
+
+    @Test
+    void givenARestoredPage_whenTheGroupIsReplacedWithAjax_thenTheNewLargeGroupShowsTheSameReviewers() {
+        // given
+        startRestoredPage();
+
+        // when
+        tester.executeAjaxEvent("replace", "click");
+
+        // then
+        assertThat(html()).contains("data-size=\"lg\" aria-label=\"Current reviewers\"");
+        assertThat(count(AVATAR)).isEqualTo(3);
+    }
+
+    @Test
+    void whenTheCatalogIsAskedForThePage_thenItIsAtTheAvatarGroupsRoute() {
+        // when
+        String route = CatalogPages.find(AvatarGroupPage.class).route();
+
+        // then
+        assertThat(route).isEqualTo("avatar-groups");
+    }
+
+    @Test
+    void whenThePageSourcesAreListed_thenTheyIncludeItsJavaAndMarkup() {
+        // when
+        var files = ExampleSources.files(AvatarGroupPage.class);
+
+        // then
+        assertThat(files).extracting(ExampleSources.File::name).contains("AvatarGroupPage.java", "AvatarGroupPage.html");
     }
 }

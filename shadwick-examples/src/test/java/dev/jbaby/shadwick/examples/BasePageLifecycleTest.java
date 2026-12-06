@@ -1,34 +1,73 @@
 package dev.jbaby.shadwick.examples;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
-import dev.jbaby.shadwick.behaviors.ModeBehavior;
-
 import org.apache.wicket.request.mapper.parameter.PageParameters;
 import org.apache.wicket.util.tester.WicketTester;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class BasePageLifecycleTest {
-    @Test
-    void themeHookCanUseSubclassStateAndSurvivesAjaxAndSerialization() {
-        WicketTester tester = new WicketTester(new ExamplesApplication());
-        try {
-            tester.startPage(new ModePage(new PageParameters()));
-            assertThat(tester.getLastResponseAsString())
-                    .contains("data-sw-mode-storage-key=\"shadwick-example-mode\"");
+import static org.assertj.core.api.Assertions.assertThat;
 
-            var serializer = tester.getApplication().getFrameworkSettings().getSerializer();
-            var restored =
-                    (ModePage)
-                            serializer.deserialize(
-                                    serializer.serialize(tester.getLastRenderedPage()));
-            tester.startPage(restored);
-            tester.clickLink("refresh");
-            tester.assertComponentOnAjaxResponse("primary");
-            assertThat(restored.get("html").getBehaviors(ModeBehavior.class)).hasSize(1);
-            tester.assertNoErrorMessage();
-        } finally {
-            tester.destroy();
-        }
+class BasePageLifecycleTest {
+    private WicketTester tester;
+
+    @BeforeEach
+    void start() {
+        tester = new WicketTester(new ExamplesApplication());
+    }
+
+    @AfterEach
+    void stop() {
+        tester.destroy();
+    }
+
+    private String html() {
+        return tester.getLastResponseAsString();
+    }
+
+    /** The mode page after a round trip through the application's serializer. */
+    private ModePage restoredModePage() {
+        tester.startPage(new ModePage(new PageParameters()));
+        var serializer = tester.getApplication().getFrameworkSettings().getSerializer();
+        return (ModePage) serializer.deserialize(serializer.serialize(tester.getLastRenderedPage()));
+    }
+
+    @Test
+    void givenAPageWhoseModeHookReadsItsOwnField_whenItRenders_thenTheDocumentUsesThatField() {
+        // given
+        ModePage page = new ModePage(new PageParameters());
+
+        // when
+        tester.startPage(page);
+
+        // then
+        assertThat(html()).containsOnlyOnce("data-sw-mode-storage-key=\"shadwick-example-mode\"");
+    }
+
+    @Test
+    void givenARestoredPage_whenItsModeControlsAreRefreshedWithAjax_thenTheyAreReplaced() {
+        // given
+        tester.startPage(restoredModePage());
+
+        // when
+        tester.clickLink("refresh");
+
+        // then
+        tester.assertNoErrorMessage();
+        assertThat(html()).contains("<component id=\"mode-primary\"", "<component id=\"mode-button\"");
+    }
+
+    @Test
+    void givenARestoredPageRefreshedWithAjax_whenItRendersAgain_thenTheDocumentKeepsOneModeSetting() {
+        // given
+        ModePage page = restoredModePage();
+        tester.startPage(page);
+        tester.clickLink("refresh");
+
+        // when
+        tester.startPage(page);
+
+        // then
+        assertThat(html()).containsOnlyOnce("data-sw-mode-storage-key=\"shadwick-example-mode\"");
     }
 }
