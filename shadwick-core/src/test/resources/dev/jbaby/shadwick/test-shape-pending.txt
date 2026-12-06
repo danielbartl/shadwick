@@ -1,19 +1,15 @@
 # Test files not yet in the given/when/then shape (TestShapeTest). Remove a file once it complies.
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwCalendarHeatmapTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwChartAppearanceTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwChartFormatTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwChartLayoutTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwChartPercentTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwChartReferenceTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwChartTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwDonutChartTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwForecastTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwHeatmapChartTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwPieChartTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwRadarChartTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwRadialChartTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwScatterChartTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwSparklineTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/AjaxFieldErrorsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/CalendarTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/ChoiceFieldsTest.java
