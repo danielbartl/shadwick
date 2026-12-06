@@ -33,26 +33,36 @@ class OwnMarkupTest {
     }
 
     @Test
-    void aSubclassWithItsOwnTemplateKeepsTheComponentsJavaAndHooks() {
-        tester.startComponentInPage(new InlineEmptyState("empty", "No invoices", "Invoices you send appear here.")
-                .setIcon("inbox").setHeadingLevel(2), Markup.of("<div wicket:id='empty'></div>"));
+    void givenASubclassWithItsOwnTemplate_whenItRenders_thenTheComponentsJavaFillsItAndTheHooksStay() {
+        // given
+        SwEmptyState empty = new InlineEmptyState("empty", "No invoices", "Invoices you send appear here.")
+                .setIcon("inbox").setHeadingLevel(2);
 
-        TagTester empty = TagTester.createTagByAttribute(html(), "class", "sw-empty inline-empty");
-        assertThat(empty).isNotNull();
-        assertThat(empty.getValue()).containsSubsequence("sw-empty-media", "<svg", "sw-empty-header", "No invoices",
+        // when
+        tester.startComponentInPage(empty, Markup.of("<div wicket:id='empty'></div>"));
+
+        // then
+        TagTester root = TagTester.createTagByAttribute(html(), "class", "sw-empty inline-empty");
+        assertThat(root).isNotNull();
+        assertThat(root.getValue()).containsSubsequence("sw-empty-media", "<svg", "sw-empty-header", "No invoices",
                 "Invoices you send appear here.");
         assertThat(TagTester.createTagByAttribute(html(), "class", "sw-empty-title").getName()).isEqualTo("h2");
     }
 
     @Test
-    void aVariationPicksAnotherTemplateOfTheSubclass() {
-        tester.startComponentInPage(new InlineEmptyState("empty", "No invoices", null) {
+    void givenAVariation_whenTheSubclassRenders_thenItUsesTheVariationsTemplate() {
+        // given
+        SwEmptyState compact = new InlineEmptyState("empty", "No invoices", null) {
             @Override
             public String getVariation() {
                 return "compact";
             }
-        }, Markup.of("<div wicket:id='empty'></div>"));
+        };
 
+        // when
+        tester.startComponentInPage(compact, Markup.of("<div wicket:id='empty'></div>"));
+
+        // then
         assertThat(TagTester.createTagByAttribute(html(), "class", "sw-empty inline-empty compact-empty")).isNotNull();
     }
 

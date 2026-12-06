@@ -1,5 +1,4 @@
 # Test files not yet in the given/when/then shape (TestShapeTest). Remove a file once it complies.
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/AppShellTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/ButtonActionsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwCalendarHeatmapTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwChartAppearanceTest.java
@@ -18,7 +17,6 @@ shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwScatterChartTe
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwSparklineTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/DisclosureComponentsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/DisplayComponentsTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/EmptyMediaAndPagerSizeTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/FeedbackTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/AjaxFieldErrorsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/CalendarTest.java
@@ -38,18 +36,14 @@ shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/SwSelectTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/SwTagInputTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/ToggleFieldsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/WicketIdiomsFieldTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/HeadingLevelTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/IconRegistryTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/ItemComponentsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/LoadingButtonTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/MessageComponentsTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/MonthViewTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/OwnMarkupTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/RecordDisplayTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/SidebarOptionsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwAppLayoutTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwAttachmentTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwAvatarGroupTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwBreadcrumbTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwButtonTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwCodeBlockTest.java
@@ -64,19 +58,13 @@ shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwLoadMoreListTest.jav
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwLoginFormTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwMasterDetailTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwModeToggleTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwPopoverTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwSheetTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwSidebarTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwStatCardTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwStepsTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwTabsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwUserMenuTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwWizardTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/TableAndPaginationTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/table/SwAdvancedTableTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/table/SwDataTableTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/TriggerSizeTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/ValueControlsTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/AvatarGroupBrowserTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/AvatarGroupPageTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/BasePageLifecycleTest.java
