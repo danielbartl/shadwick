@@ -3555,6 +3555,8 @@ class ShowcaseBrowserTest {
             assertThat(root.locator(".sw-calendar-next")).isDisabled();assertThat(root.locator(".sw-calendar-previous")).isFocused();
             tab.keyboard().press("Escape");assertThat(trigger).isFocused();trigger.click();assertThat(calendarDay(root,"2026-11-11")).isFocused();
             tab.keyboard().press("Enter");assertThat(field.locator("input[type=date]")).hasValue("2026-11-11");
+            // Wait for the picker to finish closing: axe must not sample its fading weekday headers
+            assertThat(field.locator(".sw-date-picker-content")).isHidden();assertThat(trigger).isFocused();
         });
     }
 
