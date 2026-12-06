@@ -105,113 +105,208 @@ class SwLinkFilterTest {
         return tester.startPage(TicketsPage.class, parameters);
     }
 
+    private String shown() {
+        return tester.getTagByWicketId("shown").getValue();
+    }
+
     @Test
-    void theChoicesAreLinksToThePageWithTheParameterSet() {
+    void givenAChosenStatus_whenThePageRenders_thenEachChoiceAndAllIsALinkToThePageWithItsValue() {
+        // given
+        var parameters = new PageParameters().set("status", "pending");
+
+        // when
+        open(parameters);
+
+        // then
+        assertThat(texts()).containsExactly("All", "Open", "Pending", "Closed");
+        assertThat(hrefs()).containsExactly("./tickets", "./tickets?status=open", "./tickets?status=pending", "./tickets?status=closed");
+    }
+
+    @Test
+    void givenAChosenStatus_whenThePageRenders_thenItsLinkIsCurrentAndThePageFiltersByIt() {
+        // given
+        var parameters = new PageParameters().set("status", "pending");
+
+        // when
+        open(parameters);
+
+        // then
+        assertThat(current()).containsExactly(null, null, "page", null);
+        assertThat(shown()).isEqualTo("pending");
+    }
+
+    @Test
+    void whenThePageRenders_thenTheLinksAreSmallOutlinedTogglesInANamedNavigationWithoutFormOrScript() {
+        // when
         open(new PageParameters().set("status", "pending"));
 
-        assertThat(texts()).containsExactly("All", "Open", "Pending", "Closed");
-        // "All" leaves the parameter out
-        assertThat(hrefs()).containsExactly("./tickets", "./tickets?status=open", "./tickets?status=pending",
-                "./tickets?status=closed");
-        assertThat(current()).containsExactly(null, null, "page", null);
+        // then
         assertThat(links()).allSatisfy(link -> {
             assertThat(link.getName()).isEqualTo("a");
             assertThat(link.getAttribute("data-variant")).isEqualTo("outline");
             assertThat(link.getAttribute("data-size")).isEqualTo("sm");
         });
-        tester.assertLabel("shown", "pending");
-        // A named navigation holding a row of toggles
         TagTester navigation = tester.getTagByWicketId("navigation");
         assertThat(navigation.getName()).isEqualTo("nav");
         assertThat(navigation.getAttribute("class")).isEqualTo("sw-filter");
         assertThat(navigation.getAttribute("aria-label")).isEqualTo("status");
         assertThat(tester.getTagByWicketId("group").getAttribute("class")).isEqualTo("sw-toggle-group");
         assertThat(tester.getTagByWicketId("group").getAttribute("data-spacing")).isEqualTo("1");
-        // No form and no script: plain links
         assertThat(tester.getLastResponseAsString()).doesNotContain("<form", "<input", "Wicket.Ajax");
     }
 
     @Test
-    void followingALinkChoosesItsValue() {
-        TicketsPage page = open(new PageParameters());
-        assertThat(page.filter.getModelObject()).isNull();
-        assertThat(current()).containsExactly("page", null, null, null);
+    void givenNoStatus_whenThePageRenders_thenAllIsCurrentAndNothingIsFiltered() {
+        // given
+        var parameters = new PageParameters();
 
+        // when
+        open(parameters);
+
+        // then
+        assertThat(current()).containsExactly("page", null, null, null);
+        assertThat(shown()).isEmpty();
+    }
+
+    @Test
+    void givenNoStatus_whenAChoicesLinkIsFollowed_thenThePageFiltersByItAndMarksItCurrent() {
+        // given
+        open(new PageParameters());
+
+        // when
         tester.clickLink("status:navigation:group:chip:3:link");
 
+        // then
         tester.assertRenderedPage(TicketsPage.class);
-        tester.assertLabel("shown", "closed");
+        assertThat(shown()).isEqualTo("closed");
         assertThat(current()).containsExactly(null, null, null, "page");
     }
 
     @Test
-    void withoutAllAMissingOrUnknownValueChoosesTheFirst() {
+    void givenAFilterWithoutAllAndNoStatus_whenThePageRenders_thenTheFirstChoiceIsCurrentAndFiltered() {
+        // given
         TicketsPage.nullValid = false;
 
+        // when
         open(new PageParameters());
+
+        // then
         assertThat(texts()).containsExactly("Open", "Pending", "Closed");
         assertThat(current()).containsExactly("page", null, null);
-        tester.assertLabel("shown", "open");
-
-        open(new PageParameters().set("status", "no-such-status"));
-        tester.assertLabel("shown", "open");
+        assertThat(shown()).isEqualTo("open");
     }
 
     @Test
-    void withAllAnUnknownValueIsAll() {
+    void givenAFilterWithoutAllAndAnUnknownStatus_whenThePageRenders_thenTheFirstChoiceIsFiltered() {
+        // given
+        TicketsPage.nullValid = false;
+
+        // when
         open(new PageParameters().set("status", "no-such-status"));
+
+        // then
+        assertThat(shown()).isEqualTo("open");
+    }
+
+    @Test
+    void givenAFilterWithAllAndAnUnknownStatus_whenThePageRenders_thenAllIsCurrent() {
+        // given
+        var parameters = new PageParameters().set("status", "no-such-status");
+
+        // when
+        open(parameters);
+
+        // then
         assertThat(current()).containsExactly("page", null, null, null);
-        tester.assertLabel("shown", "");
+        assertThat(shown()).isEmpty();
     }
 
     @Test
-    void theLinksKeepThePagesOtherParametersExceptTheResetOnes() {
-        // A name given twice counts once
+    void givenOtherParametersAndAResetPageNamedTwice_whenThePageRenders_thenTheLinksKeepTheOthersAndDropThePage() {
+        // given
         TicketsPage.reset = new String[] {"page", "page"};
 
+        // when
         open(new PageParameters().set("sort", "newest").set("page", "3").set("status", "open"));
 
+        // then
         assertThat(hrefs()).containsExactly("./tickets?sort=newest", "./tickets?sort=newest&status=open",
                 "./tickets?sort=newest&status=pending", "./tickets?sort=newest&status=closed");
     }
 
     @Test
-    void eachLinkCanShowACountThatIsPartOfItsName() {
-        TicketsPage.count = status -> {
-            TicketsPage.counts.incrementAndGet();
-            return status == null ? Integer.valueOf(1203) : Map.of("open", 1200, "pending", 3).get(status);
-        };
+    void givenCounts_whenThePageRenders_thenEachLinkShowsItsCountAsPartOfItsName() {
+        // given
+        TicketsPage.count = status -> status == null ? Integer.valueOf(1203) : Map.of("open", 1200, "pending", 3).get(status);
+
+        // when
         open(new PageParameters());
 
+        // then
         assertThat(texts()).containsExactly("All 1,203", "Open 1,200", "Pending 3", "Closed");
-        assertThat(tester.getLastResponseAsString())
-                .contains(">Open <span wicket:id=\"count\" class=\"sw-filter-count\">1,200</span></a>")
-                // No count: no element for it
-                .containsPattern(">Closed\\s*</a>");
-        // Once per chip and request
+        assertThat(tester.getLastResponseAsString()).contains(">Open <span wicket:id=\"count\" class=\"sw-filter-count\">1,200</span></a>");
+    }
+
+    @Test
+    void givenNoCountForAChoice_whenThePageRenders_thenItsLinkHasNoCountElement() {
+        // given
+        TicketsPage.count = status -> "closed".equals(status) ? null : 1;
+
+        // when
+        open(new PageParameters());
+
+        // then
+        assertThat(tester.getLastResponseAsString()).containsPattern(">Closed\\s*</a>");
+    }
+
+    @Test
+    void givenCounts_whenThePageRenders_thenEachChipsCountIsAskedOnce() {
+        // given
+        TicketsPage.count = status -> {
+            TicketsPage.counts.incrementAndGet();
+            return 1;
+        };
+
+        // when
+        open(new PageParameters());
+
+        // then
         assertThat(TicketsPage.counts).hasValue(4);
     }
 
     @Test
-    void allAndTheCountsAreTranslatedAndTheNavigationCanBeNamed() {
+    void givenAGermanSessionCountsAndALabel_whenThePageRenders_thenAllAndTheCountsAreGermanAndTheNavigationIsNamed() {
+        // given
         tester.getSession().setLocale(Locale.GERMANY);
         TicketsPage.count = status -> 1203;
         TicketsPage.label = "Status";
+
+        // when
         open(new PageParameters());
 
+        // then
         assertThat(texts()).first().isEqualTo("Alle 1.203");
         assertThat(tester.getTagByWicketId("navigation").getAttribute("aria-label")).isEqualTo("Status");
     }
 
     @Test
-    void theTextIsEscaped() {
-        tester.startComponentInPage(new SwLinkFilter<>("status", Model.ofList(List.of("<b>")), "status"));
+    void givenAChoiceWithMarkupCharacters_whenTheFilterRenders_thenItIsEscaped() {
+        // given
+        var filter = new SwLinkFilter<>("status", Model.ofList(List.of("<b>")), "status");
+
+        // when
+        tester.startComponentInPage(filter);
+
+        // then
         assertThat(tester.getLastResponseAsString()).contains("&lt;b&gt;").doesNotContain("<b>");
     }
 
     @Test
-    void aLinkChoosesNotTheModel() {
+    void givenARenderedFilter_whenItsModelIsSet_thenItIsRefusedPointingToThePageParameter() {
+        // given
         TicketsPage page = open(new PageParameters());
+
+        // when / then
         assertThatThrownBy(() -> page.filter.setModelObject("open"))
                 .hasRootCauseInstanceOf(UnsupportedOperationException.class)
                 .hasRootCauseMessage("Filter 'status' is chosen by its links: link to the page with the page parameter "
