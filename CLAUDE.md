@@ -15,7 +15,7 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
   planning: app icon registry, SwAppLayout top-bar start slot, small native select, …). Follow its rules.
   Checkpoint (2026-12-06, all committed locally): every roadmap item is done (N1, N2, O1–O11, L1–L5, T1–T4,
   S1–S4), plus the usability cleanup (1df8de4). Batch checks passed after L3 (QuickParity 809, Showcase vega+sketch
-  833, 2026-12-06; the calendar picker case now waits for the picker to close before axe). Next: H1–H3
+  833, 2026-12-06; the calendar picker case now waits for the picker to close before axe). H1 done (QuickParity 847, 2026-12-06); next: H2–H3
   (before the HelpDesk port; Siva theme belongs to the port, license to be clarified before the port goes public). `PARITY.md` (Shadleaf 1.2.0, 325 attributes) is updated as items close: edit its rows by hand and
   recount the summary from the rows (Shadleaf's attribute tables are its templates' `<sl:prop>` declarations).
 - Open: one local release build once dropped `.sw-checkbox:focus-visible{border-color:var(--ring)}` from
@@ -286,6 +286,11 @@ rules that are easy to break.
   The pending turn is a fresh `SwLazyLoadPanel` per wait (a lazy panel loads once). Slots are `<wicket:container>`:
   factories return a Panel/Fragment (a Label for content). Ctrl/Cmd+Enter always sends; Enter only with
   `setEnterSends(true)`, never while composing or on touch-only devices.
+- **Error pages (H1, 2026-12-06):** `dev.jbaby.shadwick.pages`: `SwErrorPage` + four pages, standalone (no app layout),
+  texts `SwErrorPage.<kind>.title/description`. `Shadwick.install` registers the package-private `ErrorPages`
+  `IApplicationListener`; after `init()` it replaces only pages still equal to Wicket's defaults. The fragment for
+  the home link lives inside `<html wicket:id="html">`, so its markup provider is that container, not the page.
+  404 needs the container's mapping plus Wicket's filter on the ERROR dispatch (examples: `FilterRegistrationBean`).
 - **Breaking changes:** see Working agreements. Done so far (2026-12-04): `MenuItem` got six record components
   (O10) and lost its 6/8-argument constructors; `SwIcon.register`, `Curve.STEP` and `dropdownMenuLabel(boolean)` were
   removed; `SwChart.ValueFormat` became `components.ValueFormat` (L1); `ButtonBehavior.Size` is ordered small to large;

@@ -11,7 +11,20 @@ import org.apache.wicket.request.mapper.parameter.PageParameters;
 
 /** Direct responses for Studio navigations; listener and mutation requests keep Wicket defaults. */
 final class StudioPageMapper extends MountedMapper {
-    StudioPageMapper(String path) { super(path, StudioPage.class); }
+    private final int segments;
+
+    StudioPageMapper(String path) {
+        super(path, StudioPage.class);
+        segments = (int) java.util.Arrays.stream(path.split("/")).filter(segment -> !segment.isEmpty()).count();
+    }
+
+    // Studio has no path segments of its own, so an address below its mount is another page's or nobody's: without
+    // this, the root mount would answer every unknown address and nothing would ever be "not found"
+    @Override
+    public IRequestHandler mapRequest(org.apache.wicket.request.Request request) {
+        long requested = request.getUrl().getSegments().stream().filter(segment -> !segment.isEmpty()).count();
+        return requested > segments ? null : super.mapRequest(request);
+    }
 
     @Override
     protected IRequestHandler processBookmarkable(Class<? extends IRequestablePage> pageClass, PageParameters parameters) {

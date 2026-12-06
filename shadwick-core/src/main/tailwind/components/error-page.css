@@ -1,0 +1,15 @@
+/*
+  Error pages (SwErrorPage and its subclasses): structure only. The page centres an empty state in the viewport; its
+  look is the empty state's, from each skin. Own work.
+*/
+@layer components {
+  .sw-error-page {
+    @apply box-border grid min-h-svh w-full place-items-center p-6;
+  }
+
+  /* The page's padding is the gutter: the empty state has no border here, so its own side padding (up to 3rem in some
+     skins) would only narrow the text, and overflow a 320px viewport. */
+  .sw-error-page > .sw-empty {
+    @apply min-w-0 px-0;
+  }
+}

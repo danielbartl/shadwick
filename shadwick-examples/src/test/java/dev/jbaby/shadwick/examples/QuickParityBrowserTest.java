@@ -541,6 +541,85 @@ class QuickParityBrowserTest {
         }
     }
 
+    /** Opens an error page by a navigation and returns its HTTP status. */
+    int errorPage(Page p, Runnable navigation) {
+        return p.waitForResponse(r -> r.request().isNavigationRequest() && r.status() >= 400, navigation).status();
+    }
+
+    void assertErrorPage(Page p, String title, String home) {
+        assertThat(p).hasTitle(title);
+        assertThat(p.locator("main.sw-error-page")).hasCSS("display", "grid");
+        assertThat(p.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setLevel(1))).hasText(title);
+        assertThat(p.locator("main .sw-empty-media svg")).isVisible();
+        assertThat(p.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName(home))).hasClass("sw-button");
+    }
+
+    @ParameterizedTest @MethodSource("skins")
+    void errorPagesAnswerWithTheirStatusInTheSkinModeAndLanguage(String engine, String skin, String mode, int width) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 900));
+             var p = context.newPage()) {
+            // The error pages follow the visitor's mode as SwModeToggle stores it in the browser (the showcase keeps
+            // its own in the session); Firefox ignores an emulated colour scheme, so store it as the toggle would
+            p.addInitScript("localStorage.setItem('shadwick-mode', '" + mode + "')");
+            var errors = errors(p);
+            p.navigate(url("error-pages", skin, mode, "en-US"));
+
+            // An action the visitor may not take: 403, the page in the visitor's skin and mode
+            assertThat(errorPage(p, () -> p.getByTestId("denied").click())).isEqualTo(403);
+            assertErrorPage(p, "Access denied", "Go to the home page");
+            assertThat(p.locator("html")).hasAttribute("lang", "en-US");
+            assertThat((Boolean) p.evaluate("document.documentElement.classList.contains('dark')")).isEqualTo(mode.equals("dark"));
+            assertThat(p.locator("link[rel=stylesheet]").first()).hasAttribute("href", java.util.regex.Pattern.compile("/css/shadwick-" + skin + "[-.]"));
+            assertThat(p.locator("[style]")).hasCount(0);
+            settle(p);
+            audit(p);
+            p.locator("body").screenshot(new Locator.ScreenshotOptions().setPath(Path.of("target/quick-parity-screenshots", "error-page-" + engine + "-" + skin + "-" + width + ".png")));
+
+            // An expired page: 410
+            p.navigate(url("error-pages", skin, mode, "en-US"));
+            assertThat(errorPage(p, () -> p.getByTestId("expired").click())).isEqualTo(410);
+            assertErrorPage(p, "Page expired", "Go to the home page");
+
+            // An address nothing answers: the servlet container's 404, mapped to Shadwick's page with its stylesheet
+            p.navigate(url("error-pages", skin, mode, "en-US"));
+            assertThat(errorPage(p, () -> p.getByTestId("missing").click())).isEqualTo(404);
+            assertErrorPage(p, "Page not found", "Go to the home page");
+            settle(p);
+            audit(p);
+
+            // The internal error page (a preview: development mode shows Wicket's exception page instead): 500
+            p.navigate(url("error-pages", skin, mode, "en-US"));
+            assertThat(errorPage(p, () -> p.getByTestId("internal").click())).isEqualTo(500);
+            assertErrorPage(p, "Something went wrong", "Go to the home page");
+
+            // In the visitor's language
+            p.navigate(url("error-pages", skin, mode, "de"));
+            assertThat(errorPage(p, () -> p.getByTestId("missing").click())).isEqualTo(404);
+            assertErrorPage(p, "Seite nicht gefunden", "Zur Startseite");
+            assertThat(p.locator("html")).hasAttribute("lang", "de");
+
+            // The link home leads out of the error
+            var home = p.waitForResponse(r -> r.request().isNavigationRequest() && r.status() == 200,
+                    () -> p.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Zur Startseite")).click());
+            assertThat(home.status()).isEqualTo(200);
+            assertThat(errors).as("console errors (the 4xx/5xx documents themselves are expected)")
+                    .allMatch(error -> error.contains("status of 4") || error.contains("status of 5"));
+        }
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
+    void errorPagesWorkWithoutScript(String engine) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 900).setJavaScriptEnabled(false));
+             var p = context.newPage()) {
+            p.navigate(url("error-pages", "vega", "light", "en-US"));
+            assertThat(errorPage(p, () -> p.getByTestId("denied").click())).isEqualTo(403);
+            assertErrorPage(p, "Access denied", "Go to the home page");
+            p.navigate(url("error-pages", "vega", "light", "en-US"));
+            assertThat(errorPage(p, () -> p.getByTestId("missing").click())).isEqualTo(404);
+            assertErrorPage(p, "Page not found", "Go to the home page");
+        }
+    }
+
     @ParameterizedTest @MethodSource("skins")
     void layoutHelpersStackWrapAndFitTheGrid(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));

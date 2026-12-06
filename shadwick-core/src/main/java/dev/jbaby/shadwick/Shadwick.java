@@ -70,7 +70,8 @@ public final class Shadwick {
 
     /**
      * Installs Shadwick into the given application: adds the stylesheet of the configured skin, and of the theme if
-     * there is one, to every page. Nothing
+     * there is one, to every page, and once {@code init()} has ended puts Shadwick's error pages where Wicket's own are
+     * still set ({@link ShadwickSettings#setErrorPages}). Call it in {@code Application.init()}. Nothing
      * is added to Wicket's strict, nonce-based Content Security Policy, as Shadwick renders no inline scripts, event
      * handlers or style attributes. Avatar pictures follow the application's image policy; no external sources,
      * fonts or data: URLs are added to the policy.
@@ -83,6 +84,8 @@ public final class Shadwick {
         for (AjaxRequestTarget.IListener listener : app.getAjaxRequestTargetListeners())
             busyListenerAdded |= listener instanceof dev.jbaby.shadwick.behaviors.AjaxBusyBehavior.Listener;
         if (!busyListenerAdded) app.getAjaxRequestTargetListeners().add(new dev.jbaby.shadwick.behaviors.AjaxBusyBehavior.Listener());
+        // Once init() has ended, put Shadwick's error pages where Wicket's own defaults are still set
+        app.getApplicationListeners().add(ErrorPages.INSTANCE);
         // Add the stylesheet to every page, unless the application opted out
         app.getHeaderContributorListeners().add(response -> {
             if (ShadwickSettings.get(app).isAddResources()) {

@@ -264,6 +264,12 @@ Notifications, actions, timing and accessible announcements.
 
 [Toasts](docs/components/toasts.md)
 
+### Error pages
+
+Access denied, page expired, not found and internal error pages in your skin, mode and language.
+
+[Error pages](docs/components/error-pages.md)
+
 ### Layout helpers
 
 Rows, columns and card grids with the skin's spacing, muted text and aligned figures.

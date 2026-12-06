@@ -30,6 +30,7 @@ final class CatalogPages {
         new Example("popups", "Popovers & tooltips", "Overlays & feedback", "Anchored content and contextual help.", PopupPage.class, "components/popover"),
         new Example("menus", "Dropdown menus", "Overlays & feedback", "Actions, navigation and checked choices.", MenuPage.class, "components/dropdown-menu"),
         new Example("toasts", "Toasts", "Overlays & feedback", "Timed notifications with keyboard access.", ToastPage.class, "components/toasts"),
+        new Example("error-pages", "Error pages", "Overlays & feedback", "Access denied, page expired, not found and internal error pages.", ErrorPagesPage.class, "components/error-pages"),
         new Example("feedback", "Alerts & feedback", "Overlays & feedback", "Validation messages and persistent notices.", FeedbackPage.class, "components/feedback"),
         new Example("tables", "Tables", "Tables & data", "Native cells, compact rows and pinned columns.", TablePage.class, "components/table"),
         new Example("data", "Data tables", "Tables & data", "Providers, sorting, selection and row actions.", DataTablePage.class, "components/data-table"),

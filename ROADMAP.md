@@ -40,7 +40,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | S2 | Code block | Optional | S | — | Done |
 | S3 | Item family | Optional | M | — | Done |
 | S4 | `PARITY.md` against Shadleaf 1.2.0 | Needed | S | T1, S1–S3 | Done |
-| H1 | Styled error pages | Needed | S–M | A decision (see item) | Todo |
+| H1 | Styled error pages | Needed | S–M | A decision (see item) | Done |
 | H2 | `SwFilter`: counts and bookmarkable links | Needed | S | A decision (see item) | Todo |
 | H3 | Sign-in form (`OatLoginForm`) and a sign-in page recipe | Needed | S–M | A decision (see item) | Todo |
 | W1 | WebMCP declarative tools (prototype idea) | Later | M | The declarative API in the WebMCP spec | Idea |
@@ -763,21 +763,26 @@ The maintainer clarifies HelpDesk's license with its author before anything of t
 
 ### H1 — Styled error pages
 
-Need: Needed · Size: S–M
+Need: Needed · Size: S–M · Status: **Done** (2026-12-06)
 
 HelpDesk has 403, 404 and 500 pages. Wicket's own error pages (`AccessDeniedPage`, `PageExpiredErrorPage`,
-`InternalErrorPage`) are unstyled, Shadwick has none, and Wicket has no 404 page (the servlet container's error
-mapping or Spring Boot's error handling shows one).
+`InternalErrorPage`: 403, 410, 500) are plain HTML with English texts, Shadwick had none, and Wicket has no 404 page
+(the servlet container's error mapping or Spring Boot's error handling shows one).
 
 Scope:
 
-- [ ] Decide: pages installed by one `ShadwickSettings` call (for example `useErrorPages()`) versus public page
-      classes the application registers in `getApplicationSettings()`; whether a page can sit inside the
-      application's own layout (a base class or a factory); a 404 page for the container's error mapping.
-- [ ] Access denied, page expired, internal error and not found, built from the empty state and a link home, in all
-      nine languages; no stack trace in deployment; the right HTTP status.
-- [ ] Tests (WicketTester status codes and texts, QuickParity in all skins), `docs` guide section, `CHANGELOG.md`,
-      API baseline.
+- [x] Decided (2026-12-06): on by default. `Shadwick.install` replaces, once `init()` has ended (an
+      `IApplicationListener`), only the pages still set to Wicket's defaults; `setErrorPages(false)` keeps Wicket's.
+      Standalone pages (no application layout, so they render when that fails); a public `SwNotFoundPage` the
+      application mounts and maps, with a guide for Spring Boot, `web.xml` and `AbortWithHttpErrorCodeException`.
+- [x] `SwErrorPage` (public base: status, icon, texts) with `SwAccessDeniedPage` (403), `SwPageExpiredPage` (410),
+      `SwInternalErrorPage` (500, deployment only; development keeps Wicket's exception page) and `SwNotFoundPage`
+      (404): a centred empty state (`h1`) and a link home, in all nine languages, `noindex`, the page's skin, theme
+      and the visitor's stored or system mode.
+- [x] Tests: `ErrorPagesTest` (installation, statuses, texts, German, the real 403/410/500 flows, an own 429 page),
+      QuickParity `errorPagesAnswerWithTheirStatusInTheSkinModeAndLanguage` (all skins, both engines, axe) and
+      `errorPagesWorkWithoutScript`; guide `docs/components/error-pages.md`, `/error-pages` example with a real 404
+      (the examples app's Studio mapper no longer answers unknown addresses), `CHANGELOG.md`, API baseline.
 
 ### H2 — `SwFilter`: counts and bookmarkable links
 

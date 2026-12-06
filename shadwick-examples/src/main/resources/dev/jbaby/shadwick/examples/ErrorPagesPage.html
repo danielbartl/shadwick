@@ -1,0 +1,27 @@
+<wicket:extend xmlns:wicket="http://wicket.apache.org">
+<div><h1 class="ex-title">Error pages</h1><p class="ex-lead">What a visitor sees when something goes wrong: Shadwick's pages replace Wicket's own, in the current skin, theme, mode and language.</p></div>
+
+<section class="ex-section" aria-labelledby="denied-heading">
+  <h2 id="denied-heading">Access denied</h2>
+  <p class="sw-muted">An action this visitor may not take. The page answers with HTTP 403.</p>
+  <p><a wicket:id="denied" data-testid="denied">Open the admin settings</a></p>
+</section>
+
+<section class="ex-section" aria-labelledby="expired-heading">
+  <h2 id="expired-heading">Page expired</h2>
+  <p class="sw-muted">A page that is no longer in the session, e.g. after a long pause or a restart. HTTP 410.</p>
+  <p><a wicket:id="expired" data-testid="expired">Continue the old form</a></p>
+</section>
+
+<section class="ex-section" aria-labelledby="missing-heading">
+  <h2 id="missing-heading">Page not found</h2>
+  <p class="sw-muted">An address that leads nowhere. The servlet container's 404 is mapped to Shadwick's page.</p>
+  <p><a href="no-such-page" data-testid="missing">Open a page that doesn't exist</a></p>
+</section>
+
+<section class="ex-section" aria-labelledby="internal-heading">
+  <h2 id="internal-heading">Something went wrong</h2>
+  <p class="sw-muted">An unexpected error in deployment. In development Wicket shows the exception instead, so this is a preview. HTTP 500.</p>
+  <p><a href="error-pages/internal-error" data-testid="internal">Preview the internal error page</a></p>
+</section>
+</wicket:extend>

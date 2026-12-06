@@ -3,6 +3,7 @@ CTOR protected dev.jbaby.shadwick.components.form.BaseSwCalendar(java.lang.Strin
 CTOR protected dev.jbaby.shadwick.components.form.BaseSwFileUpload(java.lang.String,org.apache.wicket.model.IModel<java.lang.String>,org.apache.wicket.model.IModel<java.util.List<org.apache.wicket.markup.html.form.upload.FileUpload>>,org.apache.wicket.model.IModel<java.lang.String>)
 CTOR protected dev.jbaby.shadwick.components.form.BaseSwToggleGroup(java.lang.String,org.apache.wicket.model.IModel<java.lang.String>,org.apache.wicket.model.IModel<T>,org.apache.wicket.model.IModel<java.lang.String>)
 CTOR protected dev.jbaby.shadwick.components.table.SwLinkColumn(org.apache.wicket.model.IModel<java.lang.String>,S,dev.jbaby.shadwick.util.SerializableFunction<T, ?>)
+CTOR protected dev.jbaby.shadwick.pages.SwErrorPage(int,java.lang.String,org.apache.wicket.model.IModel<java.lang.String>,org.apache.wicket.model.IModel<java.lang.String>)
 CTOR public <K> dev.jbaby.shadwick.components.table.SwRowDetailsColumn(dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.String, org.apache.wicket.model.IModel<T>, ? extends org.apache.wicket.Component>,org.apache.wicket.model.IModel<? extends java.util.Collection<K>>,dev.jbaby.shadwick.util.SerializableFunction<? super T, ? extends K>)
 CTOR public <K> dev.jbaby.shadwick.components.table.SwSelectionColumn(org.apache.wicket.model.IModel<? extends java.util.Collection<K>>,dev.jbaby.shadwick.util.SerializableFunction<? super T, ? extends K>)
 CTOR public <K> dev.jbaby.shadwick.components.table.SwSelectionColumn(org.apache.wicket.model.IModel<? extends java.util.Collection<K>>,dev.jbaby.shadwick.util.SerializableFunction<? super T, ? extends K>,dev.jbaby.shadwick.util.SerializableFunction<? super java.util.List<K>, ? extends java.lang.Iterable<? extends T>>)
@@ -496,6 +497,10 @@ CTOR public dev.jbaby.shadwick.components.table.SwNumberColumn(org.apache.wicket
 CTOR public dev.jbaby.shadwick.components.table.SwRowDetailsColumn(dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.String, org.apache.wicket.model.IModel<T>, ? extends org.apache.wicket.Component>)
 CTOR public dev.jbaby.shadwick.components.table.SwRowDetailsColumn(dev.jbaby.shadwick.util.SerializableBiFunction<java.lang.String, org.apache.wicket.model.IModel<T>, ? extends org.apache.wicket.Component>,org.apache.wicket.model.IModel<? extends java.util.Collection<T>>)
 CTOR public dev.jbaby.shadwick.components.table.SwSelectionColumn(org.apache.wicket.model.IModel<? extends java.util.Collection<T>>)
+CTOR public dev.jbaby.shadwick.pages.SwAccessDeniedPage()
+CTOR public dev.jbaby.shadwick.pages.SwInternalErrorPage()
+CTOR public dev.jbaby.shadwick.pages.SwNotFoundPage()
+CTOR public dev.jbaby.shadwick.pages.SwPageExpiredPage()
 ENUM dev.jbaby.shadwick.AccessibilityChecks [FAIL, WARN, OFF]
 ENUM dev.jbaby.shadwick.Bundle [STANDALONE, EMBEDDED]
 ENUM dev.jbaby.shadwick.Mode [LIGHT, DARK, SYSTEM]
@@ -1133,6 +1138,9 @@ METHOD protected void dev.jbaby.shadwick.components.form.SwSelect.onInitialize()
 METHOD protected void dev.jbaby.shadwick.components.form.SwToggle.onConfigure()
 METHOD protected void dev.jbaby.shadwick.components.table.SwHeadersToolbar.configureHeader(org.apache.wicket.Component,int)
 METHOD protected void dev.jbaby.shadwick.components.table.SwHeadersToolbar.onSortChanged(java.util.Optional<org.apache.wicket.ajax.AjaxRequestTarget>)
+METHOD protected void dev.jbaby.shadwick.pages.SwErrorPage.onDetach()
+METHOD protected void dev.jbaby.shadwick.pages.SwErrorPage.onInitialize()
+METHOD protected void dev.jbaby.shadwick.pages.SwErrorPage.setHeaders(org.apache.wicket.request.http.WebResponse)
 METHOD public C dev.jbaby.shadwick.components.form.BaseSwField.getInput()
 METHOD public F dev.jbaby.shadwick.components.form.BaseSwCalendar.setCalendarLocale(java.util.Locale)
 METHOD public F dev.jbaby.shadwick.components.form.BaseSwCalendar.setCaption(dev.jbaby.shadwick.behaviors.CalendarBehavior$Caption)
@@ -1195,6 +1203,7 @@ METHOD public abstract void dev.jbaby.shadwick.SkinStore.save(dev.jbaby.shadwick
 METHOD public abstract void dev.jbaby.shadwick.ThemeStore.save(java.lang.String)
 METHOD public abstract void dev.jbaby.shadwick.components.SwButton.onClick(org.apache.wicket.ajax.AjaxRequestTarget)
 METHOD public boolean dev.jbaby.shadwick.ShadwickSettings.isAddResources()
+METHOD public boolean dev.jbaby.shadwick.ShadwickSettings.isErrorPages()
 METHOD public boolean dev.jbaby.shadwick.ShadwickSettings.isToastRichColors()
 METHOD public boolean dev.jbaby.shadwick.behaviors.AccordionBehavior.isExclusive()
 METHOD public boolean dev.jbaby.shadwick.behaviors.CalendarBehavior.allows(dev.jbaby.shadwick.components.form.DateRange)
@@ -1237,6 +1246,8 @@ METHOD public boolean dev.jbaby.shadwick.components.form.SwCheckBox.isIndetermin
 METHOD public boolean dev.jbaby.shadwick.components.form.SwFileDropzone.isPreviews()
 METHOD public boolean dev.jbaby.shadwick.components.table.SwRowDetailsColumn.isExpanded(T)
 METHOD public boolean dev.jbaby.shadwick.components.table.SwSelectionColumn.isSelected(T)
+METHOD public boolean dev.jbaby.shadwick.pages.SwErrorPage.isErrorPage()
+METHOD public boolean dev.jbaby.shadwick.pages.SwErrorPage.isVersioned()
 METHOD public dev.jbaby.shadwick.AccessibilityChecks dev.jbaby.shadwick.ShadwickSettings.getAccessibilityChecks()
 METHOD public dev.jbaby.shadwick.Bundle dev.jbaby.shadwick.ShadwickSettings.getBundle()
 METHOD public dev.jbaby.shadwick.Mode dev.jbaby.shadwick.ShadwickSettings.getDefaultMode()
@@ -1250,6 +1261,7 @@ METHOD public dev.jbaby.shadwick.ShadwickSettings dev.jbaby.shadwick.ShadwickSet
 METHOD public dev.jbaby.shadwick.ShadwickSettings dev.jbaby.shadwick.ShadwickSettings.setCurrentTheme(dev.jbaby.shadwick.Theme)
 METHOD public dev.jbaby.shadwick.ShadwickSettings dev.jbaby.shadwick.ShadwickSettings.setDefaultMode(dev.jbaby.shadwick.Mode)
 METHOD public dev.jbaby.shadwick.ShadwickSettings dev.jbaby.shadwick.ShadwickSettings.setDefaultTheme(dev.jbaby.shadwick.Theme)
+METHOD public dev.jbaby.shadwick.ShadwickSettings dev.jbaby.shadwick.ShadwickSettings.setErrorPages(boolean)
 METHOD public dev.jbaby.shadwick.ShadwickSettings dev.jbaby.shadwick.ShadwickSettings.setModeStorageKey(java.lang.String)
 METHOD public dev.jbaby.shadwick.ShadwickSettings dev.jbaby.shadwick.ShadwickSettings.setSkin(dev.jbaby.shadwick.Skin)
 METHOD public dev.jbaby.shadwick.ShadwickSettings dev.jbaby.shadwick.ShadwickSettings.setSkinStore(dev.jbaby.shadwick.SkinStore)
@@ -2169,6 +2181,7 @@ METHOD public int dev.jbaby.shadwick.components.SwMonthView$Day.number()
 METHOD public int dev.jbaby.shadwick.components.SwRating.getMax()
 METHOD public int dev.jbaby.shadwick.components.SwWizard.getCurrentStep()
 METHOD public int dev.jbaby.shadwick.components.form.SwRatingField.getMax()
+METHOD public int dev.jbaby.shadwick.pages.SwErrorPage.getStatus()
 METHOD public java.lang.Class<? extends org.apache.wicket.Page> dev.jbaby.shadwick.components.MenuItem.pageClass()
 METHOD public java.lang.Integer dev.jbaby.shadwick.behaviors.ItemTitleBehavior.getHeadingLevel()
 METHOD public java.lang.String dev.jbaby.shadwick.Bundle.suffix()
@@ -2861,6 +2874,7 @@ TYPE public abstract class dev.jbaby.shadwick.components.form.BaseSwFileUpload<F
 TYPE public abstract class dev.jbaby.shadwick.components.form.BaseSwInputField<T,C extends org.apache.wicket.markup.html.form.FormComponent<T>,F extends dev.jbaby.shadwick.components.form.BaseSwInputField<T, C, F>> extends dev.jbaby.shadwick.components.form.BaseSwField<T, C, F> implements []
 TYPE public abstract class dev.jbaby.shadwick.components.form.BaseSwToggleGroup<T,C extends org.apache.wicket.markup.html.form.FormComponent<T>,F extends dev.jbaby.shadwick.components.form.BaseSwToggleGroup<T, C, F>> extends dev.jbaby.shadwick.components.form.BaseSwField<T, C, F> implements []
 TYPE public abstract class dev.jbaby.shadwick.components.table.SwLinkColumn<T,S> extends org.apache.wicket.extensions.markup.html.repeater.data.table.LambdaColumn<T, S> implements []
+TYPE public abstract class dev.jbaby.shadwick.pages.SwErrorPage extends org.apache.wicket.markup.html.WebPage implements []
 TYPE public abstract interface dev.jbaby.shadwick.SkinStore implements [java.io.Serializable]
 TYPE public abstract interface dev.jbaby.shadwick.ThemeStore implements [java.io.Serializable]
 TYPE public abstract interface dev.jbaby.shadwick.components.form.ShowsErrorsInline implements []
@@ -3042,6 +3056,10 @@ TYPE public class dev.jbaby.shadwick.components.table.SwHeadersToolbar<S> extend
 TYPE public class dev.jbaby.shadwick.components.table.SwNumberColumn<T,S> extends org.apache.wicket.extensions.markup.html.repeater.data.table.LambdaColumn<T, S> implements []
 TYPE public class dev.jbaby.shadwick.components.table.SwRowDetailsColumn<T,S> extends org.apache.wicket.extensions.markup.html.repeater.data.table.AbstractColumn<T, S> implements [org.apache.wicket.extensions.markup.html.repeater.data.table.IStyledColumn<T, S>]
 TYPE public class dev.jbaby.shadwick.components.table.SwSelectionColumn<T,S> extends org.apache.wicket.extensions.markup.html.repeater.data.table.AbstractColumn<T, S> implements [org.apache.wicket.extensions.markup.html.repeater.data.table.IStyledColumn<T, S>]
+TYPE public class dev.jbaby.shadwick.pages.SwAccessDeniedPage extends dev.jbaby.shadwick.pages.SwErrorPage implements []
+TYPE public class dev.jbaby.shadwick.pages.SwInternalErrorPage extends dev.jbaby.shadwick.pages.SwErrorPage implements []
+TYPE public class dev.jbaby.shadwick.pages.SwNotFoundPage extends dev.jbaby.shadwick.pages.SwErrorPage implements []
+TYPE public class dev.jbaby.shadwick.pages.SwPageExpiredPage extends dev.jbaby.shadwick.pages.SwErrorPage implements []
 TYPE public final class dev.jbaby.shadwick.Shadwick extends java.lang.Object implements []
 TYPE public final class dev.jbaby.shadwick.Sw extends java.lang.Object implements []
 TYPE public final class dev.jbaby.shadwick.components.PageWindow extends java.lang.Object implements []

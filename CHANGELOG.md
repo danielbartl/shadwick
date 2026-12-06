@@ -6,6 +6,8 @@ Development continues on `0.3.0-SNAPSHOT`.
 
 ### Changed
 
+- `Shadwick.install` replaces Wicket's default access denied, page expired and internal error pages with Shadwick's
+  (below). Error pages an application sets itself stay; to keep Wicket's, call `setErrorPages(false)`.
 - The bundled icons are generated from Lucide 1.73.0 by a script in `shadwick-core/icons/`. Seven of 0.2.0's icons
   changed with it: `circle-help`, `loader-circle` (the spinner), `moon` and `sun`
   are drawn differently, `tag` has a filled dot, and `monitor` and `chevrons-up-down` draw the same shapes with
@@ -58,6 +60,10 @@ Development continues on `0.3.0-SNAPSHOT`.
 
 ### Added
 
+- Error pages: `Shadwick.install` puts `SwAccessDeniedPage` (403), `SwPageExpiredPage` (410) and
+  `SwInternalErrorPage` (500) in place of Wicket's own, in the current skin, theme, mode and language, wherever an
+  application hasn't set its own (`ShadwickSettings.setErrorPages(false)` keeps Wicket's). `SwNotFoundPage` (404) is
+  for the servlet container's 404 mapping, and `SwErrorPage` is the base for an application's own error pages.
 - Every Lucide icon is bundled: all 2,055 of Lucide 1.73.0 (0.2.0 had 70), by the names lucide.dev shows, such as
   `layout-dashboard`, `inbox`, `ticket`, `life-buoy` or `user-plus`. Lucide's old names for renamed icons work too
   (`trash-2` draws `trash`, `home` draws `house`), so every earlier name keeps working; `SwIcon.names()` lists the

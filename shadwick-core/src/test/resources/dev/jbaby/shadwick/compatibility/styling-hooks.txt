@@ -434,6 +434,7 @@ components/empty-state .sw-empty-header
 components/empty-state .sw-empty-media
 components/empty-state .sw-empty-media [data-variant] prop icon
 components/empty-state .sw-empty-title
+components/error-pages .sw-error-page
 components/feedback .sw-feedback-list
 components/fieldsets-custom-fields .sw-custom-field
 components/fieldsets-custom-fields .sw-field-legend

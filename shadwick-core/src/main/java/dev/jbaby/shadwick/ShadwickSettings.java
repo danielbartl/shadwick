@@ -31,6 +31,7 @@ public class ShadwickSettings implements Serializable {
     private Bundle bundle = Bundle.STANDALONE;
     private SkinStore skinStore;
     private boolean addResources = true;
+    private boolean errorPages = true;
     private AccessibilityChecks accessibilityChecks;
     private dev.jbaby.shadwick.behaviors.ToastBehavior.Position toastPosition =
             dev.jbaby.shadwick.behaviors.ToastBehavior.Position.BOTTOM_END;
@@ -281,6 +282,21 @@ public class ShadwickSettings implements Serializable {
      */
     public ShadwickSettings setAddResources(boolean addResources) {
         this.addResources = addResources;
+        return this;
+    }
+
+    public boolean isErrorPages() {
+        return errorPages;
+    }
+
+    /**
+     * Whether Shadwick's error pages replace Wicket's own (the default): {@code SwAccessDeniedPage},
+     * {@code SwPageExpiredPage} and {@code SwInternalErrorPage}, in the current skin, theme and mode and in Shadwick's
+     * languages. Only pages still set to Wicket's defaults when {@code Application.init()} ends are replaced, so error
+     * pages the application sets itself stay. {@code false} keeps Wicket's.
+     */
+    public ShadwickSettings setErrorPages(boolean errorPages) {
+        this.errorPages = errorPages;
         return this;
     }
 

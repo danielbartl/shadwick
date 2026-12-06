@@ -171,6 +171,22 @@
     "example": "ToastPage"
   },
   {
+    "slug": "components/error-pages",
+    "title": "Error pages",
+    "group": "Actions and feedback",
+    "description": "Access denied, page expired, not found and internal error pages in your skin and language.",
+    "apis": [
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/pages/SwErrorPage.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/pages/SwAccessDeniedPage.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/pages/SwPageExpiredPage.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/pages/SwInternalErrorPage.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/pages/SwNotFoundPage.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/ShadwickSettings.java"
+    ],
+    "hooks": ["sw-error-page"],
+    "example": "ErrorPagesPage"
+  },
+  {
     "slug": "components/feedback",
     "title": "Feedback",
     "group": "Actions and feedback",

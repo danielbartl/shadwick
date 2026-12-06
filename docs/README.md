@@ -33,6 +33,7 @@ record details, timelines, lazy panels, tags, avatar groups and process steps. S
 - [Button groups and split buttons](components/button-groups.md) — Connected controls and primary actions with related commands.
 - [Busy controls](components/busy-controls.md) — Show pending work and guard repeated Ajax activation.
 - [Toasts](components/toasts.md) — Notifications, dismissal, timing and accessible announcements.
+- [Error pages](components/error-pages.md) — Access denied, page expired, not found and internal error pages in your skin and language.
 - [Feedback](components/feedback.md) — Inline validation, fenced feedback panels and feedback toasts.
 
 ## Forms and choices
