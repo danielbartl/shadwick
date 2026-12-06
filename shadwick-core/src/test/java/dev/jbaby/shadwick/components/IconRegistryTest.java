@@ -7,38 +7,20 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import static org.assertj.core.api.Assertions.*;
+import java.util.stream.Stream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 /** The bundled Lucide icons and their old names, and the lookup order of application and bundled icons. */
 class IconRegistryTest {
 
-    private WicketTester tester;
-
-    @BeforeEach
-    void setUp() { tester = new WicketTester(); }
-
-    @AfterEach
-    void tearDown() {
-        if (tester.getLastResponse() != null) {
-            assertThat(tester.getLastResponseAsString()).doesNotContain("style=").doesNotContainPattern("\\son[a-z]+=");
-        }
-        tester.destroy();
-    }
-
-    private String rendered(String name) {
-        tester.startComponentInPage(new SwIcon("icon", name), Markup.of("<svg wicket:id='icon'></svg>"));
-        return tester.getTagByWicketId("icon").getValue();
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"circle-plus", "clipboard-list", "file-question-mark", "hard-hat", "inbox",
-            "layout-dashboard", "life-buoy", "loader", "message-circle", "rotate-ccw", "server-crash", "shield-alert",
-            "tags", "ticket", "user-plus", "user-x", "wrench"})
-    void theIconsAHelpDeskNeedsAreBundled(String name) {
-        assertThat(rendered(name)).matches("(<(path|circle|rect|line|polyline|polygon|ellipse) [^<>]*/>)+");
-    }
+    private static final String CIRCLE = "<circle cx=\"1\" cy=\"1\" r=\"1\"/>";
+    private static final String SQUARE = "<rect width=\"4\" height=\"4\"/>";
 
     // 0.3.0-SNAPSHOT bundled these 147 names (0.2.0 a subset of 70) before every Lucide icon was: each must keep working
     private static final String EARLIER_NAMES = """
@@ -59,70 +41,185 @@ class IconRegistryTest {
             wrench x zap
             """;
 
-    @Test
-    void everyIconBundledBeforeStillRenders() {
-        for (String name : EARLIER_NAMES.strip().split("\\s+")) {
-            assertThat(SwIcon.decorativeMarkup(name)).as(name)
-                    .containsPattern("<svg [^<>]*>(<(path|circle|rect|line|polyline|polygon|ellipse) [^<>]*/>)+</svg>");
+    private WicketTester tester;
+    private WicketTester other;
+
+    @BeforeEach
+    void setUp() {
+        tester = new WicketTester();
+    }
+
+    @AfterEach
+    void tearDown() {
+        if (tester.getLastResponse() != null) {
+            assertThat(tester.getLastResponseAsString()).doesNotContain("style=").doesNotContainPattern("\\son[a-z]+=");
         }
+        if (other != null) other.destroy();
+        tester.destroy();
+    }
+
+    private String rendered(String name) {
+        tester.startComponentInPage(new SwIcon("icon", name), Markup.of("<svg wicket:id='icon'></svg>"));
+        return tester.getTagByWicketId("icon").getValue();
+    }
+
+    static Stream<String> earlierNames() {
+        return Stream.of(EARLIER_NAMES.strip().split("\\s+"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"circle-plus", "clipboard-list", "file-question-mark", "hard-hat", "inbox",
+            "layout-dashboard", "life-buoy", "loader", "message-circle", "rotate-ccw", "server-crash", "shield-alert",
+            "tags", "ticket", "user-plus", "user-x", "wrench"})
+    void whenAnIconAHelpDeskNeedsRenders_thenItIsDrawnFromBundledShapes(String name) {
+        // when
+        String shapes = rendered(name);
+
+        // then
+        assertThat(shapes).matches("(<(path|circle|rect|line|polyline|polygon|ellipse) [^<>]*/>)+");
+    }
+
+    @ParameterizedTest
+    @MethodSource("earlierNames")
+    void whenTheMarkupOfANameBundledBeforeEveryLucideIconWasIsMade_thenItIsStillAnSvgOfShapes(String name) {
+        // when
+        String markup = SwIcon.decorativeMarkup(name);
+
+        // then
+        assertThat(markup).containsPattern("<svg [^<>]*>(<(path|circle|rect|line|polyline|polygon|ellipse) [^<>]*/>)+</svg>");
     }
 
     @Test
-    void everyLucideIconIsBundledByItsCurrentName() {
-        assertThat(SwIcon.names()).hasSize(2055).contains("rocket", "trash", "house", "triangle-exclamation-point",
+    void whenTheIconNamesAreListed_thenTheyAreEveryLucideIconByItsCurrentName() {
+        // when
+        var names = SwIcon.names();
+
+        // then
+        assertThat(names).hasSize(2055).contains("rocket", "trash", "house", "triangle-exclamation-point",
                 "circle-exclamation-point", "funnel", "plus", "search");
-        assertThat(rendered("rocket")).startsWith("<path d=");
     }
 
     @Test
-    void anOldLucideNameRendersTheRenamedIconButIsntListed() {
-        assertThat(rendered("trash-2")).isEqualTo(rendered("trash"));
-        assertThat(rendered("home")).isEqualTo(rendered("house"));
-        assertThat(rendered("triangle-alert")).isEqualTo(rendered("triangle-exclamation-point"));
-        assertThat(SwIcon.names()).doesNotContain("trash-2", "home", "triangle-alert");
+    void whenAnIconNewToLucideRenders_thenItIsDrawn() {
+        // when
+        String shapes = rendered("rocket");
+
+        // then
+        assertThat(shapes).startsWith("<path d=");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"trash-2, trash", "home, house", "triangle-alert, triangle-exclamation-point"})
+    void givenAnOldLucideName_whenItRenders_thenItDrawsTheRenamedIcon(String old, String current) {
+        // given
+        String renamed = rendered(current);
+
+        // when
+        String shapes = rendered(old);
+
+        // then
+        assertThat(shapes).isEqualTo(renamed);
     }
 
     @Test
-    void anUnknownNameFailsWithTheClosestNamesInsteadOfAllOfThem() {
+    void whenTheIconNamesAreListed_thenOldNamesAreLeftOut() {
+        // when
+        var names = SwIcon.names();
+
+        // then
+        assertThat(names).doesNotContain("trash-2", "home", "triangle-alert");
+    }
+
+    @Test
+    void whenAnIconNameIsMisspelt_thenItFailsWithTheClosestNamesAndTheIconListInAShortMessage() {
+        // when / then
         assertThatIllegalArgumentException().isThrownBy(() -> new SwIcon("icon", "serach"))
                 .withMessageStartingWith("No icon \"serach\"; did you mean search")
                 .withMessageContaining("https://lucide.dev/icons/").withMessageContaining("Lucide 1.73.0")
                 .satisfies(error -> assertThat(error.getMessage()).hasSizeLessThan(300));
+    }
+
+    @Test
+    void whenAnUnknownNameIsCloseToAnOldName_thenTheOldNameIsSuggestedToo() {
+        // when / then
         assertThatIllegalArgumentException().isThrownBy(() -> new SwIcon("icon", "trash-3"))
                 .withMessageStartingWith("No icon \"trash-3\"; did you mean trash-2, trash? The bundled icons");
+    }
+
+    @Test
+    void whenAnUnknownNameIsCloseToNothing_thenTheMessageOnlyPointsToTheIconList() {
+        // when / then
         assertThatIllegalArgumentException().isThrownBy(() -> new SwIcon("icon", "qqqqqqqqqq"))
                 .withMessage("No icon \"qqqqqqqqqq\". The bundled icons are Lucide 1.73.0's, by the names on https://lucide.dev/icons/");
     }
 
     @Test
-    void anApplicationsIconReplacesABundledOneAlsoUnderItsOldName() {
-        Shadwick.install(tester.getApplication())
-                .registerIcon("trash", "<circle cx=\"1\" cy=\"1\" r=\"1\"/>")
-                .registerIcon("home", "<rect width=\"4\" height=\"4\"/>");
-        assertThat(rendered("trash-2")).isEqualTo("<circle cx=\"1\" cy=\"1\" r=\"1\"/>");
-        assertThat(rendered("home")).isEqualTo("<rect width=\"4\" height=\"4\"/>");
-        assertThat(rendered("house")).isNotEqualTo("<rect width=\"4\" height=\"4\"/>");
+    void givenApplicationIconsUnderCurrentAndOldNames_whenTheyRenderByOldName_thenTheApplicationsIconsAreDrawn() {
+        // given
+        Shadwick.install(tester.getApplication()).registerIcon("trash", CIRCLE).registerIcon("home", SQUARE);
+
+        // when
+        String trash = rendered("trash-2");
+        String home = rendered("home");
+
+        // then
+        assertThat(trash).isEqualTo(CIRCLE);
+        assertThat(home).isEqualTo(SQUARE);
     }
 
     @Test
-    void anApplicationsIconIsFoundFirstAndOnlyInThatApplication() {
-        Shadwick.install(tester.getApplication())
-                .registerIcon("plus", "<circle cx=\"1\" cy=\"1\" r=\"1\"/>")
-                .registerIcon("app-only-icon", "<rect width=\"4\" height=\"4\"/>");
-        assertThat(rendered("plus")).isEqualTo("<circle cx=\"1\" cy=\"1\" r=\"1\"/>");
-        assertThat(rendered("app-only-icon")).isEqualTo("<rect width=\"4\" height=\"4\"/>");
-        assertThat(SwIcon.names()).contains("app-only-icon", "plus", "search");
-        assertThat(SwIcon.decorativeMarkup("app-only-icon")).contains("<rect width=\"4\" height=\"4\"/>")
-                .contains("aria-hidden=\"true\"");
+    void givenAnApplicationIconUnderAnOldName_whenTheCurrentNameRenders_thenTheBundledIconIsDrawn() {
+        // given
+        Shadwick.install(tester.getApplication()).registerIcon("home", SQUARE);
 
-        WicketTester other = new WicketTester();
-        try {
-            assertThat(SwIcon.names()).doesNotContain("app-only-icon");
-            assertThatIllegalArgumentException().isThrownBy(() -> new SwIcon("icon", "app-only-icon"));
-            other.startComponentInPage(new SwIcon("icon", "plus"), Markup.of("<svg wicket:id='icon'></svg>"));
-            assertThat(other.getTagByWicketId("icon").getValue()).isEqualTo("<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>");
-        } finally {
-            other.destroy();
-        }
+        // when
+        String house = rendered("house");
+
+        // then
+        assertThat(house).isNotEqualTo(SQUARE);
+    }
+
+    @Test
+    void givenApplicationIcons_whenTheyRender_thenTheyAreFoundBeforeTheBundledOnes() {
+        // given
+        Shadwick.install(tester.getApplication()).registerIcon("plus", CIRCLE).registerIcon("app-only-icon", SQUARE);
+
+        // when
+        String plus = rendered("plus");
+        String appOnly = rendered("app-only-icon");
+
+        // then
+        assertThat(plus).isEqualTo(CIRCLE);
+        assertThat(appOnly).isEqualTo(SQUARE);
+    }
+
+    @Test
+    void givenAnApplicationIcon_whenTheNamesAreListedAndItsMarkupIsMade_thenItIsListedAndDecorative() {
+        // given
+        Shadwick.install(tester.getApplication()).registerIcon("app-only-icon", SQUARE);
+
+        // when
+        var names = SwIcon.names();
+        String markup = SwIcon.decorativeMarkup("app-only-icon");
+
+        // then
+        assertThat(names).contains("app-only-icon", "plus", "search");
+        assertThat(markup).contains(SQUARE).contains("aria-hidden=\"true\"");
+    }
+
+    @Test
+    void givenIconsOfOneApplication_whenAnotherApplicationUsesIcons_thenItSeesOnlyTheBundledOnes() {
+        // given
+        Shadwick.install(tester.getApplication()).registerIcon("plus", CIRCLE).registerIcon("app-only-icon", SQUARE);
+
+        // when
+        other = new WicketTester();
+        var names = SwIcon.names();
+        other.startComponentInPage(new SwIcon("icon", "plus"), Markup.of("<svg wicket:id='icon'></svg>"));
+
+        // then
+        assertThat(names).doesNotContain("app-only-icon");
+        assertThatIllegalArgumentException().isThrownBy(() -> new SwIcon("icon", "app-only-icon"));
+        assertThat(other.getTagByWicketId("icon").getValue()).isEqualTo("<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>");
     }
 }
