@@ -140,314 +140,6 @@ class SwDialogTest {
         }
     }
 
-    @Test
-    void theDialogsFormIsADirectChildOfTheDialogElement() {
-        tester.startPage(new DialogPage(false));
-
-        TagTester form = TagTester.createTagByName(tester.getLastResponseAsString(), "dialog").getChild("form");
-        assertThat(form).isNotNull();
-        assertThat(form.getAttribute("class")).isEqualTo("sw-dialog-form");
-        // Without a trigger label there is no trigger button
-        assertThat(tester.getLastResponseAsString()).doesNotContain("command=\"show-modal\"");
-    }
-
-    private TagTester dialogTag() {
-        return TagTester.createTagByName(tester.getLastResponseAsString(), "dialog");
-    }
-
-    @Test
-    void openReRendersTheContentAndShowsTheDialog() {
-        DialogPage page = tester.startPage(new DialogPage(false));
-        page.name.setObject("Grace");
-
-        tester.clickLink("open");
-
-        assertThat(page.dialog.isOpen()).isTrue();
-        tester.assertComponentOnAjaxResponse("dialog");
-        String response = tester.getLastResponseAsString();
-        assertThat(response).contains("value=\"Grace\"");
-        assertThat(response).contains("Shadwick.showDialog(");
-    }
-
-    @Test
-    void closedAndOpenedAgainInOneRequestItStaysOpen() {
-        DialogPage page = tester.startPage(new DialogPage(false));
-        tester.clickLink("open");
-
-        tester.clickLink("closeAndOpen");
-
-        assertThat(page.closed).isEqualTo(1);
-        assertThat(page.dialog.isOpen()).isTrue();
-        // The browser isn't told to close it after showing it again
-        assertThat(tester.getLastResponseAsString()).contains("Shadwick.showDialog(").doesNotContain(".close()");
-    }
-
-    @Test
-    void thePanelRendersItsOwnTagSoItCanBeReRendered() {
-        tester.startPage(new DialogPage(false));
-
-        TagTester panel = tester.getTagByWicketId("dialog");
-        assertThat(panel.getName()).isEqualTo("div");
-        assertThat(panel.getAttribute("class")).isEqualTo("sw-dialog-root");
-        assertThat(panel.getAttribute("id")).isNotBlank();
-    }
-
-    @Test
-    void openWithoutATargetOpensTheDialogOnTheNextFullRender() {
-        DialogPage page = new DialogPage(false);
-        assertThat(page.dialog.open()).isSameAs(page.dialog);
-        assertThat(page.dialog.isOpen()).isTrue();
-        tester.startPage(page);
-        String html = tester.getLastResponseAsString();
-        TagTester dialog = TagTester.createTagByName(html, "dialog");
-        assertThat(html).contains("Shadwick.showDialog(\"" + dialog.getAttribute("id") + "\")");
-        // A dialog opened for this render fades in, rather than appearing at once as a re-rendered open one does
-        assertThat(dialog.getAttribute("data-sw-instant")).isNull();
-
-        tester.startPage(new DialogPage(false));
-        assertThat(tester.getLastResponseAsString()).doesNotContain("Shadwick.showDialog(");
-    }
-
-    @Test
-    void aSheetAndAConfirmDialogOpenForTheNextRenderToo() {
-        SwSheet sheet = new SwSheet("sheet", "Edit").open();
-        SwConfirmDialog confirm = new SwConfirmDialog("confirm").open();
-        assertThat(sheet.isOpen()).isTrue();
-        assertThat(confirm.isOpen()).isTrue();
-    }
-
-    @Test
-    void reRenderingAnOpenDialogKeepsItOpen() {
-        tester.startPage(new DialogPage(false));
-        tester.clickLink("refresh");
-        tester.assertComponentOnAjaxResponse("dialog");
-        assertThat(tester.getLastResponseAsString()).doesNotContain("Shadwick.showDialog(");
-
-        tester.clickLink("open");
-        tester.clickLink("refresh");
-        assertThat(tester.getLastResponseAsString()).contains("Shadwick.showDialog(");
-    }
-
-    @Test
-    void closingInTheBrowserTellsTheServer() {
-        DialogPage page = tester.startPage(new DialogPage(false));
-        // Not for a close the server asked for, nor for a dialog replaced by a re-render,
-        // which is checked on the element the event fired on, not on the one with its id now
-        assertThat(tester.getLastResponseAsString()).contains("data-sw-closing")
-                .contains("var d=attrs.event&&attrs.event.target;if(!d||!d.isConnected)");
-        tester.clickLink("open");
-
-        // Cancel, Escape or a click on the backdrop
-        tester.executeAjaxEvent("dialog:dialog", "close");
-
-        assertThat(page.dialog.isOpen()).isFalse();
-        assertThat(page.closed).isEqualTo(1);
-    }
-
-    @Test
-    void closeRunsOnCloseOnceAndOnlyWhenOpen() {
-        DialogPage page = tester.startPage(new DialogPage(false));
-        tester.clickLink("close");
-        assertThat(page.closed).isZero();
-
-        tester.clickLink("open");
-        tester.clickLink("close");
-        tester.clickLink("close");
-
-        assertThat(page.closed).isEqualTo(1);
-        assertThat(page.dialog.isOpen()).isFalse();
-        // Marked, so the browser doesn't report this close back
-        assertThat(tester.getLastResponseAsString()).contains("setAttribute('data-sw-closing','')").contains(".close()");
-    }
-
-    @Test
-    void contentOpenedWithTheDialogIsRemovedWhenItCloses() {
-        DialogPage page = tester.startPage(new DialogPage(false));
-        tester.clickLink("openOnce");
-        tester.assertLabel("dialog:dialog:form:content", "Just this once");
-
-        tester.executeAjaxEvent("dialog:dialog", "close");
-
-        assertThat(page.dialog.getForm().get(SwDialog.CONTENT_ID)).isNotInstanceOf(Label.class);
-        tester.assertComponentOnAjaxResponse("dialog:dialog:form");
-    }
-
-    @Test
-    void closedByTheServerTheDialogKeepsItsContentInSightUntilItOpensAgain() {
-        DialogPage page = tester.startPage(new DialogPage(false));
-        tester.clickLink("openOnce");
-
-        tester.clickLink("close");
-        assertThat(page.dialog.getForm().get(SwDialog.CONTENT_ID)).isNotInstanceOf(Label.class);
-        // Not rendered now, so the content fades out with the dialog
-        assertThat(tester.getLastResponseAsString()).doesNotContain("<component id=\"" + page.dialog.getForm().getMarkupId() + "\"");
-
-        tester.clickLink("open");
-        assertThat(tester.getLastResponseAsString()).doesNotContain("Just this once");
-    }
-
-    @Test
-    void closingInTheBrowserShowsTheModelsAgain() {
-        // As in production, where Wicket removes the messages it showed
-        tester.getApplication().getApplicationSettings().setFeedbackMessageCleanupFilter(new DefaultCleanupFeedbackMessageFilter());
-        DialogPage page = tester.startPage(new DialogPage(false));
-        tester.clickLink("open");
-        tester.newFormTester("dialog:dialog:form").setValue("content:name:input", "");
-        tester.executeAjaxEvent("dialog:dialog:form:confirm", "click");
-        assertThat(page.nameField.getInput().hasRawInput()).isTrue();
-
-        tester.executeAjaxEvent("dialog:dialog", "close");
-
-        // Without the input that wasn't confirmed, nor its error
-        tester.assertComponentOnAjaxResponse("dialog:dialog:form");
-        assertThat(page.nameField.getInput().hasRawInput()).isFalse();
-        assertThat(tester.getLastResponseAsString()).contains("value=\"Ada\"").doesNotContain("is required");
-    }
-
-    @Test
-    void theBrowserTellsTheServerOnceTheDialogIsOutOfSight() {
-        tester.startPage(new DialogPage(false));
-
-        // After the skins' transition, and not if it was opened again by then
-        assertThat(tester.getLastResponseAsString()).contains("\"tr\":{").contains("\"d\":150").contains("return !d.open;");
-    }
-
-    @Test
-    void anOpenDialogRenderedAgainShowsAtOnce() {
-        tester.startPage(new DialogPage(false));
-        tester.clickLink("open");
-        assertThat(dialogTag().getAttribute("data-sw-instant")).isNull();
-
-        tester.clickLink("refresh");
-        assertThat(dialogTag().hasAttribute("data-sw-instant")).isTrue();
-        tester.clickLink("open");
-        assertThat(dialogTag().hasAttribute("data-sw-instant")).isTrue();
-    }
-
-    @Test
-    void theTriggerTellsTheServerTheDialogIsOpen() {
-        SwDialog dialog = new SwDialog("dialog", "Title").setTrigger("Open");
-        tester.startComponentInPage(dialog);
-        assertThat(dialog.isOpen()).isFalse();
-
-        tester.executeAjaxEvent("dialog:trigger", "click");
-
-        assertThat(dialog.isOpen()).isTrue();
-    }
-
-    @Test
-    void confirmWithValidInputRunsOnConfirmAndCloses() {
-        DialogPage page = tester.startPage(new DialogPage(false));
-
-        FormTester formTester = tester.newFormTester("dialog:dialog:form");
-        formTester.setValue("content:name:input", "Grace");
-        tester.executeAjaxEvent("dialog:dialog:form:confirm", "click");
-
-        assertThat(page.confirmed).isEqualTo(1);
-        assertThat(page.closed).isEqualTo(1);
-        assertThat(page.dialog.isOpen()).isFalse();
-        assertThat(page.name.getObject()).isEqualTo("Grace");
-        assertThat(tester.getLastResponseAsString()).contains(".close()");
-    }
-
-    @Test
-    void openingItAgainInOnConfirmKeepsItOpen() {
-        DialogPage page = tester.startPage(new DialogPage(false));
-        page.reopenOnConfirm = true;
-        tester.clickLink("open");
-
-        tester.executeAjaxEvent("dialog:dialog:form:confirm", "click");
-
-        assertThat(page.confirmed).isEqualTo(1);
-        assertThat(page.closed).isZero();
-        assertThat(page.dialog.isOpen()).isTrue();
-        assertThat(tester.getLastResponseAsString()).contains("Shadwick.showDialog(").doesNotContain(".close()");
-    }
-
-    @Test
-    void confirmWithInvalidInputStaysOpenAndShowsTheErrors() {
-        DialogPage page = tester.startPage(new DialogPage(false));
-
-        FormTester formTester = tester.newFormTester("dialog:dialog:form");
-        formTester.setValue("content:name:input", "");
-        tester.executeAjaxEvent("dialog:dialog:form:confirm", "click");
-
-        assertThat(page.confirmed).isZero();
-        String response = tester.getLastResponseAsString();
-        assertThat(response).doesNotContain(".close()");
-        // In place, by the field: the focus stays where it is and the message is announced
-        assertThat(response).contains("Shadwick.fieldFeedback(").contains("'Name' is required.")
-                .doesNotContain("<component id=\"" + page.dialog.getForm().getMarkupId() + "\"");
-    }
-
-    @Test
-    void anErrorReportedOnTheDialogItselfReRendersItsForm() {
-        DialogPage page = tester.startPage(new DialogPage(false));
-        page.rejectOnDialog = true;
-
-        tester.executeAjaxEvent("dialog:dialog:form:confirm", "click");
-
-        tester.assertComponentOnAjaxResponse("dialog:dialog:form");
-        assertThat(tester.getLastResponseAsString()).doesNotContain(".close()");
-    }
-
-    @Test
-    void anErrorReportedInOnConfirmKeepsTheDialogOpen() {
-        DialogPage page = tester.startPage(new DialogPage(false));
-        page.rejectName = "Taken";
-
-        FormTester formTester = tester.newFormTester("dialog:dialog:form");
-        formTester.setValue("content:name:input", "Taken");
-        tester.executeAjaxEvent("dialog:dialog:form:confirm", "click");
-
-        String response = tester.getLastResponseAsString();
-        assertThat(response).doesNotContain(".close()");
-        assertThat(response).contains("That name is taken.");
-    }
-
-    @Test
-    void openDiscardsInputLeftFromAFailedConfirm() {
-        tester.startPage(new DialogPage(false));
-        FormTester formTester = tester.newFormTester("dialog:dialog:form");
-        formTester.setValue("content:name:input", "");
-        tester.executeAjaxEvent("dialog:dialog:form:confirm", "click");
-        tester.cleanupFeedbackMessages();
-
-        tester.clickLink("open");
-
-        String response = tester.getLastResponseAsString();
-        assertThat(response).contains("value=\"Ada\"").doesNotContain("is required");
-    }
-
-    @Test
-    void insideAnotherFormTheDialogsFormRendersAsANestedFormDiv() {
-        DialogPage page = tester.startPage(new DialogPage(true));
-
-        TagTester nested = tester.getTagByWicketId("form");
-        assertThat(nested.getName()).isEqualTo("div");
-        assertThat(nested.getAttribute("class")).isEqualTo("sw-dialog-form");
-
-        // Confirming submits just the dialog's (nested) form
-        FormTester formTester = tester.newFormTester("outer:dialog:dialog:form");
-        formTester.setValue("content:name:input", "Grace");
-        tester.executeAjaxEvent("outer:dialog:dialog:form:confirm", "click");
-        assertThat(page.confirmed).isEqualTo(1);
-        assertThat(page.name.getObject()).isEqualTo("Grace");
-    }
-
-    @Test
-    void insideAnotherFormConfirmIsNoSubmitButtonOfThatForm() {
-        // Else Enter in a field of the page's form could click it, as its first submit button
-        tester.startPage(new DialogPage(true));
-        assertThat(tester.getTagByWicketId("confirm").getAttribute("type")).isEqualTo("button");
-    }
-
-    @Test
-    void inItsOwnFormConfirmIsASubmitButton() {
-        tester.startPage(new DialogPage(false));
-        assertThat(tester.getTagByWicketId("confirm").getAttribute("type")).isEqualTo("submit");
-    }
-
     /** A dialog on a tag that deployment mode leaves out, opened from the server. */
     public static class ContainerPage extends WebPage implements IMarkupResourceStreamProvider {
         public final SwDialog dialog = new SwDialog("dialog", "Title");
@@ -469,137 +161,742 @@ class SwDialogTest {
         }
     }
 
-    @Test
-    void onAWicketContainerItOpensAlsoInDeploymentMode() {
-        tester.getApplication().getMarkupSettings().setStripWicketTags(true);
-        ContainerPage page = tester.startPage(ContainerPage.class);
-        String dialogId = page.dialog.get("dialog").getMarkupId();
-        assertThat(tester.getLastResponseAsString()).doesNotContain("wicket:container").contains("id=\"" + dialogId + "\"");
+    private String html() {
+        return tester.getLastResponseAsString();
+    }
 
+    private TagTester dialogTag() {
+        return TagTester.createTagByName(html(), "dialog");
+    }
+
+    /** The id of the panel around the dialog element. */
+    private String rootId() {
+        return tester.getTagByWicketId("dialog").getAttribute("id");
+    }
+
+    private String formId() {
+        return tester.getTagByWicketId("form").getAttribute("id");
+    }
+
+    private String rendered(String id) {
+        return "<component id=\"" + id + "\"";
+    }
+
+    private void confirmWithName(String name) {
+        tester.newFormTester("dialog:dialog:form").setValue("content:name:input", name);
+        confirm();
+    }
+
+    private void confirm() {
+        tester.executeAjaxEvent("dialog:dialog:form:confirm", "click");
+    }
+
+    private void closeInTheBrowser() {
+        tester.executeAjaxEvent("dialog:dialog", "close");
+    }
+
+    @Test
+    void whenTheDialogRenders_thenItsFormIsADirectChildOfTheDialogElement() {
+        // when
+        tester.startPage(new DialogPage(false));
+
+        // then
+        TagTester form = dialogTag().getChild("form");
+        assertThat(form).isNotNull();
+        assertThat(form.getAttribute("class")).isEqualTo("sw-dialog-form");
+    }
+
+    @Test
+    void givenNoTriggerLabel_whenTheDialogRenders_thenThereIsNoTriggerButton() {
+        // given
+        DialogPage page = new DialogPage(false);
+
+        // when
+        tester.startPage(page);
+
+        // then
+        assertThat(html()).doesNotContain("command=\"show-modal\"");
+    }
+
+    @Test
+    void givenAChangedModel_whenTheDialogIsOpened_thenItIsRenderedAgainWithTheModelAndShown() {
+        // given
+        DialogPage page = tester.startPage(new DialogPage(false));
+        String root = rootId();
+        page.name.setObject("Grace");
+
+        // when
         tester.clickLink("open");
 
-        // The <dialog> inside, by an id the page has
-        tester.assertComponentOnAjaxResponse(page.dialog.get("dialog"));
-        assertThat(tester.getLastResponseAsString()).contains("Shadwick.showDialog(");
+        // then
+        assertThat(page.dialog.isOpen()).isTrue();
+        assertThat(html()).contains(rendered(root), "value=\"Grace\"", "Shadwick.showDialog(");
     }
 
     @Test
-    void submittingTheOuterFormLeavesTheClosedDialogsFieldsOut() {
-        DialogPage page = tester.startPage(new DialogPage(true));
+    void givenAnOpenDialog_whenItIsClosedAndOpenedAgainInOneRequest_thenItStaysOpen() {
+        // given
+        DialogPage page = tester.startPage(new DialogPage(false));
+        tester.clickLink("open");
 
-        // The dialog's required field is empty, but the dialog isn't what's submitted
+        // when
+        tester.clickLink("closeAndOpen");
+
+        // then
+        assertThat(page.closed).isEqualTo(1);
+        assertThat(page.dialog.isOpen()).isTrue();
+        assertThat(html()).contains("Shadwick.showDialog(").doesNotContain(".close()");
+    }
+
+    @Test
+    void whenTheDialogRenders_thenThePanelRendersItsOwnTagWithAnIdSoItCanBeRenderedAgain() {
+        // when
+        tester.startPage(new DialogPage(false));
+
+        // then
+        TagTester panel = tester.getTagByWicketId("dialog");
+        assertThat(panel.getName()).isEqualTo("div");
+        assertThat(panel.getAttribute("class")).isEqualTo("sw-dialog-root");
+        assertThat(panel.getAttribute("id")).isNotBlank();
+    }
+
+    @Test
+    void givenADialog_whenItIsOpenedWithoutATarget_thenItIsOpen() {
+        // given
+        DialogPage page = new DialogPage(false);
+
+        // when
+        SwDialog opened = page.dialog.open();
+
+        // then
+        assertThat(opened).isSameAs(page.dialog);
+        assertThat(page.dialog.isOpen()).isTrue();
+    }
+
+    @Test
+    void givenADialogOpenedWithoutATarget_whenThePageRenders_thenTheDialogIsShownFadingIn() {
+        // given
+        DialogPage page = new DialogPage(false);
+        page.dialog.open();
+
+        // when
+        tester.startPage(page);
+
+        // then
+        assertThat(html()).contains("Shadwick.showDialog(\"" + dialogTag().getAttribute("id") + "\")");
+        assertThat(dialogTag().getAttribute("data-sw-instant")).isNull();
+    }
+
+    @Test
+    void givenAClosedDialog_whenThePageRenders_thenItIsNotShown() {
+        // given
+        DialogPage page = new DialogPage(false);
+
+        // when
+        tester.startPage(page);
+
+        // then
+        assertThat(html()).doesNotContain("Shadwick.showDialog(");
+    }
+
+    @Test
+    void whenASheetAndAConfirmDialogAreOpenedWithoutATarget_thenTheyAreOpen() {
+        // when
+        SwSheet sheet = new SwSheet("sheet", "Edit").open();
+        SwConfirmDialog confirm = new SwConfirmDialog("confirm").open();
+
+        // then
+        assertThat(sheet.isOpen()).isTrue();
+        assertThat(confirm.isOpen()).isTrue();
+    }
+
+    @Test
+    void givenAClosedDialog_whenItIsRenderedAgain_thenItIsNotShown() {
+        // given
+        tester.startPage(new DialogPage(false));
+        String root = rootId();
+
+        // when
+        tester.clickLink("refresh");
+
+        // then
+        assertThat(html()).contains(rendered(root)).doesNotContain("Shadwick.showDialog(");
+    }
+
+    @Test
+    void givenAnOpenDialog_whenItIsRenderedAgain_thenItStaysOpen() {
+        // given
+        tester.startPage(new DialogPage(false));
+        tester.clickLink("open");
+
+        // when
+        tester.clickLink("refresh");
+
+        // then
+        assertThat(html()).contains("Shadwick.showDialog(");
+    }
+
+    @Test
+    void whenTheDialogRenders_thenTheBrowserReportsOnlyClosesTheServerDidntAskForOnTheElementTheyHappenedTo() {
+        // when
+        tester.startPage(new DialogPage(false));
+
+        // then
+        assertThat(html()).contains("data-sw-closing").contains("var d=attrs.event&&attrs.event.target;if(!d||!d.isConnected)");
+    }
+
+    @Test
+    void givenAnOpenDialog_whenItIsClosedInTheBrowser_thenTheServerKnowsAndOnCloseRuns() {
+        // given
+        DialogPage page = tester.startPage(new DialogPage(false));
+        tester.clickLink("open");
+
+        // when
+        closeInTheBrowser();
+
+        // then
+        assertThat(page.dialog.isOpen()).isFalse();
+        assertThat(page.closed).isEqualTo(1);
+    }
+
+    @Test
+    void givenAClosedDialog_whenTheServerClosesIt_thenOnCloseDoesntRun() {
+        // given
+        DialogPage page = tester.startPage(new DialogPage(false));
+
+        // when
+        tester.clickLink("close");
+
+        // then
+        assertThat(page.closed).isZero();
+    }
+
+    @Test
+    void givenAnOpenDialog_whenTheServerClosesIt_thenOnCloseRunsAndTheBrowserClosesItMarkedSoItIsntReportedBack() {
+        // given
+        DialogPage page = tester.startPage(new DialogPage(false));
+        tester.clickLink("open");
+
+        // when
+        tester.clickLink("close");
+
+        // then
+        assertThat(page.closed).isEqualTo(1);
+        assertThat(page.dialog.isOpen()).isFalse();
+        assertThat(html()).contains("setAttribute('data-sw-closing','')").contains(".close()");
+    }
+
+    @Test
+    void givenADialogTheServerClosed_whenItClosesItAgain_thenOnCloseDoesntRunAgain() {
+        // given
+        DialogPage page = tester.startPage(new DialogPage(false));
+        tester.clickLink("open");
+        tester.clickLink("close");
+
+        // when
+        tester.clickLink("close");
+
+        // then
+        assertThat(page.closed).isEqualTo(1);
+    }
+
+    @Test
+    void givenADialog_whenItIsOpenedWithContentOfItsOwn_thenItShowsThatContent() {
+        // given
+        tester.startPage(new DialogPage(false));
+
+        // when
+        tester.clickLink("openOnce");
+
+        // then
+        assertThat(tester.getTagByWicketId("content").getValue()).isEqualTo("Just this once");
+    }
+
+    @Test
+    void givenContentOpenedWithTheDialog_whenItIsClosedInTheBrowser_thenTheFormIsRenderedAgainWithoutThatContent() {
+        // given
+        tester.startPage(new DialogPage(false));
+        String form = formId();
+        tester.clickLink("openOnce");
+
+        // when
+        closeInTheBrowser();
+
+        // then
+        assertThat(html()).contains(rendered(form)).doesNotContain("Just this once");
+    }
+
+    @Test
+    void givenContentOpenedWithTheDialog_whenTheServerClosesIt_thenTheFormIsNotRenderedSoTheContentFadesOutWithTheDialog() {
+        // given
+        tester.startPage(new DialogPage(false));
+        String form = formId();
+        tester.clickLink("openOnce");
+
+        // when
+        tester.clickLink("close");
+
+        // then
+        assertThat(html()).doesNotContain(rendered(form));
+    }
+
+    @Test
+    void givenContentOpenedWithTheDialogThatTheServerClosed_whenTheDialogOpensAgain_thenThatContentIsGone() {
+        // given
+        tester.startPage(new DialogPage(false));
+        tester.clickLink("openOnce");
+        tester.clickLink("close");
+
+        // when
+        tester.clickLink("open");
+
+        // then
+        assertThat(html()).doesNotContain("Just this once");
+    }
+
+    @Test
+    void givenAFailedConfirm_whenTheDialogIsClosedInTheBrowser_thenTheFormShowsTheModelsWithoutTheInputOrItsError() {
+        // given
+        tester.getApplication().getApplicationSettings().setFeedbackMessageCleanupFilter(new DefaultCleanupFeedbackMessageFilter());
+        tester.startPage(new DialogPage(false));
+        String form = formId();
+        tester.clickLink("open");
+        confirmWithName("");
+
+        // when
+        closeInTheBrowser();
+
+        // then
+        assertThat(html()).contains(rendered(form), "value=\"Ada\"").doesNotContain("is required");
+    }
+
+    @Test
+    void whenTheDialogRenders_thenTheBrowserReportsItOutOfSightAfterTheTransitionUnlessItWasOpenedAgain() {
+        // when
+        tester.startPage(new DialogPage(false));
+
+        // then
+        assertThat(html()).contains("\"tr\":{").contains("\"d\":150").contains("return !d.open;");
+    }
+
+    @Test
+    void givenAClosedDialog_whenItIsOpened_thenItFadesIn() {
+        // given
+        tester.startPage(new DialogPage(false));
+
+        // when
+        tester.clickLink("open");
+
+        // then
+        assertThat(dialogTag().getAttribute("data-sw-instant")).isNull();
+    }
+
+    @Test
+    void givenAnOpenDialog_whenItIsRenderedAgain_thenItShowsAtOnce() {
+        // given
+        tester.startPage(new DialogPage(false));
+        tester.clickLink("open");
+
+        // when
+        tester.clickLink("refresh");
+
+        // then
+        assertThat(dialogTag().hasAttribute("data-sw-instant")).isTrue();
+    }
+
+    @Test
+    void givenAnOpenDialog_whenItIsOpenedAgain_thenItShowsAtOnce() {
+        // given
+        tester.startPage(new DialogPage(false));
+        tester.clickLink("open");
+
+        // when
+        tester.clickLink("open");
+
+        // then
+        assertThat(dialogTag().hasAttribute("data-sw-instant")).isTrue();
+    }
+
+    @Test
+    void givenATrigger_whenTheDialogRenders_thenItIsNotOpen() {
+        // given
+        SwDialog dialog = new SwDialog("dialog", "Title").setTrigger("Open");
+
+        // when
+        tester.startComponentInPage(dialog);
+
+        // then
+        assertThat(dialog.isOpen()).isFalse();
+    }
+
+    @Test
+    void givenATrigger_whenItIsClicked_thenTheServerKnowsTheDialogIsOpen() {
+        // given
+        SwDialog dialog = new SwDialog("dialog", "Title").setTrigger("Open");
+        tester.startComponentInPage(dialog);
+
+        // when
+        tester.executeAjaxEvent("dialog:trigger", "click");
+
+        // then
+        assertThat(dialog.isOpen()).isTrue();
+    }
+
+    @Test
+    void givenValidInput_whenConfirmed_thenTheModelIsUpdatedOnConfirmRunsAndTheDialogCloses() {
+        // given
+        DialogPage page = tester.startPage(new DialogPage(false));
+
+        // when
+        confirmWithName("Grace");
+
+        // then
+        assertThat(page.confirmed).isEqualTo(1);
+        assertThat(page.closed).isEqualTo(1);
+        assertThat(page.dialog.isOpen()).isFalse();
+        assertThat(page.name.getObject()).isEqualTo("Grace");
+        assertThat(html()).contains(".close()");
+    }
+
+    @Test
+    void givenOnConfirmOpensTheDialogAgain_whenConfirmed_thenItStaysOpen() {
+        // given
+        DialogPage page = tester.startPage(new DialogPage(false));
+        page.reopenOnConfirm = true;
+        tester.clickLink("open");
+
+        // when
+        confirm();
+
+        // then
+        assertThat(page.confirmed).isEqualTo(1);
+        assertThat(page.closed).isZero();
+        assertThat(page.dialog.isOpen()).isTrue();
+        assertThat(html()).contains("Shadwick.showDialog(").doesNotContain(".close()");
+    }
+
+    @Test
+    void givenInvalidInput_whenConfirmed_thenTheDialogStaysOpenWithTheErrorShownInPlaceByTheField() {
+        // given
+        DialogPage page = tester.startPage(new DialogPage(false));
+        String form = formId();
+
+        // when
+        confirmWithName("");
+
+        // then
+        assertThat(page.confirmed).isZero();
+        assertThat(html()).doesNotContain(".close()").doesNotContain(rendered(form))
+                .contains("Shadwick.fieldFeedback(").contains("'Name' is required.");
+    }
+
+    @Test
+    void givenOnConfirmReportsAnErrorOnTheDialog_whenConfirmed_thenTheFormIsRenderedAgainAndTheDialogStaysOpen() {
+        // given
+        DialogPage page = tester.startPage(new DialogPage(false));
+        String form = formId();
+        page.rejectOnDialog = true;
+
+        // when
+        confirm();
+
+        // then
+        assertThat(html()).contains(rendered(form)).doesNotContain(".close()");
+    }
+
+    @Test
+    void givenOnConfirmReportsAnErrorOnTheField_whenConfirmed_thenTheDialogStaysOpenShowingIt() {
+        // given
+        DialogPage page = tester.startPage(new DialogPage(false));
+        page.rejectName = "Taken";
+
+        // when
+        confirmWithName("Taken");
+
+        // then
+        assertThat(html()).doesNotContain(".close()").contains("That name is taken.");
+    }
+
+    @Test
+    void givenInputLeftFromAFailedConfirm_whenTheDialogIsOpened_thenItShowsTheModelWithoutTheError() {
+        // given
+        tester.startPage(new DialogPage(false));
+        confirmWithName("");
+        tester.cleanupFeedbackMessages();
+
+        // when
+        tester.clickLink("open");
+
+        // then
+        assertThat(html()).contains("value=\"Ada\"").doesNotContain("is required");
+    }
+
+    @Test
+    void givenADialogInsideAnotherForm_whenItRenders_thenItsFormIsANestedFormDiv() {
+        // given
+        DialogPage page = new DialogPage(true);
+
+        // when
+        tester.startPage(page);
+
+        // then
+        TagTester nested = tester.getTagByWicketId("form");
+        assertThat(nested.getName()).isEqualTo("div");
+        assertThat(nested.getAttribute("class")).isEqualTo("sw-dialog-form");
+    }
+
+    @Test
+    void givenADialogInsideAnotherForm_whenItIsConfirmed_thenOnlyItsOwnFormIsSubmitted() {
+        // given
+        DialogPage page = tester.startPage(new DialogPage(true));
+        tester.newFormTester("outer:dialog:dialog:form").setValue("content:name:input", "Grace");
+
+        // when
+        tester.executeAjaxEvent("outer:dialog:dialog:form:confirm", "click");
+
+        // then
+        assertThat(page.confirmed).isEqualTo(1);
+        assertThat(page.outerSubmitted).isZero();
+        assertThat(page.name.getObject()).isEqualTo("Grace");
+    }
+
+    @Test
+    void givenADialogInsideAnotherForm_whenItRenders_thenConfirmIsNoSubmitButtonEnterInThatFormCouldClick() {
+        // given
+        DialogPage page = new DialogPage(true);
+
+        // when
+        tester.startPage(page);
+
+        // then
+        assertThat(tester.getTagByWicketId("confirm").getAttribute("type")).isEqualTo("button");
+    }
+
+    @Test
+    void givenADialogInItsOwnForm_whenItRenders_thenConfirmIsASubmitButton() {
+        // given
+        DialogPage page = new DialogPage(false);
+
+        // when
+        tester.startPage(page);
+
+        // then
+        assertThat(tester.getTagByWicketId("confirm").getAttribute("type")).isEqualTo("submit");
+    }
+
+    @Test
+    void givenADialogOnAWicketContainerInDeploymentMode_whenThePageRenders_thenTheDialogElementHasAnIdOfItsOwn() {
+        // given
+        tester.getApplication().getMarkupSettings().setStripWicketTags(true);
+
+        // when
+        tester.startPage(ContainerPage.class);
+
+        // then
+        assertThat(html()).doesNotContain("wicket:container");
+        assertThat(dialogTag().getAttribute("id")).isNotBlank();
+    }
+
+    @Test
+    void givenADialogOnAWicketContainerInDeploymentMode_whenItIsOpened_thenTheDialogElementIsRenderedAgainByItsIdAndShown() {
+        // given
+        tester.getApplication().getMarkupSettings().setStripWicketTags(true);
+        tester.startPage(ContainerPage.class);
+        String dialog = dialogTag().getAttribute("id");
+
+        // when
+        tester.clickLink("open");
+
+        // then
+        assertThat(html()).contains(rendered(dialog), "Shadwick.showDialog(");
+    }
+
+    @Test
+    void givenAClosedDialogWithAnEmptyRequiredFieldInsideAnotherForm_whenThatFormIsSubmitted_thenTheDialogsFieldsAreLeftOut() {
+        // given
+        DialogPage page = tester.startPage(new DialogPage(true));
         FormTester formTester = tester.newFormTester("outer");
         formTester.setValue("dialog:dialog:form:content:name:input", "");
+
+        // when
         formTester.submit();
 
-        tester.assertNoErrorMessage();
+        // then
         assertThat(page.outerSubmitted).isEqualTo(1);
         assertThat(page.name.getObject()).isEqualTo("Ada");
+        assertThat(html()).doesNotContain("is required");
     }
 
     @Test
-    void buttonLabelsDefaultFromResourcesAndCanBeSet() {
-        SwDialog dialog = new SwDialog("dialog", "Delete item");
-        tester.startComponentInPage(dialog);
-        tester.assertLabel("dialog:dialog:form:cancel:cancelLabel", "Cancel");
-        tester.assertLabel("dialog:dialog:form:confirm:confirmLabel", "Confirm");
+    void whenADialogRenders_thenItsButtonsAreLabelledFromTheResources() {
+        // when
+        tester.startComponentInPage(new SwDialog("dialog", "Delete item"));
 
-        dialog = new SwDialog("dialog", "Delete item")
+        // then
+        assertThat(tester.getTagByWicketId("cancelLabel").getValue()).isEqualTo("Cancel");
+        assertThat(tester.getTagByWicketId("confirmLabel").getValue()).isEqualTo("Confirm");
+    }
+
+    @Test
+    void givenButtonLabelsAndADestructiveConfirm_whenTheDialogRenders_thenTheButtonsHaveThem() {
+        // given
+        SwDialog dialog = new SwDialog("dialog", "Delete item")
                 .setCancelLabel("Keep it")
                 .setConfirmLabel("Delete")
                 .setConfirmVariant(ButtonBehavior.Variant.DESTRUCTIVE);
+
+        // when
         tester.startComponentInPage(dialog);
-        tester.assertLabel("dialog:dialog:form:cancel:cancelLabel", "Keep it");
-        tester.assertLabel("dialog:dialog:form:confirm:confirmLabel", "Delete");
+
+        // then
+        assertThat(tester.getTagByWicketId("cancelLabel").getValue()).isEqualTo("Keep it");
+        assertThat(tester.getTagByWicketId("confirmLabel").getValue()).isEqualTo("Delete");
         assertThat(tester.getTagByWicketId("confirm").getAttribute("data-variant")).isEqualTo("destructive");
     }
 
     @Test
-    void setContentRejectsTheWrongId() {
+    void givenADialog_whenContentWithAnotherIdIsSet_thenItIsRefusedNamingTheContentId() {
+        // given
         SwDialog dialog = new SwDialog("dialog", "Title");
+
+        // when / then
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> dialog.setContent(new Label("body", "Hi")))
                 .withMessageContaining("SwDialog.CONTENT_ID");
     }
 
     @Test
-    void theDialogIsShadcnsWithATitleNamingIt() {
+    void whenTheDialogRenders_thenItIsShadcnsDialogNamedByItsTitleHeading() {
+        // when
         tester.startPage(new DialogPage(false));
 
-        TagTester dialog = dialogTag();
-        assertThat(dialog.getAttribute("class")).isEqualTo("sw-dialog");
-        assertThat(dialog.getAttribute("closedby")).isEqualTo("any");
-        TagTester title = TagTester.createTagByAttribute(tester.getLastResponseAsString(), "class", "sw-dialog-title");
+        // then
+        assertThat(dialogTag().getAttribute("class")).isEqualTo("sw-dialog");
+        assertThat(dialogTag().getAttribute("closedby")).isEqualTo("any");
+        TagTester title = TagTester.createTagByAttribute(html(), "class", "sw-dialog-title");
         assertThat(title.getAttribute("role")).isEqualTo("heading");
         assertThat(title.getAttribute("aria-level")).isEqualTo("2");
         assertThat(title.getValue()).isEqualTo("Edit");
-        assertThat(dialog.getAttribute("aria-labelledby")).isEqualTo(title.getAttribute("id"));
-        // Without a description there is none to point at
-        assertThat(dialog.getAttribute("aria-describedby")).isNull();
-        assertThat(tester.getLastResponseAsString()).doesNotContain("sw-dialog-description");
+        assertThat(dialogTag().getAttribute("aria-labelledby")).isEqualTo(title.getAttribute("id"));
     }
 
     @Test
-    void aDescriptionDescribesTheDialog() {
+    void givenNoDescription_whenTheDialogRenders_thenItHasNoneAndNothingPointsToOne() {
+        // given
+        DialogPage page = new DialogPage(false);
+
+        // when
+        tester.startPage(page);
+
+        // then
+        assertThat(dialogTag().getAttribute("aria-describedby")).isNull();
+        assertThat(html()).doesNotContain("sw-dialog-description");
+    }
+
+    @Test
+    void givenADescription_whenTheDialogRenders_thenItIsAParagraphDescribingTheDialog() {
+        // given
         SwDialog dialog = new SwDialog("dialog", "Delete item").setDescription("This action cannot be undone.");
+
+        // when
         tester.startComponentInPage(dialog);
 
-        TagTester description = TagTester.createTagByAttribute(tester.getLastResponseAsString(), "class", "sw-dialog-description");
+        // then
+        TagTester description = TagTester.createTagByAttribute(html(), "class", "sw-dialog-description");
         assertThat(description.getName()).isEqualTo("p");
         assertThat(description.getValue()).isEqualTo("This action cannot be undone.");
         assertThat(dialogTag().getAttribute("aria-describedby")).isEqualTo(description.getAttribute("id"));
     }
 
     @Test
-    void theCloseButtonIsShownByDefaultAsInShadcnsAndNamed() {
-        SwDialog dialog = new SwDialog("dialog", "Title");
-        tester.startComponentInPage(dialog);
+    void whenADialogRenders_thenItHasANamedGhostCloseButtonThatClosesIt() {
+        // when
+        tester.startComponentInPage(new SwDialog("dialog", "Title"));
 
+        // then
         TagTester close = tester.getTagByWicketId("close");
         assertThat(close.getAttribute("class")).isEqualTo("sw-dialog-close sw-button");
         assertThat(close.getAttribute("data-variant")).isEqualTo("ghost");
         assertThat(close.getAttribute("aria-label")).isEqualTo("Close");
         assertThat(close.getAttribute("command")).isEqualTo("close");
-        assertThat(close.getAttribute("commandfor")).isEqualTo(dialog.get("dialog").getMarkupId());
-        // Last, so the browser focuses the first field or button on opening, not the ×
-        String html = tester.getLastResponseAsString();
-        assertThat(html.indexOf("sw-dialog-close")).isGreaterThan(html.indexOf("sw-dialog-footer"));
+        assertThat(close.getAttribute("commandfor")).isEqualTo(dialogTag().getAttribute("id"));
+    }
 
-        tester.startComponentInPage(new SwDialog("dialog", "Title").setCloseButton(false));
+    @Test
+    void whenADialogRenders_thenTheCloseButtonComesLastSoOpeningFocusesTheFirstFieldOrButton() {
+        // when
+        tester.startComponentInPage(new SwDialog("dialog", "Title"));
+
+        // then
+        assertThat(html().indexOf("sw-dialog-close")).isGreaterThan(html().indexOf("sw-dialog-footer"));
+    }
+
+    @Test
+    void givenNoCloseButton_whenTheDialogRenders_thenItHasNone() {
+        // given
+        SwDialog dialog = new SwDialog("dialog", "Title").setCloseButton(false);
+
+        // when
+        tester.startComponentInPage(dialog);
+
+        // then
         assertThat(tester.getTagByWicketId("close")).isNull();
     }
 
     @Test
-    void theButtonsAreShadcnButtons() {
+    void givenATrigger_whenTheDialogRenders_thenItsButtonsAreShadcnButtonsAndTheTriggerOpensTheDialog() {
+        // given
         SwDialog dialog = new SwDialog("dialog", "Title").setTrigger("Open");
+
+        // when
         tester.startComponentInPage(dialog);
 
+        // then
         TagTester trigger = tester.getTagByWicketId("trigger");
         assertThat(trigger.getAttribute("class")).isEqualTo("sw-button");
         assertThat(trigger.getAttribute("data-variant")).isEqualTo("outline");
         assertThat(trigger.getAttribute("command")).isEqualTo("show-modal");
-        assertThat(trigger.getAttribute("commandfor")).isEqualTo(dialog.get("dialog").getMarkupId());
+        assertThat(trigger.getAttribute("commandfor")).isEqualTo(dialogTag().getAttribute("id"));
         assertThat(tester.getTagByWicketId("cancel").getAttribute("data-variant")).isEqualTo("outline");
         assertThat(tester.getTagByWicketId("confirm").getAttribute("data-variant")).isNull();
         assertThat(tester.getTagByWicketId("confirm").getAttribute("class")).isEqualTo("sw-button");
     }
 
     @Test
-    void theTriggerIsSetAndRemovedLikeAnyLabel() {
+    void givenATriggerLabel_whenTheDialogRenders_thenTheTriggerShowsIt() {
+        // given
+        SwDialog dialog = new SwDialog("dialog", "Title").setTrigger("Open");
+
+        // when
+        tester.startComponentInPage(dialog);
+
+        // then
+        assertThat(tester.getTagByWicketId("trigger").getValue()).contains("Open");
+    }
+
+    @Test
+    void givenATriggerRemovedAgain_whenTheDialogRenders_thenThereIsNoTrigger() {
+        // given
         SwDialog dialog = new SwDialog("dialog", "Title").setTrigger("Open");
         tester.startComponentInPage(dialog);
-        assertThat(tester.getTagByWicketId("trigger").getValue()).contains("Open");
-
         dialog.setTrigger((IModel<String>) null);
+
+        // when
         tester.startComponentInPage(dialog);
+
+        // then
         assertThat(tester.getTagByWicketId("trigger")).isNull();
     }
 
     @Test
-    void theDialogRendersNoInlineStylesOrHandlers() {
+    void givenADialog_whenItIsOpened_thenTheResponseHasNoInlineStylesOrHandlers() {
+        // given
         tester.startPage(new DialogPage(false));
+
+        // when
         tester.clickLink("open");
 
-        assertThat(tester.getLastResponseAsString()).doesNotContain("style=").doesNotContainPattern("\\son[a-z]+=");
+        // then
+        assertThat(html()).doesNotContain("style=").doesNotContainPattern("\\son[a-z]+=");
     }
 }

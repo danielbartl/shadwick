@@ -32,7 +32,6 @@ shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/SwSelectTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/SwTagInputTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/ToggleFieldsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/WicketIdiomsFieldTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/SwDialogTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/table/SwAdvancedTableTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/table/SwDataTableTest.java
 shadwick-examples/src/test/java/dev/jbaby/shadwick/examples/AvatarGroupBrowserTest.java
