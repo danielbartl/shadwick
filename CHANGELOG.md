@@ -168,6 +168,14 @@ Development continues on `0.3.0-SNAPSHOT`.
   against the styling hooks and your own markup (a subclass with its own template). Light, dark and system mode has
   its own guide. The showcase has three example themes (Harbor, Paper and Console) with a switcher next to the skins.
 
+### Fixed
+
+- A minified stylesheet (`.min.css`, served in deployment mode) can no longer lose a rule. Lightning CSS, which Tailwind
+  minifies with, occasionally drops one, depending on a random seed in each process
+  ([lightningcss#1235](https://github.com/parcel-bundler/lightningcss/issues/1235)). About one clean build in twenty had a
+  bundle without the checkbox's focus border colour. The build now minifies each bundle in three separate processes
+  and keeps the result only when all three agree. The published 0.1.0 and 0.2.0 bundles were checked and are complete.
+
 ## 0.2.0 — 2026-11-17
 
 Published as `dev.jbaby:shadwick:0.2.0`, from tag `v0.2.0`. Adds to the 0.1.0 API without removing anything; the three

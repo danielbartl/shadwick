@@ -15,12 +15,9 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
   planning: app icon registry, SwAppLayout top-bar start slot, small native select, …). Follow its rules.
   Checkpoint (2026-12-06, all committed locally): every roadmap item is done (N1, N2, O1–O11, L1–L5, T1–T4,
   S1–S4), plus the usability cleanup (1df8de4). Batch checks passed after L3 (QuickParity 809, Showcase vega+sketch
-  833, 2026-12-06; the calendar picker case now waits for the picker to close before axe). H1–H3 done (QuickParity 923, 2026-12-06); next: the HelpDesk port (Showcase batch run first)
+  833, 2026-12-06; the calendar picker case now waits for the picker to close before axe). H1–H3 done (QuickParity 923, Showcase vega+sketch 833, 2026-12-06); next: the HelpDesk port
   (before the HelpDesk port; Siva theme belongs to the port, license to be clarified before the port goes public). `PARITY.md` (Shadleaf 1.2.0, 325 attributes) is updated as items close: edit its rows by hand and
   recount the summary from the rows (Shadleaf's attribute tables are its templates' `<sl:prop>` declarations).
-- Open: one local release build once dropped `.sw-checkbox:focus-visible{border-color:var(--ring)}` from
-  `shadwick-maia-embedded.min.css`; later builds/CI were identical. Possibly a race in the parallel CSS build
-  (`scripts/build-css.mjs` runs four compilers). Investigate before relying on bit-for-bit reproducibility.
 - Later chart scope (not planned for 0.3.0 yet): custom/diverging colour bands, stacked radial series, radar
   per-dimension maxima, scatter bubbles/fitted lines/brushes, editable/per-row-scaled heatmaps.
 
@@ -110,6 +107,10 @@ docs/  guides + components Markdown, catalog.json, compiled examples     site/  
   `generate-resources`; `mvn clean verify` works without local Node. `npm run watch:css` rebuilds into
   `target/classes` for the running examples app.
 - `scripts/build-css.mjs` builds every entry (max four compiler processes), plain + `.min` (served in deployment).
+  Lightning CSS (the CLI's minifier) sometimes drops a rule, seeded per process (lightningcss#1235, ~1 bundle in
+  400; found 2026-12-06 behind the once-dropped checkbox focus border): every `.min` is minified by three
+  processes and written only when they agree. Keep that until an upstream release fixes it (re-test: clean-build
+  200 times and compare hashes); plain bundles don't use it.
 - Verify current versions on Maven Central / npm before using or bumping any. Ask before adding any dependency to
   the library module (current: wicket-core/extensions only).
 - Run Maven phases serially against shared target directories.
