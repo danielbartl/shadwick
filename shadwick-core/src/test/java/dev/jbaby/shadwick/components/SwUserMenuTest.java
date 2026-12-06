@@ -1,13 +1,17 @@
 package dev.jbaby.shadwick.components;
 
+import dev.jbaby.shadwick.behaviors.DropdownMenuBehavior;
 import org.apache.wicket.MarkupContainer;
 import org.apache.wicket.MetaDataKey;
+import org.apache.wicket.authorization.strategies.page.SimplePageAuthorizationStrategy;
 import org.apache.wicket.Session;
 import org.apache.wicket.markup.IMarkupResourceStreamProvider;
 import org.apache.wicket.markup.html.WebPage;
 import org.apache.wicket.mock.MockHomePage;
 import org.apache.wicket.model.IModel;
 import org.apache.wicket.model.Model;
+import org.apache.wicket.request.http.flow.AbortWithHttpErrorCodeException;
+import org.apache.wicket.resource.loader.ClassStringResourceLoader;
 import org.apache.wicket.util.resource.IResourceStream;
 import org.apache.wicket.util.resource.StringResourceStream;
 import org.apache.wicket.util.tester.TagTester;
@@ -15,6 +19,8 @@ import org.apache.wicket.util.tester.WicketTester;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.List;
 import java.util.LinkedHashMap;
@@ -24,6 +30,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 class SwUserMenuTest {
 
@@ -38,16 +45,20 @@ class SwUserMenuTest {
         tester = new WicketTester();
     }
 
-    @AfterEach void tearDown() {
-        if (tester.getLastResponse() != null) assertThat(tester.getLastResponseAsString()).doesNotContain("style=").doesNotContainPattern("\\son[a-z]+=");
+    @AfterEach
+    void tearDown() {
+        if (tester.getLastResponse() != null) {
+            assertThat(html()).doesNotContain("style=").doesNotContainPattern("\\son[a-z]+=");
+        }
         tester.destroy();
     }
 
     /** A page with the user menu; stateless, as a public page or a sign-in page is. */
     public static class MenuPage extends WebPage implements IMarkupResourceStreamProvider {
+        final SwUserMenu user;
 
         public MenuPage() {
-            SwUserMenu user = new SwUserMenu("user", () -> Session.get().getMetaData(USER));
+            user = new SwUserMenu("user", () -> Session.get().getMetaData(USER));
             user.setDetail(Model.of("ada@example.com"));
             user.addLink("Profile", ProfilePage.class).setIcon("user");
             user.addLink("Settings", MenuPage.class);
@@ -69,7 +80,7 @@ class SwUserMenuTest {
         static final AtomicInteger FIELD_READS = new AtomicInteger();
 
         public ElsewherePage() {
-            ((SwUserMenu) get("user")).setSignOutUrl("/logout").setSignOutFields(() -> {
+            user.setSignOutUrl("/logout").setSignOutFields(() -> {
                 FIELD_READS.incrementAndGet();
                 Map<String, String> fields = new LinkedHashMap<>();
                 fields.put("_csrf", "t<k>\"1");
@@ -86,367 +97,676 @@ class SwUserMenuTest {
     public static class ThemedSignInPage extends SignInPage {
     }
 
+    /** A menu whose sign-out and what follows it append to calls. */
+    static class RecordingMenu extends SwUserMenu {
+        private final StringBuilder calls;
+
+        RecordingMenu(StringBuilder calls) {
+            super("user", Model.of("Ada Lovelace"));
+            this.calls = calls;
+        }
+
+        @Override
+        protected void signOut() {
+            calls.append("signOut ");
+        }
+
+        @Override
+        protected void onSignedOut() {
+            calls.append("onSignedOut");
+        }
+    }
+
+    /** A menu for someone signed in whose name isn't known. */
+    static class NamelessMenu extends SwUserMenu {
+        NamelessMenu() {
+            super("user", Model.of((String) null));
+        }
+
+        @Override
+        protected boolean isSignedIn() {
+            return true;
+        }
+    }
+
+    private String html() {
+        return tester.getLastResponseAsString();
+    }
+
+    private TagTester tag(String wicketId) {
+        return tester.getTagByWicketId(wicketId);
+    }
+
+    private List<TagTester> menuItems() {
+        return TagTester.createTagsByAttribute(html(), "role", "menuitem", false);
+    }
+
+    private List<TagTester> signOutFields() {
+        return TagTester.createTagsByAttribute(html(), "wicket:id", "signOutFields", false);
+    }
+
     private void signIn(String name) {
         tester.getSession().setMetaData(USER, name);
     }
 
+    private static <T> IModel<T> counting(AtomicInteger reads, T value) {
+        return () -> {
+            reads.incrementAndGet();
+            return value;
+        };
+    }
+
+    private void denyProfilePage() {
+        tester.getApplication().getSecuritySettings().setAuthorizationStrategy(
+                new SimplePageAuthorizationStrategy(ProfilePage.class, MockHomePage.class) {
+                    @Override
+                    protected boolean isAuthorized() {
+                        return false;
+                    }
+                });
+    }
+
     @Test
-    void whileSignedOutItIsASignInLink() {
+    void givenNoOneSignedIn_whenThePageRenders_thenTheMenuIsASidebarSignInLink() {
+        // given
+        signIn(null);
+
+        // when
         tester.startPage(MenuPage.class);
 
-        tester.assertInvisible("user:dropdown");
-        TagTester signIn = tester.getTagByWicketId("signIn");
-        assertThat(signIn.getValue()).contains("Sign in");
-        assertThat(signIn.getAttribute("class")).contains("sw-sidebar-menu-button");
+        // then
+        assertThat(tag("dropdown")).isNull();
+        assertThat(tag("signIn").getValue()).contains("Sign in");
+        assertThat(tag("signIn").getAttribute("class")).contains("sw-sidebar-menu-button");
+    }
+
+    @Test
+    void givenNoOneSignedIn_whenSignInIsClicked_thenTheSignInPageRenders() {
+        // given
+        tester.startPage(MenuPage.class);
+
+        // when
         tester.clickLink("user:signIn");
-        tester.assertRenderedPage(SignInPage.class);
+
+        // then
+        assertThat(tester.getLastRenderedPage()).isInstanceOf(SignInPage.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(classes = {SignInPage.class, ThemedSignInPage.class})
+    void givenNoOneSignedIn_whenTheSignInPageOrOneBuiltOnItRenders_thenThereIsNeitherASignInLinkNorAMenu(Class<? extends MenuPage> page) {
+        // given
+        signIn(null);
+
+        // when
+        tester.startPage(page);
+
+        // then
+        assertThat(tag("signIn")).isNull();
+        assertThat(tag("dropdown")).isNull();
     }
 
     @Test
-    void theSignInLinkHidesOnTheSignInPage() {
-        tester.startPage(SignInPage.class);
+    void givenNoSignInPageAndNoOneSignedIn_whenTheMenuRenders_thenItShowsNothing() {
+        // given
+        SwUserMenu user = new SwUserMenu("user", Model.of((String) null));
 
-        tester.assertInvisible("user:signIn");
-        tester.assertInvisible("user:dropdown");
+        // when
+        tester.startComponentInPage(user);
 
-        tester.startPage(ThemedSignInPage.class);
-        tester.assertInvisible("user:signIn");
+        // then
+        assertThat(tag("dropdown")).isNull();
+        assertThat(tag("signIn")).isNull();
     }
 
     @Test
-    void withoutASignInPageItShowsNothingWhileSignedOut() {
-        tester.startComponentInPage(new SwUserMenu("user", Model.of((String) null)));
-
-        tester.assertInvisible("user:dropdown");
-        tester.assertInvisible("user:signIn");
-    }
-
-    @Test
-    void whileSignedInTheButtonShowsInitialsAndNameAndIsNamedForScreenReaders() {
+    void givenSignedIn_whenThePageRenders_thenTheTriggerOpensTheMenuAsAPopoverInsteadOfASignInLink() {
+        // given
         signIn("Ada Lovelace");
+
+        // when
         tester.startPage(MenuPage.class);
 
-        tester.assertInvisible("user:signIn");
-        TagTester trigger = tester.getTagByWicketId("trigger");
+        // then
+        assertThat(tag("signIn")).isNull();
+        TagTester trigger = tag("trigger");
         assertThat(trigger.getAttribute("aria-label")).isNull();
-        assertThat(trigger.getAttribute("popovertarget")).isEqualTo(tester.getTagByWicketId("menu").getAttribute("id"));
+        assertThat(trigger.getAttribute("popovertarget")).isEqualTo(tag("menu").getAttribute("id"));
         assertThat(trigger.getAttribute("aria-haspopup")).isEqualTo("menu");
         assertThat(trigger.getAttribute("aria-expanded")).isEqualTo("false");
-        assertThat(tester.getTagByWicketId("menu").getAttribute("role")).isEqualTo("menu");
-        tester.assertLabel("user:dropdown:trigger:avatar:container:initials", "AL");
-        tester.assertLabel("user:dropdown:trigger:name", "Ada Lovelace");
+        assertThat(tag("menu").getAttribute("role")).isEqualTo("menu");
     }
 
     @Test
-    void theMenuShowsTheNameTheDetailTheLinksAndSignOut() {
+    void givenSignedIn_whenThePageRenders_thenTheTriggerShowsTheInitialsAndTheName() {
+        // given
         signIn("Ada Lovelace");
+
+        // when
+        tester.startPage(MenuPage.class);
+
+        // then
+        assertThat(tag("initials").getValue()).isEqualTo("AL");
+        assertThat(tag("name").getValue()).isEqualTo("Ada Lovelace");
+    }
+
+    @Test
+    void givenSignedIn_whenTheProfilePageRenders_thenTheMenuShowsTheNameAndTheDetail() {
+        // given
+        signIn("Ada Lovelace");
+
+        // when
         tester.startPage(ProfilePage.class);
 
-        tester.assertLabel("user:dropdown:menu:menuName", "Ada Lovelace");
-        tester.assertLabel("user:dropdown:menu:detail", "ada@example.com");
-        List<TagTester> items = TagTester.createTagsByAttribute(tester.getLastResponseAsString(), "role", "menuitem", false);
-        assertThat(items).extracting(item -> item.getChild("wicket:id", "label").getValue())
-                .containsExactly("Profile", "Settings", "Sign out");
-        // The link to the page shown is marked as the current one
-        assertThat(items).extracting(item -> item.getAttribute("aria-current")).containsExactly("page", null, null);
-        assertThat(items.get(0).getChild("wicket:id", "icon").getName()).isEqualTo("svg");
-        assertThat(items.get(1).getChild("wicket:id", "icon")).isNull();
-        tester.assertVisible("user:dropdown:menu:linksEnd");
+        // then
+        assertThat(tag("menuName").getValue()).isEqualTo("Ada Lovelace");
+        assertThat(tag("detail").getValue()).isEqualTo("ada@example.com");
     }
 
     @Test
-    void withoutLinksOrDetailTheMenuHoldsTheNameAndSignOut() {
-        tester.startComponentInPage(new SwUserMenu("user", Model.of("Ada Lovelace")));
+    void givenSignedIn_whenTheProfilePageRenders_thenTheMenuItemsAreTheLinksThenSignOutWithTheProfileMarkedCurrent() {
+        // given
+        signIn("Ada Lovelace");
 
-        tester.assertInvisible("user:dropdown:menu:detail");
-        tester.assertInvisible("user:dropdown:menu:linksEnd");
-        assertThat(TagTester.createTagsByAttribute(tester.getLastResponseAsString(), "role", "menuitem", false)).hasSize(1);
+        // when
+        tester.startPage(ProfilePage.class);
+
+        // then
+        assertThat(menuItems()).extracting(item -> item.getChild("wicket:id", "label").getValue()).containsExactly("Profile", "Settings", "Sign out");
+        assertThat(menuItems()).extracting(item -> item.getAttribute("aria-current")).containsExactly("page", null, null);
+        assertThat(tag("linksEnd")).isNotNull();
     }
 
     @Test
-    void signOutInvalidatesTheSessionAndShowsTheHomePage() {
+    void givenALinkWithAnIconAndOneWithout_whenTheMenuRenders_thenOnlyTheFirstShowsAnIcon() {
+        // given
+        signIn("Ada Lovelace");
+
+        // when
+        tester.startPage(ProfilePage.class);
+
+        // then
+        assertThat(menuItems().get(0).getChild("wicket:id", "icon").getName()).isEqualTo("svg");
+        assertThat(menuItems().get(1).getChild("wicket:id", "icon")).isNull();
+    }
+
+    @Test
+    void givenNoLinksOrDetail_whenTheMenuRenders_thenItHoldsOnlyTheNameAndSignOut() {
+        // given
+        SwUserMenu user = new SwUserMenu("user", Model.of("Ada Lovelace"));
+
+        // when
+        tester.startComponentInPage(user);
+
+        // then
+        assertThat(tag("detail")).isNull();
+        assertThat(tag("linksEnd")).isNull();
+        assertThat(menuItems()).hasSize(1);
+    }
+
+    @Test
+    void givenSignedIn_whenSignOutIsSubmitted_thenTheSessionIsInvalidatedAndTheHomePageRenders() {
+        // given
         signIn("Ada Lovelace");
         tester.startPage(MenuPage.class);
 
+        // when
         tester.submitForm("user:signOut");
 
-        tester.assertRenderedPage(MockHomePage.class);
+        // then
+        assertThat(tester.getLastRenderedPage()).isInstanceOf(MockHomePage.class);
         assertThat(tester.getSession().getMetaData(USER)).isNull();
     }
 
     @Test
-    void anotherSitesPageCantSignTheUserOut() {
+    void givenSignedInAndAFormOnAnotherSite_whenItSubmitsSignOut_thenItIsRefusedAndTheUserStaysSignedIn() {
+        // given
         signIn("Ada Lovelace");
         tester.startPage(MenuPage.class);
-        // A form on another site posting here: the browser sends the session cookie along.
-        // In lower case, as WicketTester's request, unlike a servlet container, matches
-        // header names exactly.
         tester.getRequest().addHeader("sec-fetch-site", "cross-site");
 
+        // when
         tester.submitForm("user:signOut");
 
+        // then
         assertThat(tester.getLastResponse().getStatus()).isEqualTo(403);
         assertThat(tester.getSession().getMetaData(USER)).isEqualTo("Ada Lovelace");
     }
 
     @Test
-    void signOutFromTheApplicationsOwnPageWorks() {
+    void givenSignedInAndARequestFromTheApplicationsOwnPage_whenSignOutIsSubmitted_thenTheUserIsSignedOut() {
+        // given
         signIn("Ada Lovelace");
         tester.startPage(MenuPage.class);
         tester.getRequest().addHeader("sec-fetch-site", "same-origin");
 
+        // when
         tester.submitForm("user:signOut");
 
-        tester.assertRenderedPage(MockHomePage.class);
+        // then
+        assertThat(tester.getLastRenderedPage()).isInstanceOf(MockHomePage.class);
         assertThat(tester.getSession().getMetaData(USER)).isNull();
     }
 
     @Test
-    void signOutIsAPost() {
+    void givenSignedIn_whenThePageRenders_thenSignOutIsAPostForm() {
+        // given
         signIn("Ada Lovelace");
+
+        // when
         tester.startPage(MenuPage.class);
 
-        TagTester form = tester.getTagByWicketId("signOut");
-        assertThat(form.getName()).isEqualTo("form");
-        assertThat(form.getAttribute("method")).isEqualTo("post");
+        // then
+        assertThat(tag("signOut").getName()).isEqualTo("form");
+        assertThat(tag("signOut").getAttribute("method")).isEqualTo("post");
     }
 
     @Test
-    void signOutWorksOnAPageStillOpenAfterTheSessionExpired() {
+    void givenAPageStillOpenAfterTheUserWasSignedOutMeanwhile_whenSignOutIsSubmitted_thenTheHomePageRenders() {
+        // given
         signIn("Ada Lovelace");
         tester.startPage(MenuPage.class);
-        // Signed out meanwhile: the stateless page is built again, without the menu
         signIn(null);
 
+        // when
         tester.submitForm("user:signOut");
 
-        tester.assertRenderedPage(MockHomePage.class);
+        // then
+        assertThat(tester.getLastRenderedPage()).isInstanceOf(MockHomePage.class);
     }
 
     @Test
-    void signOutAndWhatFollowsCanBeOverridden() {
+    void givenOverriddenSignOutAndWhatFollows_whenSignOutIsSubmitted_thenBothRunInOrder() {
+        // given
         StringBuilder calls = new StringBuilder();
-        tester.startComponentInPage(new SwUserMenu("user", Model.of("Ada Lovelace")) {
-            @Override
-            protected void signOut() {
-                calls.append("signOut ");
-            }
+        tester.startComponentInPage(new RecordingMenu(calls));
 
-            @Override
-            protected void onSignedOut() {
-                calls.append("onSignedOut");
-            }
-        });
-
+        // when
         tester.submitForm("user:signOut");
 
+        // then
         assertThat(calls).hasToString("signOut onSignedOut");
     }
 
     @Test
-    void itKeepsAPageStateless() {
+    void givenSignedIn_whenThePageRenders_thenItStaysStateless() {
+        // given
         signIn("Ada Lovelace");
+
+        // when
         MenuPage page = tester.startPage(MenuPage.class);
 
+        // then
         assertThat(page.isPageStateless()).isTrue();
     }
 
     @Test
-    void itFollowsTheSignedInUserOnEveryRender() {
+    void givenAPageRenderedWhileSignedOutAndAUserSignedInSince_whenItRendersAgain_thenTheMenuShowsThatUser() {
+        // given
         tester.startPage(MenuPage.class);
-        tester.assertInvisible("user:dropdown");
-
         signIn("Grace Hopper");
+
+        // when
         tester.startPage(tester.getLastRenderedPage());
 
-        tester.assertLabel("user:dropdown:trigger:name", "Grace Hopper");
-        tester.assertLabel("user:dropdown:trigger:avatar:container:initials", "GH");
+        // then
+        assertThat(tag("name").getValue()).isEqualTo("Grace Hopper");
+        assertThat(tag("initials").getValue()).isEqualTo("GH");
     }
 
     @Test
-    void someoneSignedInWithoutANameGetsTheMenu() {
-        tester.startComponentInPage(new SwUserMenu("user", Model.of((String) null)) {
-            @Override
-            protected boolean isSignedIn() {
-                return true;
-            }
-        });
+    void givenSomeoneSignedInWithoutAName_whenTheMenuRenders_thenItShowsYourAccountAndAQuestionMark() {
+        // given
+        SwUserMenu user = new NamelessMenu();
 
-        tester.assertVisible("user:dropdown");
-        tester.assertLabel("user:dropdown:trigger:name", "Your account");
-        tester.assertLabel("user:dropdown:trigger:avatar:container:initials", "?");
+        // when
+        tester.startComponentInPage(user);
+
+        // then
+        assertThat(tag("dropdown")).isNotNull();
+        assertThat(tag("name").getValue()).isEqualTo("Your account");
+        assertThat(tag("initials").getValue()).isEqualTo("?");
     }
 
     @Test
-    void theModelsAreReadOncePerRequest() {
+    void givenNameAndPictureModels_whenTheMenuRenders_thenEachIsReadOnce() {
+        // given
         AtomicInteger nameReads = new AtomicInteger();
         AtomicInteger pictureReads = new AtomicInteger();
-        tester.startComponentInPage(new SwUserMenu("user", () -> {
-            nameReads.incrementAndGet();
-            return "Ada Lovelace";
-        }).setPicture(() -> {
-            pictureReads.incrementAndGet();
-            return "/ada.png";
-        }));
+        SwUserMenu user = new SwUserMenu("user", counting(nameReads, "Ada Lovelace")).setPicture(counting(pictureReads, "/ada.png"));
 
+        // when
+        tester.startComponentInPage(user);
+
+        // then
         assertThat(nameReads).hasValue(1);
         assertThat(pictureReads).hasValue(1);
     }
 
     @Test
-    void aPictureCoversTheInitials() {
-        tester.startComponentInPage(new SwUserMenu("user", Model.of("Ada Lovelace")).setPicture(Model.of("/ada.png")));
+    void givenAPicture_whenTheMenuRenders_thenItCoversTheInitialsAsADecorativeImage() {
+        // given
+        SwUserMenu user = new SwUserMenu("user", Model.of("Ada Lovelace")).setPicture(Model.of("/ada.png"));
 
-        TagTester img = tester.getTagByWicketId("img");
-        assertThat(img.getAttribute("src")).isEqualTo("/ada.png");
-        assertThat(img.getAttribute("alt")).isEmpty();
-        tester.assertLabel("user:dropdown:trigger:avatar:container:initials", "AL");
+        // when
+        tester.startComponentInPage(user);
+
+        // then
+        assertThat(tag("img").getAttribute("src")).isEqualTo("/ada.png");
+        assertThat(tag("img").getAttribute("alt")).isEmpty();
+        assertThat(tag("initials").getValue()).isEqualTo("AL");
     }
 
     @Test
-    void anUnknownIconIsRefusedRightAway() {
+    void givenAMenu_whenALinkGetsAnUnknownIcon_thenItIsRefusedRightAway() {
+        // given
         SwUserMenu menu = new SwUserMenu("user", Model.of("Ada Lovelace"));
 
+        // when / then
         assertThatIllegalArgumentException().isThrownBy(() -> menu.addLink("Profile", MenuPage.class).setIcon("no-such-icon"));
     }
-    @Test void headerPlacementNamesTheAvatarAndOpensBelowIt() {
-        var user = new SwUserMenu("user", Model.of("Ada Lovelace")).setPlacement(SwUserMenu.Placement.HEADER);
+
+    @Test
+    void givenTheHeaderPlacement_whenTheMenuRenders_thenTheTriggerIsAnAvatarButtonNamedForTheAccount() {
+        // given
+        SwUserMenu user = new SwUserMenu("user", Model.of("Ada Lovelace")).setPlacement(SwUserMenu.Placement.HEADER);
+
+        // when
         tester.startComponentInPage(user);
-        assertThat(tester.getTagByWicketId("trigger").getAttribute("aria-label")).isEqualTo("Account: Ada Lovelace");
-        assertThat(tester.getTagByWicketId("trigger").getAttribute("class")).contains("sw-button").doesNotContain("sw-sidebar-menu-button");
-        assertThat(tester.getTagByWicketId("menu").getAttribute("data-side")).isEqualTo("bottom");
-        tester.assertInvisible("user:dropdown:trigger:name");
-        assertThat(tester.getTagByWicketId("initials").getAttribute("data-initials")).isEqualTo("AL");
-        assertThat(tester.getTagByWicketId("menu").getAttribute("data-align")).isEqualTo("end");
+
+        // then
+        assertThat(tag("trigger").getAttribute("aria-label")).isEqualTo("Account: Ada Lovelace");
+        assertThat(tag("trigger").getAttribute("class")).contains("sw-button").doesNotContain("sw-sidebar-menu-button");
+        assertThat(tag("name")).isNull();
+        assertThat(tag("initials").getAttribute("data-initials")).isEqualTo("AL");
+    }
+
+    @Test
+    void givenTheHeaderPlacement_whenTheMenuRenders_thenItOpensBelowTheTriggerAlignedToItsEnd() {
+        // given
+        SwUserMenu user = new SwUserMenu("user", Model.of("Ada Lovelace")).setPlacement(SwUserMenu.Placement.HEADER);
+
+        // when
+        tester.startComponentInPage(user);
+
+        // then
+        assertThat(tag("menu").getAttribute("data-side")).isEqualTo("bottom");
+        assertThat(tag("menu").getAttribute("data-align")).isEqualTo("end");
+    }
+
+    @Test
+    void givenTheHeaderPlacementChangedBackToTheSidebar_whenTheMenuRenders_thenItIsASidebarMenuOpeningToTheRight() {
+        // given
+        SwUserMenu user = new SwUserMenu("user", Model.of("Ada Lovelace")).setPlacement(SwUserMenu.Placement.HEADER);
+        tester.startComponentInPage(user);
         user.setPlacement(SwUserMenu.Placement.SIDEBAR);
+
+        // when
         tester.startComponentInPage(user);
-        assertThat(tester.getTagByWicketId("trigger").getAttribute("aria-label")).isNull();
-        assertThat(tester.getTagByWicketId("menu").getAttribute("data-side")).isEqualTo("right");
-        assertThat(tester.getTagByWicketId("trigger").getAttribute("data-sw-sidebar-hint")).isEmpty();
+
+        // then
+        assertThat(tag("trigger").getAttribute("aria-label")).isNull();
+        assertThat(tag("menu").getAttribute("data-side")).isEqualTo("right");
+        assertThat(tag("trigger").getAttribute("data-sw-sidebar-hint")).isEmpty();
     }
 
-    @Test void signOutSubmitsTheSeparateHiddenFormRatherThanPuttingAFormInAMenu() {
+    @Test
+    void whenTheMenuRenders_thenSignOutSubmitsAHiddenFormOutsideTheMenu() {
+        // when
         tester.startComponentInPage(new SwUserMenu("user", Model.of("Ada")));
-        TagTester form = tester.getTagByWicketId("signOut"), button = tester.getTagByWicketId("signOutButton");
-        assertThat(form.getAttribute("hidden")).isNotNull();
-        assertThat(button.getAttribute("type")).isEqualTo("submit");
-        assertThat(button.getAttribute("form")).isEqualTo(form.getAttribute("id"));
-        assertThat(tester.getTagByWicketId("menu").getValue()).doesNotContain("<form");
+
+        // then
+        assertThat(tag("signOut").getAttribute("hidden")).isNotNull();
+        assertThat(tag("signOutButton").getAttribute("type")).isEqualTo("submit");
+        assertThat(tag("signOutButton").getAttribute("form")).isEqualTo(tag("signOut").getAttribute("id"));
+        assertThat(tag("menu").getValue()).doesNotContain("<form");
     }
 
-    @Test void requestsOtherThanPostCannotSignOut() {
-        signIn("Ada"); MenuPage page = tester.startPage(MenuPage.class);
+    @Test
+    void givenSignedInAndAGetRequest_whenTheSignOutFormIsProcessed_thenItIsRefusedAndTheUserStaysSignedIn() {
+        // given
+        signIn("Ada");
+        MenuPage page = tester.startPage(MenuPage.class);
         tester.getRequest().setMethod("GET");
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> ((SwUserMenu) page.get("user")).getSignOutForm().process(null))
-                .isInstanceOf(org.apache.wicket.request.http.flow.AbortWithHttpErrorCodeException.class);
+
+        // when
+        Throwable refused = catchThrowable(() -> page.user.getSignOutForm().process(null));
+
+        // then
+        assertThat(refused).isInstanceOf(AbortWithHttpErrorCodeException.class);
         assertThat(tester.getSession().getMetaData(USER)).isEqualTo("Ada");
     }
 
-    @Test void aDisabledMenuCannotProcessAForgedSignOut() {
-        signIn("Ada"); MenuPage page = tester.startPage(MenuPage.class); page.get("user").setEnabled(false);
+    @Test
+    void givenSignedInAndADisabledMenu_whenAForgedSignOutIsProcessed_thenItIsRefusedAndTheUserStaysSignedIn() {
+        // given
+        signIn("Ada");
+        MenuPage page = tester.startPage(MenuPage.class);
+        page.user.setEnabled(false);
         tester.getRequest().setMethod("POST");
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> ((SwUserMenu) page.get("user")).getSignOutForm().process(null))
-                .isInstanceOf(org.apache.wicket.request.http.flow.AbortWithHttpErrorCodeException.class);
+
+        // when
+        Throwable refused = catchThrowable(() -> page.user.getSignOutForm().process(null));
+
+        // then
+        assertThat(refused).isInstanceOf(AbortWithHttpErrorCodeException.class);
         assertThat(tester.getSession().getMetaData(USER)).isEqualTo("Ada");
     }
 
-    @Test void detailsPicturesAndNamesAreEscapedAndReadOnce() {
+    @Test
+    void givenANameAndADetailWithMarkupCharacters_whenTheMenuRenders_thenTheyAreEscaped() {
+        // given
+        SwUserMenu user = new SwUserMenu("user", Model.of("<Ada>")).setDetail("<ada@example.com>").setPicture("/ada.png");
+
+        // when
+        tester.startComponentInPage(user);
+
+        // then
+        assertThat(html()).contains("&lt;Ada&gt;", "&lt;ada@example.com&gt;").doesNotContain("<Ada>");
+    }
+
+    @Test
+    void givenADetailModel_whenTheMenuRenders_thenItIsReadOnce() {
+        // given
         AtomicInteger reads = new AtomicInteger();
-        var user = new SwUserMenu("user", Model.of("<Ada>"))
-                .setDetail(() -> { reads.incrementAndGet(); return "<ada@example.com>"; }).setPicture("/ada.png");
+        SwUserMenu user = new SwUserMenu("user", Model.of("Ada")).setDetail(counting(reads, "ada@example.com"));
+
+        // when
         tester.startComponentInPage(user);
+
+        // then
         assertThat(reads).hasValue(1);
-        assertThat(tester.getLastResponseAsString()).contains("&lt;Ada&gt;", "&lt;ada@example.com&gt;").doesNotContain("<Ada>");
-        user.setDetail(" "); tester.startComponentInPage(user);
-        tester.assertInvisible("user:dropdown:menu:detail"); tester.assertInvisible("user:dropdown:trigger:triggerDetail");
     }
 
-    @Test void unnamedAccountsCanUseEmailInitialsAndBlankNamesHaveAReadableFallback() {
-        tester.startComponentInPage(new SwUserMenu("user", Model.of(" ")).setDetail("ada@example.com"));
-        tester.assertLabel("user:dropdown:trigger:name", "Your account");
-        tester.assertLabel("user:dropdown:trigger:avatar:container:initials", "A");
-    }
+    @Test
+    void givenABlankDetail_whenTheMenuRenders_thenNeitherTheMenuNorTheTriggerShowsIt() {
+        // given
+        SwUserMenu user = new SwUserMenu("user", Model.of("Ada")).setDetail(" ");
 
-    @Test void unauthorizedPageLinksAndTheirExtraSeparatorAreHidden() {
-        tester.getApplication().getSecuritySettings().setAuthorizationStrategy(
-                new org.apache.wicket.authorization.strategies.page.SimplePageAuthorizationStrategy(ProfilePage.class, MockHomePage.class) {
-                    @Override protected boolean isAuthorized() { return false; }
-                });
-        var user = new SwUserMenu("user", Model.of("Ada")); user.addLink("Private profile", ProfilePage.class);
+        // when
         tester.startComponentInPage(user);
-        assertThat(tester.getLastResponseAsString()).doesNotContain("Private profile");
-        tester.assertInvisible("user:dropdown:menu:linksEnd");
+
+        // then
+        assertThat(tag("detail")).isNull();
+        assertThat(tag("triggerDetail")).isNull();
     }
 
-    @Test void explicitPlacementAndLocalizationUseWicketResources() {
+    @Test
+    void givenABlankNameAndAnEmailDetail_whenTheMenuRenders_thenItSaysYourAccountWithTheEmailsInitial() {
+        // given
+        SwUserMenu user = new SwUserMenu("user", Model.of(" ")).setDetail("ada@example.com");
+
+        // when
+        tester.startComponentInPage(user);
+
+        // then
+        assertThat(tag("name").getValue()).isEqualTo("Your account");
+        assertThat(tag("initials").getValue()).isEqualTo("A");
+    }
+
+    @Test
+    void givenALinkToAPageTheUserMayNotSee_whenTheMenuRenders_thenTheLinkAndItsSeparatorAreLeftOut() {
+        // given
+        denyProfilePage();
+        var user = new SwUserMenu("user", Model.of("Ada"));
+        user.addLink("Private profile", ProfilePage.class);
+
+        // when
+        tester.startComponentInPage(user);
+
+        // then
+        assertThat(html()).doesNotContain("Private profile");
+        assertThat(tag("linksEnd")).isNull();
+    }
+
+    @Test
+    void givenTheHeaderPlacementWithAStartSideAndCentreAlignment_whenTheMenuRenders_thenItOpensThere() {
+        // given
         var user = new SwUserMenu("user", Model.of("Ada")).setPlacement(SwUserMenu.Placement.HEADER)
-                .setSide(dev.jbaby.shadwick.behaviors.DropdownMenuBehavior.Side.START)
-                .setAlign(dev.jbaby.shadwick.behaviors.DropdownMenuBehavior.Align.CENTER);
-        tester.getApplication().getResourceSettings().getStringResourceLoaders().add(0, new org.apache.wicket.resource.loader.ClassStringResourceLoader(SwUserMenuTest.class));
+                .setSide(DropdownMenuBehavior.Side.START).setAlign(DropdownMenuBehavior.Align.CENTER);
+
+        // when
         tester.startComponentInPage(user);
-        assertThat(tester.getTagByWicketId("menu").getAttribute("data-side")).isEqualTo("left");
-        assertThat(tester.getTagByWicketId("menu").getAttribute("data-align")).isEqualTo("center");
-        assertThat(tester.getTagByWicketId("trigger").getAttribute("aria-label")).isEqualTo("Account for Ada");
+
+        // then
+        assertThat(tag("menu").getAttribute("data-side")).isEqualTo("left");
+        assertThat(tag("menu").getAttribute("data-align")).isEqualTo("center");
     }
 
     @Test
-    void withoutASignOutUrlSignOutUsesTheComponentsOwnFormAsIn020() {
+    void givenTheApplicationsOwnText_whenAHeaderMenuRenders_thenTheTriggerIsNamedWithIt() {
+        // given
+        tester.getApplication().getResourceSettings().getStringResourceLoaders().addFirst(new ClassStringResourceLoader(SwUserMenuTest.class));
+        var user = new SwUserMenu("user", Model.of("Ada")).setPlacement(SwUserMenu.Placement.HEADER);
+
+        // when
+        tester.startComponentInPage(user);
+
+        // then
+        assertThat(tag("trigger").getAttribute("aria-label")).isEqualTo("Account for Ada");
+    }
+
+    @Test
+    void givenNoSignOutUrl_whenTheMenuRenders_thenSignOutUsesTheComponentsOwnForm() {
+        // given
         signIn("Ada Lovelace");
+
+        // when
         tester.startPage(MenuPage.class);
-        assertThat(tester.getLastResponseAsString()).doesNotContain("signOutTo", "signOutFields");
-        assertThat(tester.getTagByWicketId("signOutButton").getAttribute("form"))
-                .isEqualTo(tester.getTagByWicketId("signOut").getAttribute("id"));
+
+        // then
+        assertThat(html()).doesNotContain("signOutTo", "signOutFields");
+        assertThat(tag("signOutButton").getAttribute("form")).isEqualTo(tag("signOut").getAttribute("id"));
     }
 
     @Test
-    void withASignOutUrlSignOutPostsThereWithItsFields() {
+    void givenASignOutUrl_whenTheMenuRenders_thenSignOutPostsAPlainFormThereRelativeToTheServletContext() {
+        // given
         signIn("Ada Lovelace");
-        ElsewherePage.FIELD_READS.set(0);
+
+        // when
         tester.startPage(ElsewherePage.class);
 
-        TagTester form = tester.getTagByWicketId("signOutTo");
+        // then
+        TagTester form = tag("signOutTo");
         assertThat(form.getName()).isEqualTo("form");
         assertThat(form.getAttribute("method")).isEqualTo("post");
         assertThat(form.getAttribute("action")).isEqualTo(tester.getRequest().getContextPath() + "/logout");
-        assertThat(tester.getTagByWicketId("signOutButton").getAttribute("form")).isEqualTo(form.getAttribute("id"));
-        List<TagTester> fields = TagTester.createTagsByAttribute(tester.getLastResponseAsString(), "wicket:id", "signOutFields", false);
-        assertThat(fields).singleElement().satisfies(field -> {
+        assertThat(tag("signOutButton").getAttribute("form")).isEqualTo(form.getAttribute("id"));
+    }
+
+    @Test
+    void givenASignOutUrlAndFields_whenTheMenuRenders_thenEachFieldWithAValueIsAnEscapedHiddenInputReadOnce() {
+        // given
+        signIn("Ada Lovelace");
+        ElsewherePage.FIELD_READS.set(0);
+
+        // when
+        tester.startPage(ElsewherePage.class);
+
+        // then
+        assertThat(signOutFields()).singleElement().satisfies(field -> {
             assertThat(field.getAttribute("type")).isEqualTo("hidden");
             assertThat(field.getAttribute("name")).isEqualTo("_csrf");
             assertThat(field.getAttribute("value")).isEqualTo("t<k>\"1");
         });
-        assertThat(tester.getLastResponseAsString()).contains("value=\"t&lt;k&gt;&quot;1\"");
+        assertThat(html()).contains("value=\"t&lt;k&gt;&quot;1\"");
         assertThat(ElsewherePage.FIELD_READS.get()).isEqualTo(1);
-        // The component's own form isn't rendered, and its listener refuses
-        tester.assertInvisible("user:signOut");
-        tester.executeListener(tester.getLastRenderedPage().get("user:signOut"));
+    }
+
+    @Test
+    void givenASignOutUrl_whenTheMenuRenders_thenTheComponentsOwnFormIsLeftOut() {
+        // given
+        signIn("Ada Lovelace");
+
+        // when
+        tester.startPage(ElsewherePage.class);
+
+        // then
+        assertThat(tag("signOut")).isNull();
+    }
+
+    @Test
+    void givenASignOutUrl_whenTheComponentsOwnFormIsCalled_thenItRefusesAndTheUserStaysSignedIn() {
+        // given
+        signIn("Ada Lovelace");
+        ElsewherePage page = tester.startPage(ElsewherePage.class);
+
+        // when
+        tester.executeListener(page.user.getSignOutForm());
+
+        // then
         assertThat(tester.getLastResponse().getStatus()).isEqualTo(403);
         assertThat(tester.getSession().getMetaData(USER)).isEqualTo("Ada Lovelace");
     }
 
     @Test
-    void fullUrlsAndOtherPathsAreUsedAsGivenAndNullRestoresTheBuiltInSignOut() {
-        signIn("Ada Lovelace");
-        IModel<String> url = Model.of("https://id.example.com/end-session?client=a&b=c");
-        SwUserMenu user = new SwUserMenu("user", Model.of("Ada Lovelace")).setSignOutUrl(url);
-        tester.startComponentInPage(user);
-        assertThat(tester.getTagByWicketId("signOutTo").getAttribute("action")).isEqualTo("https://id.example.com/end-session?client=a&b=c");
-        assertThat(TagTester.createTagsByAttribute(tester.getLastResponseAsString(), "wicket:id", "signOutFields", false)).isEmpty();
+    void givenAFullSignOutUrl_whenTheMenuRenders_thenItIsUsedAsGivenWithoutFields() {
+        // given
+        SwUserMenu user = new SwUserMenu("user", Model.of("Ada Lovelace")).setSignOutUrl(Model.of("https://id.example.com/end-session?client=a&b=c"));
 
-        url.setObject("sign-out");
+        // when
         tester.startComponentInPage(user);
-        assertThat(tester.getTagByWicketId("signOutTo").getAttribute("action")).isEqualTo("sign-out");
 
-        user.setSignOutUrl((String) null);
-        tester.startComponentInPage(user);
-        tester.assertInvisible("user:signOutTo");
-        assertThat(tester.getTagByWicketId("signOutButton").getAttribute("form"))
-                .isEqualTo(tester.getTagByWicketId("signOut").getAttribute("id"));
+        // then
+        assertThat(tag("signOutTo").getAttribute("action")).isEqualTo("https://id.example.com/end-session?client=a&b=c");
+        assertThat(signOutFields()).isEmpty();
     }
 
     @Test
-    void whileSignedOutThereIsNoSignOutForm() {
+    void givenARelativeSignOutPath_whenTheMenuRenders_thenItIsUsedAsGiven() {
+        // given
+        SwUserMenu user = new SwUserMenu("user", Model.of("Ada Lovelace")).setSignOutUrl(Model.of("sign-out"));
+
+        // when
+        tester.startComponentInPage(user);
+
+        // then
+        assertThat(tag("signOutTo").getAttribute("action")).isEqualTo("sign-out");
+    }
+
+    @Test
+    void givenASignOutUrlSetBackToNull_whenTheMenuRenders_thenSignOutUsesTheComponentsOwnFormAgain() {
+        // given
+        SwUserMenu user = new SwUserMenu("user", Model.of("Ada Lovelace")).setSignOutUrl("sign-out").setSignOutUrl((String) null);
+
+        // when
+        tester.startComponentInPage(user);
+
+        // then
+        assertThat(tag("signOutTo")).isNull();
+        assertThat(tag("signOutButton").getAttribute("form")).isEqualTo(tag("signOut").getAttribute("id"));
+    }
+
+    @Test
+    void givenASignOutUrlAndNoOneSignedIn_whenThePageRenders_thenThereIsNoSignOutForm() {
+        // given
+        signIn(null);
+
+        // when
         tester.startPage(ElsewherePage.class);
-        tester.assertInvisible("user:signOutTo");
+
+        // then
+        assertThat(tag("signOutTo")).isNull();
     }
 }
