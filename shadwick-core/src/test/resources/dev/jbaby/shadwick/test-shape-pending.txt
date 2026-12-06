@@ -1,5 +1,4 @@
 # Test files not yet in the given/when/then shape (TestShapeTest). Remove a file once it complies.
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/chart/SwScatterChartTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/AjaxFieldErrorsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/CalendarTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/ChoiceFieldsTest.java
