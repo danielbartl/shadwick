@@ -12,10 +12,14 @@ import org.apache.wicket.markup.html.WebMarkupContainer;
 import org.apache.wicket.model.IModel;
 import org.apache.wicket.model.Model;
 
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
@@ -23,11 +27,10 @@ import java.util.TreeSet;
 import java.util.HashMap;
 
 /**
- * An icon, drawn as inline SVG in the current text color and sized to the text (1em),
- * from a set of common business icons from <a href="https://lucide.dev">Lucide</a>
- * (ISC license, see {@code META-INF/NOTICE}): {@code plus}, {@code pencil},
- * {@code trash-2}, {@code search}, {@code download}, {@code calendar}, {@code user},
- * {@code settings}, {@code chart-line}, ... - see {@link #names()}.
+ * An icon, drawn as inline SVG in the current text color and sized to the text (1em), from
+ * <a href="https://lucide.dev/icons/">Lucide</a> (ISC license, see {@code META-INF/NOTICE}): every Lucide icon is
+ * bundled, by the name lucide.dev shows, e.g. {@code plus}, {@code pencil}, {@code trash}, {@code search} or
+ * {@code chart-line}. Lucide's old names for renamed icons work too, e.g. {@code trash-2} or {@code home}.
  * <pre>{@code
  * <a wicket:id="export" class="button"><svg wicket:id="icon"></svg> Export</a>
  *
@@ -37,16 +40,14 @@ import java.util.HashMap;
  * next to text is decorative and hidden from screen readers; an icon on its own (an
  * icon-only button) needs a {@link #setLabel label}. Add icons of your own, with the same
  * 24×24 stroke style, to an application with {@link ShadwickSettings#registerIcons} or
- * {@link ShadwickSettings#registerIcon}, or to every application in the JVM with {@link #register}.
- * An icon's name is looked up in that order: the application's icons, the JVM's, the bundled ones.
+ * {@link ShadwickSettings#registerIcon}. An icon's name is looked up in the application's icons first, then in the
+ * bundled ones. An unknown name fails with the closest known names.
  * No image requests, no icon font, and nothing the Content Security Policy needs to allow.
  * <p>
  * {@link #setSize(Integer)} gives the icon a fixed size in pixels instead of 1em, also inside components that size
  * their icons (a button's 16 pixels); {@link #setStrokeWidth(Number)} replaces Lucide's stroke width of 2.
  */
 public class SwIcon extends WebComponent {
-
-    private static final Map<String, String> ICONS = Map.copyOf(load());
 
     private IModel<String> label;
     private Integer size;
@@ -80,7 +81,42 @@ public class SwIcon extends WebComponent {
     }
 
     private static String noIcon(String name) {
-        return "No icon \"" + name + "\"; the icons are " + names();
+        List<String> closest = closestNames(name);
+        return "No icon \"" + name + "\""
+                + (closest.isEmpty() ? "." : "; did you mean " + String.join(", ", closest) + "?")
+                + " The bundled icons are Lucide " + Bundled.VERSION + "'s, by the names on https://lucide.dev/icons/";
+    }
+
+    // Up to five known names, current or old, at the smallest edit distance, if that is at most a third of the name
+    private static List<String> closestNames(String name) {
+        Set<String> known = new TreeSet<>(names());
+        known.addAll(Bundled.ALIASES.keySet());
+        int limit = Math.max(1, name.length() / 3);
+        Map<String, Integer> distances = new HashMap<>();
+        for (String candidate : known) {
+            int distance = distance(name, candidate);
+            if (distance <= limit) distances.put(candidate, distance);
+        }
+        return distances.entrySet().stream()
+                .sorted(Map.Entry.<String, Integer>comparingByValue().thenComparing(Map.Entry.comparingByKey()))
+                .limit(5).map(Map.Entry::getKey).toList();
+    }
+
+    private static int distance(String a, String b) {
+        int[] previous = new int[b.length() + 1];
+        int[] current = new int[b.length() + 1];
+        for (int j = 0; j <= b.length(); j++) previous[j] = j;
+        for (int i = 1; i <= a.length(); i++) {
+            current[0] = i;
+            for (int j = 1; j <= b.length(); j++) {
+                int substitution = previous[j - 1] + (a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1);
+                current[j] = Math.min(substitution, Math.min(previous[j], current[j - 1]) + 1);
+            }
+            int[] swap = previous;
+            previous = current;
+            current = swap;
+        }
+        return previous[b.length()];
     }
 
     /** A name for screen readers, for an icon that stands on its own; {@code null} makes it decorative. */
@@ -130,17 +166,27 @@ public class SwIcon extends WebComponent {
         return label != null ? label.getObject() : null;
     }
 
-    /** The names of all icons, built-in and registered. */
+    /**
+     * The names of all icons: the bundled ones by their current Lucide names, and the application's own. Lucide's old
+     * names for renamed icons work too, but aren't listed.
+     */
     public static Set<String> names() {
-        Set<String> names = new TreeSet<>(ICONS.keySet());
+        Set<String> names = new TreeSet<>(Bundled.ICONS.keySet());
         names.addAll(applicationIcons().keySet());
         return Collections.unmodifiableSet(names);
     }
 
-    // The current application's icons first, then the bundled ones
+    // The current application's icons first, then the bundled ones; an old Lucide name means the renamed icon, also
+    // when the application replaced that icon
     private static String shapesOf(String name) {
-        String shapes = applicationIcons().get(name);
-        return shapes != null ? shapes : ICONS.get(name);
+        Map<String, String> application = applicationIcons();
+        String shapes = application.get(name);
+        if (shapes != null) {
+            return shapes;
+        }
+        String current = Bundled.ALIASES.getOrDefault(name, name);
+        shapes = application.get(current);
+        return shapes != null ? shapes : Bundled.ICONS.get(current);
     }
 
     private static Map<String, String> applicationIcons() {
@@ -242,18 +288,35 @@ public class SwIcon extends WebComponent {
         Shadwick.renderResources(response);
     }
 
-    private static Map<String, String> load() {
-        Properties properties = new Properties();
-        try (InputStream in = SwIcon.class.getResourceAsStream("icons/lucide.properties")) {
-            if (in == null) {
-                throw new IllegalStateException("icons/lucide.properties is missing");
+    // Read on first use, so an application that renders no icon never loads the 2,000 bundled ones
+    private static final class Bundled {
+        static final Map<String, String> ICONS = load("icons/lucide.properties");
+        static final Map<String, String> ALIASES = load("icons/lucide-aliases.properties");
+        static final String VERSION = version();
+
+        private static Map<String, String> load(String file) {
+            Properties properties = new Properties();
+            try (InputStream in = SwIcon.class.getResourceAsStream(file)) {
+                if (in == null) {
+                    throw new IllegalStateException(file + " is missing");
+                }
+                properties.load(new InputStreamReader(in, StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
             }
-            properties.load(in);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+            Map<String, String> icons = new HashMap<>();
+            properties.stringPropertyNames().forEach(name -> icons.put(name, properties.getProperty(name)));
+            return Map.copyOf(icons);
         }
-        Map<String, String> icons = new HashMap<>();
-        properties.stringPropertyNames().forEach(name -> icons.put(name, properties.getProperty(name)));
-        return icons;
+
+        // From the generated file's first line, "# Lucide <version> icons ..."
+        private static String version() {
+            try (InputStream in = SwIcon.class.getResourceAsStream("icons/lucide.properties")) {
+                String header = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8)).readLine();
+                return header.split(" ")[2];
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
     }
 }

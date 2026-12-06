@@ -15,21 +15,26 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.*;
 
-/** The icon file format, the generated bundled file and per-application icon registration. */
+/** The icon file format, the generated bundled files and per-application icon registration. */
 class IconFileTest {
 
     private static final String BUNDLED = "/dev/jbaby/shadwick/components/icons/lucide.properties";
     private static final Pattern ELEMENT = Pattern.compile("<([a-z]+)\\b[^<>]*/>");
+    private static final String ALIASES = "/dev/jbaby/shadwick/components/icons/lucide-aliases.properties";
+    private static final Pattern ATTRIBUTE = Pattern.compile("\\s([a-z][a-z0-9-]*)=\"[^\"]*\"");
     private static final Set<String> DRAWING = Set.of("path", "circle", "rect", "line", "polyline", "polygon", "ellipse");
+    private static final Map<String, Set<String>> REQUIRED = Map.of(
+            "path", Set.of("d"), "circle", Set.of("cx", "cy", "r"), "rect", Set.of("width", "height"),
+            "line", Set.of("x1", "y1", "x2", "y2"), "polyline", Set.of("points"), "polygon", Set.of("points"),
+            "ellipse", Set.of("cx", "cy", "rx", "ry"));
 
     @TempDir
     Path directory;
@@ -55,14 +60,18 @@ class IconFileTest {
     }
 
     @Test
-    void theBundledFileIsValidAndHoldsOnlyDrawingElements() throws IOException {
+    void theBundledFileHoldsEveryLucideIconAsDrawingElementsWithTheirAttributes() throws IOException {
         Map<String, String> icons = bundled();
-        assertThat(icons).hasSize(147);
+        assertThat(icons).hasSize(2055);
         icons.forEach((name, shapes) -> {
             Matcher matcher = ELEMENT.matcher(shapes);
             StringBuilder rest = new StringBuilder();
             while (matcher.find()) {
                 assertThat(DRAWING).as(name).contains(matcher.group(1));
+                // Each element keeps the attributes that place it, e.g. a line's x1, y1, x2 and y2
+                Set<String> attributes = ATTRIBUTE.matcher(matcher.group()).results().map(match -> match.group(1))
+                        .collect(java.util.stream.Collectors.toSet());
+                assertThat(attributes).as(name + ": " + matcher.group()).containsAll(REQUIRED.get(matcher.group(1)));
                 matcher.appendReplacement(rest, "");
             }
             matcher.appendTail(rest);
@@ -71,20 +80,35 @@ class IconFileTest {
     }
 
     @Test
-    void theBundledFileIsGeneratedFromTheNameListAndThePinnedLucideVersion() throws IOException {
-        List<String> listed = Files.readAllLines(Path.of("icons/names.txt")).stream()
-                .map(String::strip).filter(line -> !line.isEmpty() && !line.startsWith("#")).toList();
-        assertThat(new TreeSet<>(bundled().keySet())).containsExactlyElementsOf(new TreeSet<>(listed));
+    void oldNamesPointToCurrentIconsAndNeverHideOne() throws IOException {
+        Map<String, String> icons = bundled();
+        Properties aliases = new Properties();
+        try (InputStream in = IconFileTest.class.getResourceAsStream(ALIASES)) {
+            aliases.load(in);
+        }
+        assertThat(aliases).hasSize(304);
+        aliases.forEach((old, current) -> {
+            assertThat(icons).as(old + " is an old name").doesNotContainKey((String) old);
+            assertThat(icons).as(old + " → " + current).containsKey((String) current);
+        });
+        assertThat(aliases).containsEntry("trash-2", "trash").containsEntry("home", "house")
+                .containsEntry("triangle-alert", "triangle-exclamation-point");
+    }
 
+    @Test
+    void theBundledFilesAreGeneratedFromThePinnedLucideVersion() throws IOException {
         String pinned = Pattern.compile("\"lucide-static\": \"([0-9.]+)\"")
                 .matcher(Files.readString(Path.of("icons/package.json"))).results()
                 .map(match -> match.group(1)).findFirst().orElseThrow();
-        String header;
-        try (InputStream in = IconFileTest.class.getResourceAsStream(BUNDLED)) {
-            header = new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().findFirst().orElseThrow();
-        }
-        assertThat(header).startsWith("# Lucide " + pinned + " icons");
+        assertThat(firstLine(BUNDLED)).isEqualTo("# Lucide " + pinned + " icons (https://lucide.dev), ISC license: see META-INF/NOTICE.");
+        assertThat(firstLine(ALIASES)).startsWith("# Lucide " + pinned + "'s old names");
         assertThat(Files.readString(Path.of("../NOTICE"))).contains("lucide-static " + pinned);
+    }
+
+    private static String firstLine(String resource) throws IOException {
+        try (InputStream in = IconFileTest.class.getResourceAsStream(resource)) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().findFirst().orElseThrow();
+        }
     }
 
     @Test

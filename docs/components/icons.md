@@ -1,6 +1,7 @@
 # Icons
 
-`SwIcon` renders a bundled Lucide SVG by registered name. Unnamed icons are decorative.
+`SwIcon` draws any [Lucide](https://lucide.dev/icons/) icon, or one of your own, as inline SVG, by name. Unnamed
+icons are decorative.
 
 ```java
 add(new SwIcon("search", "search").setLabel("Search"));
@@ -12,20 +13,29 @@ add(new SwIcon("chevron", "chevron-right"));
 <svg wicket:id="chevron"></svg>
 ```
 
-`SwIcon.names()` lists the registry. Use a fixed registered name or an `IModel<String>` for a changing icon.
+`SwIcon.names()` lists the known names. Use a fixed name or an `IModel<String>` for a changing icon.
 `ofNullable(id, name)` creates an icon that is hidden for null; `decorativeMarkup(name)` provides trusted registry
 SVG for component APIs that explicitly need markup. Do not put user-supplied SVG into those slots.
 
 ## Bundled icons
 
-> **New in 0.3.0, not yet released.** 77 icons are added to 0.2.0's 70, including the ones an application shell or
-> help desk needs, such as `layout-dashboard`, `inbox`, `ticket`, `life-buoy` and `user-plus`.
+> **New in 0.3.0, not yet released.** Every Lucide icon is bundled (0.2.0 had 70), and Lucide's old names for renamed
+> icons work too.
 
 > **Changed in 0.3.0, not yet released.** The bundled icons are now generated from Lucide 1.73.0. Seven of 0.2.0's
 > icons changed with it: `circle-help`, `loader-circle` (the spinner), `moon` and `sun` are drawn differently, `tag`
 > has a filled dot, and `monitor` and `chevrons-up-down` draw the same shapes with different elements.
 
-Shadwick bundles 147 icons from [Lucide](https://lucide.dev/icons/) 1.73.0 (ISC license): `activity`, `archive`, `arrow-down`, `arrow-down-up`, `arrow-left`, `arrow-right`, `arrow-up`, `arrow-up-right`, `at-sign`, `badge-check`, `ban`, `bell`, `bell-off`, `bookmark`, `bot`, `briefcase`, `building-2`, `calendar`, `calendar-days`, `camera`, `chart-bar`, `chart-column`, `chart-line`, `chart-pie`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-up-down`, `circle`, `circle-alert`, `circle-check`, `circle-help`, `circle-plus`, `circle-x`, `clipboard`, `clipboard-list`, `clock`, `cloud`, `code`, `copy`, `credit-card`, `database`, `download`, `ellipsis`, `ellipsis-vertical`, `external-link`, `eye`, `eye-off`, `file`, `file-plus`, `file-question-mark`, `file-text`, `filter`, `flag`, `folder`, `folder-open`, `globe`, `grip-vertical`, `hard-hat`, `heart`, `history`, `house`, `image`, `inbox`, `info`, `key`, `layers`, `layout-dashboard`, `layout-grid`, `life-buoy`, `lightbulb`, `link`, `list`, `list-checks`, `list-filter`, `loader`, `loader-circle`, `lock`, `lock-open`, `log-in`, `log-out`, `mail`, `map-pin`, `maximize-2`, `menu`, `message-circle`, `message-square`, `minimize-2`, `minus`, `monitor`, `moon`, `package`, `panel-left`, `paperclip`, `pause`, `pencil`, `phone`, `pin`, `play`, `plus`, `printer`, `receipt`, `redo-2`, `refresh-cw`, `rotate-ccw`, `rotate-cw`, `save`, `search`, `send`, `server`, `server-crash`, `settings`, `share-2`, `shield`, `shield-alert`, `shield-check`, `shopping-cart`, `sliders-horizontal`, `sparkles`, `square-pen`, `star`, `sun`, `table`, `tag`, `tags`, `thumbs-up`, `ticket`, `timer`, `trash-2`, `trending-down`, `trending-up`, `triangle-alert`, `truck`, `undo-2`, `upload`, `user`, `user-check`, `user-plus`, `user-x`, `users`, `video`, `wallet`, `wrench`, `x`, `zap`.
+Shadwick bundles all 2,055 icons of [Lucide](https://lucide.dev/icons/) 1.73.0 (ISC license). Find an icon on
+lucide.dev and use the name it shows there, such as `rocket`, `layout-dashboard` or `user-plus`.
+
+- **Old names:** Lucide renames icons now and then and keeps the old name as an alias. Shadwick does the same, so
+  `trash-2` draws `trash`, `home` draws `house` and `triangle-alert` draws `triangle-exclamation-point`. Every name
+  Shadwick bundled before keeps working. `SwIcon.names()` lists only the current names.
+- **Unknown names:** an unknown name fails when the icon is created, with the closest known names, such as
+  `No icon "serach"; did you mean search?`.
+- **Cost:** the icons add about 90 KB to the jar. They are read the first time an icon is drawn, and a page contains
+  only the icons it shows.
 
 Set a label for a standalone meaningful icon; leave an icon inside an already named action decorative. Put an
 `aria-label` on an icon-only button itself. Icons have no click or keyboard behavior on their own. Bind to an
@@ -71,7 +81,8 @@ brand-mark=<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>
 The file is UTF-8, one `name=<shapes>` line per icon; blank lines and lines starting with `#` are ignored. Names use
 letters, digits, `.`, `_` and `-`. A line without `=`, a bad name, empty shapes or a name listed twice fails at
 startup with the file and line number, and then no icon from that file is registered. A later registration replaces
-an icon of the same name, also a bundled one, but only in that application.
+an icon of the same name, also a bundled one, but only in that application. Replacing a bundled icon replaces it under
+its old names too.
 
 `SwIcon` looks up a name in the application's icons first, then in the bundled ones, so tests and several
 applications in one JVM stay apart. `SwIcon.names()` lists both; `ShadwickSettings.getIcons()` only the

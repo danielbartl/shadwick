@@ -32,8 +32,8 @@ Some Shadleaf tables list a part's attributes under its neighbour's tag (for exa
 | Data | 5 | 67 | 16 | 0 | 0 |
 | Application shell | 6 | 34 | 14 | 0 | 0 |
 | Disclosure | 3 | 15 | 3 | 0 | 0 |
-| Display | 9 | 26 | 6 | 1 | 0 |
-| **All** | **55** | **258** | **66** | **1** | **0** |
+| Display | 9 | 27 | 6 | 0 | 0 |
+| **All** | **55** | **259** | **66** | **0** | **0** |
 
 325 attributes in all. Pages without props of their own: Label, Textarea, Progress, Application shell, Site Header,
 Kbd.
@@ -629,7 +629,7 @@ separator) are classes in caller markup and slots on `SwItem` / `SwItemGroup`.
 
 | Shadleaf | Values | Shadwick | Status | Note |
 | --- | --- | --- | --- | --- |
-| `<sl:icon> name` | string | 147 bundled + registered icons (N1) | Partial → L3 | not every Lucide icon; see L3 |
+| `<sl:icon> name` | string | every Lucide icon, old names included (L3) + registered icons (N1) | Same |  |
 | `<sl:icon> size` | number | `SwIcon.setSize` | Same |  |
 | `<sl:icon> stroke-width` | number | `SwIcon.setStrokeWidth` | Same |  |
 | `<sl:icon> label` | string | `SwIcon.setLabel` | Same |  |

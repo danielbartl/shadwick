@@ -6,8 +6,8 @@ Development continues on `0.3.0-SNAPSHOT`.
 
 ### Changed
 
-- The bundled icons are generated from Lucide 1.73.0 by a script in `shadwick-core/icons/`, from a list of names
-  (`names.txt`). Seven of 0.2.0's icons changed with it: `circle-help`, `loader-circle` (the spinner), `moon` and `sun`
+- The bundled icons are generated from Lucide 1.73.0 by a script in `shadwick-core/icons/`. Seven of 0.2.0's icons
+  changed with it: `circle-help`, `loader-circle` (the spinner), `moon` and `sun`
   are drawn differently, `tag` has a filled dot, and `monitor` and `chevrons-up-down` draw the same shapes with
   different elements.
 - Inset dropdown menu items now line up with the text of items that start with an icon in every skin. In lyra, nova,
@@ -58,8 +58,11 @@ Development continues on `0.3.0-SNAPSHOT`.
 
 ### Added
 
-- 77 more bundled icons (147 in all), among them `layout-dashboard`, `inbox`, `ticket`, `life-buoy`, `user-plus`,
-  `user-x`, `wrench`, `shield-alert` and other common application icons.
+- Every Lucide icon is bundled: all 2,055 of Lucide 1.73.0 (0.2.0 had 70), by the names lucide.dev shows, such as
+  `layout-dashboard`, `inbox`, `ticket`, `life-buoy` or `user-plus`. Lucide's old names for renamed icons work too
+  (`trash-2` draws `trash`, `home` draws `house`), so every earlier name keeps working; `SwIcon.names()` lists the
+  current names. The icons add about 90 KB to the jar and are read on first use. An unknown icon name now fails with
+  the closest known names instead of listing them all.
 - Icons for one application: `ShadwickSettings.registerIcons(URL)` reads a file of `name=<shapes>` lines and fails
   with the line number on a malformed one, `registerIcon(name, shapes)` adds one, and `getIcons()` lists them.
   `SwIcon` looks in the application's icons first, then in the bundled ones.

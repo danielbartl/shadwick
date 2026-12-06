@@ -13,9 +13,9 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
   `v0.1.0` / `v0.2.0` and GitHub releases. Never retag, restage or republish them.
 - `main` is **0.3.0-SNAPSHOT** / SCM HEAD. Next work is planned in `ROADMAP.md` (gaps from the HelpDesk port
   planning: app icon registry, SwAppLayout top-bar start slot, small native select, …). Follow its rules.
-  Checkpoint (2026-12-06, all committed locally): N1, N2, O1–O11, L1, L2, L4, L5, T1–T4, S1–S4 done, plus the
-  usability cleanup (1df8de4). Batch checks passed after L5 (QuickParity 441, Showcase vega+sketch 833); O4, L1, L2,
-  T1–T4 and S1–S4 are checked with QuickParity only, so Showcase runs again at the end of the batch. Next: L3. `PARITY.md` (Shadleaf 1.2.0, 325 attributes) is updated as items close: edit its rows by hand and
+  Checkpoint (2026-12-06, all committed locally): every roadmap item is done (N1, N2, O1–O11, L1–L5, T1–T4,
+  S1–S4), plus the usability cleanup (1df8de4). Batch checks passed after L5 (QuickParity 441, Showcase vega+sketch
+  833); O4, L1–L3, T1–T4 and S1–S4 are checked with QuickParity only, so Showcase runs again before any push. `PARITY.md` (Shadleaf 1.2.0, 325 attributes) is updated as items close: edit its rows by hand and
   recount the summary from the rows (Shadleaf's attribute tables are its templates' `<sl:prop>` declarations).
 - Open: one local release build once dropped `.sw-checkbox:focus-visible{border-color:var(--ring)}` from
   `shadwick-maia-embedded.min.css`; later builds/CI were identical. Possibly a race in the parallel CSS build
@@ -218,13 +218,15 @@ rules that are easy to break.
 - **CI Maven cache:** each workflow job has its own `actions/cache` step (key per workflow/job/POM hash) over
   `~/.m2/repository` + `~/.m2/wrapper`, excluding `dev/jbaby`; never cache `~/.m2/settings.xml`. Don't reintroduce
   setup-java `cache: maven` (one shared key caused Central 429s).
-- **Icons (N1, 2026-11-29):** bundled icons are generated, never hand-edited: `shadwick-core/icons/` (own
-  package.json pinning `lucide-static` 1.73.0, `names.txt`, `generate.mjs`); run `npm ci && npm run generate` there.
-  Kept out of `shadwick-core/package.json` so Maven/CI/Railway never download it. All icons were regenerated
-  (seven 0.2.0 shapes changed; recorded under Changed). Application icons: `ShadwickSettings.registerIcon(s)`,
-  file format checked by package-private `IconFile` (fail fast with line number, all-or-nothing); `SwIcon`
-  lookup = application → bundled (the JVM-wide `SwIcon.register` was removed, 2026-12-04). `IconFileTest` ties the bundled file to
-  `names.txt`, the pinned version and `NOTICE`.
+- **Icons (N1 2026-11-29, L3 2026-12-06):** bundled icons are generated, never hand-edited: `shadwick-core/icons/`
+  (own package.json pinning `lucide-static` 1.73.0, `generate.mjs`); run `npm ci && npm run generate` there. Kept out
+  of `shadwick-core/package.json` so Maven/CI/Railway never download it. Since L3 every Lucide icon is in the core jar
+  (2,055; `lucide.properties`) plus Lucide's old names (`lucide-aliases.properties`, matched by shapes), read on first
+  use; `names()` lists current names only. Application icons: `ShadwickSettings.registerIcon(s)`, file format checked
+  by package-private `IconFile` (fail fast with line number, all-or-nothing); lookup = application(name) →
+  application(current name) → bundled. Unknown names fail with the closest names. `IconFileTest` ties the files to the
+  pinned version and `NOTICE` and checks each element's placing attributes; `IconRegistryTest` keeps every earlier
+  bundled name working.
 - **App layout top bar (N2, 2026-11-29):** `SwAppLayout.newTopNavStart(id)` returns null by default (app name,
   0.2.0 markup); content replaces the app name after a decorative vertical separator. CSS hides
   `.sw-sidebar-trigger + .sw-separator` wherever the trigger is hidden. Breadcrumbs go in a layout fragment with a

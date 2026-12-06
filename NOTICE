@@ -45,9 +45,9 @@ It includes markup structure, CSS and JavaScript adapted from third-party projec
 
 - Lucide (https://lucide.dev), Copyright (c) Lucide Contributors.
   Licensed under the ISC License.
-  The bundled inline SVG icons (including the dialog close icon and spinner)
-  are Lucide's, generated from lucide-static 1.73.0 (shadwick-core/icons);
-  the icon API is adapted from Wicket Oat.
+  The bundled inline SVG icons (all of Lucide's, including the dialog close
+  icon and spinner) are generated from lucide-static 1.73.0
+  (shadwick-core/icons); the icon API is adapted from Wicket Oat.
 
 The MIT License (shadcn/ui, Basecoat, Wicket Oat):
 
