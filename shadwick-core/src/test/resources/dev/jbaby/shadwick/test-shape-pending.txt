@@ -8,8 +8,6 @@ shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/FormCompletionTes
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/FormLayoutTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/InputGroupsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/SelectFieldsTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/SwSelectTest.java
-shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/SwTagInputTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/ToggleFieldsTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/form/WicketIdiomsFieldTest.java
 shadwick-core/src/test/java/dev/jbaby/shadwick/components/table/SwAdvancedTableTest.java
