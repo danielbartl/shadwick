@@ -14,11 +14,13 @@ import org.apache.wicket.markup.html.form.Form;
 import org.apache.wicket.model.Model;
 import org.apache.wicket.util.resource.IResourceStream;
 import org.apache.wicket.util.resource.StringResourceStream;
+import org.apache.wicket.util.tester.TagTester;
 import org.apache.wicket.util.tester.WicketTester;
 import org.apache.wicket.validation.validator.StringValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -87,6 +89,23 @@ class AjaxFieldErrorsTest {
         }
     }
 
+    /** The markup ids a field rendered with: its root, its input and its error element. */
+    record FieldIds(String field, String input, String error) {
+    }
+
+    private FieldIds ids(String field) {
+        TagTester root = tester.getTagByWicketId(field);
+        return new FieldIds(Objects.requireNonNull(root.getAttribute("id")), idInside(root, "input"), idInside(root, "error"));
+    }
+
+    private static String idInside(TagTester root, String wicketId) {
+        return Objects.requireNonNull(TagTester.createTagByAttribute(root.getValue(), "wicket:id", wicketId).getAttribute("id"));
+    }
+
+    private ErrorsPage startPage() {
+        return tester.startPage(new ErrorsPage());
+    }
+
     private void submit(String button, String name) {
         tester.newFormTester("form").setValue("name:input", name);
         tester.executeAjaxEvent("form:" + button, "click");
@@ -97,111 +116,197 @@ class AjaxFieldErrorsTest {
         tester.executeAjaxEvent("form:code:input", "blur");
     }
 
-    private static String update(BaseSwField<?, ?, ?> field, String text, boolean invalid) {
-        return "Shadwick.fieldFeedback(\"" + field.getMarkupId() + "\",\"" + field.get("error").getMarkupId() + "\",\""
-                + text + "\"," + invalid + ")";
+    private String response() {
+        return tester.getLastResponseAsString();
     }
 
-    private static String anyUpdate(BaseSwField<?, ?, ?> field) {
-        return "Shadwick.fieldFeedback(\"" + field.getMarkupId() + "\"";
+    private static String update(FieldIds field, String text, boolean invalid) {
+        return "Shadwick.fieldFeedback(\"" + field.field() + "\",\"" + field.error() + "\",\"" + text + "\"," + invalid + ")";
+    }
+
+    private static String anyUpdate(FieldIds field) {
+        return "Shadwick.fieldFeedback(\"" + field.field() + "\"";
     }
 
     private int count(String text) {
-        return tester.getLastResponseAsString().split(Pattern.quote(text), -1).length - 1;
+        return response().split(Pattern.quote(text), -1).length - 1;
+    }
+
+    /** The messages still waiting on a field's input; Wicket removes the ones it showed at the end of a request. */
+    private static boolean hasUnshownMessages(BaseSwField<?, ?, ?> field) {
+        return !field.getInput().getFeedbackMessages().isEmpty();
     }
 
     @Test
-    void anErrorAppearsWithoutTheHandlerAddingTheField() {
-        ErrorsPage page = tester.startPage(new ErrorsPage());
-        assertThat(tester.getLastResponseAsString()).containsPattern("js/shadwick[^\"]*\\.js");
+    void whenThePageRenders_thenItLoadsTheShadwickScriptThatShowsFieldErrors() {
+        // when
+        startPage();
 
-        submit("save", "");
-
-        String response = tester.getLastResponseAsString();
-        assertThat(response).contains(update(page.name, "'Name' is required.", true))
-                // Nothing is re-rendered, so the input keeps its focus and what the user typed,
-                // and the message stays the same live region for screen readers
-                .doesNotContain("<component id=\"" + page.name.getMarkupId() + "\"")
-                .doesNotContain("<component id=\"" + page.name.getInput().getMarkupId() + "\"")
-                .doesNotContain("<component id=\"" + page.name.get("error").getMarkupId() + "\"");
-        // Marked as shown, so Wicket removed it at the end of the request
-        assertThat(page.name.getInput().getFeedbackMessages().isEmpty()).isTrue();
+        // then
+        assertThat(response()).containsPattern("js/shadwick[^\"]*\\.js");
     }
 
     @Test
-    void aFixedErrorGoesAwayWithoutTheHandlerAddingTheField() {
-        ErrorsPage page = tester.startPage(new ErrorsPage());
+    void givenAnEmptyRequiredField_whenAButtonWhoseHandlerAddsNothingSubmits_thenTheFieldShowsTheError() {
+        // given
+        startPage();
+        FieldIds name = ids("name");
+
+        // when
         submit("save", "");
 
+        // then
+        assertThat(response()).contains(update(name, "'Name' is required.", true));
+    }
+
+    @Test
+    void givenAnEmptyRequiredField_whenAButtonWhoseHandlerAddsNothingSubmits_thenNothingIsReRenderedSoFocusTypingAndLiveRegionStay() {
+        // given
+        startPage();
+        FieldIds name = ids("name");
+
+        // when
+        submit("save", "");
+
+        // then
+        assertThat(response()).doesNotContain("<component id=\"" + name.field() + "\"", "<component id=\"" + name.input() + "\"",
+                "<component id=\"" + name.error() + "\"");
+    }
+
+    @Test
+    void givenAnEmptyRequiredField_whenItsErrorIsShownOverAjax_thenItCountsAsShown() {
+        // given
+        ErrorsPage page = startPage();
+
+        // when
+        submit("save", "");
+
+        // then
+        assertThat(hasUnshownMessages(page.name)).isFalse();
+    }
+
+    @Test
+    void givenAShownError_whenTheFieldIsFixedAndSubmitted_thenTheErrorGoesAwayWithoutTheHandlerAddingTheField() {
+        // given
+        startPage();
+        FieldIds name = ids("name");
+        submit("save", "");
+
+        // when
         submit("save", "Ada");
 
-        assertThat(tester.getLastResponseAsString()).doesNotContain("is required.")
-                .contains(update(page.name, "", false));
+        // then
+        assertThat(response()).doesNotContain("is required.").contains(update(name, "", false));
     }
 
     @Test
-    void theSameErrorAgainIsNotSentAgainButCountsAsShown() {
-        ErrorsPage page = tester.startPage(new ErrorsPage());
+    void givenAShownError_whenTheSameErrorHappensAgain_thenItIsNotSentAgainButCountsAsShown() {
+        // given
+        ErrorsPage page = startPage();
         submit("save", "");
 
+        // when
         submit("save", "");
 
-        assertThat(tester.getLastResponseAsString()).doesNotContain("<component").doesNotContain("Shadwick.fieldFeedback");
-        assertThat(page.name.getInput().getFeedbackMessages().isEmpty()).isTrue();
+        // then
+        assertThat(response()).doesNotContain("<component", "Shadwick.fieldFeedback");
+        assertThat(hasUnshownMessages(page.name)).isFalse();
     }
 
     @Test
-    void anotherAjaxRequestLeavesAShownErrorAlone() {
-        ErrorsPage page = tester.startPage(new ErrorsPage());
+    void givenAShownError_whenAnotherAjaxRequestRuns_thenTheErrorIsLeftAlone() {
+        // given
+        startPage();
         submit("save", "");
 
+        // when
         tester.clickLink("elsewhere");
-        assertThat(tester.getLastResponseAsString()).doesNotContain("<component").doesNotContain("Shadwick.fieldFeedback");
 
-        submit("save", "Ada");
-        assertThat(tester.getLastResponseAsString()).contains(update(page.name, "", false));
+        // then
+        assertThat(response()).doesNotContain("<component", "Shadwick.fieldFeedback");
     }
 
     @Test
-    void aButtonThatSkipsValidationLeavesAShownErrorAlone() {
-        tester.startPage(new ErrorsPage());
+    void givenAShownErrorAndAnotherAjaxRequest_whenTheFieldIsFixedAndSubmitted_thenTheErrorGoesAway() {
+        // given
+        startPage();
+        FieldIds name = ids("name");
+        submit("save", "");
+        tester.clickLink("elsewhere");
+
+        // when
+        submit("save", "Ada");
+
+        // then
+        assertThat(response()).contains(update(name, "", false));
+    }
+
+    @Test
+    void givenAShownError_whenAButtonThatSkipsValidationSubmits_thenTheErrorIsLeftAlone() {
+        // given
+        startPage();
         submit("save", "");
 
+        // when
         submit("cancel", "Ada");
 
-        assertThat(tester.getLastResponseAsString()).doesNotContain("Shadwick.fieldFeedback");
+        // then
+        assertThat(response()).doesNotContain("Shadwick.fieldFeedback");
     }
 
     @Test
-    void aFieldValidatedOnItsOwnShowsItsErrorAndThenNone() {
-        ErrorsPage page = tester.startPage(new ErrorsPage());
+    void givenAFieldValidatedOnBlur_whenItLosesTheFocusWithAnInvalidValue_thenOnlyItShowsItsError() {
+        // given
+        startPage();
+        FieldIds code = ids("code");
+        FieldIds name = ids("name");
 
+        // when
         blurCode("ab");
-        assertThat(tester.getLastResponseAsString()).containsPattern(Pattern.quote(anyUpdate(page.code)) + ",\"[^\"]+\",\"[^\"]*Code[^\"]*\",true\\)")
-                .doesNotContain(anyUpdate(page.name));
 
-        blurCode("abc");
-        assertThat(tester.getLastResponseAsString()).contains(update(page.code, "", false));
+        // then
+        assertThat(response()).containsPattern(Pattern.quote(anyUpdate(code)) + ",\"[^\"]+\",\"[^\"]*Code[^\"]*\",true\\)")
+                .doesNotContain(anyUpdate(name));
     }
 
     @Test
-    void aFieldWhoseFormIsAddedIsRenderedOnceWithIt() {
-        tester.startPage(new ErrorsPage());
+    void givenAFieldValidatedOnBlurShowingAnError_whenItLosesTheFocusWithAValidValue_thenTheErrorGoesAway() {
+        // given
+        startPage();
+        FieldIds code = ids("code");
+        blurCode("ab");
 
+        // when
+        blurCode("abc");
+
+        // then
+        assertThat(response()).contains(update(code, "", false));
+    }
+
+    @Test
+    void givenAHandlerThatAddsTheForm_whenItSubmitsWithAnError_thenTheFieldIsRenderedOnceWithTheFormAndNoScriptUpdate() {
+        // given
+        startPage();
+        String form = tester.getTagByWicketId("form").getAttribute("id");
+
+        // when
         submit("saveAndAdd", "");
 
-        tester.assertComponentOnAjaxResponse("form");
+        // then
+        assertThat(response()).contains("<component id=\"" + form + "\"", "data-invalid=\"true\"").doesNotContain("Shadwick.fieldFeedback");
         assertThat(count("is required.")).isEqualTo(1);
-        assertThat(tester.getLastResponseAsString()).contains("data-invalid=\"true\"").doesNotContain("Shadwick.fieldFeedback");
     }
 
     @Test
-    void aTargetSentOnAgainUpdatesTheFieldOnce() {
-        ErrorsPage page = tester.startPage(new ErrorsPage());
+    void givenAHandlerThatSendsTheTargetOn_whenItSubmitsWithAnError_thenTheFieldIsUpdatedOnce() {
+        // given
+        startPage();
+        FieldIds name = ids("name");
 
+        // when
         submit("saveAndSend", "");
 
-        assertThat(count(anyUpdate(page.name))).isEqualTo(1);
+        // then
+        assertThat(count(anyUpdate(name))).isEqualTo(1);
     }
-
 }
