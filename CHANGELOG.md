@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 — 2026-12-07
 
-Development continues on `0.3.0-SNAPSHOT`.
+Published as `dev.jbaby:shadwick:0.3.0`, from tag `v0.3.0`. 0.3.0 favours the clearer API over compatibility with
+0.2.0: the breaking changes are listed under Changed, each with what to change in an application.
 
 ### Changed
 
@@ -92,7 +93,7 @@ Development continues on `0.3.0-SNAPSHOT`.
 - `SwUserMenu.setSignOutUrl(...)` and `setSignOutFields(...)`: Sign out posts natively to the application's own
   sign-out URL (such as Spring Security's `POST /logout`; `/`-paths are relative to the servlet context) with hidden
   fields such as a CSRF token, instead of the component's own form. Without a URL nothing changes.
-- Sizes for the buttons composed components own: `SwThemeToggle.setSize` (the icon sizes), `SwPopover.setTriggerSize`,
+- Sizes for the buttons composed components own: `SwModeToggle.setSize` (the icon sizes), `SwPopover.setTriggerSize`,
   `SwDropdown.setTriggerSize`, and on `SwDialog`, `SwSheet` and `SwConfirmDialog` `setTriggerSize` and
   `setButtonSize` (Cancel and Confirm). `Sw.Behaviors.dropdownMenuLabel()` returns a
   `DropdownMenuLabelBehavior` whose `setInset(true)` indents the label to line up with items that start with an icon.

@@ -7,17 +7,18 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
 - Platform: Wicket 11, Java 21 minimum (CI also on 25), Servlet 6.1 (provided). No Spring in the library.
 - Full history of this file is in git (`git log -p CLAUDE.md`); release records are in `docs/guides/releases.md`.
 
-## Current state (2026-11-29)
+## Current state (2026-12-07)
 
 - **0.1.0** (2026-11-09) and **0.2.0** (2026-11-17) are published on Maven Central with immutable annotated tags
   `v0.1.0` / `v0.2.0` and GitHub releases. Never retag, restage or republish them.
-- `main` is **0.3.0-SNAPSHOT** / SCM HEAD. Next work is planned in `ROADMAP.md` (gaps from the HelpDesk port
-  planning: app icon registry, SwAppLayout top-bar start slot, small native select, …). Follow its rules.
-  Checkpoint (2026-12-06, all committed locally): every roadmap item is done (N1, N2, O1–O11, L1–L5, T1–T4,
-  S1–S4), plus the usability cleanup (1df8de4). Batch checks passed after L3 (QuickParity 809, Showcase vega+sketch
-  833, 2026-12-06; the calendar picker case now waits for the picker to close before axe). H1–H3 done (QuickParity 923, Showcase vega+sketch 833, 2026-12-06); next: the HelpDesk port
-  (before the HelpDesk port; Siva theme belongs to the port, license to be clarified before the port goes public). `PARITY.md` (Shadleaf 1.2.0, 325 attributes) is updated as items close: edit its rows by hand and
-  recount the summary from the rows (Shadleaf's attribute tables are its templates' `<sl:prop>` declarations).
+- `main` is **0.3.0** / SCM `v0.3.0`, prepared for release on 2026-12-07 (local commit, not pushed): every
+  `ROADMAP.md` item is done (N1, N2, O1–O11, L1–L5, T1–T4, S1–S4, H1–H3; QuickParity 923, Showcase vega+sketch 833,
+  2026-12-06). The user pushes, waits for full Build CI, tags, stages and publishes (`docs/guides/releases.md`);
+  afterwards: drop ", not yet released", update README/docs index/compatibility/landing to 0.3.0, move to
+  0.4.0-SNAPSHOT / SCM HEAD.
+- Next: the HelpDesk port, against the published 0.3.0 (user, 2026-12-07). Siva theme belongs to the port; HelpDesk's
+  license to be clarified before the port goes public. `PARITY.md` (Shadleaf 1.2.0, 325 attributes): edit its rows by
+  hand and recount the summary from the rows (Shadleaf's attribute tables are its templates' `<sl:prop>` declarations).
 - Later chart scope (not planned for 0.3.0 yet): custom/diverging colour bands, stacked radial series, radar
   per-dimension maxima, scatter bubbles/fitted lines/brushes, editable/per-row-scaled heatmaps.
 
