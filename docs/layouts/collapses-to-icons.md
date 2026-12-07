@@ -26,7 +26,7 @@ A page passes its title and the levels above it (`title()`, `breadcrumb()`). The
 the top bar; `SwAppLayout` adds the separator after the trigger. The trail starts at the team, so the dashboard has
 one too: a breadcrumb without levels above the current page renders nothing. Then come the heading and the page's markup.
 
-> **New in 0.3.0, not yet released.** `newTopNavStart` isn't in 0.2.0; there this recipe shows the breadcrumb above the
+> **New in 0.3.0.** `newTopNavStart` isn't in 0.2.0; there this recipe shows the breadcrumb above the
 > page's title.
 
 <!-- snippet: shadwick-examples/src/main/java/dev/jbaby/shadwick/examples/IconRailLayout.java -->

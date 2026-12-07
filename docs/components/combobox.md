@@ -34,7 +34,7 @@ submitted; unmatched typed text is never accepted as a value. Disabled and unkno
 
 ## Without the chevron
 
-> **New in 0.3.0, not yet released.** `setShowTrigger` isn't in 0.2.0; there a single combobox always has its chevron.
+> **New in 0.3.0.** `setShowTrigger` isn't in 0.2.0; there a single combobox always has its chevron.
 
 A single combobox shows a chevron that opens its list. `setShowTrigger(false)` leaves it out, for a field that reads
 as a plain search box; typing, ArrowDown or a click on the input still open the list. A multiple combobox has no

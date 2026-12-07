@@ -15,7 +15,7 @@ The factory receives `SwPopover.CONTENT_ID`. `getTrigger()` exposes the native b
 `setTriggerVariant(...)` changes its default `OUTLINE` appearance and `setTriggerSize(...)` its size (new in 0.3.0, not
 yet released). `setContent(...)` can replace the content later.
 The optional title names the panel; without it, the trigger label supplies its accessible name. The title is a
-level-2 heading; `setHeadingLevel(Integer)` (new in 0.3.0, not yet released) sets another level, 1 to 6, or `null`
+level-2 heading; `setHeadingLevel(Integer)` (new in 0.3.0) sets another level, 1 to 6, or `null`
 for plain text, as suits a small popover. Titles, descriptions
 and trigger labels accept models.
 

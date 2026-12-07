@@ -35,7 +35,7 @@ header `SwUserMenu`. `newSidebarHeader(id)` supplies branding, and `newSidebarFo
 
 ## Content at the start of the top bar
 
-> **New in 0.3.0, not yet released.** `newTopNavStart(id)` isn't in 0.2.0; there the top bar always shows the app
+> **New in 0.3.0.** `newTopNavStart(id)` isn't in 0.2.0; there the top bar always shows the app
 > name after the trigger.
 
 The top bar shows the sidebar trigger, the app name, the header navigation (in header placement) and the
@@ -69,7 +69,7 @@ start the trail at a root level, such as the application or team, so every page 
 [Collapses to icons](../layouts/collapses-to-icons.md) recipe shows the whole layout. A long trail wraps inside the slot
 instead of pushing the end actions away; on narrow screens, `setMaxItems` collapses middle levels into a menu.
 
-`sidebarVariant()`, `sidebarCollapsible()` and `sidebarSize()` (new in 0.3.0, not yet released) select the appearance; `newSidebarProviderBehavior()` configures the
+`sidebarVariant()`, `sidebarCollapsible()` and `sidebarSize()` (new in 0.3.0) select the appearance; `newSidebarProviderBehavior()` configures the
 cookie, initial state or disabled persistence. `newModeBehavior()` configures appearance or returns null for
 application-owned appearance; also replace the default theme control if the app supplies another. `newSidebar(id)`
 can replace the composed sidebar. `newMenuLink`, `newMenuIcon`, `isCurrentPage`, `isAuthorized`, `newMenuAction` and

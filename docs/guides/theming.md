@@ -16,7 +16,7 @@ The skin, the theme and the [mode](mode.md) (light, dark or the system's) are in
 works. Shadwick uses shadcn/ui's CSS variables (`--background`, `--primary`, `--radius`, …), so any shadcn theme, from
 the [theme generator](https://ui.shadcn.com/themes) or [tweakcn](https://tweakcn.com), drops in unchanged.
 
-> **Changed in 0.3.0, not yet released.** Light, dark and system mode has its own guide now:
+> **Changed in 0.3.0.** Light, dark and system mode has its own guide now:
 > [Light, dark and system mode](mode.md).
 
 Why no step needs `!important`: Shadwick's tokens sit in a cascade layer (`base`) and its component rules in another
@@ -57,7 +57,7 @@ Your rule wins over the button's, as above, and changes only this one button.
 
 ## Themes
 
-> **New in 0.3.0, not yet released.** Themes aren't in 0.2.0.
+> **New in 0.3.0.** Themes aren't in 0.2.0.
 
 A theme is a stylesheet that Shadwick adds right after the skin's, on every page. It sets shadcn's tokens, and can
 add its own rules for the components:
@@ -144,7 +144,7 @@ switching. A stored name that no theme has any more falls back to the default.
 
 ## Status colours
 
-> **New in 0.3.0, not yet released.** The status tokens aren't in 0.2.0.
+> **New in 0.3.0.** The status tokens aren't in 0.2.0.
 
 Next to shadcn's `--destructive`, Shadwick has three status colours, as Shadleaf 1.2.0 does: `--success`, `--info`
 and `--warning`. Success, info and warning [badges](../components/badges.md) and [alerts](../components/alerts.md),
@@ -180,7 +180,7 @@ independent: register and choose them separately, and a theme still works with e
 
 ## Restyling components
 
-> **New in 0.3.0, not yet released.** The styling hooks became documented API in 0.3.0.
+> **New in 0.3.0.** The styling hooks became documented API in 0.3.0.
 
 Tokens change every component at once. To change one component everywhere, a theme or your own stylesheet selects
 its styling hooks: the `sw-` classes of its parts and the `data-*` and `aria-*` attributes for its props and states.

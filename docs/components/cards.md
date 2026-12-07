@@ -36,7 +36,7 @@ ordinary Wicket behavior; the card adds no data loading or persistence.
 
 ## Header and footer lines
 
-> **New in 0.3.0, not yet released.** Documented and tested from 0.3.0; the skins have drawn them since 0.1.0.
+> **New in 0.3.0.** Documented and tested from 0.3.0; the skins have drawn them since 0.1.0.
 
 `data-border` on the header draws a line under it, and on the footer a line above it, with matching space between the
 line and the text, as in Shadleaf:

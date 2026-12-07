@@ -1,6 +1,6 @@
 # Error pages
 
-> **New in 0.3.0, not yet released.** Error pages aren't in 0.2.0.
+> **New in 0.3.0.** Error pages aren't in 0.2.0.
 
 When something goes wrong, a visitor sees a page in your application's skin, theme, light or dark mode and language,
 not Wicket's plain one. Each page shows an icon, a title, a short explanation and a link to the home page, and sends

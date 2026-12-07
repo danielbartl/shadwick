@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+Development continues on `0.4.0-SNAPSHOT`.
+
 ## 0.3.0 — 2026-12-07
 
 Published as `dev.jbaby:shadwick:0.3.0`, from tag `v0.3.0`. 0.3.0 favours the clearer API over compatibility with

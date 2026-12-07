@@ -1,6 +1,6 @@
 # Stat cards
 
-> **New in 0.3.0, not yet released.** `SwStatCard` and the shared `ValueFormat` aren't in 0.2.0.
+> **New in 0.3.0.** `SwStatCard` and the shared `ValueFormat` aren't in 0.2.0.
 
 A stat card is a dashboard tile for one key figure. It shows a label and the value in large type. Optionally it also
 shows how the value changed, its recent trend as a sparkline, and a hint such as "vs. last month":

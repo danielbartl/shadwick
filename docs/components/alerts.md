@@ -16,7 +16,7 @@ add(details);
   <p class="sw-alert-description">Choose a billing contact before continuing.</p></div>
 ```
 
-> **New in 0.3.0, not yet released.** The `SUCCESS`, `INFO` and `WARNING` variants aren't in 0.2.0.
+> **New in 0.3.0.** The `SUCCESS`, `INFO` and `WARNING` variants aren't in 0.2.0.
 
 `setVariant(value/model)` switches between the alert variants: `DEFAULT`, `DESTRUCTIVE`, and `SUCCESS`, `INFO` and
 `WARNING`, which show the text in the theme's [status colours](../guides/theming.md#status-colours):

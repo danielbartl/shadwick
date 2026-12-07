@@ -571,7 +571,7 @@ or later scope; the initial component uses one shared comparable scale.
 
 ## Formatting and interaction
 
-> **Changed in 0.3.0, not yet released.** The named formats are the top-level `dev.jbaby.shadwick.components.ValueFormat`,
+> **Changed in 0.3.0.** The named formats are the top-level `dev.jbaby.shadwick.components.ValueFormat`,
 > shared with [stat cards](stat-card.md); in 0.2.0 they were `SwChart.ValueFormat`.
 
 `setValueFormat(NUMBER/INTEGER/COMPACT/PERCENT)` uses the session locale. `setCurrency(Currency)` selects currency

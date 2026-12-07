@@ -45,7 +45,7 @@ integration.
 
 ## Signing out elsewhere
 
-> **New in 0.3.0, not yet released.** `setSignOutUrl` and `setSignOutFields` aren't in 0.2.0; there Sign out always
+> **New in 0.3.0.** `setSignOutUrl` and `setSignOutFields` aren't in 0.2.0; there Sign out always
 > goes through the component's own form and `signOut()`.
 
 When the application's sign-out lives outside Wicket, such as Spring Security's `POST /logout`, Jakarta Security or

@@ -13,19 +13,21 @@ renaming `Oat` to `Sw`.
 
 > **Status: Forms, overlays, app shell, disclosures, attachment displays and data tables implemented.** Buttons, button groups/split buttons, native input fields, custom selects, comboboxes, calendars/date pickers, month views, SVG charts, choices, toggles,
 > freeform tag inputs, input groups, dialogs, menus, toasts, layouts, tabs, accordions, collapsibles, attachment cards/galleries, sortable/editable data tables with CSV export, row details and column choices, pagination, description lists, timelines, lazy-loaded panels, avatar groups, steps indicators, display components and feedback,
-> wizards, filters, master–detail views, load-more lists, CRUD tables and calendar heatmaps,
-> in nine skins (vega, lyra, nova, maia, mira, luma, rhea, sera, sketch), light and dark. Standalone and embedded CSS bundles. Busy buttons, progress/meter controls and star ratings. Built-in messages in nine languages.
-> Available on Maven Central as `dev.jbaby:shadwick:0.2.0`.
+> wizards, filters, master–detail views, load-more lists, CRUD tables and calendar heatmaps, messages, items, stat cards,
+> code blocks, a sign-in form and error pages, every Lucide icon,
+> in nine skins (vega, lyra, nova, maia, mira, luma, rhea, sera, sketch), light and dark, with application themes and status colours. Standalone and embedded CSS bundles. Busy buttons, progress/meter controls and star ratings. Built-in messages in nine languages.
+> Available on Maven Central as `dev.jbaby:shadwick:0.3.0`.
 
 Read the [component documentation](docs/README.md) for focused guides, matching markup, accessibility notes and
 API references generated from the Java source. The existing README anchors below link to those guides.
 
-Shadwick `0.2.0` is published on Maven Central. It adds Wicket Oat's workflow components, a calendar heatmap and closer
-Shadleaf parity for forms, uploads, toasts, buttons and charts. Try the
-[wizard, filter and master–detail](https://shadwick-production.up.railway.app/workflow),
-[load more and CRUD](https://shadwick-production.up.railway.app/collections) and the
-[layout recipes](https://shadwick-production.up.railway.app/recipes/collapses-to-icons) in the live catalog.
-See the [0.2.0 release notes](docs/releases/0.2.0.md), [release preparation](docs/guides/releases.md) and the
+Shadwick `0.3.0` is published on Maven Central. It adds application themes and status colours, every Lucide icon,
+messages, items, a sign-in form, error pages, link filters and stat cards, and catches up with Shadleaf 1.2.0. Some
+0.2.0 names changed (light and dark are now the *mode*); the release notes say what to change. Try the
+[messages](https://shadwick-production.up.railway.app/messages), [items](https://shadwick-production.up.railway.app/items),
+[themes](https://shadwick-production.up.railway.app/themes) and the
+[sign-in page](https://shadwick-production.up.railway.app/recipes/sign-in) in the live catalog.
+See the [0.3.0 release notes](docs/releases/0.3.0.md), [release preparation](docs/guides/releases.md) and the
 [changelog](CHANGELOG.md).
 
 The examples build their initial component trees in `onInitialize()`, with named methods for forms, fields and
@@ -48,7 +50,7 @@ released API and stored-page contracts. Add the published Maven dependency:
 <dependency>
     <groupId>dev.jbaby</groupId>
     <artifactId>shadwick</artifactId>
-    <version>0.2.0</version>
+    <version>0.3.0</version>
 </dependency>
 ```
 
@@ -97,7 +99,7 @@ Show numbered process stages with localized state captions and optional complete
 ### Sign-in form
 
 Username, password, remember me and a forgotten-password link, signing in with Wicket (as Wicket Oat's) or posting
-natively to Spring Security's form login, with a sign-in page recipe. New in 0.3.0, not yet released.
+natively to Spring Security's form login, with a sign-in page recipe. New in 0.3.0.
 
 [Sign-in form](docs/components/sign-in-form.md) · [Sign-in page](docs/layouts/sign-in.md)
 

@@ -49,7 +49,7 @@ lacks the `DataTransfer` support needed for enhancement, selection uses the nati
 Each chosen file shows as a small [attachment](attachments.md) with its name and size, a rejected one as an error card
 with the reason. The dropzone never submits by itself.
 
-> **New in 0.3.0, not yet released.** `setTitle` and `setBrowseLabel` aren't in 0.2.0; there both texts come only
+> **New in 0.3.0.** `setTitle` and `setBrowseLabel` aren't in 0.2.0; there both texts come only
 > from the resources.
 
 The dropzone's title and Browse button come from the resources `SwFileDropzone.title`, `SwFileDropzone.browse` and

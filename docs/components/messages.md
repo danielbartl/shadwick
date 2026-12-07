@@ -1,6 +1,6 @@
 # Messages
 
-> **New in 0.3.0, not yet released.** Messages aren't in 0.2.0.
+> **New in 0.3.0.** Messages aren't in 0.2.0.
 
 A message list shows who wrote what and when: the comments on a ticket, a conversation with a customer, or a chat
 with an assistant. A message box under it is where the reader writes the next one. shadcn/ui has no message

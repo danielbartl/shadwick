@@ -7,7 +7,7 @@ The mode is one of three independent things, next to the [skin](skins.md) (shape
 (colours and font): every combination works. Dark mode is `class="dark"` on `<html>`, as in shadcn/ui, so a theme sets
 its dark colours in a `.dark` block.
 
-> **Changed in 0.3.0, not yet released.** Light and dark are now the *mode*, so that *theme* can mean a colour theme
+> **Changed in 0.3.0.** Light and dark are now the *mode*, so that *theme* can mean a colour theme
 > as in Wicket Oat and Shadleaf. In 0.2.0 the same API was named after themes: `ThemeBehavior`, `ThemeMode`,
 > `SwThemeToggle`, `Sw.Behaviors.theme()`, `setDefaultThemeMode`, `setThemeStorageKey`, the `ShadwickTheme` script
 > object and the `sw-theme-change` event.
@@ -37,7 +37,7 @@ event handlers or style attributes are added, and Wicket's strict CSP stays unch
 
 ## The toggle
 
-> **New in 0.3.0, not yet released.** `SwModeToggle.setSize` isn't in 0.2.0; there the control is always `ICON`.
+> **New in 0.3.0.** `SwModeToggle.setSize` isn't in 0.2.0; there the control is always `ICON`.
 
 `Mode.LIGHT`, `DARK` and `SYSTEM` describe appearance independently of the skin and the theme. The default menu uses
 the existing native popover menu, with arrow keys, Home/End, typeahead, Escape and focus return. Its selected item has

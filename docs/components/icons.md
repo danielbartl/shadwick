@@ -19,10 +19,10 @@ SVG for component APIs that explicitly need markup. Do not put user-supplied SVG
 
 ## Bundled icons
 
-> **New in 0.3.0, not yet released.** Every Lucide icon is bundled (0.2.0 had 70), and Lucide's old names for renamed
+> **New in 0.3.0.** Every Lucide icon is bundled (0.2.0 had 70), and Lucide's old names for renamed
 > icons work too.
 
-> **Changed in 0.3.0, not yet released.** The bundled icons are now generated from Lucide 1.73.0. Seven of 0.2.0's
+> **Changed in 0.3.0.** The bundled icons are now generated from Lucide 1.73.0. Seven of 0.2.0's
 > icons changed with it: `circle-help`, `loader-circle` (the spinner), `moon` and `sun` are drawn differently, `tag`
 > has a filled dot, and `monitor` and `chevrons-up-down` draw the same shapes with different elements.
 
@@ -60,7 +60,7 @@ there the part's size wins. No `style` attribute is involved, so strict CSP is u
 
 ## Your own icons
 
-> **Changed in 0.3.0, not yet released.** `ShadwickSettings.registerIcon` and `registerIcons` replace 0.2.0's
+> **Changed in 0.3.0.** `ShadwickSettings.registerIcon` and `registerIcons` replace 0.2.0's
 > JVM-wide `SwIcon.register(name, shapes)`: call `Shadwick.install(this).registerIcon(name, shapes)` instead.
 
 Register icons for your application when you install Shadwick, from a file next to your application class or one at

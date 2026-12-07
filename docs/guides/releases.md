@@ -1,9 +1,34 @@
 # Release preparation
 
-The latest release, `dev.jbaby:shadwick:0.2.0`, is published on Maven Central, targeting Wicket 11.0.0, Java 21+
-and Servlet 6.1+. The packaging/signing workflow uses Java 21; release tags are immutable (`v0.1.0`, `v0.2.0`).
+The latest release, `dev.jbaby:shadwick:0.3.0`, is published on Maven Central, targeting Wicket 11.0.0, Java 21+
+and Servlet 6.1+. The packaging/signing workflow uses Java 21; release tags are immutable (`v0.1.0`, `v0.2.0`,
+`v0.3.0`).
 Development continues on the next snapshot. The steps below apply to every release; the 0.1.0 sections record the
 first release's freeze.
+
+## 0.3.0 — 7 December 2026
+
+The [tagged source](https://github.com/danielbartl/shadwick/tree/v0.3.0) passed the complete
+[Build workflow with 15 jobs](https://github.com/danielbartl/shadwick/actions/runs/47785905048). 0.3.0 favours the
+clearer API over compatibility with 0.2.0; the [release notes](https://github.com/danielbartl/shadwick/blob/main/docs/releases/0.3.0.md)
+list each break with what to change. The first Build run of the prepared commit failed on Java 25: `ErrorPagesTest`
+expected `lang="en-US"`, which holds only where the JVM's default locale is `en_US` (CI's runners default to `en`). The
+test now sets its session locale, the whole JVM suite passed under a C locale locally, and the tag is on that fix.
+
+[Stage release](https://github.com/danielbartl/shadwick/actions/runs/47796666758) uploaded deployment
+`8c4311e4-1ed0-4666-982b-df759238e9a9`, which Central validated. Before publishing:
+
+- all five detached signatures verified against public key `2C2AD8BB3979FE4A4E2269241EF738AE00E644CF`, fetched from
+  keys.openpgp.org;
+- the bundle passed `check-release.py bundle`, its payloads matched the retained reference files and `SHA256SUMS`,
+  both POMs matched the tagged source, and all 36 CSS bundles in the JAR matched a local build of the same source;
+- a status-only run of Publish validated release reported `VALIDATED` with exactly the parent and library coordinates.
+
+One publish request ([run](https://github.com/danielbartl/shadwick/actions/runs/47797318419)) reached `PUBLISHED`. The
+ten public Central files (five payloads, five signatures) are byte-identical to the verified staging files. A Java 21
+consumer with an empty local repository resolved the parent and library from Central, compiled against
+`ValueFormat`, `SwLoginForm`, `SwMessageInput`, `SwStatCard` and `SwNotFoundPage`, and loaded packaged CSS. The
+GitHub release carries the same verified files.
 
 ## 0.2.0 — 17 November 2026
 

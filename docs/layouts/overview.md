@@ -45,7 +45,7 @@ is painted, and on a phone the same navigation in a panel with the keyboard trap
 | [Inset with secondary navigation](secondary-navigation.md) | Section pages with sub-menus, projects, help links and the user menu |
 | [Table of contents on the end](table-of-contents.md) | A long page's sections at the end of the line, built from the parts directly |
 | [Navigation in the header](header-navigation.md) | A handful of pages as a row in the site header |
-| [Sign-in page](sign-in.md) | The public page before the application: the sign-in form in a card (new in 0.3.0, not yet released) |
+| [Sign-in page](sign-in.md) | The public page before the application: the sign-in form in a card (new in 0.3.0) |
 
 The [Sidebar](../components/sidebar.md) and [App layout](../components/app-layout.md) guides have every option the
 recipes use, and the [App shell](../components/app-shell.md) guide the site header, breadcrumb and skip link.

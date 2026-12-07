@@ -21,12 +21,12 @@ initially open content stays readable. It works without JavaScript and does not 
 `Sw.Behaviors.collapsible()` and `.collapsibleTrigger()` support caller-owned details/summary; manage content visibility
 when disabling that markup.
 
-> **Changed in 0.3.0, not yet released.** The trigger's button look moved from `setVariant` and `setSize` to
+> **Changed in 0.3.0.** The trigger's button look moved from `setVariant` and `setSize` to
 > `setTriggerVariant` and `setTriggerSize`; `setVariant` now takes the collapsible's own variant.
 
 ## Panel
 
-> **New in 0.3.0, not yet released.** The panel variant isn't in 0.2.0.
+> **New in 0.3.0.** The panel variant isn't in 0.2.0.
 
 `setVariant(CollapsibleBehavior.Variant.PANEL)` draws shadcn's basic collapsible, as Shadleaf 1.2.0 does: the trigger
 is a full-width ghost button with its chevron at the end, and while it is open the collapsible is a muted panel with

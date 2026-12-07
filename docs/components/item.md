@@ -1,6 +1,6 @@
 # Item
 
-> **New in 0.3.0, not yet released.** Items aren't in 0.2.0.
+> **New in 0.3.0.** Items aren't in 0.2.0.
 
 An item is a row with media at the start (an icon, an avatar or a picture), a title with a line or two under it, and
 actions at the end, as shadcn's Item. Use items for settings, people, notifications, files or integrations. For a

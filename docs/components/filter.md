@@ -35,7 +35,7 @@ renders again with the list filtered. `onChange` is only for Ajax.
 
 ## Counts
 
-> **New in 0.3.0, not yet released.** `setCount` isn't in 0.2.0.
+> **New in 0.3.0.** `setCount` isn't in 0.2.0.
 
 `setCount(...)` shows a number after each chip's text, such as how many orders have that status: "Open 12". The number
 is part of the chip's name for screen readers, quieter than the text except on the chosen chip, and formatted in the
@@ -48,7 +48,7 @@ page's locale ("1,203", "1.203"). The function is called once per chip and reque
 
 ## Filtering by the address
 
-> **New in 0.3.0, not yet released.** `SwLinkFilter` isn't in 0.2.0.
+> **New in 0.3.0.** `SwLinkFilter` isn't in 0.2.0.
 
 `SwLinkFilter<T>` is the same row of chips as links. Each links to the current page with a page parameter set to its
 value (`?status=OPEN`), so the filtered list has its own address: it can be bookmarked and shared, Back returns to the

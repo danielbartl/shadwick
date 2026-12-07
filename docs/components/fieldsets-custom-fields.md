@@ -21,7 +21,7 @@ disables both Wicket form processing and the native fieldset. Keep enable/disabl
 The legend is escaped text. `getLegend()` returns its model; descriptions accept strings or models.
 Bind this Border to a `fieldset`, rather than a `div`.
 
-> **New in 0.3.0, not yet released.** `setLegendVariant` isn't in 0.2.0; there the legend is always a section heading.
+> **New in 0.3.0.** `setLegendVariant` isn't in 0.2.0; there the legend is always a section heading.
 
 The legend is a section heading by default. For a set of options that answers one question, such as a few checkboxes,
 `setLegendVariant(SwFieldset.LegendVariant.LABEL)` draws it the size of a field label instead:

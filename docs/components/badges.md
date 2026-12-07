@@ -12,7 +12,7 @@ add(new SwBadge("status", "Ready", BadgeBehavior.Variant.SECONDARY));
 
 Use `setVariant(...)` with a value or model to change appearance.
 
-> **New in 0.3.0, not yet released.** The `SUCCESS`, `INFO` and `WARNING` variants aren't in 0.2.0.
+> **New in 0.3.0.** The `SUCCESS`, `INFO` and `WARNING` variants aren't in 0.2.0.
 
 `SUCCESS`, `INFO` and `WARNING` tint the badge in the theme's [status colours](../guides/theming.md#status-colours),
 like `DESTRUCTIVE` in its destructive colour, for statuses such as Paid, New or Due soon:

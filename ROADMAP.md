@@ -6,7 +6,7 @@ HelpDesk uses 72 Shadleaf tags from 26 component families. 25 families map onto 
 below are the Shadwick-side work. Everything here is Spring-free and generic. Spring Security and Spring Data
 glue belongs in the Wicket Spring Boot starter and is out of scope (see the end of this file).
 
-Target: 0.3.0 (all items done; prepared for release on 2026-12-07). Breaking changes to 0.2.0 are allowed (see "Usability first" below).
+Target: 0.3.0, released on 2026-12-07 with every item below. Breaking changes to 0.2.0 are allowed (see "Usability first" below).
 
 ## Overview
 

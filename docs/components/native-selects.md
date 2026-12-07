@@ -29,7 +29,7 @@ interaction follows the browser and operating system; checkbox groups provide an
 
 ## Size
 
-> **New in 0.3.0, not yet released.** `SwDropdownChoice.setSize` isn't in 0.2.0; there a native select always has
+> **New in 0.3.0.** `SwDropdownChoice.setSize` isn't in 0.2.0; there a native select always has
 > the default height.
 
 `setSize(SelectBehavior.Size.SMALL)` gives a dropdown shadcn's small (`sm`) height, for toolbars and dense forms;

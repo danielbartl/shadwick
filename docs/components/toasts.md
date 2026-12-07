@@ -23,7 +23,7 @@ The icon tells the variants apart by its shape and, for success, info, warning a
 
 ### Rich colours
 
-> **New in 0.3.0, not yet released.** `setToastRichColors` isn't in 0.2.0, where only an error's icon is coloured.
+> **New in 0.3.0.** `setToastRichColors` isn't in 0.2.0, where only an error's icon is coloured.
 
 Like Sonner's `richColors`, rich colours give a success, info, warning or error toast its status colour as a whole:
 background, border, text and close button. A default toast keeps its plain look. The setting applies to every toast

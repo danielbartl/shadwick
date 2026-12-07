@@ -22,7 +22,7 @@ Native progress supports `ProgressBehavior.Variant.DEFAULT`, `SECONDARY` and `DE
 its own `SwRadialProgress.Variant` with equivalent variants, plus model-based `setText(...)` for center content
 such as `3/5`. Keep custom text consistent with the numeric value supplied to assistive technology.
 
-> **Changed in 0.3.0, not yet released.** The bar looks like Shadleaf 1.2.0's in every skin: a muted track under
+> **Changed in 0.3.0.** The bar looks like Shadleaf 1.2.0's in every skin: a muted track under
 > every variant, with each skin's height and corners (a 2px hairline in sera, an ink-drawn pill in sketch).
 
 Each skin sets the bar's height, corners and muted track; the indicator takes the variant's colour. Unknown progress

@@ -19,7 +19,7 @@ Give it content with `setContent(...)` (id `SwDialog.CONTENT_ID`); its form fiel
 stays open while one has an error. `setTrigger("About")` adds a button that opens it in the browser, without a
 request.
 
-> **New in 0.3.0, not yet released.** `setTriggerSize` and `setButtonSize` aren't in 0.2.0; there the buttons always
+> **New in 0.3.0.** `setTriggerSize` and `setButtonSize` aren't in 0.2.0; there the buttons always
 > have the default size.
 
 `setTriggerSize(ButtonBehavior.Size)` sizes that button, and `setButtonSize(...)` the Cancel and Confirm buttons in the
@@ -32,7 +32,7 @@ title still names the dialog either way.
 
 ## Open on page load
 
-> **New in 0.3.0, not yet released.** `open()` without a target isn't in 0.2.0; there a dialog opens only over Ajax.
+> **New in 0.3.0.** `open()` without a target isn't in 0.2.0; there a dialog opens only over Ajax.
 
 `open(target)` opens a dialog from an Ajax request. For a page that should arrive with a dialog already open, such as
 a link to `/invoices?edit=42` or the answer to a plain (non-Ajax) request, call `open()` while building the page:

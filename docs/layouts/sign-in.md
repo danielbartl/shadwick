@@ -2,7 +2,7 @@
 
 A public page with the sign-in form in a card in the middle, without the application's layout.
 
-> **New in 0.3.0, not yet released.** The recipe uses `SwLoginForm`, which isn't in 0.2.0.
+> **New in 0.3.0.** The recipe uses `SwLoginForm`, which isn't in 0.2.0.
 
 The page a visitor sees before signing in: no sidebar or header of the application, which would offer pages they can't
 open yet, only a [sign-in form](../components/sign-in-form.md) in a [card](../components/cards.md). The page follows the

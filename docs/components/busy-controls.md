@@ -23,7 +23,7 @@ application's responsibility.
 
 ## Loading from the server
 
-> **New in 0.3.0, not yet released.** `setLoading` isn't in 0.2.0.
+> **New in 0.3.0.** `setLoading` isn't in 0.2.0.
 
 For work the server knows is still running, such as an export started earlier, show the button busy from the first
 render with `setLoading` on `SwButton` or `SwSubmitButton`:

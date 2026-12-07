@@ -1,6 +1,6 @@
 # Sign-in form
 
-> **New in 0.3.0, not yet released.** `SwLoginForm` isn't in 0.2.0.
+> **New in 0.3.0.** `SwLoginForm` isn't in 0.2.0.
 
 A username, a password, an optional "Remember me" checkbox and "Forgot your password?" link, and a Sign in button.
 `SwLoginForm` follows Wicket Oat's `OatLoginForm`, and signs in one of two ways: in Wicket, or by posting to a URL such

@@ -1,6 +1,6 @@
 # Layout helpers
 
-> **New in 0.3.0, not yet released.** The layout helpers aren't in 0.2.0.
+> **New in 0.3.0.** The layout helpers aren't in 0.2.0.
 
 Shadwick needs no Tailwind, but a page still needs rows, columns and grids around its components. The layout helpers
 cover the few that almost every page uses, with the skin's own spacing, so a compact skin stays compact:

@@ -9,17 +9,13 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
 
 ## Current state (2026-12-07)
 
-- **0.1.0** (2026-11-09) and **0.2.0** (2026-11-17) are published on Maven Central with immutable annotated tags
-  `v0.1.0` / `v0.2.0` and GitHub releases. Never retag, restage or republish them.
-- `main` is **0.3.0** / SCM `v0.3.0`, prepared for release on 2026-12-07 (local commit, not pushed): every
-  `ROADMAP.md` item is done (N1, N2, O1–O11, L1–L5, T1–T4, S1–S4, H1–H3; QuickParity 923, Showcase vega+sketch 833,
-  2026-12-06). The user pushes, waits for full Build CI, tags, stages and publishes (`docs/guides/releases.md`);
-  afterwards: drop ", not yet released", update README/docs index/compatibility/landing to 0.3.0, move to
-  0.4.0-SNAPSHOT / SCM HEAD.
+- **0.1.0** (2026-11-09), **0.2.0** (2026-11-17) and **0.3.0** (2026-12-07) are published on Maven Central with
+  immutable annotated tags `v0.1.0` / `v0.2.0` / `v0.3.0` and GitHub releases. Never retag, restage or republish them.
+- `main` is **0.4.0-SNAPSHOT** / SCM HEAD. `ROADMAP.md` (0.3.0's items, all done) keeps its rules for new items.
 - Next: the HelpDesk port, against the published 0.3.0 (user, 2026-12-07). Siva theme belongs to the port; HelpDesk's
   license to be clarified before the port goes public. `PARITY.md` (Shadleaf 1.2.0, 325 attributes): edit its rows by
   hand and recount the summary from the rows (Shadleaf's attribute tables are its templates' `<sl:prop>` declarations).
-- Later chart scope (not planned for 0.3.0 yet): custom/diverging colour bands, stacked radial series, radar
+- Later chart scope (not planned yet): custom/diverging colour bands, stacked radial series, radar
   per-dimension maxima, scatter bubbles/fitted lines/brushes, editable/per-row-scaled heatmaps.
 
 ## Hosting and publication
@@ -157,8 +153,8 @@ attachment. Don't call overridable factories from superclass constructors.
   what to change in the application.
 - Quality bar for UI work: all nine skins, light/dark, RTL, forced colours, reduced motion, 320px, embedded bundle,
   no-script fallback, strict CSP, WCAG 2.2 AA (axe), Chromium + Firefox.
-- Docs: unreleased additions/changes in guides get a callout "**New in 0.3.0, not yet released.**" /
-  "**Changed in 0.3.0, not yet released.**" (compare against v0.2.0's API baseline); drop ", not yet released" at
+- Docs: unreleased additions/changes in guides get a callout "**New in 0.4.0, not yet released.**" /
+  "**Changed in 0.4.0, not yet released.**" (compare against v0.3.0's API baseline); drop ", not yet released" at
   release. Add new public `Sw*` types to `docs/catalog.json` `apis`; add a `CHANGELOG.md` Unreleased entry.
   The landing page names the released version only.
 - Never weaken assertions or add axe exclusions to make tests pass; fix the cause.

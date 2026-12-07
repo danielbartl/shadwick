@@ -1,6 +1,6 @@
 # Code block
 
-> **New in 0.3.0, not yet released.** The code block isn't in 0.2.0.
+> **New in 0.3.0.** The code block isn't in 0.2.0.
 
 `SwCodeBlock` shows multiline text in a monospace font, with its whitespace and line breaks kept, and a button that
 copies it. Use it for a command or a configuration snippet to copy, a stack trace or a log in a details view, or an

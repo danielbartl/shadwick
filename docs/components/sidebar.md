@@ -56,9 +56,9 @@ navigation that should show all its links; in an `SwAppLayout`, override `sideba
 
 ## Entry options
 
-> **New in 0.3.0, not yet released.** The options below aren't in 0.2.0.
+> **New in 0.3.0.** The options below aren't in 0.2.0.
 
-> **Changed in 0.3.0, not yet released.** `MenuItem` is a record with six more components (`disabled`, `badgeLabel`,
+> **Changed in 0.3.0.** `MenuItem` is a record with six more components (`disabled`, `badgeLabel`,
 > `size`, `variant`, `iconHidden`, `collapsible`). Its constructors and factories work as before; code that takes a
 > `MenuItem` apart with a record pattern needs the new components.
 

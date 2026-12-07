@@ -12,7 +12,7 @@ Bind it to `<div wicket:id="actions"></div>`. The action factory invokes the Aja
 `getTrigger()` and `getMenu()` expose its parts. An empty or null list disables the trigger. Replacing the whole
 component over Ajax resets it to closed. `setSide(DropdownMenuBehavior.Side.END)` and
 `setAlign(DropdownMenuBehavior.Align.END)` change placement; start/end follow the text direction.
-`setTriggerVariant(...)` and `setTriggerSize(...)` (new in 0.3.0, not yet released) change the trigger's look.
+`setTriggerVariant(...)` and `setTriggerSize(...)` (new in 0.3.0) change the trigger's look.
 
 For custom rows, subclass and implement `populateItem(ListItem<T>)`, or use the four-argument `of` factory.
 Supply a `Label("label", ...)` child for each repeated button. Use `item.setEnabled(false)` for unavailable actions,
@@ -38,7 +38,7 @@ add(trigger, menu);
 
 Use one menu behavior per menu, with a native `type="button"` trigger. Other helpers are `dropdownMenuLabel()`
 (`dropdownMenuLabel().setInset(true)` indents it to line up with items that start with an icon or indicator, new in
-0.3.0, not yet released),
+0.3.0),
 `dropdownMenuSeparator()`, `dropdownMenuGroup()` and `dropdownMenuShortcut()`. Give groups an accessible name.
 Shortcut text is a visual hint; it does not register a key binding. Use buttons or Wicket links for actionable rows,
 and native form controls for ordinary form fields (`SwDropdownChoice<T>` is the native select field).
