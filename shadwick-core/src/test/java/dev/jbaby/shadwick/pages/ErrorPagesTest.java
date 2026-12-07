@@ -49,6 +49,8 @@ class ErrorPagesTest {
     private void start(App app) {
         tester = new WicketTester(app);
         tester.setExposeExceptions(false);
+        // The session's locale comes from the JVM's default otherwise: en_US here, plain en on CI
+        tester.getSession().setLocale(Locale.US);
     }
 
     private String html() {
