@@ -2,7 +2,7 @@
 
 A static, responsive website for GitHub Pages. Plain HTML, CSS and JavaScript; no site package installation, client framework or external runtime requests. Geist is self-hosted under its SIL Open Font License (`assets/fonts/OFL.txt`). The icon sprite uses Lucide shapes (ISC; see the root NOTICE).
 
-The component studio uses **the library's compiled embedded CSS and component scripts**, with a custom green token palette. Skin selection loads the actual bundle for any of the nine skins. Light/Dark/System preference applies to the studio and its overlays. The studio theme toggle, user menus, sidebar, header, breadcrumb and first-in-body skip link use core styles too. Demo forms, buttons, dialogs, sheets, dropdown menus, popovers, tooltips and toasts run locally in the browser; no information is submitted or persisted. The site explicitly distinguishes this static preview from Wicket's server-side behavior.
+The component studio uses **the library's compiled embedded CSS and component scripts**, with a custom green token palette (the Clover theme). Skin selection loads the actual bundle for any of the nine skins; the Theme select applies the examples app's Harbor, Paper or Console theme. Light/Dark/System preference applies to the studio and its overlays. The studio theme toggle, user menus, sidebar, header, breadcrumb and first-in-body skip link use core styles too. Demo forms, buttons, dialogs, sheets, dropdown menus, popovers, tooltips and toasts run locally in the browser; no information is submitted or persisted. The site explicitly distinguishes this static preview from Wicket's server-side behavior.
 
 Clover Studio is the server-backed Wicket homepage at https://shadwick-production.up.railway.app/;
 the component catalog is at `/components`, with grouped navigation and copyable Java/Wicket source.
@@ -11,15 +11,22 @@ documentation. The static component studio below remains a browser preview.
 
 The hero and main navigation link directly to Clover Studio and the live component catalog. Below 700px the
 link row and GitHub link collapse into one native `<details>` menu (works without script; site.js closes it after
-navigation, on Escape and on outside clicks). The hero badge announces the current Maven Central release.
+navigation, on Escape and on outside clicks). The hero badge announces the current release and links to its GitHub release.
 
 Page order: hero, component preview, facts band, skin gallery, principles, code window, Clover Studio showcase,
 component collection, a full-width forest "Get started" band and a dark footer with link columns and copyable
-Maven coordinates. The facts band's guide count comes from `docs/catalog.json` at build time (`__GUIDE_COUNT__`).
+Maven coordinates. The facts band's guide count comes from `docs/catalog.json` at build time (`__GUIDE_COUNT__`), its
+icon count from the core's `lucide.properties` (`__ICON_COUNT__`).
 
 **Shared palette.** `assets/palette.css` holds the green token set (including five chart tokens) under shadcn's
 standard names, for `.studio-canvas` and any `.palette` element. The preview, skin samples, catalog miniatures and
 the code window's rendered result all use it. Unlayered rules win over the bundles' token layer.
+
+**Themes.** `build.mjs` writes `assets/themes.css` from the examples app's theme stylesheets (`themes` in
+`skins.mjs`): `:root` becomes `[data-theme="<name>"][data-theme]`, `.dark` that plus `.dark`, and a theme's own rules
+are prefixed with it. The doubled attribute outranks the palette and the overlays' token rules. `site.js` sets
+`data-theme` on the preview, its overlays, the toaster and every `.palette` element; a theme that sets `--font-sans`
+also sets the font there. Edit the themes in the examples module, never the generated file.
 
 **Skin gallery.** `build.mjs` turns `skin-sample.html` into `dist/skin-samples/<skin>.html`, one page per skin
 loading only that skin's embedded bundle, and fills `__SKIN_GALLERY__` from `skinDetails` in `skins.mjs`. Frames
@@ -37,10 +44,17 @@ rendered Result. The copy button copies the visible file and is disabled on Resu
 
 **Showcase screenshots** (`assets/studio-desktop.webp`, `assets/studio-phone.webp`) are committed captures of the
 live Clover Studio overview (`?mode=light` at 1440×900 and `?mode=dark` at 390×844, device scale 2, WebP q82).
-Refresh them when Studio's overview changes noticeably. `assets/social.png` is rendered from the same skin samples.
+Refresh them when Studio's overview changes noticeably.
+
+**Social card.** `assets/social.png` (1200×630) is rendered from `social-card.html`, which frames three of the built
+skin samples and names no version, so releases don't make it stale. It isn't part of the built site. To render it:
+build the site, `cp site/social-card.html site/dist/`, run `node site/serve.mjs 4173` and capture
+`http://127.0.0.1:4173/shadwick/social-card.html` at 1200×630 and device scale 1 (for example
+`chromium --headless=new --hide-scrollbars --window-size=1200,630 --force-device-scale-factor=1
+--screenshot=site/assets/social.png <url>`).
 
 **Catalog.** Six featured families have decorative miniatures (`aria-hidden`) drawn with the palette tokens and
-component classes, so they follow the selected preview skin. The other fourteen families form a compact list.
+component classes, so they follow the selected preview skin. The other families form a compact list.
 
 **Motion.** Sections settle into place with scroll-driven animations of the `translate` property only, inside
 `prefers-reduced-motion: no-preference` and `@supports (animation-timeline: view())`. Content never starts

@@ -1,0 +1,57 @@
+<!doctype html>
+<!--
+  Source of assets/social.png, the 1200×630 card shown when the site is shared. Not part of the built site.
+  It names no version, so a release doesn't make it stale. Render it from the built site (see site/README.md).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Shadwick social card</title>
+  <style>
+    @font-face { font-family:Geist; src:url('./assets/fonts/geist.ttf') format('truetype'); font-weight:100 900; }
+    * { box-sizing:border-box; }
+    html, body { margin:0; width:1200px; height:630px; overflow:hidden; }
+    body {
+      position:relative;
+      font-family:Geist, system-ui, sans-serif;
+      color:#1d3429;
+      background:
+        radial-gradient(520px 360px at 10% 6%, #e6efd5 0%, #f6f8f2 70%),
+        #f6f8f2;
+      -webkit-font-smoothing:antialiased;
+    }
+    .copy { position:absolute; left:72px; top:70px; width:600px; }
+    .brand { display:flex; align-items:center; gap:13px; font-size:34px; font-weight:650; letter-spacing:-1.4px; line-height:1; }
+    .brand img { width:44px; height:44px; }
+    .brand em { font-style:normal; color:#7c9a61; }
+    h1 { margin:48px 0 0; font-size:74px; font-weight:560; letter-spacing:-4px; line-height:1.06; white-space:nowrap; }
+    h1 span { display:block; color:#73876a; }
+    p { margin:26px 0 0; font-size:22px; line-height:1.5; color:#4f5d50; letter-spacing:-.2px; }
+    .pill {
+      position:absolute; left:72px; bottom:64px; display:inline-flex; align-items:center; gap:12px;
+      padding:7px 18px 7px 8px; border:1px solid #d7e0ce; border-radius:30px; background:#fbfcf8;
+      font-size:18px; color:#4b6745;
+    }
+    .pill b { padding:4px 12px; border-radius:20px; background:#285740; color:#fff; font-size:16px; font-weight:600; }
+    .frame {
+      position:absolute; width:366px; height:300px; border-radius:18px; overflow:hidden;
+      box-shadow:0 24px 60px -24px #1d382666, 0 2px 6px #18341d14; border:1px solid #dfe5d9;
+    }
+    .frame iframe { width:366px; height:300px; border:0; display:block; }
+    .vega { left:634px; top:62px; transform:rotate(-3deg); }
+    .sketch { left:806px; top:158px; transform:rotate(2deg); }
+    .nova { left:680px; top:284px; transform:rotate(-1deg); border-color:#2f4335; }
+  </style>
+</head>
+<body>
+  <div class="copy">
+    <div class="brand"><img src="./assets/logo.svg" alt=""><span>shadwick<em>.</em></span></div>
+    <h1>Good-looking UI.<span>Pure Wicket.</span></h1>
+    <p>shadcn/ui-style components for Apache Wicket.<br>Nine skins, your theme, one Maven dependency.</p>
+  </div>
+  <div class="pill"><b>Maven Central</b>dev.jbaby:shadwick</div>
+  <div class="frame vega"><iframe src="./skin-samples/vega.html" title="Vega"></iframe></div>
+  <div class="frame sketch"><iframe src="./skin-samples/sketch.html" title="Sketch"></iframe></div>
+  <div class="frame nova"><iframe src="./skin-samples/nova.html#dark" title="Nova, dark"></iframe></div>
+</body>
+</html>

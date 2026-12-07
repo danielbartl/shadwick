@@ -3,6 +3,7 @@
   const preview = document.querySelector('#component-preview');
   const skinSelect = document.querySelector('#skin');
   const layoutSelect = document.querySelector('#layout');
+  const themeSelect = document.querySelector('#theme');
   const stylesheet = document.querySelector('#component-styles');
   const dialog = document.querySelector('#project-dialog');
   const confirmation = document.querySelector('#confirm-dialog');
@@ -11,11 +12,22 @@
   const invoicePreview = document.querySelector('#studio-invoice-preview');
   let skinRequest = 0;
 
+  // The preview, its overlays, toasts and the page's other palette samples share the chosen theme.
+  function applyTheme() {
+    const themed = [preview, dialog, confirmation, sheet, attachmentPreview, invoicePreview,
+      document.querySelector('#sw-toaster'), ...document.querySelectorAll('.palette')];
+    themed.forEach(element => {
+      if (!element) return;
+      if (themeSelect.value) element.dataset.theme = themeSelect.value;
+      else delete element.dataset.theme;
+    });
+  }
   function syncToastTheme() {
     const viewport = document.querySelector('#sw-toaster');
     if (viewport) {
       viewport.classList.add('studio-notifications');
       viewport.classList.toggle('dark', preview.classList.contains('dark'));
+      applyTheme();
     }
   }
   function notify(message) {
@@ -24,7 +36,8 @@
   }
   function updateDescription() {
     const automatic = window.ShadwickMode && ShadwickMode.getMode(preview) === 'system';
-    document.querySelector('#preview-description').textContent = `${skinSelect.selectedOptions[0].textContent} · ${automatic ? 'System · ' : ''}${preview.classList.contains('dark') ? 'Dark' : 'Light'}`;
+    const theme = themeSelect.value ? `${themeSelect.selectedOptions[0].textContent} · ` : '';
+    document.querySelector('#preview-description').textContent = `${skinSelect.selectedOptions[0].textContent} · ${theme}${automatic ? 'System · ' : ''}${preview.classList.contains('dark') ? 'Dark' : 'Light'}`;
   }
   document.querySelector('.demo-submit').disabled = false;
   document.querySelector('#open-project').disabled = false;
@@ -33,6 +46,11 @@
   document.querySelector('#open-sheet').disabled = false;
   skinSelect.disabled = false;
   layoutSelect.disabled = false;
+  themeSelect.disabled = false;
+  themeSelect.addEventListener('change', () => {
+    applyTheme();
+    updateDescription();
+  });
   layoutSelect.addEventListener('change', () => {
     const navigation = document.querySelector('#studio-sidebar');
     const header = document.querySelector('.studio-workspace');

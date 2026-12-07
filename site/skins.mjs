@@ -13,3 +13,6 @@ export const skinDetails = {
   sera: ['Sera', 'Editorial: underlined fields and uppercase labels.'],
   sketch: ['Sketch', 'Hand drawn, for ideas that are still taking shape.']
 };
+
+// The examples app's themes, offered by the preview's Theme select (labels in index.html).
+export const themes = ['harbor', 'paper', 'console'];
