@@ -54,6 +54,26 @@ navigation that should show all its links; in an `SwAppLayout`, override `sideba
 
 > **New in 0.2.0.** `SwSidebar.setGroupsOpen` and `SwAppLayout.sidebarGroupsOpen()` aren't in 0.1.0.
 
+## Links to URLs
+
+> **New in 0.4.0, not yet released.** `MenuItem.of(label, url)` isn't in 0.3.0.
+
+An entry can link to an address that isn't a Wicket page: a Spring MVC page while an application moves to Wicket page
+by page, or a page of another module that the menu's module mustn't depend on.
+
+```java
+MenuItem.of("Tickets", "/tickets").withIcon("ticket"),
+MenuItem.of(Model.of("Reports"), Model.of("/admin/reports")),
+MenuItem.of("Status", "https://status.example.com")
+```
+
+A path starting with `/` is relative to the servlet context, so `"/tickets"` works under any context path; other URLs
+are written as they are. The label and the URL take a String or an `IModel<String>`. Such an entry is current
+(`aria-current="page"`, its group open) while the browser's path is the entry's, whatever the query string and a
+trailing slash, also after an Ajax update; override `isCurrentPage` to keep it current on the pages below it, for
+example `/tickets/new`. Entries with a URL skip the page authorization check, so leave out the ones a user may not
+open. They take badges, icons and the other options, and can be submenu entries.
+
 ## Entry options
 
 > **New in 0.3.0.** The options below aren't in 0.2.0.

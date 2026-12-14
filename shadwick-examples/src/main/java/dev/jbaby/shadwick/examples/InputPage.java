@@ -1,14 +1,24 @@
 package dev.jbaby.shadwick.examples;
 
 import dev.jbaby.shadwick.Sw;
+import dev.jbaby.shadwick.components.SwFormErrors;
 import dev.jbaby.shadwick.components.SwSubmitButton;
 import dev.jbaby.shadwick.components.form.SwEmailField;
 import dev.jbaby.shadwick.components.form.SwNumberField;
 import dev.jbaby.shadwick.components.form.SwPasswordField;
 import dev.jbaby.shadwick.components.form.SwSearchField;
 import dev.jbaby.shadwick.components.form.SwTelField;
+import dev.jbaby.shadwick.components.form.SwTextField;
 import dev.jbaby.shadwick.components.form.SwUrlField;
 
+import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import org.apache.wicket.markup.html.basic.Label;
 import org.apache.wicket.markup.html.form.Button;
 import org.apache.wicket.markup.html.form.Form;
@@ -32,6 +42,7 @@ public class InputPage extends BasePage {
         super.onInitialize();
         add(normalForm());
         add(ajaxForm());
+        add(useCaseForm());
     }
 
     private Form<Settings> normalForm() {
@@ -76,6 +87,59 @@ public class InputPage extends BasePage {
                         }));
         ajaxForm.add(ajaxSaved);
         return ajaxForm;
+    }
+
+    /**
+     * The use case checks every rule at once with Bean Validation, so the fields check none of their own: the email
+     * field keeps its type and keyboard, the password isn't required. Each violation shows on its field
+     * ({@link UseCaseViolations}), the use case's own rule in the summary.
+     */
+    private Form<Account> useCaseForm() {
+        Label created = new Label("created", Model.of(""));
+        created.setOutputMarkupId(true);
+        Form<Account> form = new Form<>("useCaseForm", new CompoundPropertyModel<>(new Account()));
+        SwFormErrors errors = new SwFormErrors("errors", form);
+        errors.setOutputMarkupId(true);
+        form.add(errors);
+        form.add(new SwTextField<String>("name"),
+                new SwEmailField("email").setAddressValidation(false),
+                new SwPasswordField("password").setRequired(false).setDescription("At least 12 characters."));
+        form.add(SwSubmitButton.onSubmit("create", "Create account", target -> {
+            Account account = form.getModelObject();
+            try {
+                Accounts.create(new NewAccount(account.name, account.email, account.password));
+                created.setDefaultModelObject("Created an account for " + account.email + ".");
+            } catch (ConstraintViolationException e) {
+                UseCaseViolations.show(form, e);
+                created.setDefaultModelObject("");
+            }
+            target.add(errors, created);
+        }));
+        form.add(created);
+        return form;
+    }
+
+    /** What the use case takes, with its rules. */
+    record NewAccount(@NotBlank(message = "Enter a name.") String name,
+                      @NotBlank(message = "Enter an email address.") @Email(message = "Enter a valid email address.") String email,
+                      @NotNull(message = "Choose a password.") @Size(min = 12, message = "Use at least 12 characters.") String password) {
+        @AssertTrue(message = "An account with this email address exists already.")
+        public boolean isNew() {
+            return !"taken@example.com".equalsIgnoreCase(email);
+        }
+    }
+
+    /** The use case: checks its rules all at once, as a Spring {@code @Validated} service would. */
+    static final class Accounts {
+        private static final Validator VALIDATOR = Validation.buildDefaultValidatorFactory().getValidator();
+
+        private Accounts() {
+        }
+
+        static void create(NewAccount account) {
+            var violations = VALIDATOR.validate(account);
+            if (!violations.isEmpty()) throw new ConstraintViolationException(violations);
+        }
     }
 
     private static void addFields(Form<Settings> form) {
@@ -132,6 +196,13 @@ public class InputPage extends BasePage {
         public String website;
         public Integer seats = 2;
         public BigDecimal budget = new BigDecimal("12.5");
+    }
+
+    public static class Account implements Serializable {
+
+        public String name;
+        public String email;
+        public String password;
     }
 
     @Override

@@ -7,11 +7,12 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
 - Platform: Wicket 11, Java 21 minimum (CI also on 25), Servlet 6.1 (provided). No Spring in the library.
 - Full history of this file is in git (`git log -p CLAUDE.md`); release records are in `docs/guides/releases.md`.
 
-## Current state (2026-12-07)
+## Current state (2026-12-13)
 
 - **0.1.0** (2026-11-09), **0.2.0** (2026-11-17) and **0.3.0** (2026-12-07) are published on Maven Central with
   immutable annotated tags `v0.1.0` / `v0.2.0` / `v0.3.0` and GitHub releases. Never retag, restage or republish them.
 - `main` is **0.4.0-SNAPSHOT** / SCM HEAD. `ROADMAP.md` (0.3.0's items, all done) keeps its rules for new items.
+- 0.4.0 items B1–D3 (gaps the HelpDesk port found, `ROADMAP.md`) are implemented (2026-12-13), not yet released.
 - Next: the HelpDesk port, against the published 0.3.0 (user, 2026-12-07). Siva theme belongs to the port; HelpDesk's
   license to be clarified before the port goes public. `PARITY.md` (Shadleaf 1.2.0, 325 attributes): edit its rows by
   hand and recount the summary from the rows (Shadleaf's attribute tables are its templates' `<sl:prop>` declarations).
@@ -129,7 +130,9 @@ docs/  guides + components Markdown, catalog.json, compiled examples     site/  
 - Library texts live in `<ClassName>.properties` next to the class (`<ClassName>.<key>`), shipped in nine
   languages: en, de, es, fr, it, ja, nl, pt, hr (`_xx.utf8.properties`). Every new string goes into all nine;
   preserve placeholders; prefer count wording that works without plural forms. Behaviors on caller markup use
-  `LocalizedText`. Don't change Wicket's resource-loader order.
+  `LocalizedText`. Don't change Wicket's resource-loader order otherwise: the one exception is `ApplicationTexts`
+  (B1), first in the list, answering only Shadwick's keys (`PREFIXES`, kept complete by a test; add a new component's
+  prefix there) from the application's classes on the path, then `setTexts`' class (default: the application class).
 - `dev.jbaby.shadwick.util.ComponentIds` (`fromFactory` / `forSlot`) is the one check for factory/slot results
   with the wrong id; use it for every new factory or slot.
 - Feedback: `SwFeedbackPanel`, `SwFormErrors` and toasts skip errors a field already shows inline
@@ -171,7 +174,8 @@ attachment. Don't call overridable factories from superclass constructors.
   Serialization checks use real resource-provider pages; serializable fixtures are static classes.
 - `PublicApiTest` (baseline, Java 21 bytecode cap), `DocumentationExamplesTest` (compiles printed docs examples),
   `TranslationsTest` (key/placeholder parity).
-- Per roadmap item: verify, docs checks and the whole `QuickParityBrowserTest` in all skins (~7 min; one item's
+- Per roadmap item: verify, docs checks and the whole `QuickParityBrowserTest` in all skins (~25 min of tests by
+  2026-12-13, so give a `timeout` of 45 min; one item's
   page change broke an earlier item's case unnoticed when only the new case ran). `ShowcaseBrowserTest`
   (vega, sketch; ~25 min) only once per batch of items and before a push (user's choice, 2026-12-04).
 - Browser tests (`-Pbrowser`, `@Tag("browser")`): Playwright + axe, fail on console errors. Optional
@@ -303,9 +307,22 @@ rules that are easy to break.
   native submit) and updates only the alert + password after a failure (`onAfterSubmit`). URL mode: plain names and
   native `required` via a tag behavior on the inputs, a plain submit button instead of `SwSubmitButton`, the form's
   listener refused. `signIn` isn't abstract (URL mode needs none); `onConfigure` fails fast when neither is set.
+- **HelpDesk port items (B1–D3, 2026-12-13):** URL menu entries go through package-private `ContextUrls` (`/`-paths
+  get the context path; current = same path segments, query ignored, read from the URL renderer's base URL: the page's
+  during Ajax, the target's in a render before a redirect) and `CurrentPage.link/isCurrent`.
+  `SwDropdownChoice.setPlaceholder` is the empty option's text (no attribute). `SwLinkFilter.setDefault`: the
+  default's link omits the parameter; with "All", "All" writes it empty (`?days`). `SwMessageInput.reject` = an error
+  on the box's input; a refused send re-renders nothing. `MessageSource.of(label)` renders a `<span>` (links' row
+  height and colour, per skin). `SwEmailField.setAddressValidation`: Wicket wraps validators in `ValidatorAdapter`,
+  unwrap to check. DevTools' `META-INF/spring-devtools.properties` is not shipped (no Spring in the library, user
+  2026-12-14): the Spring Boot guide shows it, the Fullstack4j starter ships it (Wicket, Shadwick and every jar built
+  on Wicket). Bean Validation recipe: examples' `UseCaseViolations`. `ApplicationTexts` skips Shadwick's classes on
+  the path: its package and its jar (either alone fails: the examples' package, a shaded jar).
 - **Breaking changes:** see Working agreements. Done so far (2026-12-04): `MenuItem` got six record components
   (O10) and lost its 6/8-argument constructors; `SwIcon.register`, `Curve.STEP` and `dropdownMenuLabel(boolean)` were
   removed; `SwChart.ValueFormat` became `components.ValueFormat` (L1); `ButtonBehavior.Size` is ordered small to large;
-  `SwCollapsible.setVariant/setSize(Button…)` became `setTriggerVariant/setTriggerSize` (S1). All listed under Changed in `CHANGELOG.md`.
+  `SwCollapsible.setVariant/setSize(Button…)` became `setTriggerVariant/setTriggerSize` (S1); 0.4.0: `MenuItem` got a
+  `url` component (C1), `SwDropdownChoice.setPlaceholder` (C2), the bulk bar's `clearSelection` id (D3), source
+  `<span>`s (C5). All listed under Changed in `CHANGELOG.md`.
 - **Record-display no-script flake** (Firefox, once in CI, not reproduced): the test now reports name, input value,
   newest event and navigations on failure. Read that message before changing code if it recurs.

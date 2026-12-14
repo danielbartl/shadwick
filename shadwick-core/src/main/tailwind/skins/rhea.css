@@ -1728,6 +1728,7 @@
   .sw-message-sources-label { @apply font-medium; }
   .sw-message-sources-list { @apply gap-x-3 gap-y-1; }
   .sw-message-sources-list a { @apply text-foreground underline underline-offset-4 outline-none hover:text-primary rounded-md motion-safe:transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50; }
+  .sw-message-sources-list span { @apply text-foreground; }
   .sw-message-actions { @apply mt-2 gap-2; }
   .sw-message-pending { @apply pt-1; }
   .sw-message-input { @apply gap-2; }

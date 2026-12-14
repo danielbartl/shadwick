@@ -604,6 +604,68 @@ class SwUserMenuTest {
         assertThat(tag("initials").getValue()).isEqualTo("A");
     }
 
+    /** A page mounted at {@code /account} whose menu links to URLs; WicketTester's filter is at {@code /servlet}. */
+    public static class UrlMenuPage extends WebPage implements IMarkupResourceStreamProvider {
+        public UrlMenuPage() {
+            SwUserMenu user = new SwUserMenu("user", Model.of("Ada"));
+            user.addLink("Account", "/servlet/account").setIcon("user");
+            user.addLink(Model.of("Billing"), "/billing");
+            user.addLink("Help", Model.of("https://example.com/help"));
+            add(user);
+        }
+
+        @Override
+        public IResourceStream getMarkupResourceStream(MarkupContainer container, Class<?> containerClass) {
+            return new StringResourceStream("<html><body><div wicket:id='user'></div></body></html>");
+        }
+    }
+
+    private TagTester menuLink(String label) {
+        return TagTester.createTagsByAttribute(html(), "wicket:id", "link", false).stream()
+                .filter(tag -> tag.getValue().contains(">" + label + "<")).findFirst().orElseThrow();
+    }
+
+    @Test
+    void givenLinksToUrls_whenTheMenuRenders_thenPathsAreUnderTheContextPathAndOtherUrlsAsTheyAre() {
+        // given
+        tester.getApplication().mountPage("/billing", UrlMenuPage.class);
+
+        // when
+        tester.startPage(UrlMenuPage.class);
+
+        // then
+        assertThat(menuLink("Billing").getAttribute("href")).isEqualTo("/context/billing");
+        assertThat(menuLink("Help").getAttribute("href")).isEqualTo("https://example.com/help");
+    }
+
+    @Test
+    void givenTheBrowserAtALinksPath_whenTheMenuRenders_thenOnlyThatLinkIsCurrent() {
+        // given
+        tester.getApplication().mountPage("/account", UrlMenuPage.class);
+
+        // when
+        tester.startPage(UrlMenuPage.class);
+
+        // then
+        assertThat(TagTester.createTagsByAttribute(html(), "aria-current", "page", false))
+                .singleElement().satisfies(tag -> assertThat(tag.getValue()).contains(">Account<"));
+    }
+
+    @Test
+    void givenPagesTheUserMayNotSee_whenTheMenuHasALinkToAUrl_thenItIsShown() {
+        // given
+        denyProfilePage();
+        var user = new SwUserMenu("user", Model.of("Ada"));
+        user.addLink("Private profile", ProfilePage.class);
+        user.addLink("Account", "/account");
+
+        // when
+        tester.startComponentInPage(user);
+
+        // then
+        assertThat(html()).contains(">Account<").doesNotContain("Private profile");
+    }
+
     @Test
     void givenALinkToAPageTheUserMayNotSee_whenTheMenuRenders_thenTheLinkAndItsSeparatorAreLeftOut() {
         // given

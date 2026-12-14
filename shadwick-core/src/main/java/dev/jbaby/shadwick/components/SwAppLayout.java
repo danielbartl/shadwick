@@ -14,7 +14,6 @@ import org.apache.wicket.markup.html.WebMarkupContainer;
 import org.apache.wicket.markup.html.WebPage;
 import org.apache.wicket.markup.html.basic.Label;
 import org.apache.wicket.markup.html.link.AbstractLink;
-import org.apache.wicket.markup.html.link.BookmarkablePageLink;
 import org.apache.wicket.model.IModel;
 import org.apache.wicket.model.Model;
 import org.apache.wicket.model.StringResourceModel;
@@ -238,7 +237,7 @@ public abstract class SwAppLayout extends WebPage {
     }
 
     protected AbstractLink newMenuLink(String id, MenuItem item) {
-        return new BookmarkablePageLink<Void>(id, item.pageClass(), item.parameters());
+        return CurrentPage.link(id, item.pageClass(), item.parameters(), item.url());
     }
 
     protected Component newMenuIcon(String id, MenuItem item) {
@@ -246,11 +245,11 @@ public abstract class SwAppLayout extends WebPage {
     }
 
     protected boolean isCurrentPage(MenuItem item) {
-        return CurrentPage.isLinkedBy(this, item.pageClass(), item.parameters());
+        return CurrentPage.isCurrent(this, item.pageClass(), item.parameters(), item.url());
     }
 
     protected boolean isAuthorized(MenuItem item) {
-        return getApplication()
+        return item.pageClass() == null || getApplication()
                 .getSecuritySettings()
                 .getAuthorizationStrategy()
                 .isInstantiationAuthorized(item.pageClass());

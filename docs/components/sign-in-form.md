@@ -88,7 +88,9 @@ http.formLogin(login -> login.loginPage("/sign-in").loginProcessingUrl("/login")
 
 The fields carry `autocomplete` hints (`username`, `current-password`), so browsers and password managers fill them in;
 the username isn't capitalised or spell-checked. The texts are the `SwLoginForm.*` resources in Shadwick's nine
-languages; override them in your application's properties.
+languages; word them in your application's properties, for example
+`SwLoginForm.failed=Invalid email or password.` in `MyApplication.properties` (see
+[Wording Shadwick's texts](../guides/internationalization.md#wording-shadwicks-texts)).
 
 For a whole sign-in page, a card in the middle of a page without the application's layout, see the
 [sign-in page recipe](../layouts/sign-in.md).

@@ -2,7 +2,57 @@
 
 ## Unreleased
 
-Development continues on `0.4.0-SNAPSHOT`.
+Development continues on `0.4.0-SNAPSHOT`. 0.4.0 closes the gaps the HelpDesk port found. It keeps favouring the
+clearer API over compatibility: the breaking changes are listed under Changed, each with what to change.
+
+### Added
+
+- `ShadwickSettings.setTexts(Class)`: the class whose properties word Shadwick's texts, the application class by
+  default (see Fixed).
+- Sidebar and user-menu links to URLs, for pages that aren't Wicket pages or belong to a module the menu mustn't
+  depend on: `MenuItem.of(label, url)` and `SwUserMenu.addLink(label, url)`, each with String or `IModel<String>`
+  label and URL. A path starting with `/` is relative to the servlet context. Such a link is current
+  (`aria-current="page"`) while the browser's path is its path, whatever the query string, also after an Ajax update.
+  Links to URLs skip the page authorization check. `MenuItem.isLink()` tells a link from a group or submenu.
+- `SwLinkFilter.setDefault(value)`: the value chosen while the address names none or an unknown one, instead of "All"
+  or the first value. Its link leaves the parameter out; with "All" as well, "All" links with an empty value.
+- `SwMessageInput.setRequired(true)` refuses a blank message with its own text, `SwMessageInput.required` ("Write a
+  message first.", in all nine languages), instead of ignoring it. `reject(reason)`, from `onSend`, refuses a message:
+  the box keeps the text and shows the reason, nothing is updated and `onSent` doesn't run.
+- `MessageSource.of(label)` for a source without an address, shown as text in the links' row and colour, and
+  `MessageSource.of(label, url)`.
+- `SwEmailField.setAddressValidation(false)` keeps the email input but leaves checking the address to the
+  application, such as a use case with Bean Validation; the inputs guide shows how to put a use case's violations on
+  the fields.
+- Guides: "Coming from Shadleaf" (porting Shadleaf themes and skins), "Spring Boot" (the Wicket filter, Spring beans,
+  error pages, Spring Security, and the DevTools settings that stop pages restored from the page store failing with a
+  `ClassCastException`), and the Content Security Policy lines a theme with Google Fonts needs.
+
+### Changed
+
+- Breaking: what to change in an application.
+  - `MenuItem` has a new record component, `url`, after `parameters`, so its canonical constructor and record patterns
+    over it take one more value (`null` for a page link). Wicket Oat's five-argument constructor stays.
+  - `MenuItem.of(label, null)` and `SwUserMenu`'s `addLink(label, null)` no longer compile, as a URL overload exists:
+    pass a page class (they never accepted `null`).
+  - `SwDropdownChoice.setPlaceholder(...)` is now the text of the empty option, as for `SwSelect`, instead of a
+    `placeholder` attribute, which a `<select>` ignores. Applications that set it get their text in the empty option.
+  - The data table's "Clear selection" button has the component id `clearSelection` (was `clear`), so a page's own
+    `clear` link keeps a unique id. Tests that click `table:bulkActions:clear` click `table:bulkActions:clearSelection`.
+  - A message source without a link (one whose URL isn't allowed) is a `<span>` instead of an `<a>` without `href`,
+    so skins no longer underline it like a link. Selectors such as `.sw-message-sources-list a` match only links;
+    `.sw-message-sources-list span` matches the others.
+  - Shadwick's texts worded in the application's properties now take effect (see Fixed), in every language the
+    application doesn't word them in: a key only in `MyApplication.properties`, such as `SwLoginForm.failed`, now
+    replaces Shadwick's German, French and other translations too. Word it in each `MyApplication_xx` file as well, or
+    remove it to keep Shadwick's wording.
+
+### Fixed
+
+- Shadwick's texts worded in the application's properties (`MyApplication.properties`) now take effect, as the error
+  pages and sign-in form guides said: before, Shadwick's own properties always won, and Shadwick's error pages couldn't
+  be worded at all. A page's own properties still come first. Applications that put a `ClassStringResourceLoader`
+  first to work around this can remove it.
 
 ## 0.3.0 — 2026-12-07
 

@@ -4,10 +4,14 @@ import org.apache.wicket.markup.ComponentTag;
 import org.apache.wicket.markup.html.form.EmailTextField;
 import org.apache.wicket.model.IModel;
 import org.apache.wicket.model.Model;
+import org.apache.wicket.validation.ValidatorAdapter;
+import org.apache.wicket.validation.validator.EmailAddressValidator;
 
 /**
  * A shadcn-styled form field wrapping a native {@code <input type="email">}
- * ({@link EmailTextField}).
+ * ({@link EmailTextField}). Like Wicket's field it refuses a value that isn't an email address;
+ * {@link #setAddressValidation setAddressValidation(false)} leaves that to the application, e.g. to a use case that
+ * checks all its rules at once.
  */
 public class SwEmailField extends BaseSwInputField<String, EmailTextField, SwEmailField> {
 
@@ -39,6 +43,21 @@ public class SwEmailField extends BaseSwInputField<String, EmailTextField, SwEma
 
     public SwEmailField(String id, IModel<String> label, IModel<String> model, IModel<String> description) {
         super(id, label, model, description);
+    }
+
+    /**
+     * Whether the field refuses a value that isn't an email address (Wicket's {@link EmailAddressValidator}), as by
+     * default. {@code false} keeps the email input, its keyboard and autofill, but accepts any text, for an
+     * application that checks addresses itself, such as with Bean Validation, and shows all errors of a submit at once.
+     */
+    public SwEmailField setAddressValidation(boolean addressValidation) {
+        EmailAddressValidator validator = EmailAddressValidator.getInstance();
+        // Wicket wraps the validator in a ValidatorAdapter
+        boolean validating = getInput().getValidators().stream()
+                .anyMatch(v -> v == validator || v instanceof ValidatorAdapter<?> adapter && adapter.getValidator() == validator);
+        if (validating && !addressValidation) getInput().remove(validator);
+        if (!validating && addressValidation) getInput().add(validator);
+        return this;
     }
 
     @Override

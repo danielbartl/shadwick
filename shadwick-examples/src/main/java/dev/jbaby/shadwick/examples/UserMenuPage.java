@@ -159,6 +159,8 @@ public class UserMenuPage extends BasePage {
                         UserMenuPage.class,
                         new PageParameters(parameters).set("view", "settings"))
                 .setIcon("settings");
+        // A link to an address rather than a Wicket page
+        user.addLink("Documentation", "https://danielbartl.github.io/shadwick/").setIcon("book-open");
         return user;
     }
 

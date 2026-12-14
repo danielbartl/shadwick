@@ -74,7 +74,8 @@ cookie, initial state or disabled persistence. `newModeBehavior()` configures ap
 application-owned appearance; also replace the default theme control if the app supplies another. `newSidebar(id)`
 can replace the composed sidebar. `newMenuLink`, `newMenuIcon`, `isCurrentPage`, `isAuthorized`, `newMenuAction` and
 `newGroupAction` expose the same hooks on the base page. Default route matching uses the exact page class and supplied
-parameters; override it when UI query parameters should not affect the current entry.
+parameters, or for an entry with a URL the browser's path ([Links to URLs](sidebar.md#links-to-urls)); override it
+when UI query parameters should not affect the current entry.
 
 After initialization, `getSidebar()`, `getTopNav()`, `getMain()` and `getProvider()` expose the shell. Use
 `target.add(getSidebar().getMenu())` to refresh navigation in place; a whole sidebar replacement closes its panel.

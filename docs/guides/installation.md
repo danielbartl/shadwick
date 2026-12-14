@@ -46,7 +46,9 @@ The complete example follows this structure.
 Place the Java and HTML in the same package on the classpath, for example `dev.example.QuickStartPage` and
 `dev/example/QuickStartPage.html`. Mount it with `mountPage("/start", QuickStartPage.class)` in your application.
 A standard Wicket servlet/filter configuration is still required by the consuming application; Shadwick installs
-component resources and behavior, not an HTTP server or authentication system.
+component resources and behavior, not an HTTP server or authentication system. For Spring Boot, the
+[Spring Boot guide](spring-boot.md) shows the whole setup: the filter, Spring beans, error pages, Spring Security and
+DevTools.
 
 ## Explore the examples
 

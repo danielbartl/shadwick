@@ -92,8 +92,9 @@ final class FakeAssistant {
             }
             return new Turn(id, NAME, "Open the customer’s profile and choose Send reset link.\n"
                     + "The link works for 24 hours; after that, send a new one.", now, false, false, false, question,
-                    List.of(new MessageSource("Resetting passwords", "/items"),
-                            new MessageSource("Customer profiles", "/record-display")));
+                    List.of(MessageSource.of("Resetting passwords", "/items"),
+                            MessageSource.of("Customer profiles", "/record-display"),
+                            MessageSource.of("Support handbook, section 4.2")));
         }
     }
 }

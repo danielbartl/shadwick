@@ -28,26 +28,35 @@ Your field labels, option text, column headings, row actions, titles and notific
 content. Translate them with Wicket models/resources as usual. Explicit labels and placeholders take precedence
 over library defaults, including intentionally empty combobox placeholders.
 
-Override defaults in your page/base-page resource bundle using the same keys. For example, alongside
-`MyPage.java`, add `MyPage_de.utf8.properties`:
+### Wording Shadwick's texts
+
+> **Changed in 0.4.0, not yet released.** In 0.3.0 the application's own properties lost to Shadwick's, so an
+> application had to put a `ClassStringResourceLoader` first itself. That is no longer needed.
+
+Word any of Shadwick's texts in your application's properties, next to your application class, with the same keys:
 
 ```properties
+# MyApplication.properties
+SwLoginForm.failed=Invalid email or password.
+SwErrorPage.notFound.title=404 - Page Not Found
+```
+
+and in `MyApplication_de.utf8.properties` and so on for other languages. A text worded in the base file applies in
+every language you don't word it in, even where Shadwick has a translation: an application in several languages words
+the text in each of them. Your page's (or base page's) properties come first, then the application's, then Shadwick's:
+
+```properties
+# MyPage_de.utf8.properties: only on this page
 SwDialog.cancel=Verwerfen
-SwCombobox.placeholder=Stadt suchen…
-SwDataTable.actionsHeading=Aktionen
 ```
 
-The library uses Wicket's normal resource-loader order. To give your application's bundle priority across all
-pages, explicitly prepend Wicket's class loader in `init()` (as in Wicket Oat):
+`Shadwick.install(this).setTexts(ShadwickTexts.class)` reads the texts from another class's properties instead
+(`ShadwickTexts.properties` next to it); `setTexts(null)` turns this off, so that Wicket's usual order applies, where a
+component's own properties come before the application's. Only Shadwick's keys are read this way: for every other key
+Wicket's order stays as it is.
 
-```java
-getResourceSettings().getStringResourceLoaders().add(0,
-        new ClassStringResourceLoader(MyApplication.class));
-```
-
-Then put overrides in `MyApplication_de.utf8.properties`. New language bundles can use the same keys in a page,
-base-page or prioritized application bundle. Keep `${label}`/`${format}` validation variables and `{0}`/`{1}`
-message arguments intact. The shipped UTF-8 bundles under `dev/jbaby/shadwick` document the available keys.
+A new language can use the same keys in a page, base page or the application's properties. Keep
+`${label}`/`${format}` validation variables and `{0}`/`{1}` message arguments intact. The shipped UTF-8 bundles under `dev/jbaby/shadwick` document the available keys.
 
 Context-aware toast helpers (`Sw.toast(target, ...)` or `ToastBehavior.script(component, ...)`) translate controls;
 the pure script builder without a component uses English defaults. Direct JavaScript callers supply their own

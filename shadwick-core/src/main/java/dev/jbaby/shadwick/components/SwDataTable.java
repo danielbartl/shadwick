@@ -289,7 +289,8 @@ public class SwDataTable<T, S> extends Panel implements IPageableItems {
                 });
         component.add(
                 SwButton.onClick(
-                                "clear",
+                                // not "clear", which a page often has for its own filters
+                                "clearSelection",
                                 new StringResourceModel("SwDataTable.clearSelection", this),
                                 this::clearSelection)
                         .setVariant(ButtonBehavior.Variant.GHOST)

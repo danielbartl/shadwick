@@ -13,7 +13,6 @@ import org.apache.wicket.markup.html.TransparentWebMarkupContainer;
 import org.apache.wicket.markup.html.WebMarkupContainer;
 import org.apache.wicket.markup.html.basic.Label;
 import org.apache.wicket.markup.html.link.AbstractLink;
-import org.apache.wicket.markup.html.link.BookmarkablePageLink;
 import org.apache.wicket.markup.html.list.ListItem;
 import org.apache.wicket.markup.html.list.ListView;
 import org.apache.wicket.markup.html.panel.Panel;
@@ -70,13 +69,13 @@ public class SwSidebar extends Panel {
 
     private boolean isVisibleEntry(MenuItem entry) {
         if (entry.isGroup()) return entry.items().stream().anyMatch(this::isVisibleEntry);
-        if (entry.pageClass() != null && !isAuthorized(entry)) return false;
-        return !entry.isSubmenu() || entry.pageClass() != null || entry.children().stream().anyMatch(this::isVisibleEntry);
+        if (entry.isLink() && !isAuthorized(entry)) return false;
+        return !entry.isSubmenu() || entry.isLink() || entry.children().stream().anyMatch(this::isVisibleEntry);
     }
 
     private boolean containsCurrent(MenuItem entry) {
         if (!isVisibleEntry(entry)) return false;
-        return entry.pageClass() != null && isCurrentPage(entry)
+        return entry.isLink() && isCurrentPage(entry)
                 || entry.items().stream().anyMatch(this::containsCurrent)
                 || entry.children().stream().anyMatch(this::containsCurrent);
     }
@@ -89,7 +88,7 @@ public class SwSidebar extends Panel {
             item.add(newMenuGroup("group", entry));
         } else {
             IModel<String> text = OncePerRequestModel.of(entry.label());
-            if (entry.pageClass() != null) populateMenuLink(item, text, false);
+            if (entry.isLink()) populateMenuLink(item, text, false);
             else item.add(absent("link"), absent("menuBadge"), absent("badgeLabel"));
             item.add(entry.isSubmenu() ? new Submenu("submenu", entry, text) : absent("submenu"));
             Component action = entry.isSubmenu() ? absent("action") : newMenuAction("action", entry);
@@ -208,7 +207,7 @@ public class SwSidebar extends Panel {
     private class Submenu extends Panel {
         Submenu(String id, MenuItem entry, IModel<String> text) {
             super(id);
-            boolean linked = entry.pageClass() != null;
+            boolean linked = entry.isLink();
             add(AttributeModifier.append("class", linked ? "sw-sidebar-menu-sub-collapsible" : "sw-sidebar-menu-collapsible"));
             add(AttributeModifier.replace("open", (IModel<String>) () -> containsCurrent(entry) ? "open" : null));
             WebMarkupContainer summary = new WebMarkupContainer("summary");
@@ -233,9 +232,12 @@ public class SwSidebar extends Panel {
         }
     }
 
-    /** Override for custom navigation, including Ajax links; supply the link with this id. */
+    /**
+     * The entry's link: a bookmarkable page link, or a link to its URL. Override for custom navigation, including Ajax
+     * links; supply the link with this id.
+     */
     protected AbstractLink newMenuLink(String id, MenuItem item) {
-        return new BookmarkablePageLink<Void>(id, item.pageClass(), item.parameters());
+        return CurrentPage.link(id, item.pageClass(), item.parameters(), item.url());
     }
 
     /** Override for application-owned icon markup. */
@@ -243,13 +245,18 @@ public class SwSidebar extends Panel {
         return new SwIcon(id, item.icon() != null ? item.icon() : Model.of("circle"));
     }
 
-    /** Exact page class and, when supplied, page parameters; override for custom route matching. */
+    /**
+     * Exact page class and, when supplied, page parameters; for a URL entry, the browser's path (see
+     * {@link MenuItem#of(String, String)}). Override for custom route matching.
+     */
     protected boolean isCurrentPage(MenuItem item) {
-        return CurrentPage.isLinkedBy(getPage(), item.pageClass(), item.parameters());
+        return CurrentPage.isCurrent(getPage(), item.pageClass(), item.parameters(), item.url());
     }
 
+    /** Whether the user may open the entry's page; entries with a URL are always shown. */
     protected boolean isAuthorized(MenuItem item) {
-        return getApplication().getSecuritySettings().getAuthorizationStrategy().isInstantiationAuthorized(item.pageClass());
+        return item.pageClass() == null
+                || getApplication().getSecuritySettings().getAuthorizationStrategy().isInstantiationAuthorized(item.pageClass());
     }
 
     public SwSidebar setSide(SidebarBehavior.Side side) {

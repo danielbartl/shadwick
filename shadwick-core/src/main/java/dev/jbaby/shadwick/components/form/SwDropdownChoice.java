@@ -23,6 +23,7 @@ public class SwDropdownChoice<T> extends BaseSwField<T, DropDownChoice<T>, SwDro
     private final IModel<? extends List<? extends T>> choices;
     private final IChoiceRenderer<? super T> renderer;
     private SelectBehavior.Size size = SelectBehavior.Size.DEFAULT;
+    private IModel<String> placeholder;
 
     /**
      * Label looked up by {@code id} in the {@code .properties} files, model inherited
@@ -99,11 +100,57 @@ public class SwDropdownChoice<T> extends BaseSwField<T, DropDownChoice<T>, SwDro
         return size;
     }
 
+    /**
+     * The text of the empty option, as for {@link SwSelect#setPlaceholder}: "Choose a category" while nothing is chosen
+     * yet, or "All statuses" where choosing nothing is valid ({@code getInput().setNullValid(true)}). Without one,
+     * Wicket's own texts apply ("Choose One", and an empty option where nothing is valid). A {@code <select>} has no
+     * {@code placeholder} attribute, so none is written.
+     */
+    @Override
+    public SwDropdownChoice<T> setPlaceholder(String placeholder) {
+        return setPlaceholder(placeholder != null ? Model.of(placeholder) : null);
+    }
+
+    @Override
+    public SwDropdownChoice<T> setPlaceholder(IModel<String> placeholder) {
+        this.placeholder = placeholder;
+        return this;
+    }
+
+    @Override
+    protected void onDetach() {
+        if (placeholder != null) placeholder.detach();
+        super.onDetach();
+    }
+
     @Override
     protected DropDownChoice<T> newInput(String id, IModel<T> model) {
         if (choices == null) {
-            return new DropDownChoice<>(id, model, Collections.emptyList());
+            return new Select(id, model, Collections.emptyList(), null);
         }
-        return new DropDownChoice<>(id, model, choices, renderer);
+        return new Select(id, model, choices, renderer);
+    }
+
+    // The empty option reads the placeholder, whether nothing is chosen yet or choosing nothing is valid
+    private final class Select extends DropDownChoice<T> {
+        Select(String id, IModel<T> model, List<? extends T> choices, IChoiceRenderer<? super T> renderer) {
+            super(id, model, choices, renderer);
+        }
+
+        Select(String id, IModel<T> model, IModel<? extends List<? extends T>> choices, IChoiceRenderer<? super T> renderer) {
+            super(id, model, choices, renderer);
+        }
+
+        @Override
+        protected String getNullValidDisplayValue() {
+            String text = placeholder != null ? placeholder.getObject() : null;
+            return text != null ? text : super.getNullValidDisplayValue();
+        }
+
+        @Override
+        protected String getNullKeyDisplayValue() {
+            String text = placeholder != null ? placeholder.getObject() : null;
+            return text != null ? text : super.getNullKeyDisplayValue();
+        }
     }
 }

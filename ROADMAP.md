@@ -6,7 +6,8 @@ HelpDesk uses 72 Shadleaf tags from 26 component families. 25 families map onto 
 below are the Shadwick-side work. Everything here is Spring-free and generic. Spring Security and Spring Data
 glue belongs in the Wicket Spring Boot starter and is out of scope (see the end of this file).
 
-Target: 0.3.0, released on 2026-12-07 with every item below. Breaking changes to 0.2.0 are allowed (see "Usability first" below).
+Target: 0.3.0, released on 2026-12-07 with every item up to H3. The items B1–D3, found by the HelpDesk port, target
+0.4.0. Breaking changes are allowed (see "Usability first" below).
 
 ## Overview
 
@@ -43,6 +44,16 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 | H1 | Styled error pages | Needed | S–M | A decision (see item) | Done |
 | H2 | `SwFilter`: counts and bookmarkable links | Needed | S | A decision (see item) | Done |
 | H3 | Sign-in form (`OatLoginForm`) and a sign-in page recipe | Needed | S–M | A decision (see item) | Done |
+| B1 | Applications can override Shadwick's texts | Needed | S | — | Done |
+| C1 | Menu and user-menu entries that link to a URL | Needed | M | — | Done |
+| C2 | `SwDropdownChoice.setPlaceholder`: the empty option's text | Needed | XS | — | Done |
+| C3 | `SwLinkFilter.setDefault` | Needed | S | — | Done |
+| C4 | `SwMessageInput`: required, and keeping a refused message | Needed | S | — | Done |
+| C5 | `MessageSource.of(label)`: sources without a link | Optional | XS | — | Done |
+| C6 | An email field without its address validator | Optional | S | — | Done |
+| D1 | "Coming from Shadleaf" guide; Google Fonts in the CSP | Needed | S | — | Done |
+| D2 | Spring Boot setup guide | Needed | M | B1, C1, C4 | Done |
+| D3 | Data table, chart and stat card notes; the bulk bar's clear link renamed | Optional | XS | — | Done |
 | W1 | WebMCP declarative tools (prototype idea) | Later | M | The declarative API in the WebMCP spec | Idea |
 
 ## Rules for every item
@@ -826,6 +837,127 @@ Scope:
 - [x] Tests (`SwLoginFormTest`, QuickParity `whenTheSignInPageIsUsed_thenItSignsInShowsAFailureAndOffersItsOptions` +
       `givenNoScript_whenTheSignInFormIsSubmitted_thenItSignsIn`), `docs/components/sign-in-form.md`, `docs/layouts/sign-in.md`,
       `CHANGELOG.md`, API baseline, styling hooks.
+
+## Found by the HelpDesk port (added 2026-12-13, target 0.4.0)
+
+HelpDesk is ported to Wicket 11 + Shadwick 0.3.0 (`/home/db/Projects/HelpDesk`, branch `spike/wicket-categories`);
+its `docs/migration-report.md` (section "Shadwick", S1–S15) lists the gaps, each with a workaround in HelpDesk. The
+maintainer checked every item against `main` (05f5d13) on 2026-12-13 and approved the order, sizes and the
+recommended choices below the same day. Breaking changes to 0.3.0 are fine (maintainer, 2026-12-13): the best API
+wins. S4 is withdrawn; wicket-testkit, fullstack4j and Wicket upstream findings are out of scope. Each item names
+the HelpDesk workaround it makes removable; HelpDesk itself is not changed from Shadwick.
+
+### B1 — Applications can override Shadwick's texts (report S13)
+
+Need: Needed · Size: S · Status: **Done** (2026-12-13)
+
+Wicket's `ComponentStringResourceLoader` reads a component's own `.properties` before the application's
+`ClassStringResourceLoader`, so an override in the application's bundle never wins over Shadwick's, and Shadwick's
+error pages, being Shadwick's own page classes, have no page bundle an application could use. The error pages and
+sign-in form guides said "override them in your application's properties"; the internationalization guide already
+documented HelpDesk's workaround (a `ClassStringResourceLoader` prepended by hand).
+
+- [x] Decided (2026-12-13): `Shadwick.install` puts a loader first that reads the application class's bundle, for
+      Shadwick's own keys only, so Wicket's order stays as it is for every other key. `ShadwickSettings.setTexts(Class)`
+      names another bundle; `setTexts(null)` turns it off. A base-file override applies in every language (documented).
+- [x] Tests (`ApplicationTextsTest`): an application-bundle override takes effect on an error page and on the sign-in
+      form, in every language from the base file; a page's wording wins; other keys keep Wicket's order; `setTexts`
+      names another class or turns it off; every key in Shadwick's properties is answered (`ApplicationTexts.PREFIXES`).
+      `TranslationsTest`'s override application now only calls `Shadwick.install`.
+- [x] Docs: error pages, sign-in form, internationalization. Removable in HelpDesk: `ShadwickTexts` and its loader
+      (rename the file to the application's bundle, or call `setTexts(ShadwickTexts.class)`).
+
+### C1 — Menu and user-menu entries that link to a URL (report S1)
+
+Need: Needed · Size: M · Status: **Done** (2026-12-13)
+
+`MenuItem` and `SwUserMenu.addLink` take only page classes. An application migrating page by page links to
+non-Wicket pages, and a shell module must not depend on other modules' page classes.
+
+- [x] `MenuItem.of(label, url)` (`String`/`IModel` for both) and `SwUserMenu.addLink(label, url)`; a path starting
+      with `/` gets the servlet context path, as `setSignOutUrl`. Links skip the page authorization check.
+- [x] Decided (2026-12-13): current when the browser's path equals the entry's (query and trailing slash ignored; the
+      client URL during Ajax), `aria-current="page"` as for pages; `isCurrentPage` stays the hook for other rules.
+- [x] Removable in HelpDesk: `NavigationTarget` and the `newMenuLink`/`isCurrentPage` overrides in `HelpDeskPage`.
+
+### C2 — The text of a select's empty option (report S6)
+
+Need: Needed · Size: XS · Status: **Done** (2026-12-13)
+
+- [x] `SwDropdownChoice.setPlaceholder(String/IModel<String>)` for both the "null valid" option and the "nothing
+      chosen yet" option. Removable in HelpDesk: the `newInput` override in `Fields.select`.
+- [x] Decided (2026-12-13, while implementing): named `setPlaceholder`, not `setPrompt`, as `SwSelect.setPlaceholder`
+      (drop-in symmetry); it overrides the field's `setPlaceholder`, whose `placeholder` attribute a `<select>` ignores
+      (Changed). Tests: `SelectFieldsTest`.
+
+### C3 — A link filter's default value (report S8)
+
+Need: Needed · Size: S · Status: **Done** (2026-12-13)
+
+- [x] `SwLinkFilter.setDefault(T)`: the value for a missing or unknown parameter; its link leaves the parameter out.
+      Removable in HelpDesk: `AnalyticsPage` writing `days=30` into its page parameters.
+- [x] With "All" too, "All" links with an empty parameter (`?days`, as Wicket writes it); a default that isn't a value
+      fails in `onConfigure`. Tests: `SwLinkFilterTest`.
+
+### C4 — A message box that can refuse a message (report S10)
+
+Need: Needed · Size: S · Status: **Done** (2026-12-13)
+
+- [x] `SwMessageInput.setRequired(boolean)` with its own text (`SwMessageInput.required`, nine languages).
+- [x] Decided (2026-12-13): the text stays when `onSend` left an error on the box; `reject(String/IModel)` puts one
+      there. Removable in HelpDesk: `getBox().getInput().setRequired(true)` and its `Required` wording.
+- [x] A refused message's box isn't re-rendered over Ajax: the browser keeps text, caret and undo history; nothing is
+      updated and `onSent` doesn't run. Tests: `MessageComponentsTest`.
+
+### C5 — Message sources without a link (report S11)
+
+Need: Optional · Size: XS · Status: **Done** (2026-12-13)
+
+- [x] `MessageSource.of(label)` (null URL), rendered as its label. Removable in HelpDesk: the source badges.
+- [x] A source without a link is a `<span>` (was an `<a>` without `href`, underlined by the skins; Changed).
+
+### C6 — An email field without its address validator (report S5)
+
+Need: Optional · Size: S · Status: **Done** (2026-12-13)
+
+- [x] Decided (2026-12-13): `SwEmailField.setAddressValidation(boolean)`; `SwPasswordField` already has
+      `setRequired(false)` (documented). Check the browser's own `type=email` check. A Bean Validation recipe in the
+      examples app instead of a library helper (no new library dependency). Removable in HelpDesk: `Fields.email()`/
+      `newPassword()` removing the rules.
+- [x] The recipe is `UseCaseViolations` (examples module, which gained `spring-boot-starter-validation`), printed in
+      `inputs.md` as a checked snippet and tested by `UseCaseViolationsTest`; the guide shows `novalidate` for the
+      browser's own email check.
+
+### D1 — "Coming from Shadleaf" (reports S15, S3)
+
+Need: Needed · Size: S · Status: **Done** (2026-12-13)
+
+- [x] A guide beside `coming-from-shadcn.md`: the `sw-` prefix, unchanged attributes and tokens, cascade layers, the
+      skin setting, a theme's tokens carry over, a class mapping table; the Google Fonts CSP lines in theming.
+
+### D2 — Spring Boot setup guide (report S2, fullstack4j F2, F3, F5, F5a, F8)
+
+Need: Needed · Size: M · Status: **Done** (2026-12-13)
+
+- [x] One guide: the filter (`REQUEST`, `ERROR`), `SpringComponentInjector`, Objenesis, a unique filter name, Spring
+      Security (CSRF exemption + `ResourceIsolationRequestCycleListener`, public resources, sign-in, sign-out, error
+      pages), DevTools.
+- [x] Reproduced (2026-12-13) in a scratch Spring Boot 4.2.0 application against the published 0.3.0 instead of the
+      examples app (a reproducer needs `spring-boot:run` and a page restored from the store, which no test runs): a
+      restored page with an interface `@SpringBean` failed with F8's `ClassCastException`; with a
+      `META-INF/spring-devtools.properties` (Wicket and Shadwick in the restart class loader) it answered and a
+      DevTools restart still worked, both with the file in the application and in a library's jar. Wicket alone in
+      the restart loader stops the start with a `LinkageError` in `Shadwick.install`, so both entries are needed.
+- [x] Decided (2026-12-14, user): Shadwick doesn't ship the file (no Spring in the library); the guide shows it, and
+      the Fullstack4j starter ships it with entries for every jar it adds.
+
+### D3 — Smaller notes (reports S7, S9)
+
+Need: Optional · Size: XS · Status: **Done** (2026-12-13)
+
+- [x] Decided (2026-12-13): the data table's bulk bar link `clear` is renamed (`clearSelection`) so it doesn't
+      collide with a page's own `clear` (Changed). Notes on the chart (own `<figcaption>` title) and stat card
+      (`sw-card`) pages.
 
 ## Ideas for later (added 2026-12-06)
 

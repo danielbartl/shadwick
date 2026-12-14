@@ -20,7 +20,6 @@ import org.apache.wicket.markup.html.panel.Panel;
 import org.apache.wicket.markup.repeater.RepeatingView;
 import org.apache.wicket.model.IModel;
 import org.apache.wicket.model.Model;
-import org.apache.wicket.request.cycle.RequestCycle;
 import org.apache.wicket.request.mapper.parameter.PageParameters;
 import dev.jbaby.shadwick.util.SerializableConsumer;
 import dev.jbaby.shadwick.util.SerializableFunction;
@@ -351,11 +350,7 @@ public class SwItem extends Panel {
 
     private record UrlLink(IModel<String> url) implements Link {
         @Override public Component create(String id, IModel<String> text) {
-            IModel<String> href = () -> {
-                String value = url.getObject();
-                return value != null && value.startsWith("/") && !value.startsWith("//")
-                        ? RequestCycle.get().getRequest().getContextPath() + value : value;
-            };
+            IModel<String> href = () -> ContextUrls.href(url.getObject());
             return new ExternalLink(id, href, text);
         }
         @Override public void detach() { url.detach(); }

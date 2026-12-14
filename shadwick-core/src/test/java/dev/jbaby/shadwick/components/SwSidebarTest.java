@@ -13,6 +13,7 @@ import org.apache.wicket.markup.Markup;
 import org.apache.wicket.markup.html.WebMarkupContainer;
 import org.apache.wicket.markup.html.WebPage;
 import org.apache.wicket.markup.html.link.AbstractLink;
+import org.apache.wicket.markup.html.link.Link;
 import org.apache.wicket.model.IModel;
 import org.apache.wicket.model.Model;
 import org.apache.wicket.request.mapper.parameter.PageParameters;
@@ -154,6 +155,143 @@ class SwSidebarTest {
             return new StringResourceStream("<html><body><div wicket:id='provider'><nav wicket:id='sidebar'></nav>"
                     + "<button wicket:id='trigger'></button><button wicket:id='read'></button></div></body></html>");
         }
+    }
+
+    /**
+     * A page mounted at {@code /tickets} with entries for URLs: the browser is at {@code /servlet/tickets} relative to
+     * the servlet context, as WicketTester maps Wicket's filter to {@code /servlet}.
+     */
+    public static class UrlNavigationPage extends WebPage implements IMarkupResourceStreamProvider {
+        public UrlNavigationPage() {
+            SwSidebar sidebar = new SwSidebar("sidebar", Model.ofList(List.of(MenuItem.group("Workspace",
+                    MenuItem.of("Tickets", "/servlet/tickets/?status=open"),
+                    MenuItem.of("New ticket", "/servlet/tickets/new"),
+                    MenuItem.of("Elsewhere", "https://example.com/servlet/tickets")))));
+            add(sidebar);
+            add(SwButton.onClick("refresh", "Refresh", target -> target.add(sidebar.getMenu())));
+            add(new Link<Void>("newTicket") {
+                @Override
+                public void onClick() {
+                    setResponsePage(new NewTicketPage());
+                }
+            });
+        }
+
+        @Override
+        public IResourceStream getMarkupResourceStream(MarkupContainer container, Class<?> type) {
+            return new StringResourceStream("<html><body><nav wicket:id='sidebar'></nav>"
+                    + "<button wicket:id='refresh'></button><a wicket:id='newTicket'>New</a></body></html>");
+        }
+    }
+
+    /** The same sidebar on a page mounted at {@code /tickets/new}, which {@link UrlNavigationPage} opens as an instance. */
+    public static class NewTicketPage extends UrlNavigationPage {
+    }
+
+    private void openUrlNavigationPage() {
+        tester.getApplication().mountPage("/tickets", UrlNavigationPage.class);
+        tester.startPage(UrlNavigationPage.class);
+    }
+
+    private TagTester linkTo(String label) {
+        return TagTester.createTagsByAttribute(html(), "wicket:id", "link", false).stream()
+                .filter(tag -> tag.getValue().contains(">" + label + "<")).findFirst().orElseThrow();
+    }
+
+    @Test
+    void givenAnEntryWithAPath_whenTheSidebarRenders_thenItLinksToThePathUnderTheContextPath() {
+        // given
+        MenuItem entry = MenuItem.of("Reports", "/reports?year=2026");
+
+        // when
+        render(entry);
+
+        // then
+        assertThat(linkTo("Reports").getAttribute("href")).isEqualTo("/context/reports?year=2026");
+    }
+
+    @Test
+    void givenAnEntryWithAFullUrl_whenTheSidebarRenders_thenItLinksThereAsItIs() {
+        // given
+        MenuItem entry = MenuItem.of(Model.of("Help"), Model.of("https://example.com/help"));
+
+        // when
+        render(entry);
+
+        // then
+        assertThat(linkTo("Help").getAttribute("href")).isEqualTo("https://example.com/help");
+    }
+
+    @Test
+    void givenTheBrowserAtAnEntrysPath_whenTheSidebarRenders_thenOnlyThatLinkIsCurrentAndItsGroupOpen() {
+        // given
+        tester.getApplication().mountPage("/tickets", UrlNavigationPage.class);
+
+        // when
+        tester.startPage(UrlNavigationPage.class);
+
+        // then
+        assertThat(tags("aria-current", "page")).singleElement().satisfies(tag -> assertThat(tag.getValue()).contains(">Tickets<"));
+        assertThat(tester.getTagByWicketId("details").getAttribute("open")).isNotNull();
+    }
+
+    @Test
+    void givenTheBrowserAtAnEntrysPath_whenAnAjaxRequestUpdatesTheMenu_thenTheLinkStaysCurrent() {
+        // given
+        openUrlNavigationPage();
+
+        // when
+        tester.clickLink("refresh");
+
+        // then
+        assertThat(tags("aria-current", "page")).singleElement().satisfies(tag -> assertThat(tag.getValue()).contains(">Tickets<"));
+    }
+
+    @Test
+    void givenALinkToAnotherPageInstance_whenWicketRendersItBeforeRedirecting_thenTheNewPagesEntryIsCurrent() {
+        // given
+        tester.getApplication().mountPage("/tickets/new", NewTicketPage.class);
+        openUrlNavigationPage();
+
+        // when
+        tester.clickLink("newTicket");
+
+        // then
+        assertThat(tags("aria-current", "page")).singleElement().satisfies(tag -> assertThat(tag.getValue()).contains(">New ticket<"));
+    }
+
+    @Test
+    void givenPagesTheUserMayNotOpen_whenTheSidebarHasAnEntryWithAUrl_thenItIsShown() {
+        // given
+        denyPrivatePages(tester);
+
+        // when
+        render(MenuItem.of("Private", PrivatePage.class), MenuItem.of("Reports", "/reports"));
+
+        // then
+        assertThat(html()).contains(">Reports<").doesNotContain(">Private<");
+    }
+
+    @Test
+    void givenAnEntryWithAUrl_whenItHasABadgeOrIsASubmenuChild_thenItIsAccepted() {
+        // given
+        MenuItem reports = MenuItem.of("Reports", "/reports").withBadge("3");
+
+        // when
+        render(MenuItem.submenu("Analytics", reports));
+
+        // then
+        assertThat(linkTo("Reports").getAttribute("href")).isEqualTo("/context/reports");
+        assertThat(html()).contains(">3<");
+    }
+
+    @Test
+    void whenAnEntryHasBothAPageAndAUrlOrAUrlWithPageParameters_thenItIsRefused() {
+        // when / then
+        assertThatIllegalArgumentException().isThrownBy(() -> new MenuItem(Model.of("A"), WebPage.class, null, Model.of("/a"),
+                null, List.of(), null, List.of(), false, false, null, null, null, false, true));
+        assertThatIllegalArgumentException().isThrownBy(() -> new MenuItem(Model.of("A"), null, new PageParameters(), Model.of("/a"),
+                null, List.of(), null, List.of(), false, false, null, null, null, false, true));
     }
 
     @Test
@@ -405,7 +543,7 @@ class SwSidebarTest {
         assertThatIllegalArgumentException().isThrownBy(() -> MenuItem.group("Empty"));
         assertThatIllegalArgumentException().isThrownBy(() -> MenuItem.group("Nested", MenuItem.group("Child", MenuItem.of("A", WebPage.class))));
         assertThatIllegalStateException().isThrownBy(() -> MenuItem.group("G", MenuItem.of("A", WebPage.class)).withBadge("1"));
-        assertThatNullPointerException().isThrownBy(() -> MenuItem.of("Missing page", null));
+        assertThatNullPointerException().isThrownBy(() -> MenuItem.of("Missing page", (Class<WebPage>) null));
     }
 
     @Test

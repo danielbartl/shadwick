@@ -39,6 +39,7 @@ class SwLinkFilterTest {
         TicketsPage.counts.set(0);
         TicketsPage.count = null;
         TicketsPage.label = null;
+        TicketsPage.defaultValue = null;
     }
 
     @AfterEach
@@ -53,6 +54,7 @@ class SwLinkFilterTest {
         static final AtomicInteger counts = new AtomicInteger();
         static SerializableFunction<String, Number> count;
         static String label;
+        static String defaultValue;
         final SwLinkFilter<String> filter;
 
         public TicketsPage(PageParameters parameters) {
@@ -73,6 +75,7 @@ class SwLinkFilterTest {
                     .setResetParameters(reset)
                     .setCount(count);
             if (label != null) filter.setLabel(label);
+            if (defaultValue != null) filter.setDefault(defaultValue);
             add(filter);
             // The page filters by the filter's model
             add(new Label("shown", filter.getModel()));
@@ -120,6 +123,83 @@ class SwLinkFilterTest {
         // then
         assertThat(texts()).containsExactly("All", "Open", "Pending", "Closed");
         assertThat(hrefs()).containsExactly("./tickets", "./tickets?status=open", "./tickets?status=pending", "./tickets?status=closed");
+    }
+
+    @Test
+    void givenADefaultValue_whenTheAddressNamesNone_thenTheDefaultIsChosenAndThePageFiltersByIt() {
+        // given
+        TicketsPage.nullValid = false;
+        TicketsPage.defaultValue = "pending";
+
+        // when
+        open(new PageParameters());
+
+        // then
+        assertThat(current()).containsExactly(null, "page", null);
+        assertThat(shown()).isEqualTo("pending");
+    }
+
+    @Test
+    void givenADefaultValue_whenTheAddressNamesAnUnknownValue_thenTheDefaultIsChosen() {
+        // given
+        TicketsPage.nullValid = false;
+        TicketsPage.defaultValue = "pending";
+
+        // when
+        open(new PageParameters().set("status", "archived"));
+
+        // then
+        assertThat(current()).containsExactly(null, "page", null);
+    }
+
+    @Test
+    void givenADefaultValue_whenThePageRenders_thenItsLinkLeavesTheParameterOut() {
+        // given
+        TicketsPage.nullValid = false;
+        TicketsPage.defaultValue = "pending";
+
+        // when
+        open(new PageParameters().set("status", "closed"));
+
+        // then
+        assertThat(hrefs()).containsExactly("./tickets?status=open", "./tickets", "./tickets?status=closed");
+    }
+
+    @Test
+    void givenADefaultValueAndAll_whenThePageRenders_thenAllLinksWithAnEmptyValue() {
+        // given
+        TicketsPage.defaultValue = "open";
+
+        // when
+        open(new PageParameters());
+
+        // then
+        assertThat(hrefs()).containsExactly("./tickets?status", "./tickets", "./tickets?status=pending", "./tickets?status=closed");
+        assertThat(current()).containsExactly(null, "page", null, null);
+    }
+
+    @Test
+    void givenADefaultValueAndAll_whenTheAddressHasAnEmptyValue_thenAllIsChosenAndThePageShowsEverything() {
+        // given
+        TicketsPage.defaultValue = "open";
+
+        // when
+        open(new PageParameters().set("status", ""));
+
+        // then
+        assertThat(current()).containsExactly("page", null, null, null);
+        assertThat(shown()).isEmpty();
+    }
+
+    @Test
+    void givenADefaultValueThatIsNotAChoice_whenThePageRenders_thenItIsRefused() {
+        // given
+        TicketsPage.defaultValue = "archived";
+
+        // when / then
+        assertThatThrownBy(() -> open(new PageParameters()))
+                .hasRootCauseInstanceOf(IllegalStateException.class)
+                .hasRootCauseMessage("The default value 'archived' of filter 'status' isn't one of its values");
     }
 
     @Test

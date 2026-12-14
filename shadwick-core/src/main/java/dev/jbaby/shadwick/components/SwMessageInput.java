@@ -8,10 +8,12 @@ import org.apache.wicket.ajax.AjaxRequestTarget;
 import org.apache.wicket.markup.head.IHeaderResponse;
 import org.apache.wicket.markup.head.JavaScriptHeaderItem;
 import org.apache.wicket.markup.html.form.Form;
+import org.apache.wicket.markup.html.form.TextArea;
 import org.apache.wicket.markup.html.panel.Panel;
 import org.apache.wicket.model.IModel;
 import org.apache.wicket.model.Model;
 import org.apache.wicket.model.StringResourceModel;
+import org.apache.wicket.validation.ValidationError;
 import org.apache.wicket.validation.validator.StringValidator;
 
 import java.util.ArrayList;
@@ -24,7 +26,10 @@ import java.util.Objects;
  * <pre>{@code
  * add(new SwMessageInput("reply", text -> comments.add(ticket, currentUser(), text)).setUpdates(commentList));
  * }</pre>
- * {@code onSend} gets the text, stripped of surrounding blank space; a blank message isn't sent. The form also posts
+ * {@code onSend} gets the text, stripped of surrounding blank space; a blank message isn't sent, and with
+ * {@link #setRequired setRequired(true)} the box says so ({@code SwMessageInput.required}). {@code onSend} can refuse a
+ * message with {@link #reject}, e.g. when the use case finds it invalid: the box then keeps the text and shows why,
+ * nothing is updated and {@link #onSent} doesn't run. The form also posts
  * without JavaScript, and the page then shows the new message. With Ajax the box is emptied and keeps the focus, the
  * {@link #setUpdates} components are shown again (an {@code SwMessageList} with {@link SwMessageList#refresh}, so the
  * reader hears new messages) and {@link #onSent} runs, e.g. for a toast.
@@ -50,7 +55,7 @@ public class SwMessageInput extends Panel {
                 sendMessage();
             }
         };
-        this.box = new SwTextArea<>("text",
+        this.box = new MessageBox("text",
                 new StringResourceModel("SwMessageInput.label", this).setDefaultValue("Message"), text);
         box.setPlaceholder(new StringResourceModel("SwMessageInput.placeholder", this).setDefaultValue("Write a message…"));
         box.addToInput(AttributeModifier.replace("rows", "3"));
@@ -90,6 +95,28 @@ public class SwMessageInput extends Panel {
         return this;
     }
 
+    /**
+     * Whether a blank message is refused with a message of its own ({@code SwMessageInput.required}, "Write a message
+     * first."), rather than ignored. Off by default.
+     */
+    public SwMessageInput setRequired(boolean required) {
+        box.setRequired(required);
+        return this;
+    }
+
+    /**
+     * Refuses the message being sent, from {@code onSend}: the box keeps the text and shows the reason as its error,
+     * nothing is updated and {@link #onSent} doesn't run. Errors put on the box's input in other ways refuse it too.
+     */
+    public SwMessageInput reject(String reason) {
+        box.getInput().error(Objects.requireNonNull(reason, "reason"));
+        return this;
+    }
+
+    public SwMessageInput reject(IModel<String> reason) {
+        return reject(Objects.requireNonNull(reason, "reason").getObject());
+    }
+
     /** The text box, e.g. for a test or another behavior. */
     public SwTextArea<String> getBox() { return box; }
 
@@ -112,7 +139,29 @@ public class SwMessageInput extends Panel {
     private void sendMessage() {
         String message = text.getObject() == null ? "" : text.getObject().strip();
         if (!message.isEmpty()) onSend.accept(message);
-        text.setObject(null);
+        // A refused message stays in the box, to be corrected
+        if (!isRefused()) text.setObject(null);
+    }
+
+    private boolean isRefused() {
+        return box.getInput().hasErrorMessage();
+    }
+
+    // Its own text for a blank message, rather than Wicket's "'Message' is required."
+    private static final class MessageBox extends SwTextArea<String> {
+        MessageBox(String id, IModel<String> label, IModel<String> model) {
+            super(id, label, model);
+        }
+
+        @Override
+        protected TextArea<String> newInput(String id, IModel<String> model) {
+            return new TextArea<>(id, model) {
+                @Override
+                protected void reportRequiredError() {
+                    error(new ValidationError().addKey("SwMessageInput.required"));
+                }
+            };
+        }
     }
 
     private final class SendButton extends SwSubmitButton {
@@ -124,8 +173,10 @@ public class SwMessageInput extends Panel {
         @Override
         protected void onAfterSubmit(AjaxRequestTarget target) {
             super.onAfterSubmit(target);
-            target.add(box.getInput());
             target.focusComponent(box.getInput());
+            // Refused: the browser keeps the text as typed, and the box shows why
+            if (isRefused()) return;
+            target.add(box.getInput());
             for (Component update : updates) {
                 if (update instanceof SwMessageList<?> list) list.refresh(target);
                 else target.add(update);

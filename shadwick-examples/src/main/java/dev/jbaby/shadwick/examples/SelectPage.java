@@ -88,7 +88,8 @@ public class SelectPage extends BasePage {
         Form<Settings> liveForm = new Form<>("liveForm", new CompoundPropertyModel<>(live));
         var team =
                 new SwDropdownChoice<>(
-                        "team", Model.ofList(TEAMS), new ChoiceRenderer<>("name", "id"));
+                        "team", Model.ofList(TEAMS), new ChoiceRenderer<>("name", "id"))
+                .setPlaceholder("No team");
         team.getInput().setNullValid(true);
         team.add(
                 new AjaxFormComponentUpdatingBehavior("change") {
@@ -174,6 +175,7 @@ public class SelectPage extends BasePage {
         return new SwDropdownChoice<>(
                         "team", Model.ofList(TEAMS), new ChoiceRenderer<>("name", "id"))
                 .setRequired(true)
+                .setPlaceholder("Choose a team")
                 .setDescription("Choose a team. Option IDs remain stable across renders.");
     }
 

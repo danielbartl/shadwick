@@ -163,11 +163,12 @@ public class WorkflowPage extends BasePage {
         add(inbox);
     }
 
-    // The same tickets, filtered by the address: ?queue=OPEN
+    // The same tickets, filtered by the address: open ones at /workflow, ?queue=CLOSED, and ?queue for all
     private void addQueue() {
         SwLinkFilter<Status> queue = new SwLinkFilter<Status>("queue", Model.ofList(List.of(Status.values())), "queue")
                 .setChoiceRenderer(new EnumChoiceRenderer<>(this))
                 .setNullValid(true)
+                .setDefault(Status.OPEN)
                 .setCount(WorkflowPage::countTickets)
                 .setLabel("Queue");
         add(queue);

@@ -99,6 +99,17 @@ skin's corner radii; skins with square corners, such as lyra and sera, keep them
 The default Content-Security-Policy allows fonts only from your own application. A font from the visitor's system
 needs nothing: `--font-sans: ui-serif, Georgia, serif;`. To use a web font, put the font files next to the theme's
 stylesheet and load them with `@font-face` and a relative `url(...)`, or allow the font host in your policy.
+A theme that imports Google Fonts (`@import url('https://fonts.googleapis.com/css2?family=…')`) needs both of its
+hosts, the stylesheet's and the font files':
+
+```java
+// In Application.init()
+getCspSettings().blocking()
+        .add(CSPDirective.STYLE_SRC, "https://fonts.googleapis.com")
+        .add(CSPDirective.FONT_SRC, "https://fonts.gstatic.com");
+```
+
+> **New in 0.4.0, not yet released.** The two policy lines are new in this guide; the policy itself is unchanged.
 
 ### The example themes
 

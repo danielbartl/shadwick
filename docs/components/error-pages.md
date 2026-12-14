@@ -34,8 +34,10 @@ getApplicationSettings().setAccessDeniedPage(SignInPage.class);   // yours stays
 - **Layout:** the pages don't use your application's layout, so they still render when that layout is what fails.
   The empty state sits in the middle of an otherwise empty page; it is excluded from search engines (`noindex`).
 - **Texts:** the `SwErrorPage.*` resources in Shadwick's nine languages, for example
-  `SwErrorPage.accessDenied.title` and `.description`, and `SwErrorPage.home` for the link. Override them in your
-  application's properties.
+  `SwErrorPage.accessDenied.title` and `.description`, and `SwErrorPage.home` for the link. Word them in your
+  application's properties, for example `SwErrorPage.notFound.title=404 - Page Not Found` in
+  `MyApplication.properties` (see [Wording Shadwick's texts](../guides/internationalization.md#wording-shadwicks-texts)).
+  *Changed in 0.4.0, not yet released:* in 0.3.0 this had no effect.
 
 ## Page not found
 

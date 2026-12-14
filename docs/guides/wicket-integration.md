@@ -122,3 +122,6 @@ omitted menu entries describe UI state; they do not authorize access. Providers 
 filtered exports and database consistency. Applications own upload storage, download authorization, transaction
 boundaries and database concurrency control. Busy controls prevent repeated activation of one rendered control;
 application-level idempotency is still needed for operations that require it.
+
+The servlet setup is the application's too: the Wicket filter, dependency injection, error pages and security. The
+[Spring Boot guide](spring-boot.md) shows it for Spring Boot, including DevTools.

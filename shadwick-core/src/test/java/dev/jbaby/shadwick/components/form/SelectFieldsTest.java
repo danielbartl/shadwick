@@ -187,6 +187,52 @@ class SelectFieldsTest {
         assertThat(tag("input").getAttribute("aria-describedby")).isEqualTo(tag("description").getAttribute("id") + " " + tag("error").getAttribute("id"));
     }
 
+    private TagTester emptyOption() {
+        return TagTester.createTagsByAttribute(html(), "value", "", false).stream()
+                .filter(tag -> tag.getName().equals("option")).findFirst().orElse(null);
+    }
+
+    @Test
+    void givenAPlaceholder_whenNothingIsChosenYet_thenTheEmptyOptionShowsItAndTheSelectHasNoPlaceholderAttribute() {
+        // given
+        var field = new SwDropdownChoice<>("choice", "Category", new Model<String>(), Model.ofList(List.of("Billing", "Access")))
+                .setPlaceholder("Choose a category");
+
+        // when
+        formWith(field);
+
+        // then
+        assertThat(emptyOption().getValue()).isEqualTo("Choose a category");
+        assertThat(tag("input").getAttribute("placeholder")).isNull();
+    }
+
+    @Test
+    void givenAPlaceholderAndNoValueAllowed_whenAValueIsChosen_thenTheEmptyOptionStillShowsIt() {
+        // given
+        var field = new SwDropdownChoice<>("choice", "Status", Model.of("Open"), Model.ofList(List.of("Open", "Closed")))
+                .setPlaceholder(Model.of("All statuses"));
+        field.getInput().setNullValid(true);
+
+        // when
+        formWith(field);
+
+        // then
+        assertThat(emptyOption().getValue()).isEqualTo("All statuses");
+    }
+
+    @Test
+    void givenAPlaceholderWithoutNoValueAllowed_whenAValueIsChosen_thenThereIsNoEmptyOption() {
+        // given
+        var field = new SwDropdownChoice<>("choice", "Category", Model.of("Billing"), Model.ofList(List.of("Billing", "Access")))
+                .setPlaceholder("Choose a category");
+
+        // when
+        formWith(field);
+
+        // then
+        assertThat(emptyOption()).isNull();
+    }
+
     @Test
     void givenCheckboxes_whenTheyRender_thenTheyAreAFieldsetWhoseLegendLabelsTheGroup() {
         // given

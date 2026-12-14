@@ -66,10 +66,12 @@ add(new SwMessageInput("ask", text -> assistant.ask(conversationId, text))
   the primary colour without an avatar, the others at the start. The author's name stays there for screen readers.
 - **Errors:** `setVariant(message -> MessageBehavior.Variant.ERROR)` shows a message in the destructive colours,
   such as an answer that could not be written, and starts it with "Error:" for screen readers.
-- **Sources:** `setSources(message -> List.of(new MessageSource(label, url)))` lists links under a message, such as
+- **Sources:** `setSources(message -> List.of(MessageSource.of(label, url)))` lists links under a message, such as
   the articles an answer was taken from. A URL starting with `/` is relative to the application's context. Only
   paths and `http`, `https` and `mailto` URLs become links: any other, such as a `javascript:` URL in generated text,
-  shows its label without a link.
+  shows its label as text. `MessageSource.of(label)` is a source without an address, such as a section of a knowledge
+  base, shown as text too (**new in 0.4.0, not yet released**). Such a source is a `<span>` in the links' row and
+  colour, without their underline.
 - **Actions:** `setActions((id, message) -> component)` puts a `Panel` or `Fragment` under a message: a Retry
   button, or a card that turns an answer into a ticket. Return an invisible component for a message without actions.
 - **Your own rendering:** `setContent((id, message) -> component)` replaces the escaped text with a `Label`, `Panel`
@@ -88,6 +90,25 @@ belong to the application. Without JavaScript, a link in the pending turn checks
 
 `SwMessageInput` is a form with a text box and a Send button. `onSend` gets the text without surrounding blank
 space; a blank message isn't sent.
+
+- **Required** (**new in 0.4.0, not yet released**): with `setRequired(true)` a blank message isn't ignored but
+  refused, with "Write a message first." under the box (`SwMessageInput.required`, in all nine languages).
+- **Refusing a message** (**new in 0.4.0, not yet released**): `onSend` calls `reject(reason)` when the message
+  can't be taken, for example when the use case finds it invalid. The box keeps the text as typed and shows the
+  reason as its error; nothing is updated and `onSent` doesn't run. Without JavaScript the page shows the text and
+  the reason. An error put on `getBox().getInput()` in another way refuses the message too.
+
+```java
+reply = new SwMessageInput("ask", this::ask).setRequired(true).setMaxLength(2000).setUpdates(conversation);
+
+private void ask(String question) {
+    try {
+        assistant.ask(conversationId, question);
+    } catch (ConstraintViolationException e) {
+        reply.reject(e.getConstraintViolations().iterator().next().getMessage());
+    }
+}
+```
 
 - **With Ajax**, Send shows a spinner while the request runs. Afterwards the box is empty and keeps the focus, the
   `setUpdates` components are shown again, and `onSent(target)` runs: override it for a toast or another update.

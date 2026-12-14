@@ -350,9 +350,8 @@ class TranslationsTest {
         @Override public Class<OverridePage> getHomePage() { return OverridePage.class; }
         @Override protected void init() {
             super.init();
-            // Wicket normally checks component bundles first. An app can explicitly prioritize its bundle.
-            getResourceSettings().getStringResourceLoaders().add(0,
-                    new org.apache.wicket.resource.loader.ClassStringResourceLoader(OverrideApp.class));
+            // Shadwick reads the application's own properties for its texts, after a page's (ShadwickSettings.setTexts)
+            Shadwick.install(this);
         }
     }
     public static class OverridePage extends WebPage implements IMarkupResourceStreamProvider {

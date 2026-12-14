@@ -26,7 +26,9 @@ menu runtime provide arrow keys, Home/End, typeahead, Tab, Escape and focus retu
 also work without JavaScript.
 
 `addLink` accepts String or `IModel<String>` labels, a page class and optional `PageParameters`, returning a
-`MenuLink` with `setIcon`. Links are escaped, unauthorized pages are omitted, and exact current-page matches get
+`MenuLink` with `setIcon`. `addLink(label, url)` links to an address that isn't a Wicket page (**new in 0.4.0, not
+yet released**): a path starting with `/` is relative to the servlet context, other URLs are written as they are, and
+the link is current while the browser's path is its path. It is shown whatever the authorization strategy says. Links are escaped, unauthorized pages are omitted, and exact current-page matches get
 `aria-current="page"`. `setDetail` and `setPicture` accept String or model values. Name/detail/picture models are read
 once per request and detached. Refresh the whole component with `target.add(user)` after an account update; an open
 menu closes on replacement. `getTrigger()` and `getMenu()` expose the composed controls.

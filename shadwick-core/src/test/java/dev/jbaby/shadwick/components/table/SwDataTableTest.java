@@ -527,13 +527,26 @@ class SwDataTableTest {
     }
 
     @Test
+    void whenATableWithBulkActionsRenders_thenNoneOfItsComponentsTakesTheIdClear() {
+        // when
+        render();
+
+        // then
+        List<Component> clear = new ArrayList<>();
+        page.table.visitChildren(Component.class, (component, visit) -> {
+            if ("clear".equals(component.getId())) clear.add(component);
+        });
+        assertThat(clear).isEmpty();
+    }
+
+    @Test
     void givenASelectedRow_whenClearIsClicked_thenNothingIsSelected() {
         // given
         render();
         selectRow(0);
 
         // when
-        tester.executeAjaxEvent("table:bulkActions:clear", "click");
+        tester.executeAjaxEvent("table:bulkActions:clearSelection", "click");
 
         // then
         assertThat(page.selected.getObject()).isEmpty();

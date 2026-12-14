@@ -90,7 +90,9 @@ Bulk callbacks receive a fresh list and retain selection until `clearSelection()
 so a confirmation may be cancelled. Selection follows the supplied model across stateful Ajax paging/sorting;
 bookmarkable navigation creates a new page, so retaining selection there needs an application-owned persistent
 selection model. Selection changes bubble a `SwSelectionColumn.SelectionChanged` event with the Ajax target. The
-bulk bar's count is not a live region, avoiding duplicate checkbox announcements. Live selection, row-action
+bulk bar's count is not a live region, avoiding duplicate checkbox announcements. The bar's own button has the id
+`clearSelection` (*changed in 0.4.0, not yet released*: it was `clear`), so a page's own `clear` link, such as one
+that resets filters, keeps a unique id for tests that find components by id. Live selection, row-action
 callbacks and modal CRUD need JavaScript; native table links, filters and pagination remain usable without it.
 
 ## Bookmarkable table state

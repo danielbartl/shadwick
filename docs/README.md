@@ -17,6 +17,8 @@ record details, timelines, lazy panels, tags, avatar groups and process steps. S
 - [Release preparation](guides/releases.md) — Release artifacts, signing, Central staging and publication.
 - [Installation](guides/installation.md) — Install Shadwick, configure Wicket and run your first form.
 - [Coming from shadcn/ui](guides/coming-from-shadcn.md) — What carries over, each component's name here and what changes with Wicket.
+- [Spring Boot](guides/spring-boot.md) — The Wicket filter, Spring beans in pages, error pages, Spring Security and DevTools.
+- [Coming from Shadleaf](guides/coming-from-shadleaf.md) — Port Shadleaf themes and skins: the sw- prefix, unchanged tokens and attributes, the skin setting.
 - [Wicket integration](guides/wicket-integration.md) — Models, markup ownership, Ajax, forms, resources and application responsibilities.
 - [Compatibility](guides/compatibility.md) — Java/Wicket requirements, the released API, stored pages and browser coverage.
 - [Agent guidance](guides/agent-guidance.md) — Use the portable coding skill, working templates and machine-readable guides.

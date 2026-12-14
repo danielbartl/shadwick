@@ -20,6 +20,22 @@
     "example": "HomePage"
   },
   {
+    "slug": "guides/spring-boot",
+    "title": "Spring Boot",
+    "group": "Getting started",
+    "description": "Run a Wicket application with Shadwick in Spring Boot: the Wicket filter, Spring beans in pages, error pages, Spring Security and DevTools.",
+    "apis": [],
+    "example": "HomePage"
+  },
+  {
+    "slug": "guides/coming-from-shadleaf",
+    "title": "Coming from Shadleaf",
+    "group": "Getting started",
+    "description": "Port Shadleaf themes and skins: the sw- prefix on every class, unchanged tokens and attributes, cascade layers and the skin setting.",
+    "apis": [],
+    "example": "HomePage"
+  },
+  {
     "slug": "guides/wicket-integration",
     "title": "Wicket integration",
     "group": "Getting started",

@@ -100,6 +100,35 @@ class MessageComponentsTest {
         }
     }
 
+    /** A thread whose composer refuses questions about passwords, as a use case would, and counts what it sent. */
+    public static class RefusingPage extends WebPage implements IMarkupResourceStreamProvider {
+        final SwMessageList<Note> list;
+        final SwMessageInput reply;
+        int sentCalls;
+
+        public RefusingPage() {
+            list = new SwMessageList<>("list", (IModel<List<Note>>) () -> NOTES, Note::author, Note::text, Note::at);
+            add(list);
+            reply = new SwMessageInput("reply", this::ask) {
+                @Override
+                protected void onSent(AjaxRequestTarget target) {
+                    sentCalls++;
+                }
+            }.setUpdates(list);
+            add(reply);
+        }
+
+        private void ask(String text) {
+            if (text.contains("password")) reply.reject("Ask the help desk about passwords.");
+            else SENT.add(text);
+        }
+
+        @Override
+        public IResourceStream getMarkupResourceStream(MarkupContainer container, Class<?> type) {
+            return new StringResourceStream("<html><body><div wicket:id='list'></div><div wicket:id='reply'></div></body></html>");
+        }
+    }
+
     /** An action that records "retry" with its note's id, or "gone" when the note no longer exists. */
     static class Retry extends AjaxLink<Note> {
         Retry(String id, IModel<Note> note) {
@@ -385,6 +414,32 @@ class MessageComponentsTest {
     }
 
     @Test
+    void givenASourceWithoutAnAddress_whenTheListRenders_thenItIsItsLabelAsTextNotALink() {
+        // given
+        SwMessageList<Note> list = list().setSources(note -> note.mine() ? List.of() : List.of(MessageSource.of("Amenities - Swimming pool")));
+
+        // when
+        render(list);
+
+        // then
+        TagTester source = TagTester.createTagByName(tag("sw-message-sources-list").getValue(), "span");
+        assertThat(source.getValue()).isEqualTo("Amenities - Swimming pool");
+        assertThat(tag("sw-message-sources-list").getValue()).doesNotContain("<a");
+    }
+
+    @Test
+    void givenAScriptSource_whenTheListRenders_thenItIsItsLabelAsTextNotALink() {
+        // given
+        SwMessageList<Note> list = list().setSources(note -> note.mine() ? List.of() : List.of(new MessageSource("Script", "javascript:alert(1)")));
+
+        // when
+        render(list);
+
+        // then
+        assertThat(tag("sw-message-sources-list").getValue()).contains("<span", ">Script<").doesNotContain("<a");
+    }
+
+    @Test
     void givenMailAndRelativeSources_whenTheListRenders_thenTheyAreLinks() {
         // given
         SwMessageList<Note> list = withAddressesOfEveryKind();
@@ -654,6 +709,77 @@ class MessageComponentsTest {
 
         // then
         assertThat(SENT).isEmpty();
+    }
+
+    @Test
+    void givenARequiredComposer_whenBlankTextIsSent_thenTheBoxAsksForAMessageAndNothingIsSent() {
+        // given
+        ConversationPage page = new ConversationPage();
+        page.reply.setRequired(true);
+        tester.startPage(page);
+
+        // when
+        send("   ");
+
+        // then
+        assertThat(SENT).isEmpty();
+        assertThat(html()).contains("Shadwick.fieldFeedback(", "Write a message first.");
+    }
+
+    @Test
+    void givenASendThatRefusesTheText_whenItIsSent_thenTheBoxIsLeftAsTypedAndShowsTheReason() {
+        // given
+        tester.startPage(RefusingPage.class);
+
+        // when
+        send("How do I reset my password?");
+
+        // then
+        assertThat(SENT).isEmpty();
+        assertThat(html()).doesNotContain("<textarea").contains("Shadwick.fieldFeedback(", "Ask the help desk about passwords.");
+    }
+
+    @Test
+    void givenASendThatRefusesTheText_whenItIsSent_thenTheListIsNotUpdatedAndOnSentDoesNotRun() {
+        // given
+        RefusingPage page = tester.startPage(RefusingPage.class);
+        String messages = orderedList().getAttribute("id");
+
+        // when
+        send("How do I reset my password?");
+
+        // then
+        assertThat(html()).doesNotContain("id=\"" + messages + "\"");
+        assertThat(page.sentCalls).isZero();
+    }
+
+    @Test
+    void givenASendThatAcceptsTheText_whenItIsSent_thenTheBoxIsEmptiedAndOnSentRuns() {
+        // given
+        RefusingPage page = tester.startPage(RefusingPage.class);
+
+        // when
+        send("Is the pool open?");
+
+        // then
+        assertThat(SENT).containsExactly("Is the pool open?");
+        assertThat(TagTester.createTagByName(html(), "textarea").getValue()).isEmpty();
+        assertThat(page.sentCalls).isOne();
+    }
+
+    @Test
+    void givenNoJavaScriptAndASendThatRefusesTheText_whenTheComposerIsSubmitted_thenThePageShowsTheTextAndTheReason() {
+        // given
+        tester.startPage(RefusingPage.class);
+        FormTester form = tester.newFormTester("reply:form");
+        form.setValue("text:input", "My password expired");
+
+        // when
+        form.submit();
+
+        // then
+        assertThat(TagTester.createTagByName(html(), "textarea").getValue()).isEqualTo("My password expired");
+        assertThat(tester.getTagByWicketId("error").getValue()).contains("Ask the help desk about passwords.");
     }
 
     @Test

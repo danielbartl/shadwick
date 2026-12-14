@@ -156,6 +156,29 @@ class SwAppLayoutTest {
         }
     }
 
+    /** A layout mounted at {@code /reports} whose sidebar links to URLs; WicketTester's filter is at {@code /servlet}. */
+    public static class UrlLayoutPage extends LayoutPage {
+        @Override
+        protected IModel<List<MenuItem>> sidebarMenuItemsModel() {
+            return Model.ofList(List.of(MenuItem.of("Reports", "/servlet/reports"), MenuItem.of("Tickets", "/servlet/tickets")));
+        }
+    }
+
+    @Test
+    void givenTheBrowserAtTheSidebarLinksPath_whenTheLayoutRenders_thenThatLinkGoesThereAndIsCurrent() {
+        // given
+        tester.getApplication().mountPage("/reports", UrlLayoutPage.class);
+
+        // when
+        tester.startPage(UrlLayoutPage.class);
+
+        // then
+        assertThat(TagTester.createTagsByAttribute(html(), "aria-current", "page", false)).singleElement().satisfies(tag -> {
+            assertThat(tag.getValue()).contains(">Reports<");
+            assertThat(tag.getAttribute("href")).isEqualTo("/context/servlet/reports");
+        });
+    }
+
     public static class HeaderPage extends LayoutPage {
         public HeaderPage(PageParameters parameters) {
             super(parameters);

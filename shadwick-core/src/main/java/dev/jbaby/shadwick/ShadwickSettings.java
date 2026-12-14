@@ -32,6 +32,7 @@ public class ShadwickSettings implements Serializable {
     private SkinStore skinStore;
     private boolean addResources = true;
     private boolean errorPages = true;
+    private volatile Class<?> texts;
     private AccessibilityChecks accessibilityChecks;
     private dev.jbaby.shadwick.behaviors.ToastBehavior.Position toastPosition =
             dev.jbaby.shadwick.behaviors.ToastBehavior.Position.BOTTOM_END;
@@ -61,6 +62,7 @@ public class ShadwickSettings implements Serializable {
         if (settings == null) {
             settings = new ShadwickSettings();
             settings.accessibilityChecks = application.usesDevelopmentConfig() ? AccessibilityChecks.FAIL : AccessibilityChecks.WARN;
+            settings.texts = application.getClass();
             application.setMetaData(KEY, settings);
         }
         return settings;
@@ -297,6 +299,24 @@ public class ShadwickSettings implements Serializable {
      */
     public ShadwickSettings setErrorPages(boolean errorPages) {
         this.errorPages = errorPages;
+        return this;
+    }
+
+    /** The class whose properties word Shadwick's texts for this application, or {@code null} for none. */
+    public Class<?> getTexts() {
+        return texts;
+    }
+
+    /**
+     * The class whose properties word Shadwick's texts, such as {@code SwErrorPage.notFound.title} or
+     * {@code SwLoginForm.failed}, for the whole application: the application class by default, so
+     * {@code MyApplication.properties} (and {@code MyApplication_de.utf8.properties} and so on) can word them. A page's
+     * own properties still come first, Shadwick's last; Wicket's order stays as it is for every other key. A text worded
+     * in the base file applies in every language that its class has no file of its own for. {@code null} leaves
+     * Shadwick's texts to Wicket's usual lookup, where a component's own properties come before the application's.
+     */
+    public ShadwickSettings setTexts(Class<?> texts) {
+        this.texts = texts;
         return this;
     }
 

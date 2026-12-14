@@ -14,6 +14,7 @@ import org.apache.wicket.markup.html.WebMarkupContainer;
 import org.apache.wicket.markup.html.basic.Label;
 import org.apache.wicket.markup.html.form.IFormSubmitter;
 import org.apache.wicket.markup.html.form.StatelessForm;
+import org.apache.wicket.markup.html.link.AbstractLink;
 import org.apache.wicket.markup.html.link.BookmarkablePageLink;
 import org.apache.wicket.markup.html.list.ListItem;
 import org.apache.wicket.markup.html.list.ListView;
@@ -86,10 +87,10 @@ public class SwUserMenu extends Panel {
         menu.add(new ListView<>("links", Model.ofList(links)) {
             @Override protected void populateItem(ListItem<MenuLink> item) {
                 MenuLink link = item.getModelObject();
-                BookmarkablePageLink<Void> anchor = new BookmarkablePageLink<>("link", link.page, link.parameters);
+                AbstractLink anchor = CurrentPage.link("link", link.page, link.parameters, link.url);
                 anchor.add(new DropdownMenuItemBehavior());
                 anchor.add(AttributeModifier.replace("aria-current", (IModel<String>) () ->
-                        CurrentPage.isLinkedBy(getPage(), link.page, link.parameters) ? "page" : null));
+                        CurrentPage.isCurrent(getPage(), link.page, link.parameters, link.url) ? "page" : null));
                 anchor.add(SwIcon.ofNullable("icon", link.icon), new Label("label", link.label));
                 item.add(anchor);
                 item.setVisible(authorized(link));
@@ -154,7 +155,7 @@ public class SwUserMenu extends Panel {
             throw new IllegalStateException("The sign-out URL of " + getPageRelativePath() + " is empty");
         }
         // "/logout" is relative to the servlet context, so it works under any context path
-        return url.startsWith("/") && !url.startsWith("//") ? getRequest().getContextPath() + url : url;
+        return ContextUrls.href(url);
     }
 
     private List<Map.Entry<String, String>> signOutFieldList() {
@@ -171,7 +172,7 @@ public class SwUserMenu extends Panel {
     }
 
     private boolean authorized(MenuLink link) {
-        return getApplication().getSecuritySettings().getAuthorizationStrategy().isInstantiationAuthorized(link.page);
+        return link.page == null || getApplication().getSecuritySettings().getAuthorizationStrategy().isInstantiationAuthorized(link.page);
     }
 
     private Behavior triggerStyle(boolean signIn) {
@@ -264,7 +265,22 @@ public class SwUserMenu extends Panel {
     public MenuLink addLink(String label, Class<? extends Page> page, PageParameters parameters) { return addLink(Model.of(label), page, parameters); }
     public MenuLink addLink(IModel<String> label, Class<? extends Page> page) { return addLink(label, page, null); }
     public MenuLink addLink(IModel<String> label, Class<? extends Page> page, PageParameters parameters) {
-        MenuLink link = new MenuLink(Objects.requireNonNull(label), Objects.requireNonNull(page), parameters);
+        return addLink(new MenuLink(Objects.requireNonNull(label), Objects.requireNonNull(page), parameters, null));
+    }
+
+    /**
+     * A link above Sign out to an address that isn't a Wicket page, such as {@code "/account"} or another module's page.
+     * A path starting with {@code /} is relative to the servlet context; other URLs are written as they are. The link is
+     * current ({@code aria-current="page"}) while the browser's path is the link's, whatever the query string.
+     */
+    public MenuLink addLink(String label, String url) { return addLink(Model.of(label), Model.of(Objects.requireNonNull(url, "url"))); }
+    public MenuLink addLink(IModel<String> label, String url) { return addLink(label, Model.of(Objects.requireNonNull(url, "url"))); }
+    public MenuLink addLink(String label, IModel<String> url) { return addLink(Model.of(label), url); }
+    public MenuLink addLink(IModel<String> label, IModel<String> url) {
+        return addLink(new MenuLink(Objects.requireNonNull(label), null, null, Objects.requireNonNull(url, "url")));
+    }
+
+    private MenuLink addLink(MenuLink link) {
         links.add(link);
         return link;
     }
@@ -299,17 +315,21 @@ public class SwUserMenu extends Panel {
         if (signOutUrl != null) signOutUrl.detach();
         if (signOutFields != null) signOutFields.detach();
         // Also detach labels on entries hidden by authorization or the anonymous state.
-        links.forEach(link -> link.label.detach());
+        links.forEach(link -> {
+            link.label.detach();
+            if (link.url != null) link.url.detach();
+        });
     }
 
-    /** A model-backed page link above Sign out; setIcon accepts a registered Lucide name. */
+    /** A model-backed page or URL link above Sign out; setIcon accepts a registered Lucide name. */
     public static final class MenuLink implements Serializable {
         private final IModel<String> label;
         private final Class<? extends Page> page;
         private final PageParameters parameters;
+        private final IModel<String> url;
         private String icon;
-        private MenuLink(IModel<String> label, Class<? extends Page> page, PageParameters parameters) {
-            this.label = label; this.page = page; this.parameters = parameters;
+        private MenuLink(IModel<String> label, Class<? extends Page> page, PageParameters parameters, IModel<String> url) {
+            this.label = label; this.page = page; this.parameters = parameters; this.url = url;
         }
         public MenuLink setIcon(String icon) { this.icon = SwIcon.requireKnown(icon); return this; }
     }

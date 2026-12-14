@@ -52,8 +52,10 @@
     @apply m-0 flex list-none flex-wrap p-0;
   }
 
-  /* Each source is a 24px target (WCAG 2.5.8), as the links sit in a row of their own. */
-  .sw-message-sources-list a {
+  /* Each source is a 24px target (WCAG 2.5.8), as the links sit in a row of their own; a source without a link (a
+     span) takes the same height, so its text lines up with theirs. */
+  .sw-message-sources-list a,
+  .sw-message-sources-list span {
     @apply inline-flex min-h-6 items-center;
   }
 

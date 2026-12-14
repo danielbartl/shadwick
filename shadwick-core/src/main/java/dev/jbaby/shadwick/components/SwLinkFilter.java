@@ -41,7 +41,7 @@ import java.util.Objects;
  * sort order; {@link #setResetParameters} drops those that must start again, such as the page number.
  * <p>
  * Without "All" ({@link #setNullValid}), a page without the parameter, or with a value no chip has, shows the first
- * value as chosen. {@link SwFilter} is the same row of chips as radio buttons over Ajax, choosing into a model.
+ * value as chosen; {@link #setDefault} chooses another. {@link SwFilter} is the same row of chips as radio buttons over Ajax, choosing into a model.
  *
  * @param <T> the type of the values
  */
@@ -50,6 +50,7 @@ public class SwLinkFilter<T> extends GenericPanel<T> {
     private final String parameter;
     private final FilterChips<T> chips;
     private String[] resetParameters = new String[0];
+    private T defaultValue;
 
     /**
      * @param choices the values to choose from, read once per request; a {@code null} in them is left out
@@ -75,6 +76,15 @@ public class SwLinkFilter<T> extends GenericPanel<T> {
         group.add(newChips());
     }
 
+    @Override
+    protected void onConfigure() {
+        super.onConfigure();
+        if (defaultValue != null && !chips.values().contains(defaultValue)) {
+            throw new IllegalStateException("The default value '" + defaultValue + "' of filter '" + getId()
+                    + "' isn't one of its values");
+        }
+    }
+
     private ListView<T> newChips() {
         ToggleBehavior chip = new ToggleBehavior().setVariant(ToggleBehavior.Variant.OUTLINE).setSize(ToggleBehavior.Size.SMALL);
         IModel<List<T>> values = chips::chips;
@@ -98,12 +108,20 @@ public class SwLinkFilter<T> extends GenericPanel<T> {
         return Objects.equals(value, SwLinkFilter.this.getModelObject());
     }
 
-    /** The page's parameters, with this filter's set to the value (removed for "All") and the reset ones removed. */
+    /**
+     * The page's parameters, with this filter's set to the value and the reset ones removed. The default value's link
+     * leaves the parameter out; so does "All", unless there is a default, which a missing parameter stands for: then
+     * "All" sets it empty.
+     */
     private PageParameters parametersFor(T value) {
         PageParameters parameters = new PageParameters(getPage().getPageParameters());
         for (String reset : resetParameters) parameters.remove(reset);
         parameters.remove(parameter);
-        if (value != null) parameters.set(parameter, chips.id(value));
+        if (value == null) {
+            if (defaultValue != null) parameters.set(parameter, "");
+        } else if (!value.equals(defaultValue)) {
+            parameters.set(parameter, chips.id(value));
+        }
         return parameters;
     }
 
@@ -142,6 +160,21 @@ public class SwLinkFilter<T> extends GenericPanel<T> {
     }
 
     /**
+     * The value chosen while the address names none, or one no chip has, e.g. the last 30 days where the choices are
+     * 7, 30 and 90; its link leaves the parameter out, so the page's plain address shows it. Without a default that is
+     * "All" ({@link #setNullValid}), or else the first value. With both, "All" links with an empty parameter
+     * ({@code ?days}). The default must be one of the values; {@code null} removes it.
+     */
+    public SwLinkFilter<T> setDefault(T value) {
+        defaultValue = value;
+        return this;
+    }
+
+    public T getDefault() {
+        return defaultValue;
+    }
+
+    /**
      * Page parameters the links leave out, because they must start again when the filter changes, e.g. {@code "page"}
      * for the page number of a paged list. The other parameters are kept.
      */
@@ -174,18 +207,24 @@ public class SwLinkFilter<T> extends GenericPanel<T> {
     }
 
     /**
-     * The chosen value, from the page parameter: null without one when "All" is valid, otherwise the first value for a
-     * missing or unknown one. A link chooses; setting the model is not supported.
+     * The chosen value, from the page parameter. For a missing or unknown one: the default, or else null when "All" is
+     * valid, or else the first value. With a default, an empty parameter is "All". A link chooses; setting the model is
+     * not supported.
      */
     private final class ChosenModel implements IModel<T> {
         @Override
         public T getObject() {
             String id = getPage().getPageParameters().get(parameter).toOptionalString();
             T value = chips.value(id);
-            if (value != null || chips.isNullValid()) return value;
+            if (value != null) return value;
+            if (defaultValue != null) {
+                return "".equals(id) && chips.isNullValid() ? null : defaultValue;
+            }
+            if (chips.isNullValid()) return null;
             List<T> values = chips.values();
             return values.isEmpty() ? null : values.get(0);
         }
+
 
         @Override
         public void setObject(T object) {

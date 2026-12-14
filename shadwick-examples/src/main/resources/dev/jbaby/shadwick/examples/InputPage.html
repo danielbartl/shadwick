@@ -32,5 +32,17 @@
             <p wicket:id="saved" role="status" class="ex-muted"></p>
         </form>
     </section>
+    <section class="ex-section">
+        <h2>Checked by the use case</h2>
+        <p class="ex-muted">The fields check nothing themselves: the use case checks every rule at once with Bean Validation, and each error shows on its field. Try a short password, or taken@example.com.</p>
+        <form wicket:id="useCaseForm" class="ex-form" aria-label="New account" novalidate>
+            <div wicket:id="errors"></div>
+            <div wicket:id="name"></div>
+            <div wicket:id="email"></div>
+            <div wicket:id="password"></div>
+            <div class="ex-row"><button wicket:id="create" type="submit">Create account</button></div>
+            <p wicket:id="created" role="status" class="ex-muted"></p>
+        </form>
+    </section>
 </div>
 </wicket:extend>

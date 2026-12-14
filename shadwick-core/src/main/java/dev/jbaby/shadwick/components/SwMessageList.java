@@ -23,7 +23,6 @@ import org.apache.wicket.model.IModel;
 import org.apache.wicket.model.LoadableDetachableModel;
 import org.apache.wicket.model.Model;
 import org.apache.wicket.model.StringResourceModel;
-import org.apache.wicket.request.cycle.RequestCycle;
 
 import java.time.Duration;
 import java.time.ZoneId;
@@ -275,17 +274,30 @@ public class SwMessageList<T> extends Panel {
         area.add(new ListView<>("source", shown) {
             @Override protected void populateItem(ListItem<MessageSource> item) {
                 MessageSource source = item.getModelObject();
-                item.add(new ExternalLink("link", Model.of(href(source.url())), Model.of(source.label())));
+                item.add(new SourceLink("link", href(source.url()), source.label()));
             }
         });
         return area;
     }
 
+    // A source with an address is a link, one without (or with one that isn't allowed) its label as plain text
+    private static final class SourceLink extends ExternalLink {
+        SourceLink(String id, String href, String label) {
+            super(id, Model.of(href), Model.of(label));
+        }
+
+        @Override
+        protected void onComponentTag(ComponentTag tag) {
+            super.onComponentTag(tag);
+            if (getDefaultModelObject() == null) tag.setName("span");
+        }
+    }
+
     // Sources often come from generated text: only web and mail links become links, so a javascript: or data: URL
-    // can't run in the page (a link without an href shows the label only)
+    // can't run in the page
     private static String href(String url) {
-        if (!isWebOrMail(url)) return null;
-        return url.startsWith("/") && !url.startsWith("//") ? RequestCycle.get().getRequest().getContextPath() + url : url;
+        if (url == null || !isWebOrMail(url)) return null;
+        return ContextUrls.href(url);
     }
 
     private static boolean isWebOrMail(String url) {

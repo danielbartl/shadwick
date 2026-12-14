@@ -25,6 +25,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -44,6 +45,7 @@ public class MessagesPage extends BasePage {
                     Instant.parse("2026-11-30T08:40:00Z"), false),
             new Comment(3, ME, "Asked them. Waiting for an answer.", Instant.parse("2026-11-30T09:05:00Z"), true)));
     private final String conversationId = UUID.randomUUID().toString();
+    private SwMessageInput reply;
 
     public MessagesPage(PageParameters parameters) {
         super(parameters);
@@ -65,10 +67,21 @@ public class MessagesPage extends BasePage {
                 .setMine(Comment::mine)
                 .setAvatar(comment -> comment.author().equals("Grace Hopper") ? avatarUrl() : null);
         add(thread);
-        add(new SwMessageInput("reply", text -> comments.add(new Comment(comments.size() + 1L, ME, text, Instant.now(), true)))
+        // A blank comment is refused with a reason, and so is one that shares a password
+        reply = new SwMessageInput("reply", this::postComment)
+                .setRequired(true)
                 .setPlaceholder("Write a comment…")
                 .setMaxLength(2000)
-                .setUpdates(thread));
+                .setUpdates(thread);
+        add(reply);
+    }
+
+    private void postComment(String text) {
+        if (text.toLowerCase(Locale.ROOT).contains("password:")) {
+            reply.reject("Don’t post passwords in comments. Send them through the password manager.");
+        } else {
+            comments.add(new Comment(comments.size() + 1L, ME, text, Instant.now(), true));
+        }
     }
 
     private void addAssistant() {

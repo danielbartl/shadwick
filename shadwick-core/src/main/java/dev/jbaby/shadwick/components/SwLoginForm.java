@@ -312,7 +312,7 @@ public class SwLoginForm extends Panel {
             throw new IllegalStateException("The sign-in URL of " + getPageRelativePath() + " is empty");
         }
         // "/login" is relative to the servlet context, so it works under any context path
-        return url.startsWith("/") && !url.startsWith("//") ? getRequest().getContextPath() + url : url;
+        return ContextUrls.href(url);
     }
 
     private List<Map.Entry<String, String>> signInFieldList() {

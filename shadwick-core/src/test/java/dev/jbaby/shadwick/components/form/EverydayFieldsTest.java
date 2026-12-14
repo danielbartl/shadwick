@@ -171,6 +171,60 @@ class EverydayFieldsTest {
     }
 
     @Test
+    void givenAnEmailField_whenAnInvalidAddressIsSubmitted_thenItIsRefusedAndTheModelKept() {
+        // given
+        Model<String> model = Model.of("ada@example.com");
+        FormTester form = form(new SwEmailField("value", "Email", model));
+
+        // when
+        enter(form, "not-an-address");
+
+        // then
+        assertThat(tag("error").getValue()).contains("not a valid email address");
+        assertThat(model.getObject()).isEqualTo("ada@example.com");
+    }
+
+    @Test
+    void givenAnEmailFieldWithoutAddressValidation_whenAnInvalidAddressIsSubmitted_thenTheModelHasItWithoutAnError() {
+        // given
+        Model<String> model = Model.of("ada@example.com");
+        FormTester form = form(new SwEmailField("value", "Email", model).setAddressValidation(false));
+
+        // when
+        enter(form, "not-an-address");
+
+        // then
+        assertThat(model.getObject()).isEqualTo("not-an-address");
+        assertThat(tag("error").getValue()).isEmpty();
+    }
+
+    @Test
+    void givenAnEmailFieldWithoutAddressValidation_whenItRenders_thenItIsStillAnEmailInput() {
+        // given
+        var field = new SwEmailField("value", "Email", Model.of("")).setAddressValidation(false);
+
+        // when
+        tester.startComponentInPage(field);
+
+        // then
+        assertThat(tag("input").getAttribute("type")).isEqualTo("email");
+    }
+
+    @Test
+    void givenAPasswordFieldThatIsNotRequired_whenItIsSubmittedEmpty_thenThereIsNoError() {
+        // given
+        Model<String> model = Model.of("old");
+        FormTester form = form(new SwPasswordField("value", "Password", model).setRequired(false));
+
+        // when
+        enter(form, "");
+
+        // then
+        assertThat(tag("error").getValue()).isEmpty();
+        assertThat(model.getObject()).isNull();
+    }
+
+    @Test
     void givenAPasswordFieldWithoutSettings_whenItIsSubmittedEmpty_thenItIsRequiredAndThePasswordIsNotEchoed() {
         // given
         FormTester form = form(new SwPasswordField("value", "Password", Model.of("do-not-echo")));

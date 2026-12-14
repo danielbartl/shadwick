@@ -23,6 +23,10 @@ The default curve is a monotone cubic interpolation without overshoot. Colors fo
 application CSS can override the chart tokens. Geometry uses finite numbers of magnitude at most `1e100`.
 Labels, formatted values and categories are escaped; values are snapshotted once per request, and models detach.
 
+`setTitle` renders the chart's own heading as the `<figcaption>` of its `<figure>` (`sw-chart-title`), which names the
+chart for screen readers. A [card](cards.md) around a chart therefore needs no header of its own: put the chart in the
+card's content and leave the title to the chart, or the page shows the title twice.
+
 ## Appearance
 
 Keep the palette, or give a series its own light/dark identity:

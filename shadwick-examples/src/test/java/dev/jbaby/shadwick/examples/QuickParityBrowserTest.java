@@ -20,6 +20,7 @@ import java.util.stream.Stream;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 /**
  * The Shadleaf parity increment in real browsers: the extra button sizes and touch hit area, the checkbox's mixed
@@ -474,6 +475,31 @@ class QuickParityBrowserTest {
             idle(p);
             assertThat(comments.locator(".sw-message-list-status")).hasText("");
 
+            // A blank comment is refused with a reason; so is one with a password, which the box keeps as typed
+            reply = p.getByTestId("reply").locator("textarea");
+            p.keyboard().press("Control+Enter");
+            assertThat(p.getByTestId("reply").locator(".sw-field-error")).hasText("Write a message first.");
+            assertThat(reply).hasAttribute("aria-invalid", "true");
+            assertThat(reply).isFocused();
+            idle(p);
+            reply.pressSequentially("The new password: hunter22");
+            p.keyboard().press("Control+Enter");
+            assertThat(p.getByTestId("reply").locator(".sw-field-error")).hasText("Don’t post passwords in comments. Send them through the password manager.");
+            assertThat(reply).hasAccessibleDescription(Pattern.compile("Don’t post passwords in comments"));
+            assertThat(reply).hasValue("The new password: hunter22");
+            assertThat(reply).isFocused();
+            assertThat(comments.locator("li.sw-message")).hasCount(4);
+            idle(p);
+            settle(p);
+            audit(p);
+            p.getByTestId("reply").screenshot(new Locator.ScreenshotOptions().setPath(Path.of("target/quick-parity-screenshots", "message-refused-" + engine + "-" + skin + "-" + width + ".png")));
+            reply.fill("I sent them the new password through the password manager.");
+            p.keyboard().press("Control+Enter");
+            assertThat(comments.locator("li.sw-message")).hasCount(5);
+            assertThat(p.getByTestId("reply").locator("textarea")).not().hasAttribute("aria-invalid", "true");
+            assertThat(p.getByTestId("reply").locator(".sw-field-error")).isHidden();
+            idle(p);
+
             // Ask the assistant: Enter sends, my bubble at the end in the primary colour, a pending turn, then the answer
             Locator ask = p.getByTestId("ask").locator("textarea");
             assertThat(ask).hasAccessibleName("Ask the assistant");
@@ -493,6 +519,16 @@ class QuickParityBrowserTest {
             assertThat(chat.locator(".sw-message-list-status")).hasText(Pattern.compile("^Assistant: Open the customer.s profile"));
             assertThat(chat.locator(".sw-message-list-status")).not().containsText("How do I reset");
             assertThat(answer.locator(".sw-message-sources").getByRole(AriaRole.LINK)).hasCount(2);
+            // A source without a link is text, in the links' colour, its text in line with theirs
+            Locator handbook = answer.locator(".sw-message-sources-list li").nth(2);
+            Locator profiles = answer.locator(".sw-message-sources-list li").nth(1).getByRole(AriaRole.LINK);
+            assertThat(handbook).hasText("Support handbook, section 4.2");
+            assertThat(handbook.locator("a")).hasCount(0);
+            assertThat(handbook.locator("span")).hasCSS("color", (String) profiles.evaluate("n => getComputedStyle(n).color"));
+            assertThat(handbook.locator("span")).hasCSS("text-decoration-line", "none");
+            String middle = "n => { const r = n.getBoundingClientRect(); return (r.top + r.bottom) / 2; }";
+            if (Math.abs(number(handbook, "n => n.getBoundingClientRect().top") - number(profiles, "n => n.getBoundingClientRect().top")) < 2)
+                assertThat(number(handbook.locator("span"), middle)).as("in line with the links").isCloseTo(number(profiles, middle), within(0.5));
             assertThat(number(answer, "n => { const b = n.closest('.ex-chat').getBoundingClientRect(), r = n.getBoundingClientRect(); return r.top >= b.top - 1 && r.bottom <= b.bottom + 1 ? 1 : 0; }")).as("answer scrolled into view").isEqualTo(1);
             assertThat(p.getByTestId("ask").locator("textarea")).isFocused();
             idle(p);
@@ -541,6 +577,19 @@ class QuickParityBrowserTest {
         }
     }
 
+    @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
+    void givenNoScript_whenACommentIsRefused_thenThePageShowsItsTextAndTheReason(String engine) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 900).setJavaScriptEnabled(false));
+             var p = context.newPage()) {
+            p.navigate(url("messages", "vega", "light", "en-US"));
+            p.getByTestId("reply").locator("textarea").fill("Password: hunter22");
+            p.getByTestId("reply").getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Send")).click();
+            assertThat(p.getByTestId("reply").locator(".sw-field-error")).hasText("Don’t post passwords in comments. Send them through the password manager.");
+            assertThat(p.getByTestId("reply").locator("textarea")).hasValue("Password: hunter22");
+            assertThat(p.getByTestId("comments").locator("li.sw-message")).hasCount(3);
+        }
+    }
+
     @ParameterizedTest @MethodSource("skins")
     void whenFiltersAreChosen_thenChipsShowCountsAndALinkFilterPutsTheChoiceInTheAddress(String engine, String skin, String mode, int width) {
         try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width, 1000).setReducedMotion(ReducedMotion.REDUCE));
@@ -558,19 +607,23 @@ class QuickParityBrowserTest {
             assertThat(radioOpen.locator(".sw-filter-count")).hasCSS("color", muted);
             assertThat(radioAll.locator(".sw-filter-count")).hasCSS("color", (String) radioAll.evaluate("n => getComputedStyle(n).color"));
 
-            // The link filter: a named navigation of links, the chosen one current and drawn as the chosen radio chip
+            // The link filter: a named navigation of links, the chosen one current and drawn as the chosen radio chip;
+            // with no choice in the address it shows its default, Open, and its link leaves the parameter out
             Locator queue = p.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Queue"));
             Locator all = queue.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("All 4").setExact(true));
             Locator open = queue.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Open 2").setExact(true));
+            Locator closed = queue.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Closed 1").setExact(true));
             assertThat(queue.getByRole(AriaRole.LINK)).hasCount(4);
-            assertThat(all).hasAttribute("aria-current", "page");
-            assertThat(open).not().hasAttribute("aria-current", "page");
+            assertThat(open).hasAttribute("aria-current", "page");
+            assertThat(all).not().hasAttribute("aria-current", "page");
+            assertThat(open).not().hasAttribute("href", Pattern.compile("[?&]queue"));
+            assertThat(all).hasAttribute("href", Pattern.compile("[?&]queue(&|$)"));
             for (String property : List.of("background-color", "color", "border-top-color", "border-radius", "height", "text-decoration-line")) {
-                assertThat(all).hasCSS(property, (String) radioAll.evaluate("(n, p) => getComputedStyle(n).getPropertyValue(p)", property));
-                assertThat(open).hasCSS(property, (String) radioOpen.evaluate("(n, p) => getComputedStyle(n).getPropertyValue(p)", property));
+                assertThat(open).hasCSS(property, (String) radioAll.evaluate("(n, p) => getComputedStyle(n).getPropertyValue(p)", property));
+                assertThat(all).hasCSS(property, (String) radioOpen.evaluate("(n, p) => getComputedStyle(n).getPropertyValue(p)", property));
             }
-            assertThat(open.locator(".sw-filter-count")).hasCSS("color", muted);
-            assertThat(p.getByTestId("queue").locator("li")).hasCount(4);
+            assertThat(all.locator(".sw-filter-count")).hasCSS("color", muted);
+            assertThat(p.getByTestId("queue").locator("li")).hasCount(2);
             assertThat(p.locator("[style]")).hasCount(0);
             settle(p);
             audit(p);
@@ -588,26 +641,39 @@ class QuickParityBrowserTest {
             p.getByTestId("queue-filter").evaluate("n => n.previousElementSibling.focus()");
             p.keyboard().press("Tab");
             assertThat(all).isFocused();
-            assertThat(all.evaluate("n => getComputedStyle(n).boxShadow + '|' + getComputedStyle(n).outlineStyle")).isEqualTo(ring);
+            p.keyboard().press("Tab");
+            assertThat(open).isFocused();
+            assertThat(open.evaluate("n => getComputedStyle(n).boxShadow + '|' + getComputedStyle(n).outlineStyle")).isEqualTo(ring);
             assertThat(ring).isNotEqualTo("none|none");
             p.getByTestId("queue-filter").evaluate("n => n.previousElementSibling.removeAttribute('tabindex')");
 
             // Following a link puts the choice in the address, keeping the page's other parameters
-            open.click();
-            assertThat(p).hasURL(Pattern.compile("[?&]queue=OPEN(&|$)"));
+            closed.click();
+            assertThat(p).hasURL(Pattern.compile("[?&]queue=CLOSED(&|$)"));
             assertThat(p).hasURL(Pattern.compile("[?&]skin=" + skin + "(&|$)"));
-            assertThat(open).hasAttribute("aria-current", "page");
-            assertThat(all).not().hasAttribute("aria-current", "page");
-            assertThat(p.getByTestId("queue").locator("li")).hasCount(2);
-            assertThat(open.locator(".sw-filter-count")).hasCSS("color", (String) open.evaluate("n => getComputedStyle(n).color"));
+            assertThat(closed).hasAttribute("aria-current", "page");
+            assertThat(open).not().hasAttribute("aria-current", "page");
+            assertThat(p.getByTestId("queue").locator("li")).hasCount(1);
+            assertThat(closed.locator(".sw-filter-count")).hasCSS("color", (String) closed.evaluate("n => getComputedStyle(n).color"));
             settle(p);
             audit(p);
             p.getByTestId("queue-filter").screenshot(new Locator.ScreenshotOptions().setPath(Path.of("target/quick-parity-screenshots", "link-filter-" + engine + "-" + skin + "-" + width + ".png")));
 
             // Back returns to the list before
             p.goBack();
+            assertThat(open).hasAttribute("aria-current", "page");
+            assertThat(p.getByTestId("queue").locator("li")).hasCount(2);
+
+            // "All" puts an empty choice in the address; the default's link takes it out again
+            all.click();
+            assertThat(p).hasURL(Pattern.compile("[?&]queue(&|$)"));
             assertThat(all).hasAttribute("aria-current", "page");
             assertThat(p.getByTestId("queue").locator("li")).hasCount(4);
+            open.click();
+            assertThat(p).not().hasURL(Pattern.compile("[?&]queue"));
+            assertThat(p).hasURL(Pattern.compile("[?&]skin=" + skin + "(&|$)"));
+            assertThat(open).hasAttribute("aria-current", "page");
+            assertThat(p.getByTestId("queue").locator("li")).hasCount(2);
 
             // Right to left: the chips start at the right
             p.locator("main").evaluate("n => n.dir = 'rtl'");
@@ -617,8 +683,8 @@ class QuickParityBrowserTest {
             // Forced colours: the current link takes the highlight colours, as the chosen radio chip does
             if (engine.equals("chromium")) {
                 p.emulateMedia(new Page.EmulateMediaOptions().setForcedColors(ForcedColors.ACTIVE));
-                assertThat(all).hasCSS("background-color", (String) radioAll.evaluate("n => getComputedStyle(n).backgroundColor"));
-                assertThat(all).not().hasCSS("background-color", (String) open.evaluate("n => getComputedStyle(n).backgroundColor"));
+                assertThat(open).hasCSS("background-color", (String) radioAll.evaluate("n => getComputedStyle(n).backgroundColor"));
+                assertThat(open).not().hasCSS("background-color", (String) all.evaluate("n => getComputedStyle(n).backgroundColor"));
                 p.emulateMedia(new Page.EmulateMediaOptions().setForcedColors(ForcedColors.NONE));
             }
             assertThat(errors).isEmpty();
@@ -1101,6 +1167,103 @@ class QuickParityBrowserTest {
                 p.locator(".sw-sidebar-trigger").click();
                 assertThat(projects).isVisible();
             }
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
+    void givenAnEntryForAnAddress_whenItsPageIsOpen_thenTheEntryIsCurrentAlsoAfterAnAjaxUpdate(String engine) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 900));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            p.navigate(url("sidebar", "vega", "light", "en-US"));
+            Locator nav = p.locator("nav.sw-sidebar");
+            // In the Manage group, closed while none of its pages is open
+            Locator help = nav.locator("a").filter(new Locator.FilterOptions().setHasText("Help & resources"));
+            assertThat(help).hasAttribute("href", "/sidebar/help");
+            assertThat(help).not().hasAttribute("aria-current", "page");
+
+            nav.locator("summary").filter(new Locator.FilterOptions().setHasText("Manage")).click();
+            help.click();
+            assertThat(p).hasURL(Pattern.compile("/sidebar/help(\\?|$)"));
+            assertThat(p.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Help & resources").setLevel(1))).isVisible();
+            assertThat(help).hasAttribute("aria-current", "page");
+            assertThat(nav.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Overview"))).not().hasAttribute("aria-current", "page");
+            audit(p);
+
+            // The whole sidebar again, over Ajax: the entry is still current
+            p.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Refresh sidebar")).click();
+            assertThat(p.getByRole(AriaRole.STATUS).filter(new Locator.FilterOptions().setHasText("Sidebar replaced"))).isVisible();
+            idle(p);
+            assertThat(help).hasAttribute("aria-current", "page");
+
+            // A page entry leaves the address's path again
+            nav.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Overview")).click();
+            assertThat(p).hasURL(Pattern.compile("/sidebar\\?"));
+            assertThat(help).not().hasAttribute("aria-current", "page");
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
+    void givenALinkToAnAddress_whenTheUserMenuOpens_thenItIsAMenuItemBeforeSignOut(String engine) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 900));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            p.navigate(url("user-menu", "vega", "light", "en-US"));
+            Locator header = p.locator("#header-user");
+            header.locator(".sw-user-menu-trigger").click();
+            Locator items = header.locator("[role=menu]").getByRole(AriaRole.MENUITEM);
+            Locator documentation = items.filter(new Locator.FilterOptions().setHasText("Documentation"));
+            assertThat(documentation).hasAttribute("href", "https://danielbartl.github.io/shadwick/");
+            assertThat(documentation.locator("svg")).hasCount(1);
+            assertThat(items.last()).hasAccessibleName("Sign out");
+            assertThat(items.nth((int) items.count() - 2)).hasAccessibleName("Documentation");
+            audit(p);
+            assertThat(errors).isEmpty();
+        }
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"chromium", "firefox"})
+    void givenRulesTheUseCaseChecks_whenTheFormIsSubmitted_thenEveryErrorShowsAtOnceOnItsField(String engine) {
+        try (var context = browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(1280, 900));
+             var p = context.newPage()) {
+            var errors = errors(p);
+            p.navigate(url("inputs", "vega", "light", "en-US"));
+            Locator form = p.getByRole(AriaRole.FORM, new Page.GetByRoleOptions().setName("New account"));
+            Locator name = form.getByLabel("Name", new Locator.GetByLabelOptions().setExact(true));
+            Locator email = form.getByLabel("Email", new Locator.GetByLabelOptions().setExact(true));
+            Locator password = form.getByLabel("Password", new Locator.GetByLabelOptions().setExact(true));
+            Locator create = form.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Create account"));
+            assertThat(email).hasAttribute("type", "email");
+            assertThat(email).not().hasAttribute("required", Pattern.compile(".*"));
+            assertThat(password).not().hasAttribute("required", Pattern.compile(".*"));
+
+            // Every rule broken at once: each field says what's wrong after one submit
+            email.fill("not-an-email");
+            password.fill("short");
+            create.click();
+            assertThat(name).hasAccessibleDescription("Enter a name.");
+            assertThat(email).hasAccessibleDescription("Enter a valid email address.");
+            assertThat(password).hasAccessibleDescription(Pattern.compile("Use at least 12 characters\\."));
+            for (Locator field : List.of(name, email, password)) assertThat(field).hasAttribute("aria-invalid", "true");
+            idle(p);
+            audit(p);
+
+            // The use case's own rule goes to the form's summary, and the fields are valid again
+            name.fill("Ada Lovelace");
+            email.fill("taken@example.com");
+            password.fill("correct horse battery");
+            create.click();
+            assertThat(form.locator(".sw-form-errors")).containsText("An account with this email address exists already.");
+            for (Locator field : List.of(name, email, password)) assertThat(field).not().hasAttribute("aria-invalid", "true");
+            idle(p);
+            audit(p);
+
+            email.fill("ada@example.com");
+            create.click();
+            assertThat(form.getByRole(AriaRole.STATUS).last()).hasText("Created an account for ada@example.com.");
+            assertThat(form.getByText("An account with this email address exists already.")).hasCount(0);
             assertThat(errors).isEmpty();
         }
     }

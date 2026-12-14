@@ -20,6 +20,10 @@ import java.util.Locale;
 /** Real routes, native disclosure groups, reactive badges and responsive navigation. */
 public class SidebarPage extends BasePage {
 
+    // An entry the sidebar knows only by its address, as a page of another module or one outside Wicket would be
+    private static final String HELP = "Help & resources";
+    private static final String HELP_PATH = "/sidebar/help";
+
     public SidebarPage(PageParameters parameters) {
         super(parameters);
     }
@@ -28,7 +32,9 @@ public class SidebarPage extends BasePage {
     protected void onInitialize() {
         super.onInitialize();
         PageParameters parameters = getPageParameters();
-        String view = parameters.get("view").toString("Overview");
+        String view = "help".equals(parameters.get(0).toString())
+                ? HELP
+                : parameters.get("view").toString("Overview");
         Model<Integer> unread = Model.of(3);
         WebMarkupContainer provider = new WebMarkupContainer("provider");
         provider.add(Sw.Behaviors.sidebarProvider());
@@ -77,7 +83,7 @@ public class SidebarPage extends BasePage {
                         MenuItem.group(
                                 "Manage",
                                 entry("Settings", "settings", parameters),
-                                entry("Help & resources", "circle-help", parameters)),
+                                MenuItem.of(HELP, HELP_PATH).withIcon("circle-help")),
                         // Always open, and left out of the icon strip; a small entry and one not open yet
                         MenuItem.group(
                                         "Projects",
@@ -94,7 +100,9 @@ public class SidebarPage extends BasePage {
 
                     @Override
                     protected boolean isCurrentPage(MenuItem item) {
-                        return view.equals(item.parameters().get("view").toString());
+                        return item.url() != null
+                                ? super.isCurrentPage(item)
+                                : view.equals(item.parameters().get("view").toString());
                     }
                 };
         sidebar.setSide(option(parameters, "side", SidebarBehavior.Side.START))
@@ -134,7 +142,9 @@ public class SidebarPage extends BasePage {
 
     private static MenuItem entry(String text, String icon, PageParameters parameters) {
         return MenuItem.of(
-                        text, SidebarPage.class, new PageParameters(parameters).set("view", text))
+                        text,
+                        SidebarPage.class,
+                        new PageParameters(parameters).clearIndexed().set("view", text))
                 .withIcon(icon);
     }
 

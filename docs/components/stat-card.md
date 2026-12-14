@@ -27,6 +27,9 @@ inside the tag, such as a link to the full report or a progress bar, shows at th
 components to the stat card itself, as with any border. Leave the tag empty when there's nothing to add. Lay several
 cards out with the [layout helpers](layout-helpers.md)' `sw-grid`.
 
+A stat card carries both `sw-stat-card` and `sw-card`, so a theme's rules for cards also style stat cards; select
+`.sw-card:not(.sw-stat-card)` for the other cards, or `.sw-stat-card` for these alone.
+
 ## The value
 
 A `Number` is formatted in the user's locale with `setValueFormat`. The formats are the ones
