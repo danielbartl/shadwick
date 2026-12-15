@@ -45,6 +45,6 @@ owns a form. Use the dialog guide's form/content contract for an editor in `SwDi
 Use serializable/detachable page state. Reload entities by stable IDs and recheck business rules in the callback.
 Busy indicators prevent repeated UI activation; they do not replace application idempotency or concurrency checks.
 
-Read [Wicket integration](https://danielbartl.github.io/shadwick/docs/guides/wicket-integration/index.md),
-[forms](https://danielbartl.github.io/shadwick/docs/components/forms/index.md) and
-[dialogs](https://danielbartl.github.io/shadwick/docs/components/dialog/index.md) for the exact contracts.
+Read [Wicket integration](https://shadwick.dev/docs/guides/wicket-integration/index.md),
+[forms](https://shadwick.dev/docs/components/forms/index.md) and
+[dialogs](https://shadwick.dev/docs/components/dialog/index.md) for the exact contracts.

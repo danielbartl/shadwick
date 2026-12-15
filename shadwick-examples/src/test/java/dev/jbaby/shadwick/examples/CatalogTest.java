@@ -148,7 +148,7 @@ class CatalogTest {
         // then
         tester.assertRenderedPage(recipe.page());
         assertThat(recipe.guide()).startsWith("layouts/");
-        assertThat(html()).contains("href=\"https://danielbartl.github.io/shadwick/docs/" + recipe.guide() + "/\"");
+        assertThat(html()).contains("href=\"https://shadwick.dev/docs/" + recipe.guide() + "/\"");
     }
 
     @ParameterizedTest

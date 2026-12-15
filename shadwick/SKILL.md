@@ -13,10 +13,10 @@ appearance comes from packaged CSS and small component runtimes. Consumers do no
 ## Find the right source
 
 - Start with the application's Java/Wicket versions, dependency configuration and existing base page. The current
-  library targets Java 21+, Wicket 11 and Jakarta Servlet 6.1+. Check the [installation guide](https://danielbartl.github.io/shadwick/docs/guides/installation/index.md)
+  library targets Java 21+, Wicket 11 and Jakarta Servlet 6.1+. Check the [installation guide](https://shadwick.dev/docs/guides/installation/index.md)
   for current coordinates and availability; do not assume a snapshot is downloadable from Maven Central.
 - Use [component routing](references/components.md) to find a family and its guide. Read only the relevant guide
-  and API signatures. The [documentation index](https://danielbartl.github.io/shadwick/llms.txt) links to Markdown
+  and API signatures. The [documentation index](https://shadwick.dev/llms.txt) links to Markdown
   guides that include API references derived from Java source.
 - In a Shadwick checkout, inspect the matching `docs/components/` guide, `shadwick-core/src/main/java/` type,
   and `shadwick-examples/` page before inventing an overload or markup slot. Otherwise use the published guide

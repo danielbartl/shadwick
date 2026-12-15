@@ -1215,7 +1215,7 @@ class QuickParityBrowserTest {
             header.locator(".sw-user-menu-trigger").click();
             Locator items = header.locator("[role=menu]").getByRole(AriaRole.MENUITEM);
             Locator documentation = items.filter(new Locator.FilterOptions().setHasText("Documentation"));
-            assertThat(documentation).hasAttribute("href", "https://danielbartl.github.io/shadwick/");
+            assertThat(documentation).hasAttribute("href", "https://shadwick.dev/");
             assertThat(documentation.locator("svg")).hasCount(1);
             assertThat(items.last()).hasAccessibleName("Sign out");
             assertThat(items.nth((int) items.count() - 2)).hasAccessibleName("Documentation");

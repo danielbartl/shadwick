@@ -83,7 +83,7 @@ final class CatalogPages {
     }
     static String guide(Class<?> page) {
         Example entry = find(page);
-        return "https://danielbartl.github.io/shadwick/docs/" + (entry == null ? "guides/installation" : entry.guide()) + "/";
+        return "https://shadwick.dev/docs/" + (entry == null ? "guides/installation" : entry.guide()) + "/";
     }
     private CatalogPages() {}
 }

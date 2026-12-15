@@ -17,7 +17,7 @@ async function fixture(t) {
   await write('docs/catalog.json', JSON.stringify([{slug:'components/sample', title:'Sample', group:'Components', description:'A sample component.'}]));
   await write('shadwick/SKILL.md', '---\nname: shadwick\ndescription: Build sample Wicket interfaces.\n---\n\n# Shadwick\n\n[Forms](references/forms.md)\n');
   await write('shadwick/agents/openai.yaml', 'interface:\n  display_name: "Shadwick"\n');
-  await write('shadwick/references/forms.md', '[Template](../assets/QuickStartPage.java)\n\n[Guide](https://danielbartl.github.io/shadwick/docs/components/sample/index.md)\n');
+  await write('shadwick/references/forms.md', '[Template](../assets/QuickStartPage.java)\n\n[Guide](https://shadwick.dev/docs/components/sample/index.md)\n');
   for (const name of skillExamples) {
     await write('docs/examples/' + name, 'Compiled fixture ' + name);
     await write('shadwick/assets/' + name, 'Compiled fixture ' + name);
@@ -68,7 +68,7 @@ test('relative skill references cannot escape the installed package', async t =>
 });
 
 test('a misspelled guide in the skill is rejected against the real guide inventory', async t => {
-  const f = await fixture(t); await f.write('shadwick/references/forms.md', '[Guide](https://danielbartl.github.io/shadwick/docs/components/imaginary/index.md)\n');
+  const f = await fixture(t); await f.write('shadwick/references/forms.md', '[Guide](https://shadwick.dev/docs/components/imaginary/index.md)\n');
   await assert.rejects(f.build(), /Unknown skill guide/);
 });
 

@@ -36,7 +36,7 @@ matching source in the live catalog.
 
 Use the [Shadwick skill](shadwick/SKILL.md) with its supporting references and working Java/HTML templates.
 The [agent guide](docs/guides/agent-guidance.md) explains how to add the portable package to a compatible coding
-agent. [llms.txt](https://danielbartl.github.io/shadwick/llms.txt) links to machine-readable guides with
+agent. [llms.txt](https://shadwick.dev/llms.txt) links to machine-readable guides with
 source-derived API references. No agent configuration is changed by this repository.
 
 ## Getting started

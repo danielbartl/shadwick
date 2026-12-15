@@ -8,7 +8,7 @@ The reusable skill is in the repository's `shadwick/` directory. It covers compo
 and HTML, models, form validation, partial Ajax updates, data tables, appearance and localization. It preserves
 the consuming application's framework, structure and service boundaries.
 
-Read [SKILL.md](https://danielbartl.github.io/shadwick/skills/shadwick/SKILL.md), or get the complete
+Read [SKILL.md](https://shadwick.dev/skills/shadwick/SKILL.md), or get the complete
 [skill directory from the repository](https://github.com/danielbartl/shadwick/tree/main/shadwick).
 Copy that directory, including `references/`, `assets/`, `agents/` and `LICENSE.txt`, into the skills directory
 supported by your coding agent. Loading only the entrypoint omits its supporting references and working templates.
@@ -46,12 +46,12 @@ See [installation](installation.md), [Wicket integration](wicket-integration.md)
 
 ## Documentation for agents
 
-[llms.txt](https://danielbartl.github.io/shadwick/llms.txt) is the small documentation index. It links to the skill
+[llms.txt](https://shadwick.dev/llms.txt) is the small documentation index. It links to the skill
 and every registered guide as plain Markdown, grouped by topic. Start there and fetch only the relevant guides.
 The index uses the build's Java, Wicket and repository-version metadata and reports the current installation status.
 
 Each HTML documentation page has a Markdown companion at `index.md` under the same page directory. For example,
-the [forms Markdown](https://danielbartl.github.io/shadwick/docs/components/forms/index.md) includes the same
+the [forms Markdown](https://shadwick.dev/docs/components/forms/index.md) includes the same
 usage guide plus API declarations derived from Java source. Links between guides resolve to their Markdown
 companions, and complete Java/HTML code fences remain intact. HTML pages advertise their companion with
 `rel="alternate"` and their documentation index with `rel="describedby"`.

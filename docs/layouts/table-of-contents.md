@@ -201,7 +201,7 @@ public class TableOfContentsPage extends TableOfContentsLayout {
 <section id="care" tabindex="-1"><h2>The first year</h2><p>Keep the ground around the trunk free of grass, water in
   dry weeks and leave the pruning for the winter.</p></section>
 <p class="app-muted">An example page of a layout recipe.
-  <a href="https://danielbartl.github.io/shadwick/docs/layouts/table-of-contents/">Read its code in the Shadwick docs</a>.</p>
+  <a href="https://shadwick.dev/docs/layouts/table-of-contents/">Read its code in the Shadwick docs</a>.</p>
 </wicket:extend>
 ```
 

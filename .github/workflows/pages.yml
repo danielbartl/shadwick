@@ -69,6 +69,8 @@ jobs:
       - name: Check documentation, API scanner and agent resources
         run: ./shadwick-core/target/node/node --test --test-isolation=none site/docs/*.test.mjs
       - name: Build the static website
+        env:
+          SITE_URL: https://shadwick.dev/
         run: ./shadwick-core/target/node/node site/build.mjs
       - name: Check site assets and internal links
         run: ./shadwick-core/target/node/node site/check.mjs

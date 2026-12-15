@@ -33,7 +33,7 @@ export async function validateSkill({repositoryRoot, catalog}) {
   for (const file of files.filter(name => name.endsWith('.md'))) {
     const prose = await readFile(path.join(root, file), 'utf8');
     for (const reference of markdownLinks(prose)) {
-      const prefix = 'https://danielbartl.github.io/shadwick/docs/';
+      const prefix = 'https://shadwick.dev/docs/';
       if (reference.startsWith(prefix) && reference.includes('/index.md')) {
         const slug = reference.slice(prefix.length).split('/index.md')[0];
         if (!guides.has(slug)) throw new Error('Unknown skill guide: ' + reference);

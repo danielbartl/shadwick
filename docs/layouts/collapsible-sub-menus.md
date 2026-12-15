@@ -170,7 +170,7 @@ public class SubmenuPage extends SubmenuLayout {
   <section class="sw-card"><div class="sw-card-content"><p class="app-muted">Updated</p><p>Last week</p></div></section>
 </div>
 <p class="app-muted">An example page of a layout recipe.
-  <a href="https://danielbartl.github.io/shadwick/docs/layouts/collapsible-sub-menus/">Read its code in the Shadwick docs</a>.</p>
+  <a href="https://shadwick.dev/docs/layouts/collapsible-sub-menus/">Read its code in the Shadwick docs</a>.</p>
 </wicket:extend>
 ```
 

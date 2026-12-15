@@ -85,7 +85,7 @@ public class SignInPage extends WebPage {
     <div class="sw-card-content"><div wicket:id="login"></div></div>
   </div>
   <p class="app-sign-in-note">A layout recipe:
-    <a href="https://danielbartl.github.io/shadwick/docs/layouts/sign-in/">read its code in the Shadwick docs</a>.</p>
+    <a href="https://shadwick.dev/docs/layouts/sign-in/">read its code in the Shadwick docs</a>.</p>
 </main>
 </body>
 </html>

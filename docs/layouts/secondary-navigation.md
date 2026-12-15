@@ -199,7 +199,7 @@ public class SecondaryNavPage extends SecondaryNavLayout {
   <section class="sw-card"><div class="sw-card-content"><p class="app-muted">Reports due</p><p class="app-figure">2</p></div></section>
 </div>
 <p class="app-muted">An example page of a layout recipe.
-  <a href="https://danielbartl.github.io/shadwick/docs/layouts/secondary-navigation/">Read its code in the Shadwick docs</a>.</p>
+  <a href="https://shadwick.dev/docs/layouts/secondary-navigation/">Read its code in the Shadwick docs</a>.</p>
 </wicket:extend>
 ```
 

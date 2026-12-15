@@ -11,8 +11,8 @@ not authorization. Validate inline edits and mutations against current records. 
 in provider order; the application owns access policy and its intended export scope. Keep storage and transactions
 in application services rather than retaining repository sessions or request objects in pages.
 
-Read [data tables](https://danielbartl.github.io/shadwick/docs/components/data-table/index.md) and
-[advanced tables](https://danielbartl.github.io/shadwick/docs/components/advanced-table/index.md) for providers,
+Read [data tables](https://shadwick.dev/docs/components/data-table/index.md) and
+[advanced tables](https://shadwick.dev/docs/components/advanced-table/index.md) for providers,
 selection loaders, edit predicates, column choice, expansion and export behavior.
 
 ## Skins and themes
@@ -27,9 +27,9 @@ select its bundle deliberately. Light/dark appearance is separate from the nine 
 `ModeBehavior`/`SwModeToggle` where browser preferences are desired. Avoid inline style overrides for routine
 component variants and retain the strict CSP.
 
-Read [skins](https://danielbartl.github.io/shadwick/docs/guides/skins/index.md),
-[theming](https://danielbartl.github.io/shadwick/docs/guides/theming/index.md) and
-[mode](https://danielbartl.github.io/shadwick/docs/guides/mode/index.md) before implementing preference changes.
+Read [skins](https://shadwick.dev/docs/guides/skins/index.md),
+[theming](https://shadwick.dev/docs/guides/theming/index.md) and
+[mode](https://shadwick.dev/docs/guides/mode/index.md) before implementing preference changes.
 
 ## Locale and accessibility
 
@@ -42,5 +42,5 @@ Give icon-only actions names, distinguish row-action labels, preserve keyboard i
 overlays. Keep error descriptions linked to their fields. Use the component's native fallback where available;
 server search, modal editing and other Ajax flows need script.
 
-Read [internationalization](https://danielbartl.github.io/shadwick/docs/guides/internationalization/index.md) and
-[accessibility](https://danielbartl.github.io/shadwick/docs/guides/accessibility/index.md) for overrides and checks.
+Read [internationalization](https://shadwick.dev/docs/guides/internationalization/index.md) and
+[accessibility](https://shadwick.dev/docs/guides/accessibility/index.md) for overrides and checks.

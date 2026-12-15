@@ -22,8 +22,10 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
 
 ## Hosting and publication
 
-- GitHub Pages (landing `site/`, docs, agent skill, `llms.txt`): https://danielbartl.github.io/shadwick/ ,
-  deployed from `main` by `.github/workflows/pages.yml` (Website).
+- GitHub Pages (landing `site/`, docs, agent skill, `llms.txt`): https://shadwick.dev/ ,
+  deployed from `main` by `.github/workflows/pages.yml` (Website, `SITE_URL`). Custom domain since 2026-12-15: DNS
+  at Hover (GitHub's apex A/AAAA, `www` CNAME, verified-domain TXT, SPF `-all`, no wildcard); the old
+  `danielbartl.github.io/shadwick/` URLs redirect.
 - Railway runs the examples app via its GitHub integration on `main`: Clover Studio at
   https://shadwick-production.up.railway.app/ (`/studio` alias), component catalog at `/components`.
   Railway service UUID is hard-coded in both Dockerfile cache-mount IDs (`s/<service UUID>-<path>`); keep in sync.

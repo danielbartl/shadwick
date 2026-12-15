@@ -87,7 +87,10 @@ If Node isn't on your PATH, use the Node installed by Maven: `./shadwick-core/ta
 2. Commit and push the site and the library sources it uses to `main`.
 3. The **Website** workflow builds and tests the library, builds and checks the static site, uploads its artifact, and deploys it to the `github-pages` environment. Pull requests build and check the artifact without deploying. The workflow can also be run manually.
 
-The default URL for this repository is `https://danielbartl.github.io/shadwick/`. The workflow derives canonical and social URLs from `GITHUB_REPOSITORY`. To use a custom domain, set `SITE_URL` in the website build step and configure the domain in GitHub Pages settings. See [GitHub's custom workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+The site is served at `https://shadwick.dev/`: the domain is set in the repository's GitHub Pages settings, and the
+Website workflow passes it to the build as `SITE_URL`, from which the canonical and social URLs are made. Without
+`SITE_URL` (local builds, forks), the build derives `https://<owner>.github.io/<repository>/` from `GITHUB_REPOSITORY`.
+See [GitHub's custom workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
 ## Design and checks
 

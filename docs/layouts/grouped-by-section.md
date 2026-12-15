@@ -221,7 +221,7 @@ public class SectionsPage extends SectionsLayout {
 <h2>An example</h2>
 <p>Copy the example into your application and change it from there: it is yours from then on.</p>
 <p class="app-muted">An example page of a layout recipe.
-  <a href="https://danielbartl.github.io/shadwick/docs/layouts/grouped-by-section/">Read its code in the Shadwick docs</a>.</p>
+  <a href="https://shadwick.dev/docs/layouts/grouped-by-section/">Read its code in the Shadwick docs</a>.</p>
 </wicket:extend>
 ```
 
