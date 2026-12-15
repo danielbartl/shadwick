@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+Development continues on `0.5.0-SNAPSHOT`.
+
 ## 0.4.0 — 2026-12-14
 
 Published as `dev.jbaby:shadwick:0.4.0`, from tag `v0.4.0`. 0.4.0 closes the gaps the HelpDesk port found. It keeps

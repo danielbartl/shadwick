@@ -30,7 +30,7 @@ over library defaults, including intentionally empty combobox placeholders.
 
 ### Wording Shadwick's texts
 
-> **Changed in 0.4.0, not yet released.** In 0.3.0 the application's own properties lost to Shadwick's, so an
+> **Changed in 0.4.0.** In 0.3.0 the application's own properties lost to Shadwick's, so an
 > application had to put a `ClassStringResourceLoader` first itself. That is no longer needed.
 
 Word any of Shadwick's texts in your application's properties, next to your application class, with the same keys:

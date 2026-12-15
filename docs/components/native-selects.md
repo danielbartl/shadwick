@@ -21,7 +21,7 @@ option in an optional dropdown.
 
 ## The empty option
 
-> **Changed in 0.4.0, not yet released.** In 0.3.0 `SwDropdownChoice.setPlaceholder` wrote a `placeholder` attribute,
+> **Changed in 0.4.0.** In 0.3.0 `SwDropdownChoice.setPlaceholder` wrote a `placeholder` attribute,
 > which a `<select>` ignores, and the empty option's text came only from Wicket's resources.
 
 `setPlaceholder(...)` (a String or an `IModel<String>`) is the text of the empty option, as for the custom select's

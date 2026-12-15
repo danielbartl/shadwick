@@ -1,10 +1,42 @@
 # Release preparation
 
-The latest release, `dev.jbaby:shadwick:0.3.0`, is published on Maven Central, targeting Wicket 11.0.0, Java 21+
+The latest release, `dev.jbaby:shadwick:0.4.0`, is published on Maven Central, targeting Wicket 11.0.0, Java 21+
 and Servlet 6.1+. The packaging/signing workflow uses Java 21; release tags are immutable (`v0.1.0`, `v0.2.0`,
-`v0.3.0`).
+`v0.3.0`, `v0.4.0`).
 Development continues on the next snapshot. The steps below apply to every release; the 0.1.0 sections record the
 first release's freeze.
+
+## 0.4.0 — 14 December 2026
+
+The [tagged source](https://github.com/danielbartl/shadwick/tree/v0.4.0) passed the complete
+[Build workflow with 15 jobs](https://github.com/danielbartl/shadwick/actions/runs/49314261036). 0.4.0 closes the gaps
+the HelpDesk port found and still favours the clearer API over compatibility with 0.3.0; the
+[release notes](https://github.com/danielbartl/shadwick/blob/main/docs/releases/0.4.0.md) list each break with what to
+change. The first Build run of the prepared commit failed in `DocumentationBrowserTest`: axe's `link-in-text-block`
+found the links in the Coming from Shadleaf guide's table cells too close in colour to the text and not underlined. The
+docs stylesheet now underlines links in table cells as it does in paragraphs and lists, and the tag is on that fix,
+which changes no library file.
+
+[Stage release](https://github.com/danielbartl/shadwick/actions/runs/49328517473) uploaded deployment
+`39de3607-12f6-4e73-a68b-5a65f1b7fce9`, which Central validated. Before publishing:
+
+- all five detached signatures verified against public key `2C2AD8BB3979FE4A4E2269241EF738AE00E644CF`, fetched from
+  keys.openpgp.org;
+- the bundle passed `check-release.py bundle`, its payloads matched the retained reference files and `SHA256SUMS`,
+  both POMs matched the tagged source, and the JAR (with all 36 CSS bundles), the sources and both POMs were
+  byte-identical to a local build of the same source. The Javadoc JAR differed only where JDK 21.0.13 (CI) and 21.0.12
+  (local) generate differently: nested enum constants' link labels in the indexes and two package-use pages, and the
+  bundled `script.js` and `search-page.js`;
+- a status-only run of Publish validated release reported `VALIDATED` with exactly the parent and library coordinates.
+
+One publish request ([run](https://github.com/danielbartl/shadwick/actions/runs/49516390798)) was accepted, but its
+ten-minute wait for `PUBLISHED` ran out while Central was still `PUBLISHING`, so the run failed. Status-only runs then
+reported `PUBLISHING` and, a few minutes later, [`PUBLISHED`](https://github.com/danielbartl/shadwick/actions/runs/49518958459);
+no second request was sent. Central served the files on 15 December 2026. The ten public Central files (five payloads,
+five signatures) are byte-identical to the verified staging files. A Java 21 consumer with an empty local repository
+resolved the parent and library from Central, compiled against `MenuItem.of(label, url)`, `MessageSource.of(label)`,
+`SwLinkFilter`, `SwMessageInput`, `SwDropdownChoice`, `SwEmailField` and `ShadwickSettings`, and loaded packaged CSS. The
+GitHub release carries the same verified files.
 
 ## 0.3.0 — 7 December 2026
 

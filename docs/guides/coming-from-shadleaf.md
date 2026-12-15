@@ -3,7 +3,7 @@
 What carries over from [Shadleaf](https://shadleaf.dev) (shadcn/ui for Thymeleaf), and the few renames that otherwise
 break a theme without any error.
 
-> **New in 0.4.0, not yet released.** This guide is new; everything it describes is in 0.3.0 as well.
+> **New in 0.4.0.** This guide is new; everything it describes is in 0.3.0 as well.
 
 Shadwick is the Wicket counterpart of Shadleaf: its markup, per-skin CSS and tokens are adapted from Shadleaf's, so a
 page ported from Thymeleaf looks the same. The Java side is Wicket's (components bound to models, see

@@ -3,7 +3,7 @@
 A working setup for a Wicket application with Shadwick in Spring Boot: the Wicket filter, Spring beans in pages, error
 pages, Spring Security and DevTools. Shadwick itself has no Spring dependency; everything here is the application's.
 
-> **New in 0.4.0, not yet released.** This guide is new; the setup works with Shadwick 0.3.0 as well.
+> **New in 0.4.0.** This guide is new; the setup works with Shadwick 0.3.0 as well.
 
 ## Dependencies
 

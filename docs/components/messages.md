@@ -70,7 +70,7 @@ add(new SwMessageInput("ask", text -> assistant.ask(conversationId, text))
   the articles an answer was taken from. A URL starting with `/` is relative to the application's context. Only
   paths and `http`, `https` and `mailto` URLs become links: any other, such as a `javascript:` URL in generated text,
   shows its label as text. `MessageSource.of(label)` is a source without an address, such as a section of a knowledge
-  base, shown as text too (**new in 0.4.0, not yet released**). Such a source is a `<span>` in the links' row and
+  base, shown as text too (**new in 0.4.0**). Such a source is a `<span>` in the links' row and
   colour, without their underline.
 - **Actions:** `setActions((id, message) -> component)` puts a `Panel` or `Fragment` under a message: a Retry
   button, or a card that turns an answer into a ticket. Return an invisible component for a message without actions.
@@ -91,9 +91,9 @@ belong to the application. Without JavaScript, a link in the pending turn checks
 `SwMessageInput` is a form with a text box and a Send button. `onSend` gets the text without surrounding blank
 space; a blank message isn't sent.
 
-- **Required** (**new in 0.4.0, not yet released**): with `setRequired(true)` a blank message isn't ignored but
+- **Required** (**new in 0.4.0**): with `setRequired(true)` a blank message isn't ignored but
   refused, with "Write a message first." under the box (`SwMessageInput.required`, in all nine languages).
-- **Refusing a message** (**new in 0.4.0, not yet released**): `onSend` calls `reject(reason)` when the message
+- **Refusing a message** (**new in 0.4.0**): `onSend` calls `reject(reason)` when the message
   can't be taken, for example when the use case finds it invalid. The box keeps the text as typed and shows the
   reason as its error; nothing is updated and `onSent` doesn't run. Without JavaScript the page shows the text and
   the reason. An error put on `getBox().getInput()` in another way refuses the message too.

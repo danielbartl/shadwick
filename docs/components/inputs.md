@@ -30,7 +30,7 @@ in the response; a full page render leaves it blank.
 
 ## Leaving the rules to the use case
 
-> **New in 0.4.0, not yet released.** `SwEmailField.setAddressValidation` isn't in 0.3.0.
+> **New in 0.4.0.** `SwEmailField.setAddressValidation` isn't in 0.3.0.
 
 When the application checks its rules once, in the use case, for example with Bean Validation, a field's own rule
 gets in the way: Wicket stops a submit at the first field error, before `onSubmit` runs, so the user sees an invalid

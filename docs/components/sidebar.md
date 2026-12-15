@@ -56,7 +56,7 @@ navigation that should show all its links; in an `SwAppLayout`, override `sideba
 
 ## Links to URLs
 
-> **New in 0.4.0, not yet released.** `MenuItem.of(label, url)` isn't in 0.3.0.
+> **New in 0.4.0.** `MenuItem.of(label, url)` isn't in 0.3.0.
 
 An entry can link to an address that isn't a Wicket page: a Spring MVC page while an application moves to Wicket page
 by page, or a page of another module that the menu's module mustn't depend on.

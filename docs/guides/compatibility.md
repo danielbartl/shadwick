@@ -1,7 +1,7 @@
 # Compatibility
 
-Shadwick `0.3.0` is published on Maven Central, with a Wicket 11 / Java 21 baseline. It favours the clearer API over
-compatibility with 0.2.0: the [release notes](https://github.com/danielbartl/shadwick/blob/main/docs/releases/0.3.0.md)
+Shadwick `0.4.0` is published on Maven Central, with a Wicket 11 / Java 21 baseline. It favours the clearer API over
+compatibility with 0.3.0: the [release notes](https://github.com/danielbartl/shadwick/blob/main/docs/releases/0.4.0.md)
 list each renamed or removed declaration with what to change. While Shadwick is at 0.x, a minor release may break the
 API; every break is listed under "Changed" in the [changelog](https://github.com/danielbartl/shadwick/blob/main/CHANGELOG.md).
 The released public/protected API is recorded and checked during the normal Maven test run.

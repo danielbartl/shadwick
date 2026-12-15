@@ -76,7 +76,7 @@ add(new TicketList("tickets", status.getModel()));
   names the ones that must start again, such as a page number.
 - **A missing or unknown value** is "All", or the first value when there is no "All": a page always shows a chosen
   chip, also for an address made up or out of date.
-- **A default value** (**new in 0.4.0, not yet released**): `setDefault(value)` is chosen instead for a missing or
+- **A default value** (**new in 0.4.0**): `setDefault(value)` is chosen instead for a missing or
   unknown value, for example 30 days where the choices are 7, 30 and 90, without changing their order. Its link
   leaves the parameter out, so the page's plain address shows it. With "All" as well, "All" links with an empty
   value (`?days`), since the plain address stands for the default. The default must be one of the values.

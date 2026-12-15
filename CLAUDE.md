@@ -7,17 +7,16 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
 - Platform: Wicket 11, Java 21 minimum (CI also on 25), Servlet 6.1 (provided). No Spring in the library.
 - Full history of this file is in git (`git log -p CLAUDE.md`); release records are in `docs/guides/releases.md`.
 
-## Current state (2026-12-14)
+## Current state (2026-12-15)
 
-- **0.1.0** (2026-11-09), **0.2.0** (2026-11-17) and **0.3.0** (2026-12-07) are published on Maven Central with
-  immutable annotated tags `v0.1.0` / `v0.2.0` / `v0.3.0` and GitHub releases. Never retag, restage or republish them.
-- `main` is **0.4.0** / SCM `v0.4.0`, prepared for release on 2026-12-14: items B1–D3 (gaps the HelpDesk port
-  found, `ROADMAP.md`) are done and checked in HelpDesk by the user (QuickParity 931, Showcase vega+sketch 833).
-  Release steps in `docs/guides/releases.md`; afterwards: drop ", not yet released", update README/docs index/
-  compatibility/landing to 0.4.0, move to 0.5.0-SNAPSHOT / SCM HEAD. `ROADMAP.md` keeps its rules for new items.
-- Next: the HelpDesk port, against the published 0.3.0 (user, 2026-12-07). Siva theme belongs to the port; HelpDesk's
-  license to be clarified before the port goes public. `PARITY.md` (Shadleaf 1.2.0, 325 attributes): edit its rows by
-  hand and recount the summary from the rows (Shadleaf's attribute tables are its templates' `<sl:prop>` declarations).
+- **0.1.0** (2026-11-09), **0.2.0** (2026-11-17), **0.3.0** (2026-12-07) and **0.4.0** (2026-12-14, on Central
+  2026-12-15) are published on Maven Central with immutable annotated tags `v0.1.0` … `v0.4.0` and GitHub releases.
+  Never retag, restage or republish them.
+- `main` is **0.5.0-SNAPSHOT** / SCM `HEAD`. 0.4.0 closed the gaps the HelpDesk port found (items B1–D3, `ROADMAP.md`,
+  which keeps its rules for new items).
+- Next: the HelpDesk port, against the published 0.4.0. Siva theme belongs to the port; HelpDesk's license to be
+  clarified before the port goes public. `PARITY.md` (Shadleaf 1.2.0, 325 attributes): edit its rows by hand and
+  recount the summary from the rows (Shadleaf's attribute tables are its templates' `<sl:prop>` declarations).
 - Later chart scope (not planned yet): custom/diverging colour bands, stacked radial series, radar
   per-dimension maxima, scatter bubbles/fitted lines/brushes, editable/per-row-scaled heatmaps.
 
@@ -158,8 +157,8 @@ attachment. Don't call overridable factories from superclass constructors.
   what to change in the application.
 - Quality bar for UI work: all nine skins, light/dark, RTL, forced colours, reduced motion, 320px, embedded bundle,
   no-script fallback, strict CSP, WCAG 2.2 AA (axe), Chromium + Firefox.
-- Docs: unreleased additions/changes in guides get a callout "**New in 0.4.0, not yet released.**" /
-  "**Changed in 0.4.0, not yet released.**" (compare against v0.3.0's API baseline); drop ", not yet released" at
+- Docs: unreleased additions/changes in guides get a callout "**New in 0.5.0, not yet released.**" /
+  "**Changed in 0.5.0, not yet released.**" (compare against v0.4.0's API baseline); drop ", not yet released" at
   release. Add new public `Sw*` types to `docs/catalog.json` `apis`; add a `CHANGELOG.md` Unreleased entry.
   The landing page names the released version only.
 - Never weaken assertions or add axe exclusions to make tests pass; fix the cause.

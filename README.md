@@ -16,18 +16,16 @@ renaming `Oat` to `Sw`.
 > wizards, filters, master–detail views, load-more lists, CRUD tables and calendar heatmaps, messages, items, stat cards,
 > code blocks, a sign-in form and error pages, every Lucide icon,
 > in nine skins (vega, lyra, nova, maia, mira, luma, rhea, sera, sketch), light and dark, with application themes and status colours. Standalone and embedded CSS bundles. Busy buttons, progress/meter controls and star ratings. Built-in messages in nine languages.
-> Available on Maven Central as `dev.jbaby:shadwick:0.3.0`.
+> Available on Maven Central as `dev.jbaby:shadwick:0.4.0`.
 
 Read the [component documentation](docs/README.md) for focused guides, matching markup, accessibility notes and
 API references generated from the Java source. The existing README anchors below link to those guides.
 
-Shadwick `0.3.0` is published on Maven Central. It adds application themes and status colours, every Lucide icon,
-messages, items, a sign-in form, error pages, link filters and stat cards, and catches up with Shadleaf 1.2.0. Some
-0.2.0 names changed (light and dark are now the *mode*); the release notes say what to change. Try the
-[messages](https://shadwick-production.up.railway.app/messages), [items](https://shadwick-production.up.railway.app/items),
-[themes](https://shadwick-production.up.railway.app/themes) and the
-[sign-in page](https://shadwick-production.up.railway.app/recipes/sign-in) in the live catalog.
-See the [0.3.0 release notes](docs/releases/0.3.0.md), [release preparation](docs/guides/releases.md) and the
+Shadwick `0.4.0` is published on Maven Central. It closes the gaps found while porting a real help-desk application
+from Thymeleaf and Shadleaf: applications word Shadwick's texts in their own properties, menus link to URLs, link
+filters take a default, message boxes can refuse a message, and new guides cover Spring Boot and coming from Shadleaf.
+A few 0.3.0 declarations changed; the release notes say what to change.
+See the [0.4.0 release notes](docs/releases/0.4.0.md), [release preparation](docs/guides/releases.md) and the
 [changelog](CHANGELOG.md).
 
 The examples build their initial component trees in `onInitialize()`, with named methods for forms, fields and
@@ -50,7 +48,7 @@ released API and stored-page contracts. Add the published Maven dependency:
 <dependency>
     <groupId>dev.jbaby</groupId>
     <artifactId>shadwick</artifactId>
-    <version>0.3.0</version>
+    <version>0.4.0</version>
 </dependency>
 ```
 
@@ -106,8 +104,8 @@ natively to Spring Security's form login, with a sign-in page recipe. New in 0.3
 ### Wizard, filter and master–detail
 
 A form in several steps with Back, Next and Finish; a row of chips choosing one value; and a list beside the selected
-item's details. All three follow Wicket Oat and work without JavaScript. New in 0.2.0. New in 0.3.0, not yet
-released: counts on the chips, and `SwLinkFilter`, whose chips are links that put the choice in the address.
+item's details. All three follow Wicket Oat and work without JavaScript. New in 0.2.0. New in 0.3.0: counts on the chips, and
+`SwLinkFilter`, whose chips are links that put the choice in the address.
 
 [Wizard](docs/components/wizard.md) · [Filter](docs/components/filter.md) · [Master–detail](docs/components/master-detail.md)
 

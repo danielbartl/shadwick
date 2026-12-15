@@ -7,7 +7,7 @@ below are the Shadwick-side work. Everything here is Spring-free and generic. Sp
 glue belongs in the Wicket Spring Boot starter and is out of scope (see the end of this file).
 
 Target: 0.3.0, released on 2026-12-07 with every item up to H3. The items B1–D3, found by the HelpDesk port, are
-done for 0.4.0 (prepared for release on 2026-12-14). Breaking changes are allowed (see "Usability first" below).
+done and released in 0.4.0 on 2026-12-14. Breaking changes are allowed (see "Usability first" below).
 
 ## Overview
 

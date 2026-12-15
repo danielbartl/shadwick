@@ -109,7 +109,7 @@ getCspSettings().blocking()
         .add(CSPDirective.FONT_SRC, "https://fonts.gstatic.com");
 ```
 
-> **New in 0.4.0, not yet released.** The two policy lines are new in this guide; the policy itself is unchanged.
+> **New in 0.4.0.** The two policy lines are new in this guide; the policy itself is unchanged.
 
 ### The example themes
 
