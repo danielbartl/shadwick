@@ -48,19 +48,19 @@ for(const file of htmlFiles){
     await checkAsset(reference,current);references++;
   }
 }
-for(const cssFile of ['assets/site.css','assets/docs.css',...skins.map(s=>`assets/shadwick-${s}.css`)]){
+for(const cssFile of ['assets/site.css','assets/preview.css','assets/clover.css','assets/sample.css','assets/docs.css',...skins.map(s=>`assets/shadwick-${s}.css`)]){
   const stylesheet=(await contents(path.join(root,cssFile))).toString('utf8');
   for(const [,reference]of stylesheet.matchAll(/url\(['"]?([^)'"\s]+)['"]?\)/g)){
     const file=path.resolve(root,path.dirname(cssFile),reference);if(!file.startsWith(root+path.sep))throw new Error('CSS asset outside website');await access(file);
   }
 }
-const offered=new Set();
-for(const [option,skin]of html.matchAll(/<option value="([a-z]+)"[^>]*>/g)){
-  if(!skins.includes(skin))continue;const stylesheet=/data-stylesheet="([^"]+)"/.exec(option)?.[1];
-  if(!stylesheet?.startsWith(`shadwick-${skin}.css?`))throw new Error('Missing versioned skin: '+skin);
-  await checkAsset('./assets/'+stylesheet);offered.add(skin);references++;
+// The page's bundle link names every skin's versioned bundle, for look.js and the sample frames.
+const bundleLink=/<link id="component-styles"[^>]*>/.exec(html)?.[0]||'';
+for(const skin of skins){
+  const stylesheet=new RegExp(`data-skin-${skin}="([^"]+)"`).exec(bundleLink)?.[1];
+  if(!stylesheet?.startsWith(`./assets/shadwick-${skin}.css?`))throw new Error('Missing versioned skin: '+skin);
+  await checkAsset(stylesheet);references++;
 }
-if(offered.size!==skins.length)throw new Error('Expected every skin option');
 for(const [,reference]of (await contents(path.join(root,'assets/table-demo.js'))).toString('utf8').matchAll(/href="([^"]+)"/g))await checkAsset(reference);
 for(const file of ['LICENSE.txt','NOTICE.txt','assets/fonts/OFL.txt','fonts/balsamiq-sans/OFL.txt'])await access(path.join(root,file));
 const catalog=JSON.parse(await readFile(path.join(project,'docs/catalog.json'),'utf8'));

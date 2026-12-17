@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-theme="clover">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Clover Studio sample · Shadwick</title>
+  <link id="component-styles" rel="stylesheet" href="./assets/shadwick-vega.css">
+  <link rel="stylesheet" href="./assets/clover.css">
+  <link rel="stylesheet" href="./assets/themes.css">
+  <link rel="stylesheet" href="./assets/sample.css">
+  <script src="./assets/sample.js"></script>
+</head>
+<body class="hero-sample">
+  <!-- A static sample app in real Shadwick markup: the landing page's hero shows it in any skin, theme and mode. -->
+  <div class="app" inert>
+    <nav class="app-sidebar" aria-label="Sample navigation">
+      <span class="app-brand"><img src="./assets/logo.svg" width="24" height="24" alt="">Clover Studio</span>
+      <p class="app-group">Workspace</p>
+      <ul>
+        <li><span class="app-link"><svg aria-hidden="true"><use href="./assets/icons.svg#house"/></svg>Overview</span></li>
+        <li><span class="app-link"><svg aria-hidden="true"><use href="./assets/icons.svg#folder"/></svg>Projects</span></li>
+        <li><span class="app-link" aria-current="page"><svg aria-hidden="true"><use href="./assets/icons.svg#file-text"/></svg>Invoices<span class="sw-badge" data-variant="secondary">3</span></span></li>
+        <li><span class="app-link"><svg aria-hidden="true"><use href="./assets/icons.svg#users"/></svg>Clients</span></li>
+        <li><span class="app-link"><svg aria-hidden="true"><use href="./assets/icons.svg#settings"/></svg>Settings</span></li>
+      </ul>
+      <span class="app-user"><span class="sw-avatar" data-size="sm"><span class="sw-avatar-fallback">AM</span></span><span><strong>Alex Morgan</strong><small>alex@clover.studio</small></span></span>
+    </nav>
+    <div class="app-main">
+      <header class="app-top">
+        <span class="sw-button app-menu" data-variant="ghost" data-size="icon"><svg aria-hidden="true"><use href="./assets/icons.svg#panel-left"/></svg></span>
+        <span class="app-crumbs">Workspace<svg aria-hidden="true"><use href="./assets/icons.svg#chevron-right"/></svg><strong>Invoices</strong></span>
+        <span class="app-search"><svg aria-hidden="true"><use href="./assets/icons.svg#search"/></svg><input class="sw-input" value="" placeholder="Search invoices" aria-label="Search invoices"><kbd class="sw-kbd">/</kbd></span>
+      </header>
+      <main class="app-content">
+        <div class="app-head">
+          <div><h1>Invoices</h1><p>December 2026 · 18 sent</p></div>
+          <span class="app-actions"><span class="sw-button" data-variant="outline" data-size="sm"><svg aria-hidden="true"><use href="./assets/icons.svg#download"/></svg>Export</span><span class="sw-button" data-size="sm"><svg aria-hidden="true"><use href="./assets/icons.svg#plus"/></svg>New invoice</span></span>
+        </div>
+        <div class="sw-alert app-alert" data-variant="success" role="status"><svg aria-hidden="true"><use href="./assets/icons.svg#circle-check"/></svg><p class="sw-alert-title">INV-2041 was sent to Northwind.</p></div>
+        <div class="app-stats">
+          <div class="sw-card sw-stat-card"><div class="sw-card-header"><p class="sw-card-description sw-stat-card-label">Outstanding</p><p class="sw-stat-card-value">€4,820</p><span class="sw-card-action sw-stat-card-change sw-badge" data-variant="success"><svg data-icon="inline-start" aria-hidden="true"><use href="./assets/icons.svg#trending-up"/></svg>+12%</span></div></div>
+          <div class="sw-card sw-stat-card"><div class="sw-card-header"><p class="sw-card-description sw-stat-card-label">Collected</p><p class="sw-stat-card-value">€18,240</p></div><div class="sw-card-content"><progress class="sw-progress" value="72" max="100" aria-label="Collected this quarter"></progress></div></div>
+          <div class="sw-card sw-stat-card app-stat-extra"><div class="sw-card-header"><p class="sw-card-description sw-stat-card-label">Overdue</p><p class="sw-stat-card-value">€640</p><span class="sw-card-action sw-badge" data-variant="destructive">2 invoices</span></div></div>
+        </div>
+        <div class="app-lower">
+          <div class="sw-card app-table">
+            <div class="sw-card-header"><p class="sw-card-title">Recent invoices</p></div>
+            <div class="sw-table-container"><table class="sw-table">
+              <thead><tr><th scope="col">Client</th><th scope="col">Status</th><th scope="col" data-align="end">Amount</th></tr></thead>
+              <tbody>
+                <tr><td>Northwind</td><td><span class="sw-badge" data-variant="secondary">Open</span></td><td data-align="end">€1,250.00</td></tr>
+                <tr><td>Globex</td><td><span class="sw-badge" data-variant="success">Paid</span></td><td data-align="end">€860.00</td></tr>
+                <tr><td>Initech</td><td><span class="sw-badge" data-variant="destructive">Overdue</span></td><td data-align="end">€640.00</td></tr>
+                <tr class="app-row-extra"><td>Umbrella</td><td><span class="sw-badge" data-variant="outline">Draft</span></td><td data-align="end">€2,100.00</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <form class="sw-card app-form">
+            <div class="sw-card-header"><p class="sw-card-title">Quick invoice</p></div>
+            <div class="sw-card-content app-fields">
+              <div class="sw-field"><label class="sw-label" for="sample-client">Client</label><span class="sw-native-select-wrapper"><select class="sw-native-select" id="sample-client"><option>Northwind</option></select><svg class="sw-native-select-icon" aria-hidden="true"><use href="./assets/icons.svg#chevron-down"/></svg></span></div>
+              <div class="sw-field"><label class="sw-label" for="sample-amount">Amount</label><input class="sw-input" id="sample-amount" value="€1,250.00"></div>
+              <span class="app-switch"><input class="sw-switch" id="sample-email" type="checkbox" role="switch" checked><label class="sw-label" for="sample-email">Send by email</label></span>
+            </div>
+            <div class="sw-card-footer"><span class="sw-button app-create"><svg aria-hidden="true"><use href="./assets/icons.svg#send"/></svg>Create</span></div>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

@@ -10,7 +10,7 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const output = path.join(root, 'dist');
 const css = path.resolve(root, '../shadwick-core/target/classes/dev/jbaby/shadwick/css');
 for (const skin of skins) {
-  try { await access(path.join(css, `shadwick-${skin}-embedded.min.css`)); }
+  try { await access(path.join(css, `shadwick-${skin}.min.css`)); }
   catch { throw new Error('Build the library CSS first: ./mvnw -B -pl shadwick-core -am package -DskipTests'); }
 }
 const repository = process.env.GITHUB_REPOSITORY || 'danielbartl/shadwick';
@@ -48,8 +48,9 @@ async function previewThemes() {
 await rm(output, {recursive: true, force: true});
 await mkdir(output, {recursive: true});
 await cp(path.join(root, 'assets'), path.join(output, 'assets'), {recursive: true});
+// The site wears Shadwick: each skin's standalone bundle, as Shadwick.install adds it to an application's pages.
 for (const skin of skins) {
-  await cp(path.join(css, `shadwick-${skin}-embedded.min.css`), path.join(output, 'assets', `shadwick-${skin}.css`));
+  await cp(path.join(css, `shadwick-${skin}.min.css`), path.join(output, 'assets', `shadwick-${skin}.css`));
 }
 await cp(path.resolve(css, '../js/shadwick.js'), path.join(output, 'assets/shadwick.js'));
 await cp(path.resolve(css, '../js/chart.js'), path.join(output, 'assets/chart.js'));
@@ -73,10 +74,10 @@ async function versioned(reference) {
 const sprite = await versioned('./assets/icons.svg');
 const tableScript = path.join(output, 'assets/table-demo.js');
 await writeFile(tableScript, (await readFile(tableScript, 'utf8')).replaceAll('./assets/icons.svg', sprite));
-for (const skin of skins) {
-  const stylesheet = (await versioned(`./assets/shadwick-${skin}.css`)).replace('./assets/', '');
-  html = html.replace(`<option value="${skin}">`, `<option value="${skin}" data-stylesheet="${stylesheet}">`);
-}
+// look.js swaps the page's bundle for the skin the visitor picks; the sample frames ask the page for theirs.
+const bundles = [];
+for (const skin of skins) bundles.push(` data-skin-${skin}="${await versioned(`./assets/shadwick-${skin}.css`)}"`);
+html = html.replace('__SKIN_BUNDLES__', bundles.join(''));
 // Version every local asset reference in a page, resolving it from that page's directory.
 async function versionPage(page, directory = '.') {
   const references = new Map();
@@ -91,7 +92,7 @@ async function versionPage(page, directory = '.') {
     `${attribute}="${references.get(reference) || reference}"`);
 }
 
-// One small page per skin, each loading only that skin's real embedded bundle.
+// One small page per skin, each loading only that skin's real bundle, in the page's theme and mode (sample.js).
 const sampleTemplate = await readFile(path.join(root, 'skin-sample.html'), 'utf8');
 await mkdir(path.join(output, 'skin-samples'), {recursive: true});
 const gallery = [];
@@ -101,9 +102,11 @@ for (const skin of skins) {
   await writeFile(path.join(output, 'skin-samples', `${skin}.html`), await versionPage(page, 'skin-samples'));
   gallery.push(`<li class="skin-tile" data-skin="${skin}"><iframe src="./skin-samples/${skin}.html" title="${escapeHtml(label)} skin sample" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>`
     + `<div class="skin-tile-caption"><p><strong>${escapeHtml(label)}</strong><span>${escapeHtml(description)}</span></p>`
-    + `<button type="button" class="skin-try" data-skin-choice="${skin}" hidden>Try ${escapeHtml(label)}<svg aria-hidden="true"><use href="./assets/icons.svg#arrow-up"/></svg></button></div></li>`);
+    + `<button type="button" class="sw-button" data-variant="outline" data-size="sm" data-skin-choice="${skin}" aria-pressed="false" hidden>Try ${escapeHtml(label)}</button></div></li>`);
 }
-html = html.replace('__SKIN_GALLERY__', gallery.join('\n        '));
+html = html.replace('__SKIN_GALLERY__', gallery.join('\n          '));
+// The hero's sample app, in a frame of its own so the tour can show any skin without restyling the page.
+await writeFile(path.join(output, 'hero-sample.html'), await versionPage(await readFile(path.join(root, 'hero-sample.html'), 'utf8')));
 html = await versionPage(html);
 await writeFile(path.join(output, 'index.html'), html);
 await writeFile(path.join(output, '.nojekyll'), '');

@@ -1,0 +1,82 @@
+/*
+ * Clover, the website's own theme: shadcn/ui's standard token names only, as any Shadwick theme. look.js puts
+ * data-theme="clover" on <html> (and the sample frames on theirs) until the visitor picks another theme.
+ * Unlayered, so it wins over the bundles' token layer, as an application's theme stylesheet does.
+ */
+@font-face {
+  font-family:Geist;
+  src:url('./fonts/geist.ttf') format('truetype');
+  font-style:normal;
+  font-weight:100 900;
+  font-display:swap
+}
+
+[data-theme="clover"] {
+  --font-sans:Geist,ui-sans-serif,system-ui,sans-serif;
+  --background:#f7f8f3;
+  --foreground:#1f3527;
+  --card:#fff;
+  --card-foreground:#24382a;
+  --popover:#fff;
+  --popover-foreground:#24382a;
+  --primary:#2c5741;
+  --primary-foreground:#fff;
+  --secondary:#e9efe0;
+  --secondary-foreground:#33502f;
+  --muted:#eff2e9;
+  --muted-foreground:#5c6858;
+  --accent:#e6eddf;
+  --accent-foreground:#2d4632;
+  --border:#dde4d6;
+  --input:#d6ddce;
+  --ring:#7f9d6b;
+  --radius:.625rem;
+  --chart-1:#3f7a55;
+  --chart-2:#8fb36a;
+  --chart-3:#c9a646;
+  --chart-4:#4f8f86;
+  --chart-5:#b97a55;
+  --sidebar:#f1f4eb;
+  --sidebar-foreground:#24382a;
+  --sidebar-primary:#2c5741;
+  --sidebar-primary-foreground:#fff;
+  --sidebar-accent:#e4ebdb;
+  --sidebar-accent-foreground:#24382a;
+  --sidebar-border:#dde4d6;
+  --sidebar-ring:#7f9d6b;
+  font-family:var(--font-sans)
+}
+
+[data-theme="clover"].dark {
+  --background:#132119;
+  --foreground:#ecf2e5;
+  --card:#1c2d23;
+  --card-foreground:#ecf2e5;
+  --popover:#1f3127;
+  --popover-foreground:#ecf2e5;
+  --primary:#cee7ac;
+  --primary-foreground:#1d301d;
+  --secondary:#2c4130;
+  --secondary-foreground:#e3efda;
+  --muted:#243829;
+  --muted-foreground:#b2c0ab;
+  --accent:#30483a;
+  --accent-foreground:#f1f6eb;
+  --border:#34493a;
+  --input:#40563f;
+  --ring:#a7c382;
+  --destructive:#ff9198;
+  --chart-1:#a9d27f;
+  --chart-2:#6fae8a;
+  --chart-3:#e0c070;
+  --chart-4:#7cc0b5;
+  --chart-5:#d99a78;
+  --sidebar:#172a1f;
+  --sidebar-foreground:#ecf2e5;
+  --sidebar-primary:#cee7ac;
+  --sidebar-primary-foreground:#1d301d;
+  --sidebar-accent:#2c4130;
+  --sidebar-accent-foreground:#f1f6eb;
+  --sidebar-border:#34493a;
+  --sidebar-ring:#a7c382
+}

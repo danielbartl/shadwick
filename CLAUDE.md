@@ -327,5 +327,8 @@ rules that are easy to break.
   `SwCollapsible.setVariant/setSize(Button…)` became `setTriggerVariant/setTriggerSize` (S1); 0.4.0: `MenuItem` got a
   `url` component (C1), `SwDropdownChoice.setPlaceholder` (C2), the bulk bar's `clearSelection` id (D3), source
   `<span>`s (C5). All listed under Changed in `CHANGELOG.md`.
+- **Website (2026-12-17):** the landing page wears Shadwick: standalone skin bundles, the site's Clover theme, mode
+  via `mode.js`; a visitor's skin/theme/mode restyles the whole page and is kept (`look.js`). Site CSS uses tokens only.
+  Hero sample and skin samples are same-origin frames (skins can't be scoped). Details in `site/README.md`.
 - **Record-display no-script flake** (Firefox, once in CI, not reproduced): the test now reports name, input value,
   newest event and navigations on failure. Read that message before changing code if it recurs.

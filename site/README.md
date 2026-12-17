@@ -2,45 +2,72 @@
 
 A static, responsive website for GitHub Pages. Plain HTML, CSS and JavaScript; no site package installation, client framework or external runtime requests. Geist is self-hosted under its SIL Open Font License (`assets/fonts/OFL.txt`). The icon sprite uses Lucide shapes (ISC; see the root NOTICE).
 
-The component studio uses **the library's compiled embedded CSS and component scripts**, with a custom green token palette (the Clover theme). Skin selection loads the actual bundle for any of the nine skins; the Theme select applies the examples app's Harbor, Paper or Console theme. Light/Dark/System preference applies to the studio and its overlays. The studio theme toggle, user menus, sidebar, header, breadcrumb and first-in-body skip link use core styles too. Demo forms, buttons, dialogs, sheets, dropdown menus, popovers, tooltips and toasts run locally in the browser; no information is submitted or persisted. The site explicitly distinguishes this static preview from Wicket's server-side behavior.
+**The page wears Shadwick.** It is styled the way an application is: one skin's **standalone bundle** (preflight,
+page base, tokens and components, as `Shadwick.install` adds it), a theme and a mode. Every section, the header,
+the component preview, its dialogs, sheets and toasts are built from `sw-` component classes and the shadcn tokens, so
+a visitor's choice restyles the whole page. The default look is Vega, the site's green **Clover** theme
+(`assets/clover.css`, Geist) and the system mode. Site CSS uses tokens only (`color-mix` for tints), never fixed colours,
+and is unlayered, so it wins over the bundles' layers as application CSS does.
+
+- `assets/look.js` (sync, in `<head>` right after `#component-styles`) keeps the skin and theme
+  (`localStorage` `shadwick-site-look`) and applies them before the first paint: `data-skin`/`data-theme` on `<html>`
+  and, for a stored skin other than Vega, the link's new address with `blocking="render"` (Chromium paints without it;
+  Firefox blocks either way). The bundle map is the link's `data-skin-<skin>` attributes, filled with versioned URLs by
+  `build.mjs` (`__SKIN_BUNDLES__`). Later changes load the new bundle beside the old one and remove the old one once
+  the new one has arrived, so nothing shows unstyled. `window.ShadwickSite` (`get`, `set`, `picked`, `bundle`) is the
+  API for the other scripts; `set` dispatches `shadwick-site-look`.
+- The mode is the library's `mode.js` on `<html>` (`data-sw-mode-root`, default system, storage key
+  `shadwick-site-mode`), switched by the header's `SwModeToggle` markup or the picker.
+- **Themes.** `build.mjs` writes `assets/themes.css` from the examples app's theme stylesheets (`themes` in
+  `skins.mjs`): `:root` becomes `[data-theme="<name>"][data-theme]`, `.dark` that plus `.dark`, and a theme's own rules
+  are prefixed with it. A theme that sets `--font-sans` also sets the font. Edit the themes in the examples module,
+  never the generated file. Clover is the site's own theme and is not offered to applications.
+
+**Hero.** Headline and calls to action beside a sample app (`hero-sample.html`, an invoices page in a browser frame)
+and the "Pick a look" picker (radio toggle groups for skin, theme and mode; hidden without script, where a note says
+which look the page wears). Skins are whole bundles and can't be scoped to an element, so the sample runs in a
+same-origin frame (`aria-hidden`, untabbable, its app `inert`); `assets/sample.js` gives it the page's look and
+`ShadwickSample.show(look)` for others. `assets/hero.js` tours eight looks in the frame every 3.6 s until the visitor
+picks; it pauses while the pointer or focus is in the hero, off screen, in a hidden tab, on the Pause button, and never
+runs with reduced motion. A pick applies the look on show with that part changed to the whole page and stops the tour
+for good (`ShadwickSite.picked()`). The hero names the released version only.
+
+**How it works** (`#how-it-works`) builds an invoices page in seven steps: `SwAppLayout`, the sidebar menu, the user
+menu, the page content, a dialog, an Ajax round trip and the look. Each step has its text, Java/HTML code (new
+lines marked) and a caption; on wide screens with script, `assets/walk.js` shows the active step (the one crossing
+the middle of the window) on a sticky, decorative, `inert` stage: the component tree (ids and classes as in
+`SwAppLayout.html`, `SwSidebar.html` and `SwDialog`), a mini app in Shadwick markup and the code. Stage elements use
+`data-from`/`data-only`/`data-mark` with step numbers; the tree uses `data-depth`. The last step cycles themes on the
+mini app (fixed with reduced motion). Without script or below 1080 px every step shows its own code. The step texts,
+code and tree are generated into `index.html` (edit them there; keep them true to the library's API).
+
+Page order: header, hero, facts band, Why Shadwick (six cards), How it works, skin gallery, component preview,
+collection, Clover Studio showcase, "Get started" band and footer. The facts band's guide count comes from
+`docs/catalog.json` at build time (`__GUIDE_COUNT__`), its icon count from the core's `lucide.properties`
+(`__ICON_COUNT__`). Below 900px the header's links collapse into one native `<details>` menu (works without script;
+site.js closes it after navigation, on Escape and on outside clicks).
 
 Clover Studio is the server-backed Wicket homepage at https://shadwick-production.up.railway.app/;
 the component catalog is at `/components`, with grouped navigation and copyable Java/Wicket source.
 The `/studio` alias remains available. Its [guide](../docs/guides/clover-studio.md) is included in the static
-documentation. The static component studio below remains a browser preview.
+documentation. The static component preview remains a browser preview.
 
-The hero and main navigation link directly to Clover Studio and the live component catalog. Below 700px the
-link row and GitHub link collapse into one native `<details>` menu (works without script; site.js closes it after
-navigation, on Escape and on outside clicks). The hero badge announces the current release and links to its GitHub release.
-
-Page order: hero, component preview, facts band, skin gallery, principles, code window, Clover Studio showcase,
-component collection, a full-width forest "Get started" band and a dark footer with link columns and copyable
-Maven coordinates. The facts band's guide count comes from `docs/catalog.json` at build time (`__GUIDE_COUNT__`), its
-icon count from the core's `lucide.properties` (`__ICON_COUNT__`).
-
-**Shared palette.** `assets/palette.css` holds the green token set (including five chart tokens) under shadcn's
-standard names, for `.studio-canvas` and any `.palette` element. The preview, skin samples, catalog miniatures and
-the code window's rendered result all use it. Unlayered rules win over the bundles' token layer.
-
-**Themes.** `build.mjs` writes `assets/themes.css` from the examples app's theme stylesheets (`themes` in
-`skins.mjs`): `:root` becomes `[data-theme="<name>"][data-theme]`, `.dark` that plus `.dark`, and a theme's own rules
-are prefixed with it. The doubled attribute outranks the palette and the overlays' token rules. `site.js` sets
-`data-theme` on the preview, its overlays, the toaster and every `.palette` element; a theme that sets `--font-sans`
-also sets the font there. Edit the themes in the examples module, never the generated file.
+**Component preview** (`#components`, styles in `assets/preview.css`) uses the library's component scripts and the
+page's look; its footer names the current look. Demo forms, buttons, dialogs, sheets, dropdown menus, popovers,
+tooltips and toasts run locally in the browser; no information is submitted or persisted. The site distinguishes
+this static preview from Wicket's server-side behavior.
 
 **Skin gallery.** `build.mjs` turns `skin-sample.html` into `dist/skin-samples/<skin>.html`, one page per skin
-loading only that skin's embedded bundle, and fills `__SKIN_GALLERY__` from `skinDetails` in `skins.mjs`. Frames
-are lazy, `aria-hidden`, untabbable and their card is `inert`, so they add no tab stops or duplicate semantics.
-`skin-sample.js` applies `#dark`/`#light` from the frame URL and posts its card height (same origin only); the
-gallery sizes every frame to the tallest sample. Light/Dark and "Try <skin>" buttons appear only with script; Try
-switches the preview skin, scrolls to it and focuses the skin select. Phones get a horizontal snap carousel.
+loading only that skin's bundle, and fills `__SKIN_GALLERY__` from `skinDetails` in `skins.mjs`. Each sample takes the
+page's theme and mode through `sample.js` (`data-sample-skin` fixes its skin). Frames are lazy, `aria-hidden` and
+untabbable, so they add no tab stops or duplicate semantics. Samples post their card height (same origin only); the
+gallery sizes every frame to the tallest sample through a constructable stylesheet. "Try <skin>" buttons appear only
+with script and apply the skin to the whole page (`aria-pressed` marks the current one). Phones get a horizontal snap
+carousel.
 
 **Compact mobile preview.** At 760px and below, examples marked `studio-extra` are tucked away behind
 `#studio-expand` until requested; without script the full preview remains. Account Settings and fragment links
 that target a tucked-away example expand it first.
-
-**Code window** uses the core tabs runtime (`.sw-tabs` root, role-based tabs) for HomePage.java, HomePage.html and a
-rendered Result. The copy button copies the visible file and is disabled on Result.
 
 **Showcase screenshots** (`assets/studio-desktop.webp`, `assets/studio-phone.webp`) are committed captures of the
 live Clover Studio overview (`?mode=light` at 1440×900 and `?mode=dark` at 390×844, device scale 2, WebP q82).
@@ -53,8 +80,8 @@ build the site, `cp site/social-card.html site/dist/`, run `node site/serve.mjs 
 `chromium --headless=new --hide-scrollbars --window-size=1200,630 --force-device-scale-factor=1
 --screenshot=site/assets/social.png <url>`).
 
-**Catalog.** Six featured families have decorative miniatures (`aria-hidden`) drawn with the palette tokens and
-component classes, so they follow the selected preview skin. The other families form a compact list.
+**Catalog.** Six featured families have decorative miniatures (`aria-hidden`) drawn with the tokens and
+component classes, so they follow the page's look. The other families form a compact list.
 
 **Motion.** Sections settle into place with scroll-driven animations of the `translate` property only, inside
 `prefers-reduced-motion: no-preference` and `@supports (animation-timeline: view())`. Content never starts
@@ -79,7 +106,7 @@ Open **http://127.0.0.1:4173/shadwick/**. The preview deliberately uses a projec
 
 If Node isn't on your PATH, use the Node installed by Maven: `./shadwick-core/target/node/node` instead of `node` (Windows: `shadwick-core\target\node\node.exe`).
 
-`build.mjs` writes the ignored `site/dist/`, copying the nine minified skin bundles and core component scripts from `shadwick-core/target/classes`. Never edit these copied assets or commit generated site output. Edit the page in `index.html`, presentation in `assets/site.css` and site interactions in `assets/site.js`. All asset URLs are relative. CSS, scripts and image/icon references receive content hashes in their query strings, including dynamically selected skins and table icons, so a new deployment does not reuse stale assets from a previous version.
+`build.mjs` writes the ignored `site/dist/`, copying the nine minified standalone skin bundles and core component scripts from `shadwick-core/target/classes`. Never edit these copied assets or commit generated site output. Edit the page in `index.html`, presentation in `assets/site.css` (page) and `assets/preview.css` (component preview), the sample frames' in `assets/sample.css`, and interactions in `assets/site.js`, `hero.js`, `walk.js` and `look.js`. All asset URLs are relative. CSS, scripts and image/icon references receive content hashes in their query strings, including dynamically selected skins and table icons, so a new deployment does not reuse stale assets from a previous version.
 
 ## GitHub Pages
 
@@ -94,9 +121,9 @@ See [GitHub's custom workflow documentation](https://docs.github.com/en/pages/ge
 
 ## Design and checks
 
-The page uses an ivory canvas, forest-green accents, Geist typography and a live component composition. Shadwick’s original four-leaf clover represents a lucky find and a welcoming developer experience, with a botanical nod to Shadleaf. The vector mark lives in `assets/logo.svg`, with the same artwork in the favicon and a one-color version in the icon sprite; the social card carries the same identity. A reduced-motion preference disables decorative animation. Navigation, skin/mode controls, code copying, field validation, menus and overlays work with a keyboard. The page remains readable with JavaScript disabled; interactive controls are progressively enabled.
+By default the page uses the Clover theme's ivory canvas, forest-green accents and Geist typography; every look a visitor picks must stay as readable. Shadwick’s original four-leaf clover represents a lucky find and a welcoming developer experience, with a botanical nod to Shadleaf. The vector mark lives in `assets/logo.svg`, with the same artwork in the favicon and a one-color version in the icon sprite; the social card carries the same identity. A reduced-motion preference disables decorative animation. Navigation, the look picker, code copying, field validation, menus and overlays work with a keyboard. The page remains readable with JavaScript disabled; interactive controls are progressively enabled.
 
-`check.mjs` verifies IDs, local anchors, SVG symbols, fonts, required assets, license files, subpath-safe references and matching content hashes. Before shipping visual changes, inspect desktop and narrow mobile layouts in a browser, try all skins and modes, test invalid form input, menu arrows/typeahead/Tab, toast Alt+T/dismissal/timer pausing, Escape and focus return on overlays (including the menu’s delete confirmation), and copy a code snippet. Browser testing should serve the built `dist/` at `/shadwick/`, as the preview does. Keep marketing typography scoped to its sections so it cannot override component dialog headings.
+`check.mjs` verifies IDs, local anchors, SVG symbols, fonts, required assets, license files, subpath-safe references and matching content hashes. Before shipping visual changes, inspect desktop and narrow mobile layouts in a browser, try all skins, themes and modes (axe in a few combinations, Chromium and Firefox), test invalid form input, menu arrows/typeahead/Tab, toast Alt+T/dismissal/timer pausing, Escape and focus return on overlays (including the menu’s delete confirmation), and copy a code snippet. Browser testing should serve the built `dist/` at `/shadwick/`, as the preview does. Keep marketing typography scoped to its sections so it cannot override component dialog headings.
 
 The studio includes the library sidebar: desktop icon rail, expandable navigation and a native mobile panel.
 Its provider uses `data-sidebar-remember="false"`, so the preview stores no sidebar cookie.
@@ -111,14 +138,6 @@ previously expanded sidebar. Layout selection is transient and the no-script pre
 Account menus in the sidebar and header share a transient demo state. My account/Settings focus the corresponding
 preview fields; Sign out/Sign in switch the preview state locally without contacting an authentication service.
 
-The appearance menu uses the core `SwModeToggle` anatomy and `ShadwickMode` runtime. It explicitly targets
-`#component-preview`, whose theme root defaults to Light and uses `data-sw-mode-remember="false"`. It ignores and
-does not write a visitor's stored application preference. System follows the operating system; reloading resets
-the preview to Light. The host stays ivory. The external `mode.js` loads before styles; the preview's
-`sw-mode-change` event mirrors the resolved appearance onto dialogs, sheets and the toast viewport. The toolbar's
-icon reflects its targeted preview, even though the toolbar sits outside that root. With scripting disabled the
-appearance control hides. Check all three choices in all skins, including OS changes while System is selected.
-
 Actions/Details in the button card uses the core tabs runtime and styles. Actions stays the initial panel; Details
 contains a native single accordion and standalone collapsible. Keyboard arrows switch tabs, and the native sections
 use Enter/Space. The tabs wrapper is the direct card-content child so the selected skin supplies its inset;
@@ -127,10 +146,10 @@ name because this static preview is never replaced over Ajax; Wicket's repeating
 With scripting disabled the initial Actions panel remains visible. Check open disclosure content, switching back to
 Actions and opening its menu, in all skins/modes and both sidebar/header compositions. These previews store no state.
 
-The studio's illustration attachment uses the core attachment anatomy, embedded CSS and image fallback runtime.
+The studio's illustration attachment uses the core attachment anatomy, CSS and image fallback runtime.
 Its stretched native button opens a labelled image-preview dialog; the separate download link saves the actual SVG
 without opening the preview. Both remain usable without script in browsers with invoker commands. The preview follows
-the studio theme and supports Escape, its native close button and backdrop dismissal. Check the trigger/actions in
+the page's look and supports Escape, its native close button and backdrop dismissal. Check the trigger/actions in
 all skins and modes at desktop/mobile widths. The thumbnail has explicit dimensions, cover cropping and a fallback
 icon; the preview preserves the illustration's aspect ratio. The original SVG is shared with the Wicket `/attachments` showcase.
 
@@ -159,13 +178,12 @@ layouts. The catch-up field remains a native date input without script.
 
 The Plans and progress section previews the actual chart CSS/runtime over native SVG and a data disclosure.
 The adjacent month view uses server-style static HTML for October–December 2026; native fragment links
-switch the visible month without script. Both previews follow the selected skin/theme and navigation layout.
+switch the visible month without script. Both previews follow the page's look and the navigation layout.
 
-All nine skins are available in the selector: Vega, Lyra, Nova, Maia, Mira, Luma, Rhea, Sera and Sketch.
-Each loads its actual embedded bundle. Extra decorative card shadows apply only to Vega/Lyra, preserving
-the other skins' own card identities. Sketch's local handwriting fonts and OFL license are copied to
-`dist/fonts/balsamiq-sans/`; embedded handwriting does not affect the marketing page.
-Switching the selector also updates the accessible preview description to the selected skin's name.
+All nine skins can be picked: Vega, Lyra, Nova, Maia, Mira, Luma, Rhea, Sera and Sketch, each its actual standalone
+bundle. Extra decorative card shadows in the preview apply only to Vega/Lyra, preserving the other skins' own card
+identities. Sketch's local handwriting fonts and OFL license are copied to `dist/fonts/balsamiq-sans/`; with Sketch
+the whole page is handwritten, as an application in that skin is.
 
 The collection catalog links to all implemented families, including calendars/date pickers, month view, charts,
 data tables/pagination, disclosures, attachments and reusable layouts. The status copy lists the nine shipped

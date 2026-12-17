@@ -1,56 +1,33 @@
+// The landing page: its component preview's demos, the skin gallery, copy buttons and the narrow-screen menu.
+// The look (skin, theme, mode) belongs to the whole page: look.js and mode.js apply it, hero.js lets the visitor pick.
 (() => {
   'use strict';
+  const site = window.ShadwickSite;
   const preview = document.querySelector('#component-preview');
-  const skinSelect = document.querySelector('#skin');
   const layoutSelect = document.querySelector('#layout');
-  const themeSelect = document.querySelector('#theme');
-  const stylesheet = document.querySelector('#component-styles');
   const dialog = document.querySelector('#project-dialog');
   const confirmation = document.querySelector('#confirm-dialog');
   const sheet = document.querySelector('#details-sheet');
   const attachmentPreview = document.querySelector('#attachment-preview');
   const invoicePreview = document.querySelector('#studio-invoice-preview');
-  let skinRequest = 0;
 
-  // The preview, its overlays, toasts and the page's other palette samples share the chosen theme.
-  function applyTheme() {
-    const themed = [preview, dialog, confirmation, sheet, attachmentPreview, invoicePreview,
-      document.querySelector('#sw-toaster'), ...document.querySelectorAll('.palette')];
-    themed.forEach(element => {
-      if (!element) return;
-      if (themeSelect.value) element.dataset.theme = themeSelect.value;
-      else delete element.dataset.theme;
-    });
-  }
-  function syncToastTheme() {
-    const viewport = document.querySelector('#sw-toaster');
-    if (viewport) {
-      viewport.classList.add('studio-notifications');
-      viewport.classList.toggle('dark', preview.classList.contains('dark'));
-      applyTheme();
-    }
-  }
+  // The overlays and toasts are in <body>, so they take the page's look as they are.
   function notify(message) {
     Shadwick.toast(message, {variant: 'success', title: 'A little progress', duration: 6000});
-    syncToastTheme();
   }
-  function updateDescription() {
-    const automatic = window.ShadwickMode && ShadwickMode.getMode(preview) === 'system';
-    const theme = themeSelect.value ? `${themeSelect.selectedOptions[0].textContent} · ` : '';
-    document.querySelector('#preview-description').textContent = `${skinSelect.selectedOptions[0].textContent} · ${theme}${automatic ? 'System · ' : ''}${preview.classList.contains('dark') ? 'Dark' : 'Light'}`;
+  const capital = word => word.charAt(0).toUpperCase() + word.slice(1);
+  function describeLook() {
+    const look = site.get();
+    const resolved = ShadwickMode.isDark() ? 'Dark' : 'Light';
+    document.querySelector('#preview-description').textContent =
+      `${capital(look.skin)} · ${capital(look.theme)} · ${look.mode === 'system' ? `System (${resolved})` : resolved}`;
   }
   document.querySelector('.demo-submit').disabled = false;
   document.querySelector('#open-project').disabled = false;
   document.querySelector('#open-confirm').disabled = false;
   document.querySelector('#project-actions').disabled = false;
   document.querySelector('#open-sheet').disabled = false;
-  skinSelect.disabled = false;
   layoutSelect.disabled = false;
-  themeSelect.disabled = false;
-  themeSelect.addEventListener('change', () => {
-    applyTheme();
-    updateDescription();
-  });
   layoutSelect.addEventListener('change', () => {
     const navigation = document.querySelector('#studio-sidebar');
     const header = document.querySelector('.studio-workspace');
@@ -72,37 +49,9 @@
       part.toggleAttribute('data-panel-only', inHeader);
     });
   });
-  skinSelect.addEventListener('change', async () => {
-    const requested = skinSelect.value;
-    const sequence = ++skinRequest;
-    const next = document.createElement('link');
-    next.rel = 'stylesheet';
-    next.href = new URL(skinSelect.selectedOptions[0].dataset.stylesheet || `shadwick-${requested}.css`, stylesheet.href).href;
-    next.media = 'not all';
-    try {
-      await new Promise((resolve, reject) => {
-        next.addEventListener('load', resolve, {once: true});
-        next.addEventListener('error', reject, {once: true});
-        stylesheet.after(next);
-      });
-      if (sequence !== skinRequest) { next.remove(); return; }
-      stylesheet.href = next.href;
-      next.remove();
-      preview.dataset.skin = requested;
-      markCurrentSkin();
-      updateDescription();
-    } catch {
-      next.remove();
-      skinSelect.value = preview.dataset.skin;
-      notify('This skin could not load. Please try again.');
-    }
-  });
-  document.addEventListener('sw-mode-change', event => {
-    if (event.target !== preview) return;
-    [dialog, confirmation, sheet, attachmentPreview, invoicePreview].forEach(overlay => overlay.classList.toggle('dark', event.detail.dark));
-    syncToastTheme();
-    updateDescription();
-  });
+  describeLook();
+  document.addEventListener('shadwick-site-look', describeLook);
+  document.addEventListener('sw-mode-change', describeLook);
 
   document.querySelector('#close-java').addEventListener('click', () => Shadwick.closePopover('java-popover'));
 
@@ -262,53 +211,44 @@
   document.addEventListener('click', event => { if (siteMenu.open && !siteMenu.contains(event.target)) siteMenu.open = false; });
   siteMenu.addEventListener('focusout', event => { if (event.relatedTarget && !siteMenu.contains(event.relatedTarget)) siteMenu.open = false; });
 
-  // Skin gallery: each sample is a real bundle in its own frame; the preview can borrow any of them.
+  // Skin gallery: each sample is a real bundle in its own frame, in the page's theme and mode. Try picks the
+  // skin for the whole page, as the hero's picker does.
   const tiles = Array.from(document.querySelectorAll('.skin-tile'));
-  function markCurrentSkin() {
-    tiles.forEach(tile => tile.toggleAttribute('data-current', tile.dataset.skin === preview.dataset.skin));
+  function syncGallery() {
+    const look = site.get();
+    tiles.forEach(tile => {
+      const current = tile.dataset.skin === look.skin;
+      tile.toggleAttribute('data-current', current);
+      tile.querySelector('[data-skin-choice]').setAttribute('aria-pressed', String(current));
+      const frame = tile.querySelector('iframe');
+      try { if (frame.contentWindow.ShadwickSample) frame.contentWindow.ShadwickSample.show(look); } catch { /* not loaded yet */ }
+    });
   }
-  markCurrentSkin();
-  document.querySelectorAll('[data-skin-choice]').forEach(button => {
+  tiles.forEach(tile => {
+    const button = tile.querySelector('[data-skin-choice]');
     button.hidden = false;
-    button.addEventListener('click', () => {
-      if (skinSelect.value !== button.dataset.skinChoice) {
-        skinSelect.value = button.dataset.skinChoice;
-        skinSelect.dispatchEvent(new Event('change'));
-      }
-      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      document.querySelector('#components').scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'start'});
-      skinSelect.focus({preventScroll: true});
+    button.addEventListener('click', async () => {
+      if (!(await site.set({skin: button.dataset.skinChoice}))) notify('This skin could not load. Please try again.');
     });
   });
+  syncGallery();
+  document.addEventListener('shadwick-site-look', syncGallery);
+  document.addEventListener('sw-mode-change', syncGallery);
   // Same-origin samples report their card height; every frame takes the tallest so rows line up.
-  const gallery = document.querySelector('.skin-gallery');
   const sampleHeights = new Map();
+  let heightRules = null;
+  try {
+    heightRules = new CSSStyleSheet();
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, heightRules];
+  } catch { /* Without constructable stylesheets every frame keeps the default height. */ }
   window.addEventListener('message', event => {
     if (event.origin !== location.origin || !event.data || event.data.type !== 'shadwick-sample-height') return;
     const frame = tiles.map(tile => tile.querySelector('iframe')).find(candidate => candidate.contentWindow === event.source);
     const height = Number(event.data.height);
     if (!frame || !Number.isFinite(height) || height < 120 || height > 900) return;
     sampleHeights.set(frame, height);
-    gallery.style.setProperty('--sample-height', `${Math.max(...sampleHeights.values())}px`);
+    if (heightRules) heightRules.replaceSync(`.skin-gallery { --sample-height: ${Math.max(...sampleHeights.values())}px; }`);
   });
-  const sampleModes = document.querySelector('.skin-mode');
-  sampleModes.hidden = false;
-  sampleModes.addEventListener('click', event => {
-    const choice = event.target.closest('[data-sample-mode]');
-    if (!choice) return;
-    sampleModes.querySelectorAll('[data-sample-mode]').forEach(button => button.setAttribute('aria-pressed', String(button === choice)));
-    const fragment = choice.dataset.sampleMode === 'dark' ? '#dark' : '#light';
-    tiles.forEach(tile => {
-      const frame = tile.querySelector('iframe');
-      frame.src = frame.src.split('#')[0] + fragment;
-    });
-  });
-
-  const codeCopy = document.querySelector('[data-copy-active]');
-  document.querySelectorAll('#code-tabs [role="tabpanel"]').forEach(panel => {
-    panel.addEventListener('sw-tabs-show', () => { codeCopy.disabled = !panel.querySelector('code'); });
-  });
-  document.querySelector('#code-result-button').addEventListener('click', () => notify('Saved. In your app, Wicket would call save() on the server.'));
 
   async function copy(text) {
     if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return; }
@@ -323,12 +263,9 @@
     field.remove();
     if (!succeeded) throw new Error('Clipboard unavailable');
   }
-  document.querySelectorAll('[data-copy], [data-copy-text], [data-copy-active]').forEach(button => {
+  document.querySelectorAll('[data-copy], [data-copy-text]').forEach(button => {
     button.addEventListener('click', async () => {
-      // The code window copies whichever file tab is showing; the rendered result copies its markup.
-      const active = button.hasAttribute('data-copy-active')
-        && button.closest('.sw-tabs').querySelector('[role="tabpanel"]:not([hidden]) code');
-      const text = button.dataset.copyText ?? (active ? active.textContent : document.getElementById(button.dataset.copy).textContent);
+      const text = button.dataset.copyText ?? document.getElementById(button.dataset.copy).textContent;
       try { await copy(text); notify('Copied. Go make something good.'); }
       catch { notify('Copy is unavailable here. You can select and copy the code directly.'); }
       button.focus();
