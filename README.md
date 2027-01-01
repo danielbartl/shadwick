@@ -16,16 +16,14 @@ renaming `Oat` to `Sw`.
 > wizards, filters, master–detail views, load-more lists, CRUD tables and calendar heatmaps, messages, items, stat cards,
 > code blocks, a sign-in form and error pages, every Lucide icon,
 > in ten skins (vega, lyra, nova, maia, mira, luma, rhea, sera, sketch and, new in 0.4.1, siva), light and dark, with application themes and status colours. Standalone and embedded CSS bundles. Busy buttons, progress/meter controls and star ratings. Built-in messages in nine languages.
-> Available on Maven Central as `dev.jbaby:shadwick:0.4.0`.
+> Available on Maven Central as `dev.jbaby:shadwick:0.4.1`.
 
 Read the [component documentation](docs/README.md) for focused guides, matching markup, accessibility notes and
 API references generated from the Java source. The existing README anchors below link to those guides.
 
-Shadwick `0.4.0` is published on Maven Central. It closes the gaps found while porting a real help-desk application
-from Thymeleaf and Shadleaf: applications word Shadwick's texts in their own properties, menus link to URLs, link
-filters take a default, message boxes can refuse a message, and new guides cover Spring Boot and coming from Shadleaf.
-A few 0.3.0 declarations changed; the release notes say what to change.
-See the [0.4.0 release notes](docs/releases/0.4.0.md), [release preparation](docs/guides/releases.md) and the
+Shadwick `0.4.1` is published on Maven Central. It adds the [siva skin](docs/guides/skins.md#siva), submit buttons that
+save once however often they are clicked, and a page's own properties that word every text. No 0.4.0 declaration changed.
+See the [0.4.1 release notes](docs/releases/0.4.1.md), [release preparation](docs/guides/releases.md) and the
 [changelog](CHANGELOG.md).
 
 The examples build their initial component trees in `onInitialize()`, with named methods for forms, fields and
@@ -48,7 +46,7 @@ released API and stored-page contracts. Add the published Maven dependency:
 <dependency>
     <groupId>dev.jbaby</groupId>
     <artifactId>shadwick</artifactId>
-    <version>0.4.0</version>
+    <version>0.4.1</version>
 </dependency>
 ```
 

@@ -26,7 +26,7 @@ page typography. Apps copying the CSS elsewhere must also copy its `../fonts/bal
 
 ## Siva
 
-> **New in 0.4.1, not yet released.**
+> **New in 0.4.1.**
 
 `Skin.SIVA` is the look of [HelpDesk](https://github.com/sivaprasadreddy/helpdesk), the sample application by Siva
 Prasad Reddy K. it is named after. Controls have vega's sizes and spacing, so an application can switch between the two
