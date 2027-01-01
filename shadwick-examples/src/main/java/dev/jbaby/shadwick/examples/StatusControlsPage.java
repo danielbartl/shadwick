@@ -42,6 +42,7 @@ public class StatusControlsPage extends BasePage {
         addProgressAndMeters();
         addBusyActions();
         addLoadingExport();
+        addSaveOnce();
         addRatingExamples();
         addSurveyForm();
     }
@@ -184,6 +185,24 @@ public class StatusControlsPage extends BasePage {
                         target.add(status);
                     }
                 }.setBusyIndicator(true).setTrigger("Open busy dialog"));
+    }
+
+    // Saves and leads to a page, as most forms do: a double click must save once, also while the next page is loading
+    private void addSaveOnce() {
+        Model<Integer> saved = Model.of(0);
+        Label status = new Label("savedStatus", (IModel<String>) () -> "Times saved: " + saved.getObject());
+        Form<Void> form = new Form<>("saveOnce");
+        SwSubmitButton save =
+                SwSubmitButton.onSubmit(
+                        "save",
+                        "Save and continue",
+                        target -> {
+                            saved.setObject(saved.getObject() + 1);
+                            setResponsePage(getPage());
+                        });
+        save.setMarkupId("save-once");
+        form.add(save, status);
+        add(form);
     }
 
     // A long-running export the server tracks: its button is busy from the first render until the export ends

@@ -8,10 +8,17 @@ Development continues on `0.5.0-SNAPSHOT`.
 
 - `SwCsvExport.download(owner, provider, columns, fileName)`: a CSV download in the component's locale, with headers
   worded in the properties of its page. The data table's "Export CSV" uses it.
+- A submit button saves once: `SwSubmitButton` and the confirm button of `SwDialog` ignore further clicks, and Enter,
+  while their request is running. `setIgnoreRepeatedClicks(false)` turns it off for a button people click several times
+  in a row and mean each click. For an `AjaxButton` of your own, add `IgnoreRepeatedClicksBehavior`.
 - `LocalizedText.get(component, model)`: a model's text, looked up for a component, for behaviors of your own.
 
 ### Fixed
 
+- A control with `setBusyIndicator(true)` or `AjaxBusyBehavior` whose response leads to another page stays busy until
+  the browser has left the page. Before, it worked again while the next page was loading, and a second click repeated
+  the action.
+- A busy control works again when an "active" Ajax channel ignored its request. Before, it stayed busy for good.
 - A `ResourceModel` whose key is in a page's properties now works for every text. Before, many texts, such as those of
   `MenuItem`, `SwPagingNavigator.setLabel`, `SwSelect.setPlaceholder`, chart titles and a data table's column headers,
   failed the page with "Unable to find property", or showed the model's default text if it had one. Keys in the

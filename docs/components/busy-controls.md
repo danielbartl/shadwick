@@ -21,6 +21,26 @@ loading indicator. No inline styles/handlers or new CSP allowances are required.
 resources. The guard covers repeated activation of that control; application-level idempotency remains the
 application's responsibility.
 
+When the response leads to another page (`setResponsePage`), the control stays busy until the browser has left this
+one, so a click while the next page is loading doesn't repeat the action. If the browser stays, for instance because
+the address was a download, the control works again after ten seconds.
+
+> **Changed in 0.5.0.** In 0.4.0 the control worked again as soon as the response had arrived.
+
+## Saving once
+
+> **New in 0.5.0.** In 0.4.0 a submit button ignores repeated clicks only with `setBusyIndicator(true)`.
+
+`SwSubmitButton` and the confirm button of a [dialog](dialog.md) ignore further clicks, and Enter, while their request
+is running, so a double click saves once. Nothing shows; add `setBusyIndicator(true)` for work that takes a moment. For
+a button people click several times in a row, and mean each click, turn it off:
+
+```java
+form.add(SwSubmitButton.onSubmit("addRow", "Add a row", target -> addRow()).setIgnoreRepeatedClicks(false));
+```
+
+For an `AjaxButton` of your own, add `new IgnoreRepeatedClicksBehavior()`.
+
 ## Loading from the server
 
 > **New in 0.3.0.** `setLoading` isn't in 0.2.0.

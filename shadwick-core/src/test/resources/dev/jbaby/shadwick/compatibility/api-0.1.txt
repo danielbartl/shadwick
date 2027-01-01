@@ -44,6 +44,7 @@ CTOR public dev.jbaby.shadwick.behaviors.FeedbackToastsBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.FeedbackToastsBehavior(org.apache.wicket.feedback.IFeedbackMessageFilter)
 CTOR public dev.jbaby.shadwick.behaviors.FieldGroupBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.GridBehavior()
+CTOR public dev.jbaby.shadwick.behaviors.IgnoreRepeatedClicksBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.InputGroupBehavior()
 CTOR public dev.jbaby.shadwick.behaviors.InputGroupButtonBehavior()
@@ -1878,6 +1879,7 @@ METHOD public dev.jbaby.shadwick.components.SwSteps dev.jbaby.shadwick.component
 METHOD public dev.jbaby.shadwick.components.SwSteps dev.jbaby.shadwick.components.SwSteps.setLabel(org.apache.wicket.model.IModel<java.lang.String>)
 METHOD public dev.jbaby.shadwick.components.SwSteps dev.jbaby.shadwick.components.SwSteps.setOnSelect(dev.jbaby.shadwick.util.SerializableBiConsumer<org.apache.wicket.ajax.AjaxRequestTarget, java.lang.Integer>)
 METHOD public dev.jbaby.shadwick.components.SwSubmitButton dev.jbaby.shadwick.components.SwSubmitButton.setBusyIndicator(boolean)
+METHOD public dev.jbaby.shadwick.components.SwSubmitButton dev.jbaby.shadwick.components.SwSubmitButton.setIgnoreRepeatedClicks(boolean)
 METHOD public dev.jbaby.shadwick.components.SwSubmitButton dev.jbaby.shadwick.components.SwSubmitButton.setLoading(boolean)
 METHOD public dev.jbaby.shadwick.components.SwSubmitButton dev.jbaby.shadwick.components.SwSubmitButton.setLoading(org.apache.wicket.model.IModel<java.lang.Boolean>)
 METHOD public dev.jbaby.shadwick.components.SwSubmitButton dev.jbaby.shadwick.components.SwSubmitButton.setSize(dev.jbaby.shadwick.behaviors.ButtonBehavior$Size)
@@ -2792,6 +2794,7 @@ METHOD public void dev.jbaby.shadwick.behaviors.DropdownMenuLabelBehavior.onComp
 METHOD public void dev.jbaby.shadwick.behaviors.FeedbackToastsBehavior.onEvent(org.apache.wicket.Component,org.apache.wicket.event.IEvent<?>)
 METHOD public void dev.jbaby.shadwick.behaviors.FeedbackToastsBehavior.renderHead(org.apache.wicket.Component,org.apache.wicket.markup.head.IHeaderResponse)
 METHOD public void dev.jbaby.shadwick.behaviors.GridBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
+METHOD public void dev.jbaby.shadwick.behaviors.IgnoreRepeatedClicksBehavior.renderHead(org.apache.wicket.Component,org.apache.wicket.markup.head.IHeaderResponse)
 METHOD public void dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
 METHOD public void dev.jbaby.shadwick.behaviors.InputGroupBehavior.onComponentTag(org.apache.wicket.Component,org.apache.wicket.markup.ComponentTag)
 METHOD public void dev.jbaby.shadwick.behaviors.InputGroupBehavior.renderHead(org.apache.wicket.Component,org.apache.wicket.markup.head.IHeaderResponse)
@@ -2967,6 +2970,7 @@ TYPE public class dev.jbaby.shadwick.behaviors.DropdownMenuLabelBehavior extends
 TYPE public class dev.jbaby.shadwick.behaviors.FeedbackToastsBehavior extends org.apache.wicket.behavior.Behavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.FieldGroupBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.GridBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
+TYPE public class dev.jbaby.shadwick.behaviors.IgnoreRepeatedClicksBehavior extends org.apache.wicket.behavior.Behavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.InputGroupAddonBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.InputGroupBehavior extends dev.jbaby.shadwick.behaviors.StyledBehavior implements []
 TYPE public class dev.jbaby.shadwick.behaviors.InputGroupButtonBehavior extends dev.jbaby.shadwick.behaviors.ButtonBehavior implements []

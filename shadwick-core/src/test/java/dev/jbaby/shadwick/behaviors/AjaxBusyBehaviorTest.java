@@ -5,6 +5,7 @@ import dev.jbaby.shadwick.components.SwButton;
 import dev.jbaby.shadwick.components.SwDialog;
 import dev.jbaby.shadwick.components.SwSubmitButton;
 import org.apache.wicket.MarkupContainer;
+import org.apache.wicket.ajax.AjaxEventBehavior;
 import org.apache.wicket.markup.IMarkupResourceStreamProvider;
 import org.apache.wicket.markup.html.WebPage;
 import org.apache.wicket.markup.html.form.Form;
@@ -85,6 +86,18 @@ class AjaxBusyBehaviorTest {
         @Override
         public IResourceStream getMarkupResourceStream(MarkupContainer container, Class<?> type) {
             return new StringResourceStream("<html><body><form wicket:id='form'><button wicket:id='save'></button></form></body></html>");
+        }
+    }
+
+    /** A dialog. */
+    public static class DialogPage extends WebPage implements IMarkupResourceStreamProvider {
+        public DialogPage(SwDialog dialog) {
+            add(dialog);
+        }
+
+        @Override
+        public IResourceStream getMarkupResourceStream(MarkupContainer container, Class<?> type) {
+            return new StringResourceStream("<html><body><div wicket:id='dialog'></div></body></html>");
         }
     }
 
@@ -185,5 +198,69 @@ class AjaxBusyBehaviorTest {
 
         // then
         assertThat(html()).doesNotContain("Shadwick.busy.start(attrs)", "data-sw-busy-label");
+    }
+
+    @Test
+    void givenASubmitButtonAsItIs_whenItRenders_thenItIgnoresRepeatedClicksAndShowsNothing() {
+        // given
+        SwSubmitButton button = SwSubmitButton.onSubmit("save", "Save", target -> {});
+
+        // when
+        tester.startPage(new SubmitPage(button));
+
+        // then
+        assertThat(html()).contains("busy.js", "return !attrs.swBusyRejected", "Shadwick.busy.before(attrs)", "Shadwick.busy.complete(attrs, jqXHR)")
+                .containsOnlyOnce("Shadwick.busy.start(attrs, true)")
+                .doesNotContain("data-sw-busy-label");
+    }
+
+    @Test
+    void givenRepeatedClicksAreMeant_whenASubmitButtonRenders_thenItCountsThemAll() {
+        // given
+        SwSubmitButton button = SwSubmitButton.onSubmit("save", "Add a row", target -> {}).setIgnoreRepeatedClicks(false);
+
+        // when
+        tester.startPage(new SubmitPage(button));
+
+        // then
+        assertThat(html()).doesNotContain("Shadwick.busy.start", "busy.js");
+    }
+
+    @Test
+    void givenIgnoringSetTwice_whenASubmitButtonRenders_thenItIgnoresRepeatedClicksOnce() {
+        // given
+        SwSubmitButton button = SwSubmitButton.onSubmit("save", "Save", target -> {})
+                .setIgnoreRepeatedClicks(false).setIgnoreRepeatedClicks(true).setIgnoreRepeatedClicks(true);
+
+        // when
+        tester.startPage(new SubmitPage(button));
+
+        // then
+        assertThat(html()).containsOnlyOnce("Shadwick.busy.start(attrs, true)");
+    }
+
+    @Test
+    void givenAnotherAjaxEventOnASubmitButton_whenItRenders_thenOnlyTheSubmitIgnoresRepeatedClicks() {
+        // given
+        SwSubmitButton button = SwSubmitButton.onSubmit("save", "Save", target -> {});
+        button.add(AjaxEventBehavior.onEvent("mouseenter", target -> {}));
+
+        // when
+        tester.startPage(new SubmitPage(button));
+
+        // then
+        assertThat(html()).contains("mouseenter").containsOnlyOnce("Shadwick.busy.start(attrs, true)");
+    }
+
+    @Test
+    void givenAPageWithADialog_whenItRenders_thenItsConfirmButtonIgnoresRepeatedClicks() {
+        // given
+        SwDialog dialog = new SwDialog("dialog", "Confirm");
+
+        // when
+        tester.startPage(new DialogPage(dialog));
+
+        // then
+        assertThat(html()).containsOnlyOnce("Shadwick.busy.start(attrs, true)");
     }
 }
