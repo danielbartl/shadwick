@@ -367,7 +367,7 @@ class QuickParityBrowserTest {
             // A link item: the keyboard focus rings the item, the pointer tints it
             Locator team = p.getByTestId("team");
             Locator ada = team.locator("> ul > li.sw-item").first();
-            assertThat(ada).hasCSS("background-color", transparent);
+            assertThat(ada).hasCSS("background-color", skin.equals("siva") ? tokenColour(p, "--card") : transparent);
             setting.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Enable")).focus();
             p.keyboard().press("Tab");
             assertThat(team.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Ada Lovelace"))).isFocused();
