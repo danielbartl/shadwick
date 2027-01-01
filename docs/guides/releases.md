@@ -1,10 +1,33 @@
 # Release preparation
 
-The latest release, `dev.jbaby:shadwick:0.4.0`, is published on Maven Central, targeting Wicket 11.0.0, Java 21+
+The latest release, `dev.jbaby:shadwick:0.4.1`, is published on Maven Central, targeting Wicket 11.0.0, Java 21+
 and Servlet 6.1+. The packaging/signing workflow uses Java 21; release tags are immutable (`v0.1.0`, `v0.2.0`,
-`v0.3.0`, `v0.4.0`).
+`v0.3.0`, `v0.4.0`, `v0.4.1`).
 Development continues on the next snapshot. The steps below apply to every release; the 0.1.0 sections record the
 first release's freeze.
+
+## 0.4.1 — 1 January 2027
+
+The [tagged source](https://github.com/danielbartl/shadwick/tree/v0.4.1) passed the complete
+[Build workflow with 22 jobs](https://github.com/danielbartl/shadwick/actions/runs/53146402612). 0.4.1 adds the siva skin
+and fixes what came up while two applications moved to 0.4.0; the
+[release notes](https://github.com/danielbartl/shadwick/blob/main/docs/releases/0.4.1.md) list it. The first Build run of
+the prepared commit failed in `QuickParityBrowserTest`, which expected an outlined item without a background, while
+siva's has the card's. The tag is on the corrected test, which changes no library file.
+
+[Stage release](https://github.com/danielbartl/shadwick/actions/runs/53153066662), started with its new button, created
+the tag and uploaded deployment `1d783ebc-ee0e-4c62-8533-3ac6de97a3c6`, which Central validated. Before publishing:
+
+- the bundle passed `check-release.py bundle`, its payloads matched the draft release's files and `SHA256SUMS`, and both
+  POMs matched the tagged source;
+- the JAR (with all 40 CSS bundles) and the sources were byte-identical to a local Java 21 build of the tag. The Javadoc
+  JAR differed only in two licence files of the JDK that CI's adds;
+- all five signatures name key `2C2AD8BB3979FE4A4E2269241EF738AE00E644CF`, as 0.4.0's do.
+
+The deployment was published in Central Portal, and Central served the files within minutes. The ten public Central files
+(five payloads, five signatures) are byte-identical to the verified staging files. A Java 21 consumer with an empty local
+repository resolved the parent and library from Central and compiled against `Skin.SIVA`, `IgnoreRepeatedClicksBehavior`
+and `SwCsvExport`. The GitHub release carries the same verified files.
 
 ## 0.4.0 — 14 December 2026
 

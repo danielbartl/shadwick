@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+Development continues on `0.5.0-SNAPSHOT`.
+
 ## 0.4.1 — 2027-01-01
 
 Published as `dev.jbaby:shadwick:0.4.1`, from tag `v0.4.1`. 0.4.1 adds the siva skin and fixes what came up while two

@@ -9,14 +9,12 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
 
 ## Current state (2027-01-01)
 
-- **0.1.0** (2026-11-09), **0.2.0** (2026-11-17), **0.3.0** (2026-12-07) and **0.4.0** (2026-12-14, on Central
-  2026-12-15) are published on Maven Central with immutable annotated tags `v0.1.0` … `v0.4.0` and GitHub releases.
+- **0.1.0** (2026-11-09), **0.2.0** (2026-11-17), **0.3.0** (2026-12-07), **0.4.0** (2026-12-14) and **0.4.1**
+  (2027-01-01) are published on Maven Central with immutable annotated tags `v0.1.0` … `v0.4.1` and GitHub releases.
   Never retag, restage or republish them.
-- `main` is **0.4.1** / SCM `v0.4.1`, prepared for release on 2027-01-01: the siva skin, saving once, and the
-  `ResourceModel` fix. Release steps in `docs/guides/releases.md`; afterwards: drop ", not yet released", update
-  README/docs index/compatibility/landing to 0.4.1 (with siva on the landing page), move to 0.5.0-SNAPSHOT / SCM HEAD.
-  0.4.0 closed the gaps the HelpDesk port found (items B1–D3, `ROADMAP.md`, which keeps its rules for new items).
-- The HelpDesk port runs on 0.4.0; its Siva look is the `siva` skin, for 0.4.1. `PARITY.md` (Shadleaf 1.2.0, 325
+- `main` is **0.5.0-SNAPSHOT** / SCM `HEAD`. 0.4.1 added the siva skin, saving once and the `ResourceModel` fix; 0.4.0
+  closed the gaps the HelpDesk port found (items B1–D3, `ROADMAP.md`, which keeps its rules for new items).
+- The HelpDesk port runs on 0.4.0; its Siva look is the `siva` skin of 0.4.1. `PARITY.md` (Shadleaf 1.2.0, 325
   attributes): edit its rows by hand and recount the summary from the rows (Shadleaf's attribute tables are its
   templates' `<sl:prop>` declarations).
 - Later chart scope (not planned yet): custom/diverging colour bands, stacked radial series, radar
@@ -31,9 +29,10 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
 - Railway runs the examples app via its GitHub integration on `main`: Clover Studio at
   https://shadwick-production.up.railway.app/ (`/studio` alias), component catalog at `/components`.
   Railway service UUID is hard-coded in both Dockerfile cache-mount IDs (`s/<service UUID>-<path>`); keep in sync.
-- Releases: `release.yml` stages (needs full green Build CI for the exact tagged SHA; autoPublish=false),
-  `publish.yml` publishes a VALIDATED deployment (run status-only first). Procedure: `docs/guides/releases.md`.
-  Signing/Central credentials live only in repository secrets. Signing key fingerprint
+- Releases: `release.yml` (Stage release, **Run workflow** on `main`, no inputs) tags and stages the newest commit with a
+  full green Build, if nothing released changed since; autoPublish=false, so publish in Central Portal or with
+  `publish.yml` (status-only first). A cloud session can't push tags: use the button. Procedure:
+  `docs/guides/releases.md`. Signing/Central credentials live only in repository secrets. Signing key fingerprint
   2C2AD8BB3979FE4A4E2269241EF738AE00E644CF (public key on keys.openpgp.org).
 - Commit/push only when asked; pushing `main` publishes the website and redeploys Railway.
 
@@ -161,8 +160,8 @@ attachment. Don't call overridable factories from superclass constructors.
   what to change in the application.
 - Quality bar for UI work: all skins, light/dark, RTL, forced colours, reduced motion, 320px, embedded bundle,
   no-script fallback, strict CSP, WCAG 2.2 AA (axe), Chromium + Firefox.
-- Docs: unreleased additions/changes in guides get a callout "**New in 0.4.1, not yet released.**" /
-  "**Changed in 0.4.1, not yet released.**" (compare against v0.4.0's API baseline); drop ", not yet released" at
+- Docs: unreleased additions/changes in guides get a callout "**New in 0.5.0, not yet released.**" /
+  "**Changed in 0.5.0, not yet released.**" (compare against v0.4.1's API baseline); drop ", not yet released" at
   release. Add new public `Sw*` types to `docs/catalog.json` `apis`; add a `CHANGELOG.md` Unreleased entry.
   The landing page names the released version only.
 - Never weaken assertions or add axe exclusions to make tests pass; fix the cause.
@@ -323,13 +322,12 @@ rules that are easy to break.
   2026-12-14): the Spring Boot guide shows it, the Fullstack4j starter ships it (Wicket, Shadwick and every jar built
   on Wicket). Bean Validation recipe: examples' `UseCaseViolations`. `ApplicationTexts` skips Shadwick's classes on
   the path: its package and its jar (either alone fails: the examples' package, a shaded jar).
-- **Siva skin (2026-12-31, for 0.4.1):** HelpDesk's look (MIT, its author agrees with the name), as `@import
+- **Siva skin (2026-12-31, 0.4.1):** HelpDesk's look (MIT, its author agrees with the name), as `@import
   "./vega.css"` plus the differences: a vega change reaches siva by itself, so check siva after one. The only skin with
   colours of its own, tokens in `@layer base` so a theme still wins. `--siva-ink` is the shadow; `--siva-on-<status>` is
   the text on a solid status colour, picked by that colour's lightness, so it holds under any theme. Text on
-  `--sidebar` must use `--sidebar-foreground`. Landing page, its skin picker and social card still show the nine skins
-  of 0.4.0: add siva there (`site/skins.mjs`, `look.js`, `index.html`, `social-card.html`, `site/README.md`) with the
-  0.4.1 release.
+  `--sidebar` must use `--sidebar-foreground`. On the site it starts in its
+  own colours (`look.js` `COLOURED`): the site's Clover theme would hide them.
 - **Breaking changes:** see Working agreements. Done so far (2026-12-04): `MenuItem` got six record components
   (O10) and lost its 6/8-argument constructors; `SwIcon.register`, `Curve.STEP` and `dropdownMenuLabel(boolean)` were
   removed; `SwChart.ValueFormat` became `components.ValueFormat` (L1); `ButtonBehavior.Size` is ordered small to large;
