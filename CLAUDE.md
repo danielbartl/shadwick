@@ -184,8 +184,8 @@ attachment. Don't call overridable factories from superclass constructors.
   page change broke an earlier item's case unnoticed when only the new case ran). `ShowcaseBrowserTest`
   (vega, sketch; ~25 min) only once per batch of items and before a push (user's choice, 2026-12-04).
 - Browser tests (`-Pbrowser`, `@Tag("browser")`): Playwright + axe, fail on console errors. Optional
-  `-Dshadwick.browser.skins=<skin>`; `-Dsurefire.reportNameSuffix=...`. CI shards ShowcaseBrowserTest per skin and
-  component classes automatically.
+  `-Dshadwick.browser.skins=<skin>`; `-Dsurefire.reportNameSuffix=...`. CI shards ShowcaseBrowserTest and
+  QuickParityBrowserTest by skin (a new skin goes into both lists in `build.yml`) and the other classes automatically.
 - Docs: Node tests with the Maven-managed Node (`--test-isolation=none`), `node site/build.mjs` + `site/check.mjs`.
 - Browser-test lessons:
   - Wait on observable conditions (finite animations, `Wicket.channelManager` idle, POST responses), never sleeps.
