@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.components.chart;
 
+import dev.jbaby.shadwick.components.ValueFormat;
 import dev.jbaby.shadwick.components.SwButton;
 import org.apache.wicket.MarkupContainer;
 import org.apache.wicket.markup.IMarkupResourceStreamProvider;
@@ -539,5 +540,21 @@ class SwRadialChartTest {
         assertThat(html()).contains("<component", "Latest", "Scale: 0 – 120", "sw-chart-series-4", "New category", "stroke-linecap=\"round\"")
                 .doesNotContain("<redirect");
         assertThat(tags("sw-radial-hit")).hasSize(2);
+    }
+
+    @Test
+    void givenIntegers_whenTheRingsRender_thenTheirScaleEndsAtTheWholeNumberItNames() {
+        // given
+        // 1.1 would put the end of a scale with fractions at 1.5
+        var rows = List.of(new Row("A", 1.1));
+        render(chart(rows).setMaximum(2).setValueFormat(ValueFormat.INTEGER));
+        String ofTwo = bar(0).getAttribute("d");
+
+        // when
+        render(chart(rows).setAutoScale().setValueFormat(ValueFormat.INTEGER));
+
+        // then
+        assertThat(tags("sw-radial-scale").get(0).getValue()).isEqualTo("Scale: 0 – 2");
+        assertThat(bar(0).getAttribute("d")).isEqualTo(ofTwo);
     }
 }

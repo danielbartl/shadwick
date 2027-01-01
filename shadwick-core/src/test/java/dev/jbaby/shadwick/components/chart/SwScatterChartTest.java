@@ -508,4 +508,20 @@ class SwScatterChartTest {
         assertThat(html()).contains("<component", "Updated team", "New point", "sw-chart-series-3", "M0,-6").doesNotContain("<redirect");
         assertThat(points()).hasSize(1);
     }
+
+    @Test
+    void givenSmallCountsAsIntegers_whenTheScatterRenders_thenNoAxisLabelRepeats() {
+        // given
+        var series = ScatterSeries.of("Team", Model.ofList(List.of(new Row("A", 0, 0), new Row("B", 2, 1))), Row::name, Row::x, Row::y);
+        var chart = new SwScatterChart("chart").addSeries(series)
+                .setXValueFormat(ValueFormat.INTEGER).setYValueFormat(ValueFormat.INTEGER);
+
+        // when
+        tester.startComponentInPage(chart);
+
+        // then
+        assertThat(html()).contains("<span>1</span><span>0</span></div>",
+                "<span><span>0</span></span><span><span>1</span></span><span><span>2</span></span></div>");
+        assertThat(html()).doesNotContain("<span>1</span><span>1</span>");
+    }
 }

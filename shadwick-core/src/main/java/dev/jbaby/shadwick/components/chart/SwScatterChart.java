@@ -160,7 +160,8 @@ public class SwScatterChart extends Panel {
             minimum -= padding;
             maximum += padding;
         }
-        return SwChart.ticks(minimum, maximum, horizontal ? xTickCount : yTickCount);
+        return SwChart.ticks(minimum, maximum, horizontal ? xTickCount : yTickCount,
+                (horizontal ? xFormat : yFormat).named == ValueFormat.INTEGER);
     }
 
     private static String required(String value, String message) {

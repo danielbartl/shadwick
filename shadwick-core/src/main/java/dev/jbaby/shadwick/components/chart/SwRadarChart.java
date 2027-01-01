@@ -160,7 +160,8 @@ public class SwRadarChart<T> extends Panel {
     private BigDecimal automaticMaximum(BigDecimal largest) {
         if (largest.signum() == 0) return BigDecimal.ONE;
         if (largest.doubleValue() == 0) return largest;
-        double[] ticks = SwChart.ticks(0, largest.doubleValue(), levels + 1);
+        double[] ticks = SwChart.ticks(0, largest.doubleValue(), levels + 1,
+                valueFormat == null && namedFormat == ValueFormat.INTEGER);
         return BigDecimal.valueOf(ticks[ticks.length - 1]).max(largest);
     }
 

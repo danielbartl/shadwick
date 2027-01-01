@@ -96,7 +96,7 @@ chart.setValueTickCount(5)
 ```
 
 `setValueTickCount(2..20)` requests an approximate numeric tick count; nice domain rounding can add a tick. The
-default is 5. `setMaxCategoryTicks(1..1000)` defaults to 8 and `setMinCategoryTickGap(0..100)` to 5 pixels. With script,
+default is 5. From 0.5.0, an axis with `ValueFormat.INTEGER` has whole numbers only, so small numbers get fewer ticks. `setMaxCategoryTicks(1..1000)` defaults to 8 and `setMinCategoryTickGap(0..100)` to 5 pixels. With script,
 category labels are measured after font/size/direction changes; clipped or overlapping candidates are hidden while
 respecting the maximum and minimum gap. Without script, a uniformly spaced subset remains, thinned further on
 narrow screens. Horizontal bars retain every wrapped category row; numeric tick configuration still applies.

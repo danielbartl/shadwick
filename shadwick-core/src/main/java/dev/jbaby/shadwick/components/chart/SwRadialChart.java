@@ -177,10 +177,11 @@ public class SwRadialChart<T> extends Panel {
         return rows;
     }
 
-    private static BigDecimal automaticMaximum(BigDecimal largest) {
+    private BigDecimal automaticMaximum(BigDecimal largest) {
         if (largest.signum() == 0) return BigDecimal.ONE;
         if (largest.doubleValue() == 0) return largest;
-        double[] ticks = SwChart.ticks(0, largest.doubleValue());
+        double[] ticks = SwChart.ticks(0, largest.doubleValue(), 5,
+                valueFormat == null && namedFormat == ValueFormat.INTEGER);
         return BigDecimal.valueOf(ticks[ticks.length - 1]).max(largest);
     }
     private static String escape(String value) { return Strings.escapeMarkup(Objects.toString(value, "")).toString(); }
