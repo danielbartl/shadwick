@@ -1396,7 +1396,7 @@ class ShowcaseBrowserTest {
             popup.evaluate("n => Promise.all(n.getAnimations().map(a => a.finished))");
             assertThat(popup.boundingBox().y).isGreaterThanOrEqualTo(top.boundingBox().y + top.boundingBox().height);
             tab.emulateMedia(new Page.EmulateMediaOptions().setForcedColors(ForcedColors.ACTIVE));
-            assertThat(popup).hasCSS("border-top-width", "1px");
+            assertThat(popup).hasCSS("border-top-width", "siva".equals(skin) ? "2px" : "1px");
             tab.keyboard().press("Escape");
             tab.emulateMedia(new Page.EmulateMediaOptions().setForcedColors(ForcedColors.NONE));
         });
