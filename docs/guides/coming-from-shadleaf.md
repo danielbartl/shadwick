@@ -16,6 +16,7 @@ written for Shadleaf's classes matches nothing under Shadwick, and the page just
   sidebar colours, the status colours) on `:root` and `.dark`. A Shadleaf theme's token block works as it is; load the
   stylesheet as a Shadwick [theme](theming.md#themes).
 - **The skins.** The same nine: vega, lyra, nova, maia, mira, luma, rhea, sera and sketch, with the same geometry.
+  Siva is Shadwick's own addition.
 - **The attributes.** Variants and sizes are `data-variant` and `data-size` with the same values, and the default
   variant or size writes no attribute, so `:not([data-variant])` still selects it. State is native or ARIA, as in
   Shadleaf: `aria-current="page"`, `aria-invalid`, `aria-expanded`, `:checked`, `[open]`.

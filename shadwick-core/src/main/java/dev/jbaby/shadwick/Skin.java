@@ -37,7 +37,13 @@ public enum Skin {
     SERA,
 
     /** Hand-drawn wireframes with locally bundled Balsamiq Sans. */
-    SKETCH;
+    SKETCH,
+
+    /**
+     * Thick ink outlines, hard shadows and bright colours, after Siva Prasad Reddy K.'s HelpDesk. The one skin with
+     * colours of its own, which a theme still replaces; its font, Bricolage Grotesque, is bundled.
+     */
+    SIVA;
 
     /** The name used in the stylesheet's file name, e.g. {@code vega} for {@code shadwick-vega.css}. */
     public String id() {

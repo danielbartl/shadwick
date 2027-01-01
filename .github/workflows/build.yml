@@ -71,6 +71,7 @@ jobs:
           - {group: showcase-rhea, skins: rhea}
           - {group: showcase-sera, skins: sera}
           - {group: showcase-sketch, skins: sketch}
+          - {group: showcase-siva, skins: siva}
           - {group: components-0, shard: 0}
           - {group: components-1, shard: 1}
           - {group: components-2, shard: 2}

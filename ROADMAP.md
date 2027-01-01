@@ -68,7 +68,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 - **Project conventions.** Follow `AGENTS.md` and the composition rules in `docs/CONTRIBUTING.md`. No Spring
   dependency. No inline scripts, event handlers or `style` attributes (strict CSP). No utility classes in the
   CSS bundles.
-- **Quality bar.** All nine skins, light and dark, RTL, forced colors, a 320px viewport, WCAG 2.2 AA (axe in the
+- **Quality bar.** All skins, light and dark, RTL, forced colors, a 320px viewport, WCAG 2.2 AA (axe in the
   browser tests). New user-visible strings in all nine message sets.
 - **Docs.** Update the component guide with a `> **New in 0.3.0, not yet released.**` note (drop ", not yet
   released" at the 0.3.0 release); add every new public `Sw*` type to the
@@ -78,7 +78,7 @@ Work in this order. Sizes: XS under 2 hours, S up to a day, M 2–4 days, L more
 - **HelpDesk is a reference only.** Its repository has no license file. Use it to understand requirements;
   never copy its code, markup or CSS into Shadwick.
 - **Verification.** Per item: `./mvnw -B verify`; the commands in `docs/CONTRIBUTING.md#verify` when docs change;
-  the item's own focused browser tests (`-Pbrowser`, all nine skins) when markup, CSS or JavaScript changes. Fix
+  the item's own focused browser tests (`-Pbrowser`, all skins) when markup, CSS or JavaScript changes. Fix
   failures without weakening assertions. The long `ShowcaseBrowserTest` run (`-Dshadwick.browser.skins=vega,sketch`)
   happens once per batch of items (for the O3 gap batch: after L5) and before any push, not after every item.
 - **Finishing an item.** Tick its boxes, set its status in the overview, add a short checkpoint to `CLAUDE.md`,

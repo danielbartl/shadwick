@@ -55,7 +55,7 @@ class AvatarGroupBrowserTest {
         assertThat(p.locator("#wrapping-example > ul.sw-avatar-group").evaluate("n=>{const r=n.getBoundingClientRect();return [...n.querySelectorAll('.sw-avatar')].every(a=>{const b=a.getBoundingClientRect();return b.left>=r.left&&b.right<=r.right&&b.top>=r.top&&b.bottom<=r.bottom})}")).isEqualTo(true);
     }
     static Stream<Arguments> skins(){
-        var selected=Arrays.asList(System.getProperty("shadwick.browser.skins","vega,lyra,nova,maia,mira,luma,rhea,sera,sketch").split(","));
+        var selected=Arrays.asList(System.getProperty("shadwick.browser.skins","vega,lyra,nova,maia,mira,luma,rhea,sera,sketch,siva").split(","));
         return Stream.of("chromium","firefox").flatMap(e->Arrays.stream(Skin.values()).filter(s->selected.contains(s.id())).flatMap(s->Stream.of(Arguments.of(e,s.id(),"light",1440),Arguments.of(e,s.id(),"dark",320))));
     }
     @ParameterizedTest @MethodSource("skins")

@@ -1,0 +1,481 @@
+/*
+  Skin: siva, the look of Siva Prasad Reddy K.'s HelpDesk (https://github.com/sivaprasadreddy/helpdesk, MIT, see
+  NOTICE): thick ink outlines, hard shadows, heavy headings, yellow highlights and a blue sidebar. Sizes, spacing and
+  focus rings are vega's, which it starts from: only what differs is below.
+
+  The one skin that brings colours of its own. They are ordinary tokens in the base layer, so a theme still replaces
+  them. What the tokens have no name for follows from them: the ink of the shadows from --foreground, and the text on
+  a solid status colour from that colour's lightness.
+*/
+@import "./vega.css";
+
+/*
+  Bricolage Grotesque, Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage),
+  under the SIL Open Font License 1.1 (dev/jbaby/shadwick/fonts/bricolage-grotesque/OFL.txt in the jar). A variable
+  font, Latin only: other scripts fall back to the next font in the stack. The standalone entry sets it for the page;
+  with the embedded bundle the page keeps its own font, or names this one.
+*/
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('../fonts/bricolage-grotesque/bricolage-grotesque-latin-opsz-normal.woff2') format('woff2');
+}
+
+@layer base {
+  :root {
+    --radius: 0.5rem;
+    --background: #fffdf5;
+    --foreground: #1b1340;
+    --card: #ffffff;
+    --card-foreground: #1b1340;
+    --popover: #ffffff;
+    --popover-foreground: #1b1340;
+    --primary: #c2185b;
+    --primary-foreground: #ffffff;
+    --secondary: #c8f560;
+    --secondary-foreground: #1b1340;
+    --muted: #fff3cc;
+    --muted-foreground: #544873;
+    --accent: #ffe066;
+    --accent-foreground: #1b1340;
+    --destructive: #d42a18;
+    --success: #c8f560;
+    --info: #7cc8ff;
+    --warning: #ffc43d;
+    --border: #1b1340;
+    --input: #1b1340;
+    --ring: #081994;
+    --chart-1: #081994;
+    --chart-2: #ff5fa2;
+    --chart-3: #ffc43d;
+    --chart-4: #1bc49a;
+    --chart-5: #ff7a3d;
+    --sidebar: #081994;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #ffe066;
+    --sidebar-primary-foreground: #1b1340;
+    --sidebar-accent: #ffe066;
+    --sidebar-accent-foreground: #1b1340;
+    --sidebar-border: rgb(255 255 255 / 30%);
+    --sidebar-ring: #ffe066;
+    --siva-ink: var(--foreground);
+  }
+
+  .dark {
+    --background: #15112e;
+    --foreground: #fff7e0;
+    --card: #1e1942;
+    --card-foreground: #fff7e0;
+    --popover: #231d4c;
+    --popover-foreground: #fff7e0;
+    --primary: #ff5fa2;
+    --primary-foreground: #15112e;
+    --secondary: #c8f560;
+    --secondary-foreground: #15112e;
+    --muted: #262054;
+    --muted-foreground: #cbc3ea;
+    --accent: #ffe066;
+    --accent-foreground: #15112e;
+    --destructive: #ff6a55;
+    --success: #c8f560;
+    --info: #7cc8ff;
+    --warning: #ffc43d;
+    --border: #cbc3ea;
+    --input: #cbc3ea;
+    --ring: #ffe066;
+    --chart-1: #7d8cff;
+    --chart-2: #ff5fa2;
+    --chart-3: #ffc43d;
+    --chart-4: #2fd9ae;
+    --chart-5: #ff8b55;
+    --sidebar: #2338e0;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #ffe066;
+    --sidebar-primary-foreground: #15112e;
+    --sidebar-accent: #ffe066;
+    --sidebar-accent-foreground: #15112e;
+    --sidebar-border: rgb(255 255 255 / 30%);
+    --sidebar-ring: #ffe066;
+    --siva-ink: #000000;
+  }
+
+  /*
+    The status colours are bright, so their text and icons need more of the foreground than the default theme's to
+    stay readable on a card, and their tints more of the colour to look like it. --siva-on-x is the text on the solid
+    colour: dark ink on a light one, white on a dark one.
+  */
+  :root,
+  .dark {
+    --success-icon: color-mix(in oklab, var(--success), var(--foreground) 50%);
+    --success-bg: color-mix(in oklab, var(--success) 35%, var(--popover));
+    --success-border: var(--border);
+    --success-text: color-mix(in oklab, var(--success), var(--foreground) 80%);
+    --info-icon: color-mix(in oklab, var(--info), var(--foreground) 50%);
+    --info-bg: color-mix(in oklab, var(--info) 35%, var(--popover));
+    --info-border: var(--border);
+    --info-text: color-mix(in oklab, var(--info), var(--foreground) 80%);
+    --warning-icon: color-mix(in oklab, var(--warning), var(--foreground) 50%);
+    --warning-bg: color-mix(in oklab, var(--warning) 35%, var(--popover));
+    --warning-border: var(--border);
+    --warning-text: color-mix(in oklab, var(--warning), var(--foreground) 80%);
+    --error-bg: color-mix(in oklab, var(--destructive) 15%, var(--popover));
+    --error-border: var(--border);
+    --error-text: color-mix(in oklab, var(--destructive), var(--foreground) 60%);
+    --siva-on-success: oklch(from var(--success) calc(1 - 0.78 * clamp(0, (l - 0.59) * 1000, 1)) calc(0.08 * clamp(0, (l - 0.59) * 1000, 1)) 285);
+    --siva-on-info: oklch(from var(--info) calc(1 - 0.78 * clamp(0, (l - 0.59) * 1000, 1)) calc(0.08 * clamp(0, (l - 0.59) * 1000, 1)) 285);
+    --siva-on-warning: oklch(from var(--warning) calc(1 - 0.78 * clamp(0, (l - 0.59) * 1000, 1)) calc(0.08 * clamp(0, (l - 0.59) * 1000, 1)) 285);
+    --siva-on-destructive: oklch(from var(--destructive) calc(1 - 0.78 * clamp(0, (l - 0.59) * 1000, 1)) calc(0.08 * clamp(0, (l - 0.59) * 1000, 1)) 285);
+  }
+}
+
+/* The hard shadow: small under controls, larger under cards and popups, largest under a dialog. */
+@utility siva-shadow-sm {
+  @apply shadow-[2px_2px_0_var(--siva-ink)];
+}
+
+@utility siva-shadow {
+  @apply shadow-[4px_4px_0_var(--siva-ink)];
+}
+
+@utility siva-shadow-lg {
+  @apply shadow-[6px_6px_0_var(--siva-ink)];
+}
+
+@layer components {
+  /* Titles: tight and heavy. */
+  :is(.sw-card-title, .sw-dialog-title, .sw-alert-dialog-title, .sw-sheet-title, .sw-empty-title, .sw-stat-card-value) {
+    @apply font-extrabold tracking-[-0.02em];
+  }
+
+  :is(.sw-field-legend:not([data-variant='label']), .sw-alert-title, .sw-toast-title, .sw-popover-title, .sw-item-title, .sw-message-author,
+      .sw-step-title, .sw-timeline-title, .sw-accordion-trigger, .sw-description-list-item > dt) {
+    @apply font-bold;
+  }
+
+  /* Buttons: an ink outline and a hard shadow, which the button is pressed into while it is held down. */
+  .sw-button {
+    @apply font-bold;
+  }
+
+  .sw-button:not([data-variant='ghost'], [data-variant='link']) {
+    @apply border-2 border-border bg-clip-border siva-shadow-sm focus-visible:border-ring
+      aria-invalid:border-destructive
+      motion-safe:active:not-aria-[haspopup]:translate-[2px] active:not-aria-[haspopup]:shadow-none;
+  }
+
+  .sw-button:not([data-variant]) {
+    @apply hover:bg-[color-mix(in_oklab,var(--primary),var(--foreground)_15%)];
+  }
+
+  .sw-button[data-variant='secondary'] {
+    @apply hover:bg-[color-mix(in_oklab,var(--secondary),var(--card)_35%)];
+  }
+
+  .sw-button[data-variant='destructive'] {
+    @apply bg-destructive text-(--siva-on-destructive) hover:bg-[color-mix(in_oklab,var(--destructive),black_8%)]
+      dark:bg-destructive dark:hover:bg-[color-mix(in_oklab,var(--destructive),white_15%)];
+  }
+
+  .sw-button[data-variant='outline'] {
+    @apply bg-card text-foreground hover:bg-accent hover:text-accent-foreground
+      dark:border-border dark:bg-card dark:hover:bg-accent;
+  }
+
+  .sw-button[data-variant='ghost'] {
+    @apply hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent;
+  }
+
+  .sw-button:is([data-variant='outline'], [data-variant='ghost'])[aria-haspopup][aria-expanded='true'] {
+    @apply bg-accent text-accent-foreground;
+  }
+
+  /* The current page, of a filter or of a list's pages: yellow, like the current page in the sidebar. */
+  .sw-button[data-variant][aria-current='page'] {
+    @apply bg-accent text-accent-foreground;
+  }
+
+  /* A date picker's button is a field: it takes the shadow only while it is open, as a select does. */
+  .sw-button.sw-date-picker-trigger:not([aria-expanded='true']) {
+    @apply shadow-none;
+  }
+
+  .sw-button.sw-input-group-button:not([data-variant='ghost'], [data-variant='link']) {
+    @apply border shadow-none active:not-aria-[haspopup]:translate-none;
+  }
+
+  .sw-button-group {
+    --sw-button-group-border-width: 2px;
+  }
+
+  .sw-button-group .sw-button:not([data-variant]) {
+    --sw-button-group-divider: var(--border);
+  }
+
+  /* Cards, and the inset that holds the page. */
+  .sw-card {
+    @apply border-2 border-border siva-shadow ring-0
+      [&>img:first-child]:rounded-t-[calc(var(--radius)+2px)] [&>img:last-child]:rounded-b-[calc(var(--radius)+2px)];
+  }
+
+  .sw-sidebar-provider:has(> .sw-sidebar[data-variant='inset'], > .sw-site-header > .sw-sidebar[data-variant='inset']) > .sw-sidebar-inset {
+    @apply border-2 border-border md:siva-shadow;
+  }
+
+  /* Badges: solid colours with an outline, instead of tints. */
+  .sw-badge {
+    @apply border-[1.5px] font-bold;
+  }
+
+  .sw-badge:not([data-variant='ghost'], [data-variant='link'], [aria-invalid='true']) {
+    @apply border-border;
+  }
+
+  .sw-badge:not([data-variant]),
+  .sw-badge[data-variant='default'] {
+    @apply [a]:hover:bg-[color-mix(in_oklab,var(--primary),var(--foreground)_15%)];
+  }
+
+  .sw-badge[data-variant='outline'] {
+    @apply bg-card;
+  }
+
+  .sw-badge:is([data-variant='outline'], [data-variant='ghost']) {
+    @apply [a]:hover:bg-accent [a]:hover:text-accent-foreground dark:[a]:hover:bg-accent;
+  }
+
+  .sw-badge[data-variant='destructive'] {
+    @apply bg-destructive text-(--siva-on-destructive) [a]:hover:bg-[color-mix(in_oklab,var(--destructive),black_8%)]
+      dark:bg-destructive dark:[a]:hover:bg-[color-mix(in_oklab,var(--destructive),white_15%)];
+  }
+
+  .sw-badge[data-variant='success'] {
+    @apply bg-success text-(--siva-on-success) [a]:hover:bg-[color-mix(in_oklab,var(--success),white_35%)]
+      dark:bg-success dark:[a]:hover:bg-[color-mix(in_oklab,var(--success),white_35%)];
+  }
+
+  .sw-badge[data-variant='info'] {
+    @apply bg-info text-(--siva-on-info) [a]:hover:bg-[color-mix(in_oklab,var(--info),white_35%)]
+      dark:bg-info dark:[a]:hover:bg-[color-mix(in_oklab,var(--info),white_35%)];
+  }
+
+  .sw-badge[data-variant='warning'] {
+    @apply bg-warning text-(--siva-on-warning) [a]:hover:bg-[color-mix(in_oklab,var(--warning),white_35%)]
+      dark:bg-warning dark:[a]:hover:bg-[color-mix(in_oklab,var(--warning),white_35%)];
+  }
+
+  /* Alerts and toasts: the outline and shadow of a card, tinted with their status. */
+  .sw-alert {
+    @apply border-2 border-border siva-shadow;
+  }
+
+  .sw-alert[data-variant='destructive'] { @apply bg-error-bg text-error-text; }
+  .sw-alert[data-variant='success'] { @apply bg-success-bg; }
+  .sw-alert[data-variant='info'] { @apply bg-info-bg; }
+  .sw-alert[data-variant='warning'] { @apply bg-warning-bg; }
+  .sw-alert[data-variant='destructive'] > .sw-alert-description { @apply text-error-text; }
+
+  .sw-toast {
+    @apply rounded-xl border-2 siva-shadow;
+  }
+
+  /* Form controls: a thicker outline on a card's surface. */
+  :is(.sw-input, .sw-textarea, .sw-native-select, .sw-select, .sw-combobox-select, .sw-combobox-control,
+      .sw-input-group, .sw-calendar-dropdown) {
+    @apply border-2 bg-card shadow-none;
+  }
+
+  :is(.sw-native-select, .sw-select, .sw-combobox-select) {
+    @apply dark:hover:bg-card;
+  }
+
+  .sw-select:is([aria-expanded='true'], :open) {
+    @apply siva-shadow-sm;
+  }
+
+  :is(.sw-checkbox, .sw-radio-group-item) {
+    @apply border-[1.5px] border-input bg-card shadow-none checked:border-input indeterminate:border-input;
+  }
+
+  .sw-switch {
+    @apply border-2 border-input bg-card bg-clip-padding bg-origin-content p-0.5 shadow-none
+      [--sw-switch-thumb:var(--foreground)] checked:border-input checked:[--sw-switch-thumb:var(--primary-foreground)]
+      dark:bg-card dark:[--sw-switch-thumb:var(--foreground)];
+  }
+
+  .sw-switch:not([data-size]),
+  .sw-switch[data-size='default'] {
+    @apply h-5 w-9 bg-size-[0.75rem];
+  }
+
+  .sw-switch[data-size='sm'] {
+    @apply h-4 w-7 bg-size-[0.5rem];
+  }
+
+  /* Pressed is yellow, as everything that is current. */
+  .sw-toggle {
+    @apply font-bold;
+  }
+
+  .sw-toggle[data-variant='outline'] {
+    @apply border-2 bg-card shadow-none;
+  }
+
+  .sw-toggle:has(> .sw-toggle-input:checked),
+  .sw-toggle[aria-current='page'],
+  .sw-toggle[data-variant='outline']:has(> .sw-toggle-input:checked) {
+    @apply bg-accent text-accent-foreground hover:text-accent-foreground;
+  }
+
+  .sw-toggle-group[data-spacing='0']:has(
+      > .sw-toggle-group-item[data-variant='outline'],
+      > .sw-tooltip > .sw-toggle-group-item[data-variant='outline']
+    ) {
+    @apply siva-shadow-sm;
+  }
+
+  .sw-tabs-list:not([data-variant]) {
+    @apply border-2 border-border p-[2px];
+  }
+
+  .sw-tabs-trigger {
+    @apply font-bold;
+  }
+
+  .sw-tabs-list:not([data-variant]) > .sw-tabs-trigger[aria-selected='true'] {
+    @apply bg-accent text-accent-foreground shadow-none
+      dark:border-transparent dark:bg-accent dark:text-accent-foreground;
+  }
+
+  .sw-tabs-list[data-variant='line'] > .sw-tabs-trigger {
+    @apply after:bg-primary;
+  }
+
+  /* Everything that opens over the page. */
+  :is(.sw-dropdown-menu-content, .sw-popover-content, .sw-select-content, .sw-combobox-content) {
+    @apply border-2 border-border siva-shadow ring-0;
+  }
+
+  .sw-select::picker(select) {
+    @apply border-2 border-border siva-shadow ring-0;
+  }
+
+  .sw-chart-tooltip-content {
+    @apply border-2 border-border siva-shadow-sm;
+  }
+
+  :is(.sw-dialog, .sw-alert-dialog) {
+    @apply border-2 border-border siva-shadow-lg ring-0 backdrop:bg-black/40 supports-backdrop-filter:backdrop:backdrop-blur-none;
+  }
+
+  .sw-sheet {
+    @apply shadow-none backdrop:bg-black/40 supports-backdrop-filter:backdrop:backdrop-blur-none;
+  }
+
+  .sw-sheet[data-side='start'] { @apply border-e-2; }
+  .sw-sheet[data-side='end'] { @apply border-s-2; }
+  .sw-sheet[data-side='top'] { @apply border-b-2; }
+  .sw-sheet[data-side='bottom'] { @apply border-t-2; }
+
+  .sw-alert-dialog-media:not([data-variant]) {
+    @apply border-2 border-border bg-accent text-accent-foreground;
+  }
+
+  .sw-alert-dialog-media[data-variant='destructive'] {
+    @apply border-2 border-border bg-destructive text-(--siva-on-destructive) dark:bg-destructive;
+  }
+
+  /* Tables: a yellow header between two ink lines. */
+  .sw-table > thead > tr > :is(th, td) {
+    @apply bg-accent font-bold text-accent-foreground;
+  }
+
+  .sw-table > thead > tr:first-child > :is(th, td) {
+    border-block-start: 2px solid var(--border);
+  }
+
+  .sw-table > thead > tr:last-child > :is(th, td) {
+    border-block-end: 2px solid var(--border);
+  }
+
+  .sw-table[data-sticky='first-column'] > thead > tr > :is(th, td):is(:first-child:not([hidden]), [data-sw-first-column]) {
+    background-color: var(--accent);
+    background-image: none;
+  }
+
+  .sw-table .sw-table-sort.sw-button {
+    @apply text-accent-foreground hover:bg-accent-foreground/10 dark:hover:bg-accent-foreground/10;
+  }
+
+  /*
+    The sidebar: what stands on its colour takes its text colour, also in the header of an inset layout, which shows
+    the sidebar's colour through. The current page stands out like a sticker.
+  */
+  .sw-sidebar,
+  .sw-sidebar-provider > .sw-site-header:has(> .sw-sidebar[data-variant='inset']) {
+    @apply text-sidebar-foreground;
+  }
+
+  :is(.sw-sidebar, .sw-sidebar-provider > .sw-site-header:has(> .sw-sidebar[data-variant='inset']))
+    .sw-button:is([data-variant='ghost'], [data-variant='link']):not(:hover, [aria-haspopup][aria-expanded='true']) {
+    @apply text-sidebar-foreground;
+  }
+
+  .sw-sidebar-menu-button[data-variant='outline'] {
+    @apply bg-transparent;
+  }
+
+  .sw-sidebar-menu-button:is([aria-current='page'], [aria-current='true']) {
+    @apply border-2 border-border font-bold siva-shadow-sm;
+  }
+
+  .sw-sidebar-menu-sub-button:is([aria-current='page'], [aria-current='true']) {
+    @apply font-bold;
+  }
+
+  /* Small things. */
+  .sw-kbd {
+    @apply border-[1.5px] border-border bg-card font-bold;
+  }
+
+  .sw-skeleton {
+    @apply bg-muted-foreground/20;
+  }
+
+  .sw-empty {
+    @apply data-border:border-2;
+  }
+
+  .sw-empty-media[data-variant='icon'] {
+    @apply border-2 border-border bg-accent text-accent-foreground;
+  }
+
+  :is(.sw-progress, .sw-meter) {
+    @apply h-3 border-[1.5px] border-solid border-border bg-card;
+  }
+
+  :is(.sw-code-block, .sw-attachment) {
+    @apply border-2 border-border;
+  }
+
+  .sw-item[data-variant='outline'] {
+    @apply border-2 bg-card;
+  }
+
+  .sw-message-list[data-presentation='chat'] > .sw-message > .sw-message-body > .sw-message-content {
+    @apply border-2 border-border;
+  }
+
+  .sw-steps {
+    --sw-step-line-width: 2px;
+  }
+
+  .sw-timeline {
+    --sw-timeline-line-width: 2px;
+  }
+
+  .sw-month-view-day[data-today] .sw-month-view-day-number {
+    @apply font-bold;
+  }
+}

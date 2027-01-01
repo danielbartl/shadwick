@@ -344,11 +344,15 @@ class CssBundleTest {
         String css = css(skin, bundle);
 
         // then
-        // Sketch alone requests fonts, all bundled locally; choice controls still use native CSS drawings
+        // Sketch and Siva alone request fonts, all bundled locally; choice controls still use native CSS drawings
         if (skin == Skin.SKETCH) {
             assertThat(css).contains("../fonts/balsamiq-sans/balsamiq-sans-latin-400-normal.woff2",
                     "../fonts/balsamiq-sans/balsamiq-sans-latin-700-normal.woff2");
             css = css.replaceAll("url\\(['\"]?\\.\\./fonts/balsamiq-sans/balsamiq-sans-latin-(?:400|700)-normal\\.woff2['\"]?\\)", "");
+        }
+        if (skin == Skin.SIVA) {
+            assertThat(css).contains("../fonts/bricolage-grotesque/bricolage-grotesque-latin-opsz-normal.woff2");
+            css = css.replaceAll("url\\(['\"]?\\.\\./fonts/bricolage-grotesque/bricolage-grotesque-latin-opsz-normal\\.woff2['\"]?\\)", "");
         }
         assertThat(css).contains(".sw-checkbox-wrapper", ".sw-checkbox-indicator", ".sw-radio-group-item", ".sw-switch",
                         ".sw-native-select-wrapper", ".sw-native-select-icon", ".sw-checkbox-group", ".sw-checkbox-option",
@@ -396,5 +400,53 @@ class CssBundleTest {
 
         // then
         assertThat(css).contains("body {");
+    }
+
+    @Test
+    void whenSivasFontIsRead_thenItIsAPackagedWoff2Font() throws IOException {
+        // when
+        byte[] font = resource("fonts/bricolage-grotesque/bricolage-grotesque-latin-opsz-normal.woff2");
+
+        // then
+        assertThat(new String(font, 0, 4, StandardCharsets.US_ASCII)).isEqualTo("wOF2");
+    }
+
+    @Test
+    void whenSivasFontLicenceIsRead_thenItIsTheOpenFontLicence() throws IOException {
+        // when
+        byte[] licence = resource("fonts/bricolage-grotesque/OFL.txt");
+
+        // then
+        assertThat(new String(licence, StandardCharsets.UTF_8)).contains("SIL OPEN FONT LICENSE");
+    }
+
+    @Test
+    void whenSivasStandaloneBundleIsRead_thenItSetsThePagesFont() throws IOException {
+        // when
+        String css = read("shadwick-siva.css");
+
+        // then
+        assertThat(css).contains("--font-sans: 'Bricolage Grotesque'");
+    }
+
+    @Test
+    void whenSivasEmbeddedBundleIsRead_thenItOffersItsFontWithoutStylingTheHostsPage() throws IOException {
+        // when
+        String css = read("shadwick-siva-embedded.css");
+
+        // then
+        assertThat(css).contains("font-family: 'Bricolage Grotesque'")
+                .doesNotContain("--font-sans").doesNotContainPattern("(?s)(?:^|[{}])\\s*(?:body|h1)\\s*\\{");
+    }
+
+    @Test
+    void whenSivasBundlesAreRead_thenOnlyTheyBringColoursOfTheirOwn() throws IOException {
+        // when
+        String siva = read("shadwick-siva.css");
+        String vega = read("shadwick-vega.css");
+
+        // then
+        assertThat(siva).contains("--primary: #c2185b", "--primary: #ff5fa2");
+        assertThat(vega).doesNotContain("--primary: #");
     }
 }

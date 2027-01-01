@@ -63,7 +63,7 @@ are API: a release renames or removes one only as a listed change.
 
 | Part | Props | States |
 |---|---|---|
-| `sw-select` |  | `aria-invalid` (`true`), `data-placeholder` |
+| `sw-select` |  | `aria-expanded` (`true`), `aria-invalid` (`true`), `data-placeholder` |
 | `sw-select-content` | `data-align` (`center`, `end`, `start`), `data-side` (`bottom`, `left`, `right`, `top`) |  |
 | `sw-select-group` |  |  |
 | `sw-select-icon` |  |  |

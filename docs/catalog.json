@@ -84,7 +84,7 @@
     "slug": "guides/skins",
     "title": "Skins",
     "group": "Getting started",
-    "description": "Choose from nine geometries with shared light and dark color tokens.",
+    "description": "Choose from ten looks, in light and dark, over the same color tokens.",
     "apis": [
       "shadwick-core/src/main/java/dev/jbaby/shadwick/Skin.java",
       "shadwick-core/src/main/java/dev/jbaby/shadwick/SkinStore.java",

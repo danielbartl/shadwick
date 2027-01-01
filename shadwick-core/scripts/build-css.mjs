@@ -23,7 +23,7 @@ const cliPackage = require.resolve('@tailwindcss/cli/package.json');
 const bin = JSON.parse(fs.readFileSync(cliPackage, 'utf8')).bin;
 const cli = path.join(path.dirname(cliPackage), typeof bin === 'string' ? bin : bin.tailwindcss);
 
-// Nine skins produce 36 bundles. Bound compiler processes and their output listeners on smaller CI runners.
+// Ten skins produce 40 bundles. Bound compiler processes and their output listeners on smaller CI runners.
 const maxProcesses = 4;
 let running = 0;
 const waiting = [];

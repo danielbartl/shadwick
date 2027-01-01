@@ -6,6 +6,9 @@ Development continues on `0.5.0-SNAPSHOT`.
 
 ### Added
 
+- `Skin.SIVA`, a tenth skin: thick ink outlines, hard shadows, heavy headings and bright colors, after Siva Prasad
+  Reddy K.'s HelpDesk. It has vega's sizes, colors of its own for light and dark that a theme still replaces, and
+  Bricolage Grotesque bundled in the jar.
 - `SwCsvExport.download(owner, provider, columns, fileName)`: a CSV download in the component's locale, with headers
   worded in the properties of its page. The data table's "Export CSV" uses it.
 - `LocalizedText.get(component, model)`: a model's text, looked up for a component, for behaviors of your own.

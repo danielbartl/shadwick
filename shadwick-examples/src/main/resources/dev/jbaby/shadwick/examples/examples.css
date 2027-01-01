@@ -150,7 +150,7 @@ body {
   .ex-sidebar-field { display: grid; gap: .5rem; margin-top: 1.5rem; font-size: .8rem; }
   .ex-sidebar-brand { gap: .65rem; }
   .ex-sidebar-brand img { flex-shrink: 0; }
-  .ex-sidebar-brand small { color: var(--muted-foreground); font-size: .7rem; }
+  .ex-sidebar-brand small { color: var(--sidebar-foreground); font-size: .7rem; }
   @media (width < 40rem) {
     .ex-sidebar-stats { grid-template-columns: 1fr; }
     .ex-sidebar-stats article { padding: 1rem; }

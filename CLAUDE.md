@@ -14,9 +14,9 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
   Never retag, restage or republish them.
 - `main` is **0.5.0-SNAPSHOT** / SCM `HEAD`. 0.4.0 closed the gaps the HelpDesk port found (items B1–D3, `ROADMAP.md`,
   which keeps its rules for new items).
-- Next: the HelpDesk port, against the published 0.4.0. Siva theme belongs to the port; HelpDesk's license to be
-  clarified before the port goes public. `PARITY.md` (Shadleaf 1.2.0, 325 attributes): edit its rows by hand and
-  recount the summary from the rows (Shadleaf's attribute tables are its templates' `<sl:prop>` declarations).
+- The HelpDesk port runs on 0.4.0; its Siva look is the `siva` skin, for 0.4.1. `PARITY.md` (Shadleaf 1.2.0, 325
+  attributes): edit its rows by hand and recount the summary from the rows (Shadleaf's attribute tables are its
+  templates' `<sl:prop>` declarations).
 - Later chart scope (not planned yet): custom/diverging colour bands, stacked radial series, radar
   per-dimension maxima, scatter bubbles/fitted lines/brushes, editable/per-row-scaled heatmaps.
 
@@ -83,7 +83,7 @@ docs/  guides + components Markdown, catalog.json, compiled examples     site/  
 
 ### CSS
 
-- Tailwind CSS v4 compiled at library build time; the jar ships finished CSS (36 bundles: 9 skins × standalone/
+- Tailwind CSS v4 compiled at library build time; the jar ships finished CSS (40 bundles: 10 skins × standalone/
   embedded × plain/min). Output `target/classes/dev/jbaby/shadwick/css/shadwick-<skin>[-embedded][.min].css`.
 - Markup uses component classes only (`sw-<component>[-<part>]`), never utilities. Variants/sizes via
   `data-variant`/`data-size`; state via native/ARIA attributes; Shadwick's own state attributes are `data-sw-*`.
@@ -93,7 +93,7 @@ docs/  guides + components Markdown, catalog.json, compiled examples     site/  
   Dark mode = `class="dark"` on `<html>`.
 - Shadleaf's split: `components/*.css` = structure only (layout, states, forced colours); each `skins/<skin>.css`
   = full look of every component (radius, spacing, type, ring, motion), consuming tokens, never defining colours.
-- Skins: vega (default), lyra, nova, maia, mira, luma, rhea, sera, sketch. Sketch bundles Balsamiq Sans (OFL) under
+- Skins: vega (default), lyra, nova, maia, mira, luma, rhea, sera, sketch, siva. Sketch bundles Balsamiq Sans (OFL) under
   `dev/jbaby/shadwick/fonts/`; embedded scopes the font to sw- components.
 - Bundles: `standalone` (preflight + page base + tokens + components) and `embedded` (tokens + components only,
   Tailwind theme values compiled inline; for hosts with their own reset). Embedded must work without a host
@@ -157,7 +157,7 @@ attachment. Don't call overridable factories from superclass constructors.
   old one if needed. Still review the public API diff, update the baseline only with `-Dshadwick.api.update=true`
   (`PublicApiTest`; never in ordinary commands/CI), and list every break under "Changed" in `CHANGELOG.md` with
   what to change in the application.
-- Quality bar for UI work: all nine skins, light/dark, RTL, forced colours, reduced motion, 320px, embedded bundle,
+- Quality bar for UI work: all skins, light/dark, RTL, forced colours, reduced motion, 320px, embedded bundle,
   no-script fallback, strict CSP, WCAG 2.2 AA (axe), Chromium + Firefox.
 - Docs: unreleased additions/changes in guides get a callout "**New in 0.5.0, not yet released.**" /
   "**Changed in 0.5.0, not yet released.**" (compare against v0.4.0's API baseline); drop ", not yet released" at
@@ -261,7 +261,7 @@ rules that are easy to break.
   (a `Theme(name, label, stylesheet)` loaded right after the skin's CSS, optional name-keeping `ThemeStore`, Oat's
   API), mode = light/dark/system (renamed from "theme" in T2: `ModeBehavior`, `Mode`, `SwModeToggle`,
   `ShadwickMode`, `sw-mode-*`). Never call light/dark a theme. Styling hooks generated with an approval test (T3);
-  original example themes with a switcher (T4). HelpDesk's themes have no license: never copy them.
+  original example themes with a switcher (T4). HelpDesk is MIT since 2026-12-20: its Siva look is a skin (see below).
 - **Status colours (T1, 2026-12-04):** `--success/--info/--warning` + derived `--x-text/-icon/-bg/-border/-description/
   -close` (and `--error-*` from `--destructive`) in `tokens.css`, Shadleaf's oklab mixes. Status rules copy each skin's
   destructive rule with the status tokens. Feedback levels map to variants (`SwFeedbackPanel.getVariant`); feedback
@@ -321,6 +321,13 @@ rules that are easy to break.
   2026-12-14): the Spring Boot guide shows it, the Fullstack4j starter ships it (Wicket, Shadwick and every jar built
   on Wicket). Bean Validation recipe: examples' `UseCaseViolations`. `ApplicationTexts` skips Shadwick's classes on
   the path: its package and its jar (either alone fails: the examples' package, a shaded jar).
+- **Siva skin (2026-12-31, for 0.4.1):** HelpDesk's look (MIT, its author agrees with the name), as `@import
+  "./vega.css"` plus the differences: a vega change reaches siva by itself, so check siva after one. The only skin with
+  colours of its own, tokens in `@layer base` so a theme still wins. `--siva-ink` is the shadow; `--siva-on-<status>` is
+  the text on a solid status colour, picked by that colour's lightness, so it holds under any theme. Text on
+  `--sidebar` must use `--sidebar-foreground`. Landing page, its skin picker and social card still show the nine skins
+  of 0.4.0: add siva there (`site/skins.mjs`, `look.js`, `index.html`, `social-card.html`, `site/README.md`) with the
+  0.4.1 release.
 - **Breaking changes:** see Working agreements. Done so far (2026-12-04): `MenuItem` got six record components
   (O10) and lost its 6/8-argument constructors; `SwIcon.register`, `Curve.STEP` and `dropdownMenuLabel(boolean)` were
   removed; `SwChart.ValueFormat` became `components.ValueFormat` (L1); `ButtonBehavior.Size` is ordered small to large;

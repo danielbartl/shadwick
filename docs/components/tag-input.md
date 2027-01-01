@@ -1,7 +1,7 @@
 # Freeform tags
 
 `SwTagInput` edits a `List<String>` of application-defined tags. It follows Wicket Oat’s constructor and
-conversion API and uses the existing Shadwick field and chip styles in all nine skins.
+conversion API and uses the existing Shadwick field and chip styles in all skins.
 
 ```java
 var tags = Model.ofList(new ArrayList<>(List.of("wicket", "java")));

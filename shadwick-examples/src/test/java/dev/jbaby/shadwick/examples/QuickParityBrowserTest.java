@@ -66,7 +66,7 @@ class QuickParityBrowserTest {
     double number(Locator l, String script) { return ((Number) l.evaluate(script)).doubleValue(); }
 
     static Stream<Arguments> skins() {
-        List<String> selected = Arrays.asList(System.getProperty("shadwick.browser.skins", "vega,lyra,nova,maia,mira,luma,rhea,sera,sketch").split(","));
+        List<String> selected = Arrays.asList(System.getProperty("shadwick.browser.skins", "vega,lyra,nova,maia,mira,luma,rhea,sera,sketch,siva").split(","));
         return Stream.of("chromium", "firefox").flatMap(engine -> Arrays.stream(Skin.values())
                 .map(skin -> skin.name().toLowerCase(Locale.ROOT)).filter(selected::contains)
                 .flatMap(skin -> Stream.of(Arguments.of(engine, skin, "light", 1440), Arguments.of(engine, skin, "dark", 320))));
@@ -196,8 +196,8 @@ class QuickParityBrowserTest {
              var p = context.newPage()) {
             var errors = errors(p);
             p.navigate(url("status-controls", skin, mode, "en-US"));
-            double height = Map.of("vega", 6.0, "lyra", 4.0, "nova", 4.0, "maia", 12.0, "mira", 4.0, "luma", 12.0, "rhea", 8.0, "sera", 2.0, "sketch", 12.0).get(skin);
-            String track = tokenColour(p, skin.equals("sketch") ? "--background" : "--muted");
+            double height = Map.of("vega", 6.0, "lyra", 4.0, "nova", 4.0, "maia", 12.0, "mira", 4.0, "luma", 12.0, "rhea", 8.0, "sera", 2.0, "sketch", 12.0, "siva", 12.0).get(skin);
+            String track = tokenColour(p, skin.equals("sketch") ? "--background" : skin.equals("siva") ? "--card" : "--muted");
             for (Locator bar : List.of(p.getByRole(AriaRole.PROGRESSBAR, new Page.GetByRoleOptions().setName("Project progress")),
                     p.locator("meter").first())) {
                 assertThat(number(bar, "n => n.getBoundingClientRect().height")).as(skin + " height").isEqualTo(height);
@@ -206,7 +206,7 @@ class QuickParityBrowserTest {
             }
             Locator progress = p.getByRole(AriaRole.PROGRESSBAR, new Page.GetByRoleOptions().setName("Project progress"));
             assertThat(progress).hasCSS("color", tokenColour(p, "--primary"));
-            if (skin.equals("sketch")) assertThat(progress).hasCSS("border-top-style", "solid");
+            if (List.of("sketch", "siva").contains(skin)) assertThat(progress).hasCSS("border-top-style", "solid");
             assertThat(p.getByRole(AriaRole.PROGRESSBAR, new Page.GetByRoleOptions().setName("Preparing files"))).hasCSS("background-color", track);
             audit(p);
             assertThat(errors).isEmpty();

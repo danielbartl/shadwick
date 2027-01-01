@@ -60,6 +60,6 @@ are API: a release renames or removes one only as a listed change.
 
 | Part | Props | States |
 |---|---|---|
-| `sw-button` | `data-icon` (`inline-start`), `data-size` (`default`, `icon`, `icon-lg`, `icon-sm`, `icon-xs`, `lg`, `sm`, `xs`), `data-variant` (`default`, `destructive`, `ghost`, `link`, `outline`, `secondary`) | `aria-disabled` (`true`), `aria-expanded` (`true`), `aria-invalid` (`true`), `data-empty`, `data-sw-busy` (`true`) |
+| `sw-button` | `data-icon` (`inline-start`), `data-size` (`default`, `icon`, `icon-lg`, `icon-sm`, `icon-xs`, `lg`, `sm`, `xs`), `data-variant` (`default`, `destructive`, `ghost`, `link`, `outline`, `secondary`) | `aria-current` (`page`), `aria-disabled` (`true`), `aria-expanded` (`true`), `aria-haspopup`, `aria-invalid` (`true`), `data-empty`, `data-sw-busy` (`true`) |
 | `sw-button-icon` |  |  |
 <!-- /styling-hooks -->

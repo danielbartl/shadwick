@@ -43,13 +43,25 @@ It includes markup structure, CSS and JavaScript adapted from third-party projec
   Shadleaf. The full license ships beside them at
   dev/jbaby/shadwick/fonts/balsamiq-sans/OFL.txt.
 
+- HelpDesk (https://github.com/sivaprasadreddy/helpdesk), Copyright (c) 2026 K. Siva Prasad Reddy.
+  Licensed under the MIT License.
+  The siva skin is adapted from its Siva theme: the colors, outlines, hard
+  shadows and type. Its sizes and structure are those of the vega skin.
+
+- Bricolage Grotesque (https://github.com/ateliertriay/bricolage).
+  Copyright 2022 The Bricolage Grotesque Project Authors.
+  Licensed under the SIL Open Font License, Version 1.1.
+  Siva includes the unmodified variable Latin WOFF2 file, as packaged by
+  Fontsource. The full license ships beside it at
+  dev/jbaby/shadwick/fonts/bricolage-grotesque/OFL.txt.
+
 - Lucide (https://lucide.dev), Copyright (c) Lucide Contributors.
   Licensed under the ISC License.
   The bundled inline SVG icons (all of Lucide's, including the dialog close
   icon and spinner) are generated from lucide-static 1.73.0
   (shadwick-core/icons); the icon API is adapted from Wicket Oat.
 
-The MIT License (shadcn/ui, Basecoat, Wicket Oat):
+The MIT License (shadcn/ui, Basecoat, Wicket Oat, HelpDesk):
 
   Permission is hereby granted, free of charge, to any person obtaining a copy
   of this software and associated documentation files (the "Software"), to deal

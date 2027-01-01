@@ -43,7 +43,7 @@ class TagInputBrowserTest {
     }
     List<String> errors(Page p){var errors=new ArrayList<String>();p.onPageError(errors::add);p.onConsoleMessage(m->{if(m.type().equals("error"))errors.add(m.text());});return errors;}
     static Stream<Arguments> skins(){
-        var selected=Arrays.asList(System.getProperty("shadwick.browser.skins","vega,lyra,nova,maia,mira,luma,rhea,sera,sketch").split(","));
+        var selected=Arrays.asList(System.getProperty("shadwick.browser.skins","vega,lyra,nova,maia,mira,luma,rhea,sera,sketch,siva").split(","));
         return Stream.of("chromium","firefox").flatMap(engine->Arrays.stream(Skin.values()).filter(s->selected.contains(s.id())).flatMap(s->Stream.of(Arguments.of(engine,s.id(),"light",1440),Arguments.of(engine,s.id(),"dark",320))));
     }
     @ParameterizedTest @MethodSource("skins")

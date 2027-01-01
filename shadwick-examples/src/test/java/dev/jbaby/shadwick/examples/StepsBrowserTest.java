@@ -47,7 +47,7 @@ class StepsBrowserTest {
         assertThat(p.locator("#long-example .sw-step-title").nth(2)).hasText("<script>literal title</script>");assertThat(p.locator("#long-example script")).hasCount(0);
         assertThat(p.locator("#states-example .sw-steps").evaluateAll("lists=>lists.every(n=>n.querySelectorAll('[aria-current=step]').length<=1)")).isEqualTo(true);
     }
-    static Stream<Arguments> skins(){var selected=Arrays.asList(System.getProperty("shadwick.browser.skins","vega,lyra,nova,maia,mira,luma,rhea,sera,sketch").split(","));return Stream.of("chromium","firefox").flatMap(e->Arrays.stream(Skin.values()).filter(s->selected.contains(s.id())).flatMap(s->Stream.of(Arguments.of(e,s.id(),"light",1440),Arguments.of(e,s.id(),"dark",320))));}
+    static Stream<Arguments> skins(){var selected=Arrays.asList(System.getProperty("shadwick.browser.skins","vega,lyra,nova,maia,mira,luma,rhea,sera,sketch,siva").split(","));return Stream.of("chromium","firefox").flatMap(e->Arrays.stream(Skin.values()).filter(s->selected.contains(s.id())).flatMap(s->Stream.of(Arguments.of(e,s.id(),"light",1440),Arguments.of(e,s.id(),"dark",320))));}
     @ParameterizedTest @MethodSource("skins")
     void whenStepsAreUsedInEachSkin_thenStatesLayoutValidationAndGoingBackWork(String engine,String skin,String mode,int width){
         try(var context=browser(engine).newContext(new Browser.NewContextOptions().setViewportSize(width,1000).setReducedMotion(ReducedMotion.REDUCE));var p=context.newPage()){
