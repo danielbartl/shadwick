@@ -213,13 +213,16 @@ be staged or announced as the real signed release. Validate detached signatures 
 ## Stage the tagged release
 
 Commit the reviewed candidate changes to `main` and wait for the complete Build workflow, including its browser
-job, to succeed for that exact commit. Review the release notes and artifact payload, then create/push the
-annotated `v0.1.0` tag on that commit. These are release actions, rather than a side effect of preparing files.
-Before tagging, run `python3 scripts/check-release.py metadata --tag v0.1.0` to check the final version and upgrade gate.
+job, to succeed for that exact commit. Review the release notes and artifact payload, and run
+`python3 scripts/check-release.py metadata --tag v0.1.0` to check the final version and upgrade gate. Tagging and
+staging are release actions, rather than a side effect of preparing files.
 
-Run **Stage release** manually with `tag=v0.1.0` from the repository's default branch. The workflow checks that the
-tag matches the POM/SCM metadata, belongs to `main`, and has a completed successful Build run. It then builds,
-signs and uploads the parent/library reactor with the Central plugin, waits for validation, and retains the
+Run **Stage release** from `main`: open its page under Actions and click **Run workflow**; there is nothing to fill in.
+It takes the version `main` has and the newest commit with a completed successful Build run. Commits after that one may
+change the docs or the examples, but not the library, its POMs or the release notes; otherwise it stops until their run
+is complete. It checks the POM/SCM metadata, and only then creates the annotated tag. A tag you pushed yourself is used
+as it is and never moved, and a version that has a GitHub release, also a draft, isn't staged again. The workflow then
+builds, signs and uploads the parent/library reactor with the Central plugin, waits for validation, and retains the
 signed bundle and reference files as a workflow artifact. It also prepares a draft GitHub release using the
 versioned release notes and those artifacts.
 
