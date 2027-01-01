@@ -86,7 +86,7 @@ available for another manual check. Loaded native links/forms work normally; the
 JavaScript. Overriding `getLoadingComponent` replaces the entire default placeholder, including its status and
 native fallback, so supply those semantics yourself.
 
-All nine skins reuse their existing skeletons, reduced-motion and forced-color rules. The shared Wicket timer uses
+All skins reuse their existing skeletons, reduced-motion and forced-color rules. The shared Wicket timer uses
 the existing strict CSP; this component adds no client runtime, inline styles, external requests or dependency.
 See [Skeletons and spinners](loading.md), [Wicket integration](../guides/wicket-integration.md) and
 [Compatibility](../guides/compatibility.md) for the underlying contracts.

@@ -1,0 +1,17 @@
+/*
+  Standalone bundle, skin 'siva': the whole of Tailwind (preflight included) plus the page base styles, for
+  applications that do not compile Tailwind themselves. source(none): no class scanning, so the bundle emits no
+  utility classes; the components use @apply only.
+*/
+@import "tailwindcss" source(none);
+
+@import "../tokens.css";
+@import "../page.css";
+@import "../components.css";
+@import "../skins/siva.css";
+
+/* Standalone pages take the skin's font and heavy page title; a theme's --font-sans replaces the font. */
+@layer base {
+  :root { --font-sans: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif; }
+  h1 { @apply font-extrabold tracking-[-0.02em]; }
+}

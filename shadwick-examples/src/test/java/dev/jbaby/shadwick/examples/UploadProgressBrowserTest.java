@@ -99,14 +99,14 @@ class UploadProgressBrowserTest {
     }
 
     static Stream<Arguments> skins() {
-        List<String> selected = Arrays.asList(System.getProperty("shadwick.browser.skins", "vega,lyra,nova,maia,mira,luma,rhea,sera,sketch").split(","));
+        List<String> selected = Arrays.asList(System.getProperty("shadwick.browser.skins", "vega,lyra,nova,maia,mira,luma,rhea,sera,sketch,siva").split(","));
         return Stream.of("chromium", "firefox").flatMap(engine -> Arrays.stream(Skin.values())
                 .map(skin -> skin.name().toLowerCase(Locale.ROOT)).filter(selected::contains)
                 .flatMap(skin -> Stream.of(Arguments.of(engine, skin, "light", 1440), Arguments.of(engine, skin, "dark", 320))));
     }
 
     static Stream<String> chromiumSkins() {
-        List<String> selected = Arrays.asList(System.getProperty("shadwick.browser.skins", "vega,lyra,nova,maia,mira,luma,rhea,sera,sketch").split(","));
+        List<String> selected = Arrays.asList(System.getProperty("shadwick.browser.skins", "vega,lyra,nova,maia,mira,luma,rhea,sera,sketch,siva").split(","));
         return Arrays.stream(Skin.values()).map(skin -> skin.name().toLowerCase(Locale.ROOT)).filter(selected::contains);
     }
 

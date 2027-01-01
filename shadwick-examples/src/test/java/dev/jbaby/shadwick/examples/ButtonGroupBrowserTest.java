@@ -45,7 +45,7 @@ class ButtonGroupBrowserTest {
         assertThat(new AxeBuilder(p).withTags(List.of("wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa")).analyze().getViolations()).isEmpty();
     }
     static Stream<Arguments> skins() {
-        return Stream.of("chromium", "firefox").flatMap(engine -> Arrays.stream(Skin.values()).filter(skin -> Arrays.asList(System.getProperty("shadwick.browser.skins", "vega,lyra,nova,maia,mira,luma,rhea,sera,sketch").split(",")).contains(skin.id())).flatMap(skin -> Stream.of(
+        return Stream.of("chromium", "firefox").flatMap(engine -> Arrays.stream(Skin.values()).filter(skin -> Arrays.asList(System.getProperty("shadwick.browser.skins", "vega,lyra,nova,maia,mira,luma,rhea,sera,sketch,siva").split(",")).contains(skin.id())).flatMap(skin -> Stream.of(
                 Arguments.of(engine, skin.name().toLowerCase(Locale.ROOT), "light", 1440),
                 Arguments.of(engine, skin.name().toLowerCase(Locale.ROOT), "dark", 320))));
     }

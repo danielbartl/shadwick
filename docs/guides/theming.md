@@ -93,7 +93,8 @@ with Wicket's nonce, so the strict Content-Security-Policy stays as it is.
 ### Fonts and radius
 
 `--font-sans` sets the text font of the standalone bundle. The embedded bundle takes the font of your page, so set it
-on your own page there. The sketch skin keeps its hand-drawn font with any theme. `--radius` is the base of the
+on your own page there. The sketch skin keeps its hand-drawn font with any theme; siva's font gives way to
+the theme's. `--radius` is the base of the
 skin's corner radii; skins with square corners, such as lyra and sera, keep them square.
 
 The default Content-Security-Policy allows fonts only from your own application. A font from the visitor's system
@@ -186,7 +187,7 @@ lyra's square, compact look and sera's editorial spacing. Pick one at startup, o
 Shadwick.install(this).setSkin(Skin.SERA);
 ```
 
-[Skins](skins.md) shows all nine. A theme can be made for a skin, as the showcase's Paper is for sera, but the two stay
+[Skins](skins.md) shows all of them. A theme can be made for a skin, as the showcase's Paper is for sera, but the two stay
 independent: register and choose them separately, and a theme still works with every other skin.
 
 ## Restyling components

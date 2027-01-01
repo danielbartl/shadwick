@@ -42,7 +42,7 @@ class LayoutRecipeBrowserTest {
     @AfterEach void restore() { app.getMarkupSettings().setStripWicketTags(false); }
 
     static Stream<Arguments> cases() {
-        List<String> selected = Arrays.asList(System.getProperty("shadwick.browser.skins", "vega,lyra,nova,maia,mira,luma,rhea,sera,sketch").split(","));
+        List<String> selected = Arrays.asList(System.getProperty("shadwick.browser.skins", "vega,lyra,nova,maia,mira,luma,rhea,sera,sketch,siva").split(","));
         return Stream.of("chromium", "firefox").flatMap(engine -> Arrays.stream(Skin.values())
                 .map(skin -> skin.name().toLowerCase(Locale.ROOT)).filter(selected::contains)
                 .flatMap(skin -> RECIPES.stream().flatMap(recipe -> Stream.of(

@@ -47,7 +47,7 @@ class RecordDisplayBrowserTest {
         assertThat(new AxeBuilder(p).withTags(List.of("wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa")).analyze().getViolations()).isEmpty();
     }
     static Stream<Arguments> skins() {
-        var selected = Arrays.asList(System.getProperty("shadwick.browser.skins", "vega,lyra,nova,maia,mira,luma,rhea,sera,sketch").split(","));
+        var selected = Arrays.asList(System.getProperty("shadwick.browser.skins", "vega,lyra,nova,maia,mira,luma,rhea,sera,sketch,siva").split(","));
         return Stream.of("chromium", "firefox").flatMap(engine -> Arrays.stream(Skin.values()).filter(skin -> selected.contains(skin.id())).flatMap(skin -> Stream.of(
                 Arguments.of(engine, skin.id(), "light", 1440), Arguments.of(engine, skin.id(), "dark", 320))));
     }

@@ -27,7 +27,7 @@ independent of the display locale.
 
 The native slider supplies its accessible current value, keyboard handling, touch behavior, RTL direction
 and form reset. Arrow keys change the value; Home and End reach its limits. Provide useful endpoint meaning
-in the description. All nine skins use the shared semantic color tokens; this structure is new because Shadleaf
+in the description. All skins use the shared semantic color tokens; this structure is new because Shadleaf
 has no range component. Forced colors retain native system-control behavior. No script is required.
 
 Use a number field alongside the slider when a user needs to type a precise amount, and manage synchronization

@@ -507,7 +507,7 @@ CTOR public dev.jbaby.shadwick.pages.SwPageExpiredPage()
 ENUM dev.jbaby.shadwick.AccessibilityChecks [FAIL, WARN, OFF]
 ENUM dev.jbaby.shadwick.Bundle [STANDALONE, EMBEDDED]
 ENUM dev.jbaby.shadwick.Mode [LIGHT, DARK, SYSTEM]
-ENUM dev.jbaby.shadwick.Skin [VEGA, LYRA, NOVA, MAIA, MIRA, LUMA, RHEA, SERA, SKETCH]
+ENUM dev.jbaby.shadwick.Skin [VEGA, LYRA, NOVA, MAIA, MIRA, LUMA, RHEA, SERA, SKETCH, SIVA]
 ENUM dev.jbaby.shadwick.behaviors.AlertBehavior$Variant [DEFAULT, DESTRUCTIVE, SUCCESS, INFO, WARNING]
 ENUM dev.jbaby.shadwick.behaviors.AttachmentBehavior$Orientation [HORIZONTAL, VERTICAL]
 ENUM dev.jbaby.shadwick.behaviors.AttachmentBehavior$Size [DEFAULT, SMALL, EXTRA_SMALL]
@@ -608,6 +608,7 @@ FIELD public static final dev.jbaby.shadwick.Skin dev.jbaby.shadwick.Skin.MIRA
 FIELD public static final dev.jbaby.shadwick.Skin dev.jbaby.shadwick.Skin.NOVA
 FIELD public static final dev.jbaby.shadwick.Skin dev.jbaby.shadwick.Skin.RHEA
 FIELD public static final dev.jbaby.shadwick.Skin dev.jbaby.shadwick.Skin.SERA
+FIELD public static final dev.jbaby.shadwick.Skin dev.jbaby.shadwick.Skin.SIVA
 FIELD public static final dev.jbaby.shadwick.Skin dev.jbaby.shadwick.Skin.SKETCH
 FIELD public static final dev.jbaby.shadwick.Skin dev.jbaby.shadwick.Skin.VEGA
 FIELD public static final dev.jbaby.shadwick.behaviors.AlertBehavior$Variant dev.jbaby.shadwick.behaviors.AlertBehavior$Variant.DEFAULT

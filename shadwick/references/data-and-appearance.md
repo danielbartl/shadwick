@@ -23,7 +23,7 @@ Ajax updates retain the page's pinned skin resources. Follow the skin guide when
 change rather than appending arbitrary stylesheet URLs to each control callback.
 
 Standalone and embedded bundles have different reset expectations. Keep an existing application's host CSS and
-select its bundle deliberately. Light/dark appearance is separate from the nine skin geometries; use
+select its bundle deliberately. Light/dark appearance is separate from the ten skins; use
 `ModeBehavior`/`SwModeToggle` where browser preferences are desired. Avoid inline style overrides for routine
 component variants and retain the strict CSP.
 

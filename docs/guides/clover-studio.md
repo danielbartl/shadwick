@@ -65,7 +65,7 @@ catalog does not depend on GitHub being available to display it. Copying falls b
 when clipboard access is unavailable. Without script, files remain readable and selectable.
 
 The header links back to Clover Studio and the documentation. **Appearance & language** contains the
-nine skins, light/dark choices and component-language selector. Navigation carries those preferences
+ten skins, light/dark choices and component-language selector. Navigation carries those preferences
 between examples.
 
 ## Try a complete journey
@@ -90,7 +90,7 @@ this example does not send invoices or process real payments.
 | Project workspace | Edit details, add/complete/reopen tasks, view milestones, preview/download scope and prepare/download handoff | Fields, dialog, confirmation, attachments, progress, buttons |
 | Invoices | Sort, paginate, choose columns, inspect invoices, record payments and export CSV | Data table, date/number/link/badge/actions columns, dialog |
 
-The header offers a browser-owned Light/Dark/System preference. **Demo settings** chooses any of nine skins
+The header offers a browser-owned Light/Dark/System preference. **Demo settings** chooses any of the ten skins
 and either English or German. Select **Apply preferences** to update the complete interface, including
 navigation, dialogs, feedback, chart/table labels and activity. Component messages, dates and amounts follow
 the same locale. Client names and entered project/task content remain unchanged. Other language preferences

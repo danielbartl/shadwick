@@ -77,8 +77,10 @@ components/button-groups .sw-button-group-item
 components/button-groups .sw-split-button
 components/button-groups .sw-split-button-trigger
 components/buttons .sw-button
+components/buttons .sw-button [aria-current] state page
 components/buttons .sw-button [aria-disabled] state true
 components/buttons .sw-button [aria-expanded] state true
+components/buttons .sw-button [aria-haspopup] state
 components/buttons .sw-button [aria-invalid] state true
 components/buttons .sw-button [data-empty] state
 components/buttons .sw-button [data-icon] prop inline-start
@@ -599,6 +601,7 @@ components/ratings .sw-rating-outline
 components/ratings .sw-rating-radio
 components/ratings .sw-rating-text
 components/select .sw-select
+components/select .sw-select [aria-expanded] state true
 components/select .sw-select [aria-invalid] state true
 components/select .sw-select [data-placeholder] state
 components/select .sw-select-content

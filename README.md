@@ -15,7 +15,7 @@ renaming `Oat` to `Sw`.
 > freeform tag inputs, input groups, dialogs, menus, toasts, layouts, tabs, accordions, collapsibles, attachment cards/galleries, sortable/editable data tables with CSV export, row details and column choices, pagination, description lists, timelines, lazy-loaded panels, avatar groups, steps indicators, display components and feedback,
 > wizards, filters, master–detail views, load-more lists, CRUD tables and calendar heatmaps, messages, items, stat cards,
 > code blocks, a sign-in form and error pages, every Lucide icon,
-> in nine skins (vega, lyra, nova, maia, mira, luma, rhea, sera, sketch), light and dark, with application themes and status colours. Standalone and embedded CSS bundles. Busy buttons, progress/meter controls and star ratings. Built-in messages in nine languages.
+> in ten skins (vega, lyra, nova, maia, mira, luma, rhea, sera, sketch and, new in 0.4.1, siva), light and dark, with application themes and status colours. Standalone and embedded CSS bundles. Busy buttons, progress/meter controls and star ratings. Built-in messages in nine languages.
 > Available on Maven Central as `dev.jbaby:shadwick:0.4.0`.
 
 Read the [component documentation](docs/README.md) for focused guides, matching markup, accessibility notes and
@@ -72,7 +72,7 @@ development-only `<wicket:panel>` wrappers out of native `details`/`summary` rel
 
 ### Skins
 
-Choose from nine geometries with shared light and dark color tokens.
+Choose from ten looks, in light and dark, over the same color tokens.
 
 [Skins](docs/guides/skins.md)
 

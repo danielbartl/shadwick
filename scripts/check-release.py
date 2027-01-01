@@ -77,9 +77,10 @@ def inspect_archives(binary, sources, javadoc, java_release, version):
                 'Embedded Maven identity does not match the release coordinates')
         require('dev/jbaby/shadwick/components/form/SwTextField.class' in names, 'Library classes missing')
         expected_css = {f'dev/jbaby/shadwick/css/shadwick-{skin}{bundle}{minified}.css'
-                        for skin in ['vega', 'lyra', 'nova', 'maia', 'mira', 'luma', 'rhea', 'sera', 'sketch']
+                        for skin in ['vega', 'lyra', 'nova', 'maia', 'mira', 'luma', 'rhea', 'sera', 'sketch',
+                                     'siva']
                         for bundle in ['', '-embedded'] for minified in ['', '.min']}
-        require(expected_css <= names, 'Expected all 36 CSS files (normal/minified standalone/embedded)')
+        require(expected_css <= names, 'Expected all 40 CSS files (normal/minified standalone/embedded)')
         require('dev/jbaby/shadwick/js/shadwick.js' in names, 'Component runtime missing')
         require(not any('/examples/' in n or n.startswith(('BOOT-INF/', 'org/springframework/', 'org/junit/')) for n in names), 'Examples/test/runtime dependency leaked into library')
         for name in names:

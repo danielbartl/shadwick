@@ -138,7 +138,7 @@ The first full candidate CI run subsequently passed 4,743 of 4,744 browser cases
 assertion in Firefox exposed a sizing bug: wider axis glyphs left the tooltip too little of the plot width and
 wrapped ordinary currency values unnecessarily. Cartesian tooltips now use the full chart-width limit,
 including its axis area; long values still wrap. A wider-axis regression reproduces the old failure locally
-in both browsers. The complete suite runs across nine showcase skin jobs and four component-class shards, with the failing
+in both browsers. The complete suite runs across ten showcase skin jobs and four component-class shards, with the failing
 case checked first and diagnostic reports retained. The tagged fix passed the complete 15-job Build workflow before staging.
 
 ## Published scope

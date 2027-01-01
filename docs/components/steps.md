@@ -76,7 +76,7 @@ the localized default. Step titles and application messages remain application-o
 
 At container widths of at least 32rem, numbered stages sit in columns with horizontal connectors. Narrower
 containers stack them vertically, including a compact sidebar on a wide screen. Long and unbroken titles wrap
-without covering other markers. Logical positioning follows LTR/RTL, and all nine skins supply their own type,
+without covering other markers. Logical positioning follows LTR/RTL, and all skins supply their own type,
 density and marker shape. Sera uses square markers and Sketch retains its irregular border/dashed connectors.
 Forced colors preserve explicit outlines, completed fills and a heavier current border. Print styles retain
 text, marker borders and connectors without depending on background printing. There is no animation, new
