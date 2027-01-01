@@ -163,7 +163,7 @@ public class SwIcon extends WebComponent {
 
     /** The current accessible name, or null for a decorative icon. */
     protected String accessibleLabel() {
-        return label != null ? label.getObject() : null;
+        return label != null ? wrap(label).getObject() : null;
     }
 
     /**
@@ -212,7 +212,7 @@ public class SwIcon extends WebComponent {
     }
 
     private String svgAttributes() {
-        String text = label != null ? label.getObject() : null;
+        String text = label != null ? wrap(label).getObject() : null;
         StringBuilder attributes = new StringBuilder(" class=\"sw-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\""
                 + " fill=\"none\" stroke=\"currentColor\" stroke-width=\"" + stroke() + "\" stroke-linecap=\"round\" stroke-linejoin=\"round\"");
         if (size != null) {
@@ -254,7 +254,7 @@ public class SwIcon extends WebComponent {
             tag.remove("aria-label");
             tag.remove("aria-hidden");
             tag.remove("focusable");
-            String text = label != null ? label.getObject() : null;
+            String text = label != null ? wrap(label).getObject() : null;
             if (text != null) {
                 tag.put("role", "img");
                 tag.put("aria-label", text);

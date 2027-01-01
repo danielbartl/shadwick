@@ -87,7 +87,7 @@ public class SwSidebar extends Panel {
             item.add(absent("link"), absent("menuBadge"), absent("badgeLabel"), absent("submenu"), absent("action"));
             item.add(newMenuGroup("group", entry));
         } else {
-            IModel<String> text = OncePerRequestModel.of(entry.label());
+            IModel<String> text = OncePerRequestModel.of(wrap(entry.label()));
             if (entry.isLink()) populateMenuLink(item, text, false);
             else item.add(absent("link"), absent("menuBadge"), absent("badgeLabel"));
             item.add(entry.isSubmenu() ? new Submenu("submenu", entry, text) : absent("submenu"));
@@ -107,7 +107,7 @@ public class SwSidebar extends Panel {
         // Transparent, so the label and icon keep their paths directly under "details"
         WebMarkupContainer summary = new TransparentWebMarkupContainer("summary");
         details.add(summary);
-        Label label = new Label("label", OncePerRequestModel.of(group.label()));
+        Label label = new Label("label", OncePerRequestModel.of(wrap(group.label())));
         label.setOutputMarkupId(true);
         container.add(AttributeModifier.replace("aria-labelledby", (IModel<String>) () -> label.getMarkupId()));
         details.add(label, new SwIcon("groupIcon", group.icon() != null ? group.icon() : Model.of("folder")));
@@ -225,7 +225,7 @@ public class SwSidebar extends Panel {
             add(new ListView<>("children", Model.ofList(entry.children())) {
                 @Override protected void populateItem(ListItem<MenuItem> item) {
                     item.add(AttributeModifier.replace("data-panel-only", item.getModelObject().panelOnly() ? "" : null));
-                    populateMenuLink(item, OncePerRequestModel.of(item.getModelObject().label()), true);
+                    populateMenuLink(item, OncePerRequestModel.of(wrap(item.getModelObject().label())), true);
                 }
             });
             setVisible(entry.children().stream().anyMatch(SwSidebar.this::isVisibleEntry));
@@ -332,7 +332,7 @@ public class SwSidebar extends Panel {
         checkComponentTag(tag, "nav");
         super.onComponentTag(tag);
         if (label != null) {
-            tag.put("aria-label", label.getObject());
+            tag.put("aria-label", wrap(label).getObject());
         } else if (tag.getAttribute("aria-label") == null && tag.getAttribute("aria-labelledby") == null) {
             tag.put("aria-label", getString("SwSidebar.label"));
         }

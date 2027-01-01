@@ -1,6 +1,8 @@
 package dev.jbaby.shadwick.components.table;
 
+import dev.jbaby.shadwick.util.LocalizedText;
 import org.apache.wicket.Application;
+import org.apache.wicket.Component;
 import org.apache.wicket.extensions.markup.html.repeater.data.table.IColumn;
 import org.apache.wicket.extensions.markup.html.repeater.data.table.export.IExportableColumn;
 import org.apache.wicket.markup.repeater.data.IDataProvider;
@@ -44,14 +46,28 @@ public final class SwCsvExport {
     private SwCsvExport() {
     }
 
+    /**
+     * Sends the rows as a CSV download, as the response to the current request, in the component's locale. Headers from
+     * a {@code ResourceModel} are looked up for the component, so its page's properties can word them.
+     */
+    public static <T> void download(Component owner, IDataProvider<T> provider, List<? extends IColumn<T, ?>> columns,
+                                    String fileName) {
+        download(owner.getRequestCycle(), owner, provider, columns, fileName, owner.getLocale());
+    }
+
     /** Sends the rows as a CSV download, as the response to the current request. */
     public static <T> void download(RequestCycle cycle, IDataProvider<T> provider, List<? extends IColumn<T, ?>> columns,
                                     String fileName, Locale locale) {
+        download(cycle, null, provider, columns, fileName, locale);
+    }
+
+    private static <T> void download(RequestCycle cycle, Component owner, IDataProvider<T> provider,
+                                     List<? extends IColumn<T, ?>> columns, String fileName, Locale locale) {
         validateFileName(fileName);
         AbstractResourceStreamWriter stream = new AbstractResourceStreamWriter() {
             @Override
             public void write(OutputStream output) throws IOException {
-                SwCsvExport.write(provider, columns, locale, output);
+                SwCsvExport.write(owner, provider, columns, locale, output);
             }
 
             @Override
@@ -63,21 +79,32 @@ public final class SwCsvExport {
                 .setContentDisposition(ContentDisposition.ATTACHMENT).setCacheDuration(java.time.Duration.ZERO));
     }
 
+    /** The header's text, empty for none, looked up for the owner when there is one. */
+    private static String heading(Component owner, IExportableColumn<?, ?> column) {
+        IModel<String> heading = column.getDisplayModel();
+        String text = owner != null ? LocalizedText.get(owner, heading) : heading != null ? heading.getObject() : null;
+        return Objects.requireNonNullElse(text, "");
+    }
+
     /** Writes the header line and every row. */
-    @SuppressWarnings("unchecked")
     public static <T> void write(IDataProvider<T> provider, List<? extends IColumn<T, ?>> columns, Locale locale,
                                  OutputStream output) throws IOException {
+        write(null, provider, columns, locale, output);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> void write(Component owner, IDataProvider<T> provider, List<? extends IColumn<T, ?>> columns,
+                                  Locale locale, OutputStream output) throws IOException {
         Objects.requireNonNull(provider); Objects.requireNonNull(columns); Objects.requireNonNull(locale); Objects.requireNonNull(output);
         try {
             List<IExportableColumn<T, ?>> exported = columns.stream()
                     .filter(IExportableColumn.class::isInstance)
                     .<IExportableColumn<T, ?>>map(column -> (IExportableColumn<T, ?>) column)
-                    .filter(column -> column.getDisplayModel() != null && column.getDisplayModel().getObject() != null
-                            && !column.getDisplayModel().getObject().isBlank()).toList();
+                    .filter(column -> !heading(owner, column).isBlank()).toList();
             if (exported.isEmpty()) throw new IllegalArgumentException("CSV export needs a named exportable column");
             Writer writer = new OutputStreamWriter(output, StandardCharsets.UTF_8);
             writer.write('\ufeff');
-            writeLine(writer, exported.stream().map(column -> text(column.getDisplayModel().getObject())).toList());
+            writeLine(writer, exported.stream().map(column -> text(heading(owner, column))).toList());
             long size = provider.size();
             for (long first = 0; first < size;) {
                 long count = Math.min(BATCH, size - first);

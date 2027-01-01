@@ -107,22 +107,22 @@ public class SwScatterChart extends Panel {
 
     private Snapshot snapshot() {
         if (snapshot != null) return snapshot;
-        String name = required(title.getObject(), "A scatter chart needs a title");
-        String xName = required(xLabel.getObject(), "A scatter chart needs an X label");
-        String yName = required(yLabel.getObject(), "A scatter chart needs a Y label");
+        String name = required(wrap(title).getObject(), "A scatter chart needs a title");
+        String xName = required(wrap(xLabel).getObject(), "A scatter chart needs an X label");
+        String yName = required(wrap(yLabel).getObject(), "A scatter chart needs a Y label");
         if (series.isEmpty()) throw new IllegalStateException("A scatter chart needs at least one series");
         List<SeriesStyle> styles = new ArrayList<>();
         List<Point> rows = new ArrayList<>();
         for (int i = 0; i < series.size(); i++) {
             ScatterSeries<?> part = series.get(i);
-            String label = required(part.label.getObject(), "Every scatter series needs a label");
+            String label = required(wrap(part.label).getObject(), "Every scatter series needs a label");
             styles.add(new SeriesStyle(label, part.color == 0 ? i % 5 + 1 : part.color, part.radius, part.shape));
             readSeries(part, i, rows);
         }
         List<Integer> plotted = new ArrayList<>();
         for (int i = 0; i < rows.size(); i++) if (rows.get(i).complete()) plotted.add(i);
         String header = pointHeader == null ? getString("SwScatterChart.point")
-                : required(pointHeader.getObject(), "A scatter chart needs a point header");
+                : required(wrap(pointHeader).getObject(), "A scatter chart needs a point header");
         return snapshot = new Snapshot(name, xName, yName, header, List.copyOf(styles), List.copyOf(rows), List.copyOf(plotted),
                 domain(rows, plotted, true), domain(rows, plotted, false));
     }

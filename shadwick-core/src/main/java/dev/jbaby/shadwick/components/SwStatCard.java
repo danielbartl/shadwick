@@ -113,7 +113,7 @@ public class SwStatCard extends Border {
 
     /** A note under the figure, such as "vs. last month"; {@code null} hides it. */
     public SwStatCard setHint(IModel<String> hint) {
-        this.hint = OncePerRequestModel.of(hint);
+        this.hint = OncePerRequestModel.of(wrap(hint));
         return this;
     }
 

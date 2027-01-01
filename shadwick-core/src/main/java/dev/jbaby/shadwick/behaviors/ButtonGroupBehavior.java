@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.behaviors;
 
+import dev.jbaby.shadwick.util.LocalizedText;
 import org.apache.wicket.Component;
 import org.apache.wicket.markup.ComponentTag;
 import org.apache.wicket.model.IModel;
@@ -26,7 +27,7 @@ public class ButtonGroupBehavior extends StyledBehavior {
         super.onComponentTag(component, tag);
         tag.put("role", "group");
         tag.put("data-orientation", orientation.name().toLowerCase(Locale.ROOT));
-        if (label != null) tag.put("aria-label", label.getObject());
+        if (label != null) tag.put("aria-label", LocalizedText.get(component, label));
     }
     @Override public void detach(Component component) {
         if (label != null) label.detach();

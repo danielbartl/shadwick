@@ -28,6 +28,13 @@ Your field labels, option text, column headings, row actions, titles and notific
 content. Translate them with Wicket models/resources as usual. Explicit labels and placeholders take precedence
 over library defaults, including intentionally empty combobox placeholders.
 
+Every setter that takes an `IModel<String>` takes a `ResourceModel`. It finds the text for the component that shows
+it, so the text can be in the properties of your page, its base page or the application:
+
+```java
+MenuItem.of(new ResourceModel("orders"), OrdersPage.class)
+```
+
 ### Wording Shadwick's texts
 
 > **Changed in 0.4.0.** In 0.3.0 the application's own properties lost to Shadwick's, so an

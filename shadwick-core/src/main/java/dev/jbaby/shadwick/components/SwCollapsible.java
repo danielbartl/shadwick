@@ -34,7 +34,7 @@ public class SwCollapsible extends Panel {
     public SwCollapsible(String id, String label) { this(id, Model.of(label)); }
     public SwCollapsible(String id, IModel<String> label) {
         super(id); add(appearance); setOutputMarkupId(true);
-        this.label = new Label("label", OncePerRequestModel.of(Objects.requireNonNull(label)));
+        this.label = new Label("label", OncePerRequestModel.of(wrap(Objects.requireNonNull(label))));
         trigger.add(new DisclosureTriggerBehavior(DisclosureTriggerBehavior.Kind.COLLAPSIBLE), button);
         trigger.add(this.label, new SwIcon("icon", "chevron-down")); add(trigger);
         body = new WebMarkupContainer("body") {
@@ -46,7 +46,7 @@ public class SwCollapsible extends Panel {
         body.add(new WebMarkupContainer(CONTENT_ID).setVisible(false)); add(body);
     }
     public SwCollapsible setLabel(String label) { return setLabel(Model.of(label)); }
-    public SwCollapsible setLabel(IModel<String> label) { this.label.setDefaultModel(OncePerRequestModel.of(Objects.requireNonNull(label))); return this; }
+    public SwCollapsible setLabel(IModel<String> label) { this.label.setDefaultModel(OncePerRequestModel.of(wrap(Objects.requireNonNull(label)))); return this; }
     public SwCollapsible setOpen(boolean open) { appearance.setOpen(open); return this; }
     public boolean isOpen() { return appearance.isOpen(); }
     public SwCollapsible setContent(String content) { return setContent(Model.of(content)); }

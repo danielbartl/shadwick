@@ -103,7 +103,7 @@ public abstract class SwTabs<T> extends WebMarkupContainer {
     public SwTabs<T> setActivation(TabsBehavior.Activation activation) { appearance.setActivation(activation); return this; }
     public SwTabs<T> setVariant(TabsBehavior.Variant variant) { this.variant = Objects.requireNonNull(variant); return this; }
     public SwTabs<T> setLabel(String label) { return setLabel(Model.of(label)); }
-    public SwTabs<T> setLabel(IModel<String> label) { this.label = OncePerRequestModel.of(label); return this; }
+    public SwTabs<T> setLabel(IModel<String> label) { this.label = OncePerRequestModel.of(wrap(label)); return this; }
     public WebMarkupContainer getTabList() { return tablist; }
     @Override protected void onConfigure() {
         super.onConfigure();

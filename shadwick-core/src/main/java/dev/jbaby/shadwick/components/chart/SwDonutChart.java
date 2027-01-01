@@ -99,7 +99,7 @@ public class SwDonutChart<T> extends Panel {
         return percent.format(total.signum() == 0 ? BigDecimal.ZERO : value.divide(total, MathContext.DECIMAL128));
     }
     private String label(IModel<String> model, String key) {
-        return model == null ? getString("SwDonutChart." + key) : Objects.toString(model.getObject(), "");
+        return model == null ? getString("SwDonutChart." + key) : Objects.toString(wrap(model).getObject(), "");
     }
     private static BigDecimal amount(Number value) {
         if (value == null) return null;
@@ -115,7 +115,7 @@ public class SwDonutChart<T> extends Panel {
     }
     private Snapshot snapshot() {
         if (snapshot != null) return snapshot;
-        String name = title.getObject();
+        String name = wrap(title).getObject();
         if (name == null || name.isBlank()) throw new IllegalStateException("A chart needs a title for its accessible name");
         List<Row> rows = new ArrayList<>();
         BigDecimal total = BigDecimal.ZERO;

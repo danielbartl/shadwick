@@ -321,7 +321,7 @@ public class SwMessageList<T> extends Panel {
         };
         turn.add(new MessageBehavior());
         IModel<String> name = () -> {
-            String value = pendingAuthor == null ? null : pendingAuthor.getObject();
+            String value = pendingAuthor == null ? null : wrap(pendingAuthor).getObject();
             return value != null && !value.isBlank() ? value
                     : getString("SwMessageList.assistant", null, "Assistant");
         };

@@ -112,8 +112,9 @@ public class SwFormErrors extends SwFeedbackPanel {
     }
 
     private String titleText() {
-        if (titleModel != null && titleModel.getObject() != null && !titleModel.getObject().isBlank()) {
-            return titleModel.getObject();
+        String text = titleModel != null ? wrap(titleModel).getObject() : null;
+        if (text != null && !text.isBlank()) {
+            return text;
         }
         return new StringResourceModel("SwFormErrors.title", this).setDefaultValue("There is a problem").getString();
     }

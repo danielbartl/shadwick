@@ -122,7 +122,7 @@ public abstract class SwWizard extends Panel {
     }
 
     private SwSteps newSteps() {
-        IModel<List<String>> titles = () -> steps.stream().map(step -> step.title().getObject()).toList();
+        IModel<List<String>> titles = () -> steps.stream().map(step -> wrap(step.title()).getObject()).toList();
         return new SwSteps("steps", titles, (IModel<Integer>) () -> current)
                 .setLabel(new StringResourceModel("SwWizard.steps", this))
                 // Only finished steps can be revisited; the others need Next and its validation
@@ -201,7 +201,7 @@ public abstract class SwWizard extends Panel {
 
     private String stepLabel() {
         return new StringResourceModel("SwWizard.step", this)
-                .setParameters(current + 1, steps.size(), steps.get(current).title().getObject()).getString();
+                .setParameters(current + 1, steps.size(), wrap(steps.get(current).title()).getObject()).getString();
     }
 
     /** Moves to a step; over Ajax the wizard is re-rendered and the new step takes the focus. */

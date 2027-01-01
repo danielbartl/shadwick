@@ -38,7 +38,7 @@ public class TagInputBehavior extends StyledBehavior {
         inputStyle = new Behavior() {
             @Override public void onComponentTag(Component field, ComponentTag tag) {
                 tag.append("class", "sw-tag-input-native sw-input", " ");
-                String value = customPlaceholder ? (placeholder == null ? null : placeholder.getObject())
+                String value = customPlaceholder ? LocalizedText.get(field, placeholder)
                         : text(field, "placeholder", "Add tags…");
                 if (value == null) tag.remove("placeholder"); else tag.put("placeholder", value);
             }

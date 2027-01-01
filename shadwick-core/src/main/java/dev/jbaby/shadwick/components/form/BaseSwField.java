@@ -268,7 +268,7 @@ public abstract class BaseSwField<T, C extends FormComponent<T>, F extends BaseS
     }
 
     private String getDescriptionText() {
-        return description != null ? Objects.toString(description.getObject(), "") : "";
+        return description != null ? Objects.toString(wrap(description).getObject(), "") : "";
     }
 
     private String getDescribedBy() {

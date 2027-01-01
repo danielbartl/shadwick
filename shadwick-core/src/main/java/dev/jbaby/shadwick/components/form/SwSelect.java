@@ -155,7 +155,7 @@ public class SwSelect<T> extends BaseSwField<T, DropDownChoice<T>, SwSelect<T>> 
             }
 
             @Override protected CharSequence getDefaultChoice(String selected) {
-                String text = placeholder == null ? getString("SwSelect.placeholder", null, "Select an option") : placeholder.getObject();
+                String text = placeholder == null ? getString("SwSelect.placeholder", null, "Select an option") : wrap(placeholder).getObject();
                 return "<option class=\"sw-select-item\" data-placeholder=\"true\" value=\"\""
                         + (isNullValid() ? "" : " hidden") + (Strings.isEmpty(selected) ? " selected=\"selected\"" : "")
                         + ">" + Strings.escapeMarkup(text == null ? "" : text) + "</option>";

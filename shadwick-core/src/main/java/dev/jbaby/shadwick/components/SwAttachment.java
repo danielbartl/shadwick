@@ -35,7 +35,7 @@ public class SwAttachment extends Panel {
     public SwAttachment(String id, String title) { this(id, Model.of(title)); }
     public SwAttachment(String id, IModel<String> title) {
         super(id); add(appearance);
-        this.title = OncePerRequestModel.of(Objects.requireNonNull(title));
+        this.title = OncePerRequestModel.of(wrap(Objects.requireNonNull(title)));
         media = new WebMarkupContainer("media"); add(media);
         media.add(AttributeModifier.replace("role", (IModel<String>) () -> !showContent ? "img" : null));
         media.add(AttributeModifier.replace("aria-label", (IModel<String>) () -> !showContent ? mediaLabel() : null));
@@ -64,14 +64,14 @@ public class SwAttachment extends Panel {
     private String mediaLabel() { String alt = value(imageAlt); return alt != null ? alt : value(title); }
     private boolean hasImage() { String url = value(imageUrl); return url != null && !url.isBlank(); }
     public SwAttachment setTitle(String title) { return setTitle(Model.of(title)); }
-    public SwAttachment setTitle(IModel<String> title) { this.title = OncePerRequestModel.of(Objects.requireNonNull(title)); return this; }
+    public SwAttachment setTitle(IModel<String> title) { this.title = OncePerRequestModel.of(wrap(Objects.requireNonNull(title))); return this; }
     public SwAttachment setDescription(String description) { return setDescription(Model.of(description)); }
-    public SwAttachment setDescription(IModel<String> description) { this.description = OncePerRequestModel.of(description); return this; }
+    public SwAttachment setDescription(IModel<String> description) { this.description = OncePerRequestModel.of(wrap(description)); return this; }
     public SwAttachment setImageUrl(String url) { return setImageUrl(Model.of(url)); }
     public SwAttachment setImageUrl(IModel<String> url) { imageUrl = OncePerRequestModel.of(url); return this; }
     /** Decorative beside a filename by default; media-only cards use the title. */
     public SwAttachment setImageAlt(String alt) { return setImageAlt(Model.of(alt)); }
-    public SwAttachment setImageAlt(IModel<String> alt) { imageAlt = OncePerRequestModel.of(alt); return this; }
+    public SwAttachment setImageAlt(IModel<String> alt) { imageAlt = OncePerRequestModel.of(wrap(alt)); return this; }
     public SwAttachment setIcon(String name) { return setIcon(Model.of(name)); }
     public SwAttachment setIcon(IModel<String> name) { icon.setDefaultModel(OncePerRequestModel.of(Objects.requireNonNull(name))); return this; }
     public SwAttachment setShowContent(boolean show) { showContent = show; return this; }
@@ -91,7 +91,7 @@ public class SwAttachment extends Panel {
     public SwAttachment setLink(String url, String label) { return setLink(Model.of(url), Model.of(label)); }
     public SwAttachment setLink(IModel<String> url, IModel<String> label) {
         var link = new ExternalLink(TRIGGER_ID, OncePerRequestModel.of(url));
-        link.add(new AttachmentControlBehavior(AttachmentControlBehavior.Kind.TRIGGER).setLabel(OncePerRequestModel.of(label)));
+        link.add(new AttachmentControlBehavior(AttachmentControlBehavior.Kind.TRIGGER).setLabel(OncePerRequestModel.of(wrap(label))));
         return setTrigger(link);
     }
     /** A native invoker: pass the actual dialog element (e.g. preview.get("dialog")), not its Panel wrapper. */
@@ -103,7 +103,7 @@ public class SwAttachment extends Panel {
         };
         trigger.add(AttributeModifier.replace("commandfor", (IModel<String>) dialog::getMarkupId));
         trigger.add(AttributeModifier.replace("command", "show-modal"));
-        trigger.add(new AttachmentControlBehavior(AttachmentControlBehavior.Kind.TRIGGER).setLabel(OncePerRequestModel.of(label)));
+        trigger.add(new AttachmentControlBehavior(AttachmentControlBehavior.Kind.TRIGGER).setLabel(OncePerRequestModel.of(wrap(label))));
         return setTrigger(trigger);
     }
     public Component getTrigger() { return get(TRIGGER_ID); }

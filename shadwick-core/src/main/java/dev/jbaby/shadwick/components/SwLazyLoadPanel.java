@@ -51,7 +51,7 @@ public abstract class SwLazyLoadPanel<T extends Component> extends AjaxLazyLoadP
 
     private String loadingText() {
         if (!labelRead) {
-            labelSnapshot = loadingLabel == null ? null : loadingLabel.getObject();
+            labelSnapshot = loadingLabel == null ? null : wrap(loadingLabel).getObject();
             if (labelSnapshot == null || labelSnapshot.isBlank())
                 labelSnapshot = getString("SwLazyLoadPanel.loading", null, "Loading content…");
             labelRead = true;

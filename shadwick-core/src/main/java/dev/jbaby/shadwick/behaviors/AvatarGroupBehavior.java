@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.behaviors;
 
+import dev.jbaby.shadwick.util.LocalizedText;
 import dev.jbaby.shadwick.components.SwAvatarGroup;
 import org.apache.wicket.Component;
 import org.apache.wicket.markup.ComponentTag;
@@ -24,7 +25,7 @@ public class AvatarGroupBehavior extends StyledBehavior {
             tag.put("role", tag.getName().equalsIgnoreCase("ul") || tag.getName().equalsIgnoreCase("ol") ? "list" : "group");
         if (size == SwAvatarGroup.Size.DEFAULT) tag.remove("data-size"); else tag.put("data-size", size.getClassName());
         if (label != null) {
-            String value = label.getObject();
+            String value = LocalizedText.get(component, label);
             if (value == null || value.isBlank()) tag.remove("aria-label"); else tag.put("aria-label", value);
         }
     }

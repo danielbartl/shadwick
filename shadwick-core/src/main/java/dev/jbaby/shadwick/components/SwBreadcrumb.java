@@ -174,7 +174,7 @@ public abstract class SwBreadcrumb<T> extends Panel {
         checkComponentTag(tag, "nav");
         super.onComponentTag(tag);
         if (label != null) {
-            tag.put("aria-label", label.getObject());
+            tag.put("aria-label", wrap(label).getObject());
         } else if (tag.getAttribute("aria-label") == null && tag.getAttribute("aria-labelledby") == null) {
             tag.put("aria-label", getString("SwBreadcrumb.label"));
         }
@@ -195,7 +195,7 @@ public abstract class SwBreadcrumb<T> extends Panel {
     public SwBreadcrumb<T> setCurrent(String current) { return setCurrent(Model.of(current)); }
 
     public SwBreadcrumb<T> setCurrent(IModel<String> current) {
-        this.current = OncePerRequestModel.of(current);
+        this.current = OncePerRequestModel.of(wrap(current));
         return this;
     }
 

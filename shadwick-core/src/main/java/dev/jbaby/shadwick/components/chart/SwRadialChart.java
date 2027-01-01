@@ -127,7 +127,7 @@ public class SwRadialChart<T> extends Panel {
     }
     private String header(IModel<String> model, String key) {
         return model == null ? getString("SwRadialChart." + key)
-                : required(model.getObject(), "A radial chart needs a " + key + " header");
+                : required(wrap(model).getObject(), "A radial chart needs a " + key + " header");
     }
     private static BigDecimal amount(Number value) {
         if (value == null) return null;
@@ -144,7 +144,7 @@ public class SwRadialChart<T> extends Panel {
 
     private Snapshot snapshot() {
         if (snapshot != null) return snapshot;
-        String name = required(title.getObject(), "A radial chart needs a title");
+        String name = required(wrap(title).getObject(), "A radial chart needs a title");
         String categoryName = header(categoryHeader, "category"), valueName = header(valueHeader, "value");
         List<Row> rows = readRows();
         BigDecimal largest = BigDecimal.ZERO;

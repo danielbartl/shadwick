@@ -88,7 +88,7 @@ public class SwLoadMoreList<T> extends Panel {
         super.onInitialize();
         list = new WebMarkupContainer("list");
         list.setOutputMarkupId(true);
-        list.add(AttributeModifier.replace("aria-label", (IModel<String>) () -> label == null ? null : label.getObject()));
+        list.add(AttributeModifier.replace("aria-label", (IModel<String>) () -> label == null ? null : wrap(label).getObject()));
         add(list);
         batches = new RepeatingView("batch");
         list.add(batches);

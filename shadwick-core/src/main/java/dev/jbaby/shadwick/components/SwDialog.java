@@ -308,7 +308,7 @@ public class SwDialog extends Panel {
                 new Label(
                         "description",
                         (IModel<String>)
-                                () -> description != null ? description.getObject() : null) {
+                                () -> description != null ? wrap(description).getObject() : null) {
 
                     @Override
                     protected void onConfigure() {
@@ -321,7 +321,7 @@ public class SwDialog extends Panel {
     }
 
     private boolean hasDescription() {
-        return description != null && !Strings.isEmpty(description.getObject());
+        return description != null && !Strings.isEmpty(wrap(description).getObject());
     }
 
     private WebMarkupContainer newCancelButton(Label cancelLabel) {

@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.behaviors;
 
+import dev.jbaby.shadwick.util.LocalizedText;
 import org.apache.wicket.Component;
 import org.apache.wicket.markup.ComponentTag;
 import org.apache.wicket.model.IModel;
@@ -18,7 +19,7 @@ public class AttachmentGroupBehavior extends StyledBehavior {
     @Override public void onComponentTag(Component component, ComponentTag tag) {
         super.onComponentTag(component, tag);
         AttachmentBehavior.attribute(tag, "data-layout", layout == Layout.GRID ? "grid" : null);
-        String name = label == null ? null : label.getObject();
+        String name = LocalizedText.get(component, label);
         if (label != null) AttachmentBehavior.attribute(tag, "aria-label", name);
         boolean named = name != null && !name.isBlank() || tag.getAttribute("aria-labelledby") != null
                 || tag.getAttribute("aria-label") != null && !tag.getAttribute("aria-label").isBlank();

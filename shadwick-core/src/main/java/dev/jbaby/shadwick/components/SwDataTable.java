@@ -107,7 +107,7 @@ public class SwDataTable<T, S> extends Panel implements IPageableItems {
         table.add(
                 AttributeModifier.replace(
                         "aria-label",
-                        (IModel<String>) () -> label == null ? null : label.getObject()));
+                        (IModel<String>) () -> label == null ? null : wrap(label).getObject()));
         add(table);
         emptyCell = (WebMarkupContainer) table.getBody().get("empty:cell");
         addHeaders();
@@ -226,12 +226,7 @@ public class SwDataTable<T, S> extends Panel implements IPageableItems {
 
                     @Override
                     public void onClick() {
-                        SwCsvExport.download(
-                                getRequestCycle(),
-                                provider,
-                                table.getColumns(),
-                                csvFileName,
-                                getLocale());
+                        SwCsvExport.download(this, provider, table.getColumns(), csvFileName);
                     }
                 };
         export.add(
@@ -426,8 +421,8 @@ public class SwDataTable<T, S> extends Panel implements IPageableItems {
                         || c instanceof SwActionsColumn<?, ?>
                         || c instanceof SwRowDetailsColumn<?, ?>)
                 && heading != null
-                && heading.getObject() != null
-                && !heading.getObject().isBlank();
+                && wrap(heading).getObject() != null
+                && !wrap(heading).getObject().isBlank();
     }
 
     private final class ColumnVisibility extends Behavior {
