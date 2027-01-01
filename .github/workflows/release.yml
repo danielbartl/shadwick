@@ -1,48 +1,100 @@
 name: Stage release
 
+# "Run workflow" on main stages the version main has
 on:
   workflow_dispatch:
-    inputs:
-      tag:
-        description: Existing release tag, for example v0.1.0
-        required: true
-        type: string
 
 permissions:
   contents: write
   actions: read
 
 concurrency:
-  group: stage-release-${{ inputs.tag }}
+  group: stage-release
   cancel-in-progress: false
 
 jobs:
+  # The checks come before the tag: it is never moved once it exists
+  tag:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      sha: ${{ steps.check.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      # The newest commit with a complete green Build run. Commits after it may change the docs or the examples, but not
+      # what is released: then this stops, and the newer commit's run has to finish first.
+      - name: Find the commit to release and check its metadata
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          fail() { echo "$1" >&2; exit 1; }
+          green_run() {
+            gh api --method GET "repos/$GH_REPO/actions/workflows/build.yml/runs" \
+              -f head_sha="$1" -f event=push -f branch=main -f per_page=100 \
+              --jq '.workflow_runs | sort_by(.created_at) | last | select(.status == "completed" and .conclusion == "success") | .id'
+          }
+          version=$(python3 -c "import xml.etree.ElementTree as x; print(x.parse('pom.xml').findtext('{http://maven.apache.org/POM/4.0.0}version'))")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "main has $version: set the release version first"
+          tag="v$version"
+          staged=$(gh api "repos/$GH_REPO/releases?per_page=100" --jq '.[].tag_name')
+          if grep -Fxq "$tag" <<< "$staged"; then fail "$tag is staged already"; fi
+          release_sha=
+          ci_run=
+          if git rev-parse --verify --quiet "refs/tags/$tag" > /dev/null; then
+            create=false
+            release_sha=$(git rev-parse "refs/tags/$tag^{commit}")
+            git merge-base --is-ancestor "$release_sha" HEAD || fail "$tag is not on main"
+            ci_run=$(green_run "$release_sha")
+          else
+            create=true
+            for commit in $(git rev-list --first-parent HEAD); do
+              git diff --quiet "$commit" HEAD -- pom.xml shadwick-core docs/releases .mvn mvnw || break
+              ci_run=$(green_run "$commit")
+              if [ -n "$ci_run" ]; then release_sha=$commit; break; fi
+            done
+          fi
+          [ -n "$ci_run" ] || fail "No complete, green Build run for what $tag would release"
+          git checkout --quiet --detach "$release_sha"
+          python3 scripts/check-release.py metadata --tag "$tag"
+          echo "$tag is $release_sha, which passed CI run $ci_run"
+          { echo "tag=$tag"; echo "sha=$release_sha"; echo "create=$create"; } >> "$GITHUB_OUTPUT"
+
+      - name: Create the annotated tag
+        if: steps.check.outputs.create == 'true'
+        env:
+          RELEASE_TAG: ${{ steps.check.outputs.tag }}
+          RELEASE_SHA: ${{ steps.check.outputs.sha }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git tag -a "$RELEASE_TAG" "$RELEASE_SHA" -m "Shadwick ${RELEASE_TAG#v}"
+          git push origin "refs/tags/$RELEASE_TAG"
+
   stage:
+    needs: tag
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.tag }}
+          ref: refs/tags/${{ needs.tag.outputs.tag }}
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Check the tag, source metadata and completed CI
+      - name: Check that the tag names the checked commit
         env:
-          RELEASE_TAG: ${{ inputs.tag }}
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          python3 scripts/check-release.py metadata --tag "$RELEASE_TAG"
-          test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")"
-          git merge-base --is-ancestor HEAD origin/main
-          release_sha=$(git rev-parse HEAD)
-          gh api --method GET "repos/$GH_REPO/actions/workflows/build.yml/runs" \
-            -f head_sha="$release_sha" -f event=push -f branch=main -f per_page=100 \
-            --jq '.workflow_runs | sort_by(.created_at) | last | select(.status == "completed" and .conclusion == "success") | .id' > "$RUNNER_TEMP/release-ci-run"
-          test -s "$RUNNER_TEMP/release-ci-run"
-          echo "CI run $(cat "$RUNNER_TEMP/release-ci-run") passed for $release_sha"
+          RELEASE_SHA: ${{ needs.tag.outputs.sha }}
+        run: test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
 
       - name: Set up Java 21 and Central credentials
         uses: actions/setup-java@v6
@@ -100,7 +152,7 @@ jobs:
       - name: Preserve the signed bundle and unsigned reference artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: shadwick-${{ inputs.tag }}-central
+          name: shadwick-${{ needs.tag.outputs.tag }}-central
           if-no-files-found: error
           path: |
             target/central-publishing/central-bundle.zip
@@ -110,7 +162,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ needs.tag.outputs.tag }}
         run: |
           set -euo pipefail
           gh release create "$RELEASE_TAG" --verify-tag --draft \
@@ -120,6 +172,6 @@ jobs:
 
       - name: Record the staging result
         env:
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ needs.tag.outputs.tag }}
         run: |
           printf '## %s staged\n\nCentral validation passed and a draft GitHub release is prepared. Publish the validated deployment in Central Portal, confirm availability, then finalize the draft release.\n' "$RELEASE_TAG" >> "$GITHUB_STEP_SUMMARY"
