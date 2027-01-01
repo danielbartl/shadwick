@@ -25,11 +25,11 @@ When the response leads to another page (`setResponsePage`), the control stays b
 one, so a click while the next page is loading doesn't repeat the action. If the browser stays, for instance because
 the address was a download, the control works again after ten seconds.
 
-> **Changed in 0.5.0.** In 0.4.0 the control worked again as soon as the response had arrived.
+> **Changed in 0.4.1, not yet released.** In 0.4.0 the control worked again as soon as the response had arrived.
 
 ## Saving once
 
-> **New in 0.5.0.** In 0.4.0 a submit button ignores repeated clicks only with `setBusyIndicator(true)`.
+> **New in 0.4.1, not yet released.** In 0.4.0 a submit button ignores repeated clicks only with `setBusyIndicator(true)`.
 
 `SwSubmitButton` and the confirm button of a [dialog](dialog.md) ignore further clicks, and Enter, while their request
 is running, so a double click saves once. Nothing shows; add `setBusyIndicator(true)` for work that takes a moment. For

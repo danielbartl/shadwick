@@ -5,7 +5,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>dev.jbaby</groupId>
 	<artifactId>shadwick-parent</artifactId>
-	<version>0.5.0-SNAPSHOT</version>
+	<version>0.4.1-SNAPSHOT</version>
 	<packaging>pom</packaging>
 	<name>shadwick-parent</name>
 	<description>Parent for Shadwick, shadcn/ui-style UI components for Apache Wicket</description>
