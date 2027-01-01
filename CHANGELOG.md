@@ -4,6 +4,12 @@
 
 Development continues on `0.5.0-SNAPSHOT`.
 
+### Fixed
+
+- A chart with `ValueFormat.INTEGER` has whole numbers on its axes. Before, an axis for small numbers repeated its labels,
+  such as 0, 0, 1, 2, 2, and a step of 2.5 was shown as 0, 2, 5, 8, 10. The automatic scale of a radar or radial chart
+  now ends at the whole number it names, too.
+
 ## 0.4.1 — 2027-01-01
 
 Published as `dev.jbaby:shadwick:0.4.1`, from tag `v0.4.1`. 0.4.1 adds the siva skin and fixes what came up while two

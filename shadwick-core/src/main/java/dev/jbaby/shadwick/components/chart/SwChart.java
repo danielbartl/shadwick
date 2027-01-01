@@ -406,6 +406,11 @@ public class SwChart<T> extends Panel {
         return format(value);
     }
 
+    private boolean axisShowsWholeNumbers() {
+        return axisValueFormat == null ? valueFormat == null && namedFormat == ValueFormat.INTEGER
+                : axisValueFormat.named == ValueFormat.INTEGER;
+    }
+
     private Snapshot snapshot() {
         if (snapshot != null)
             return snapshot;
@@ -499,7 +504,7 @@ public class SwChart<T> extends Panel {
                 max = Math.max(max, guide.upper);
             }
         }
-        double[] axis = stackMode == StackMode.PERCENT ? ticks(0, 1, valueTickCount) : ticks(min, max, valueTickCount);
+        double[] axis = stackMode == StackMode.PERCENT ? ticks(0, 1, valueTickCount) : ticks(min, max, valueTickCount, axisShowsWholeNumbers());
         return snapshot = new Snapshot(List.copyOf(rows), labels, low, high, axis, joins, guides);
     }
 
@@ -610,14 +615,18 @@ public class SwChart<T> extends Panel {
         return ticks(min, max, 5);
     }
     static double[] ticks(double min, double max, int target) {
+        return ticks(min, max, target, false);
+    }
+    /** With {@code wholeNumbers}, ticks are whole numbers, so that none is rounded to the label of another. */
+    static double[] ticks(double min, double max, int target, boolean wholeNumbers) {
         if (min == max)
             max = min + 1;
-        double raw = Math.max(Double.MIN_VALUE, (max - min) / (target - 1));
+        double raw = Math.max(wholeNumbers ? 1 : Double.MIN_VALUE, (max - min) / (target - 1));
         double magnitude = Math.max(Double.MIN_VALUE, Math.pow(10, Math.floor(Math.log10(raw))));
         double step = magnitude;
         for (double factor : new double[] {1, 2, 2.5, 5, 10}) {
             step = factor * magnitude;
-            if (step >= raw)
+            if (step >= raw && (!wholeNumbers || step == Math.rint(step)))
                 break;
         }
         double start = Math.floor(min / step) * step;

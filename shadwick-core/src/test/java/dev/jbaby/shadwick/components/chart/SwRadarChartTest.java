@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.components.chart;
 
+import dev.jbaby.shadwick.components.ValueFormat;
 import dev.jbaby.shadwick.components.SwButton;
 import org.apache.wicket.MarkupContainer;
 import org.apache.wicket.markup.IMarkupResourceStreamProvider;
@@ -504,5 +505,19 @@ class SwRadarChartTest {
         // then
         assertThat(html()).contains("<component", "Latest", "Scale: 0 – 120", "sw-chart-series-3", "New dimension").doesNotContain("<redirect");
         assertThat(tags("sw-chart-hit")).hasSize(3);
+    }
+
+    @Test
+    void givenIntegersAndThreeLevels_whenTheRadarRenders_thenItsScaleEndsAtTheWholeNumberItNames() {
+        // given
+        // 7 would put the end of a scale with fractions at 7.5
+        var chart = chart(List.of(new Row("A", 7), new Row("B", 5), new Row("C", 0))).setAutoScale()
+                .setLevels(3).setValueFormat(ValueFormat.INTEGER);
+
+        // when
+        render(chart);
+
+        // then
+        assertThat(tags("sw-radar-scale").get(0).getValue()).isEqualTo("Scale: 0 – 10");
     }
 }

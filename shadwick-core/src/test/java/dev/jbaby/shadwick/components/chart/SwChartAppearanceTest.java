@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.components.chart;
 
+import dev.jbaby.shadwick.components.ValueFormat;
 import org.apache.wicket.MarkupContainer;
 import org.apache.wicket.ajax.AjaxRequestTarget;
 import org.apache.wicket.ajax.markup.html.AjaxLink;
@@ -14,12 +15,14 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.Serializable;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -334,6 +337,52 @@ class SwChartAppearanceTest {
         // when / then
         assertThat(SwChart.ticks(-40, 90, 3)).containsExactly(-100, 0, 100);
         assertThat(SwChart.ticks(0, Double.MIN_VALUE, 20)).containsExactly(0, Double.MIN_VALUE);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "0 |  1 | 0,1", "0 | 2 | 0,1,2", "0 | 3 | 0,1,2,3", "0 | 10 | 0,5,10", "0 | 100 | 0,25,50,75,100",
+            "-1 | 1 | -1,0,1", "0.2 | 0.8 | 0,1"})
+    void whenTicksAreMadeForWholeNumbers_thenEachIsAWholeNumberOfItsOwn(double min, double max, String expected) {
+        // when
+        var ticks = SwChart.ticks(min, max, 5, true);
+
+        // then
+        assertThat(ticks).containsExactly(Arrays.stream(expected.split(",")).mapToDouble(Double::parseDouble).toArray());
+    }
+
+    @Test
+    void givenSmallCountsAsIntegers_whenTheChartRenders_thenNoAxisLabelRepeats() {
+        // given
+        var counts = Model.ofList(List.of(new Row("Mon", 2.0), new Row("Tue", 1.0)));
+        var shared = new SwChart<>("chart", counts, Row::name).addSeries(ChartSeries.bar("Value", Row::value))
+                .setValueFormat(ValueFormat.INTEGER);
+        var axisOnly = new SwChart<>("chart", counts, Row::name).addSeries(ChartSeries.bar("Value", Row::value))
+                .setAxisValueFormat(ValueFormat.INTEGER);
+        var horizontal = new SwChart<>("chart", counts, Row::name).addSeries(ChartSeries.bar("Value", Row::value))
+                .setValueFormat(ValueFormat.INTEGER).setOrientation(SwChart.Orientation.HORIZONTAL);
+
+        // when / then
+        tester.startComponentInPage(shared);
+        assertThat(html()).contains("<span>2</span><span>1</span><span>0</span></div>");
+        tester.startComponentInPage(axisOnly);
+        assertThat(html()).contains("<span>2</span><span>1</span><span>0</span></div>");
+        tester.startComponentInPage(horizontal);
+        assertThat(html()).contains("<span><span>0</span></span><span><span>1</span></span><span><span>2</span></span></div>");
+    }
+
+    @Test
+    void givenIntegersWithAnotherFormatForTheAxis_whenTheChartRenders_thenTheAxisKeepsItsFractions() {
+        // given
+        var chart = new SwChart<>("chart", Model.ofList(List.of(new Row("Mon", 2.0))), Row::name)
+                .addSeries(ChartSeries.bar("Value", Row::value))
+                .setValueFormat(ValueFormat.INTEGER).setAxisValueFormat(ValueFormat.NUMBER);
+
+        // when
+        tester.startComponentInPage(chart);
+
+        // then
+        assertThat(html()).contains("<span>2</span><span>1.5</span><span>1</span><span>0.5</span><span>0</span></div>");
     }
 
     @Test
