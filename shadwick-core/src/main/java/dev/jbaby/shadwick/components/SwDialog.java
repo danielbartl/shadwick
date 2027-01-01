@@ -5,6 +5,7 @@ import com.github.openjson.JSONObject;
 
 import dev.jbaby.shadwick.Shadwick;
 import dev.jbaby.shadwick.behaviors.ButtonBehavior;
+import dev.jbaby.shadwick.behaviors.IgnoreRepeatedClicksBehavior;
 import dev.jbaby.shadwick.behaviors.NestedFormButtonBehavior;
 import dev.jbaby.shadwick.components.form.BaseSwField;
 
@@ -363,7 +364,7 @@ public class SwDialog extends Panel {
                     }
                 };
         // Inside a page's form, so Enter in a page field can't click this hidden button
-        component.add(new NestedFormButtonBehavior());
+        component.add(new NestedFormButtonBehavior(), new IgnoreRepeatedClicksBehavior());
         return component;
     }
 

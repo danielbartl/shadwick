@@ -169,7 +169,8 @@
     "group": "Actions and feedback",
     "description": "Show pending work and guard repeated Ajax activation.",
     "apis": [
-      "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/AjaxBusyBehavior.java"
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/AjaxBusyBehavior.java",
+      "shadwick-core/src/main/java/dev/jbaby/shadwick/behaviors/IgnoreRepeatedClicksBehavior.java"
     ],
     "hooks": ["sw-busy"],
     "example": "StatusControlsPage"

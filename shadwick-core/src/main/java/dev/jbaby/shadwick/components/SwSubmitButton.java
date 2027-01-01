@@ -1,6 +1,7 @@
 package dev.jbaby.shadwick.components;
 
 import dev.jbaby.shadwick.behaviors.ButtonBehavior;
+import dev.jbaby.shadwick.behaviors.IgnoreRepeatedClicksBehavior;
 import dev.jbaby.shadwick.behaviors.NestedFormButtonBehavior;
 import dev.jbaby.shadwick.util.SerializableConsumer;
 import org.apache.wicket.ajax.AjaxRequestTarget;
@@ -19,6 +20,9 @@ import java.util.Objects;
  * {@code <input type="submit">}; the label becomes the button's text (or {@code value}), so
  * {@code <button wicket:id="save"></button>} is enough. Shadwick fields show their own errors, without the handler
  * adding them to the target.
+ * <p>
+ * While its request is running it ignores further clicks, so a double click saves once; see
+ * {@link #setIgnoreRepeatedClicks}.
  * <p>
  * In a form nested in another, it renders as {@code type="button"}, so Enter in a field of the outer form can't click
  * it ({@link NestedFormButtonBehavior}); make it the nested form's default button for Enter in that form's fields.
@@ -39,7 +43,7 @@ public class SwSubmitButton extends AjaxButton {
 
     public SwSubmitButton(String id, IModel<String> label) {
         super(id, label);
-        add(buttonBehavior, new NestedFormButtonBehavior());
+        add(buttonBehavior, new NestedFormButtonBehavior(), new IgnoreRepeatedClicksBehavior());
     }
 
     /** A button submitting the given form, which needn't contain it. */
@@ -50,11 +54,22 @@ public class SwSubmitButton extends AjaxButton {
     /** A button submitting the given form, which needn't contain it. */
     public SwSubmitButton(String id, IModel<String> label, Form<?> form) {
         super(id, label, form);
-        add(buttonBehavior, new NestedFormButtonBehavior());
+        add(buttonBehavior, new NestedFormButtonBehavior(), new IgnoreRepeatedClicksBehavior());
     }
 
     public SwSubmitButton setVariant(ButtonBehavior.Variant variant) {
         buttonBehavior.setVariant(variant);
+        return this;
+    }
+
+    /**
+     * Whether further clicks, and Enter, are ignored while the button's request is running and, when the response leads
+     * to another page, until the browser has left this one. True by default. Use false for a button people click
+     * several times in a row and mean each click, such as "Add a row"; {@link #setBusyIndicator} ignores them anyway.
+     */
+    public SwSubmitButton setIgnoreRepeatedClicks(boolean ignore) {
+        if (!ignore) getBehaviors(IgnoreRepeatedClicksBehavior.class).forEach(this::remove);
+        else if (getBehaviors(IgnoreRepeatedClicksBehavior.class).isEmpty()) add(new IgnoreRepeatedClicksBehavior());
         return this;
     }
 
