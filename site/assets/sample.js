@@ -49,7 +49,7 @@
     }
   };
   if (site) {
-    var initial = site.get();
+    var initial = fixedSkin ? site.withSkin(site.get(), root.getAttribute('data-sample-skin')) : site.get();
     look(initial);
     // Still in <head>: the first paint waits for the chosen bundle (blocking="render" for Chromium, as in look.js).
     var link = document.getElementById('component-styles');

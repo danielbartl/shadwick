@@ -305,7 +305,8 @@
 .skin-tile-caption strong { font-size:15px; font-weight:600; }
 .skin-tile-caption p span { color:var(--muted-foreground); font-size:13px; line-height:1.5; }
 .skin-tile .sw-button { flex-shrink:0; }
-.skins-note { margin-top:28px; color:var(--muted-foreground); font-size:15px; }
+.skins-note { grid-column:span 2; display:grid; align-content:center; gap:12px; padding:24px 32px; color:var(--muted-foreground); font-size:16px; line-height:1.6; }
+.skins-note strong { display:block; color:var(--foreground); font-size:20px; }
 
 /* ---- Components ---- */
 .studio-caption { max-width:860px; margin:20px auto 0; color:var(--muted-foreground); font-size:13px; line-height:1.7; text-align:center; }
@@ -342,6 +343,8 @@
 .catalog-list .catalog-demo-links { grid-column:2; grid-row:1 / span 2; flex-direction:column; align-items:flex-end; align-self:start; gap:2px; margin:0; }
 .catalog-list .catalog-demo-links a { font-size:12px; }
 .language-note { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:24px 40px; margin-top:32px; padding:28px; border:1px solid var(--border); border-radius:calc(var(--radius) + 4px); background:color-mix(in oklab,var(--secondary) 45%,var(--card)); }
+/* Siva's lime is a strong colour; mixed in, it would be too close to the text. */
+[data-skin="siva"] .language-note { background:var(--card); }
 .language-note > div { flex:1 1 320px; min-width:0; }
 .language-note h3 { margin-top:8px; font-size:23px; font-weight:600; letter-spacing:-.02em; line-height:1.25; }
 .language-note p { max-width:600px; margin-top:10px; color:var(--muted-foreground); font-size:14px; line-height:1.8; }
@@ -361,13 +364,13 @@
 
 /* ---- Get started ---- */
 .getting-started { padding-block:96px 80px; background:var(--primary); color:var(--primary-foreground); }
-.getting-started .eyebrow, .start-heading > p, .setup-step > p { color:color-mix(in oklab,var(--primary-foreground) 78%,var(--primary)); }
+.getting-started .eyebrow, .start-heading > p, .setup-step > p { color:color-mix(in oklab,var(--primary-foreground) 88%,var(--primary)); }
 .start-heading { text-align:center; }
 .start-heading h2 { margin-top:12px; font-size:clamp(34px,4.2vw,54px); font-weight:600; letter-spacing:-.045em; line-height:1.08; }
 .start-heading > p { margin-top:16px; font-size:17px; }
 .setup-grid { display:grid; grid-template-columns:1fr 1fr; gap:32px; margin-top:48px; }
 .step-label { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
-.step-label > span { display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:color-mix(in oklab,var(--primary-foreground) 16%,var(--primary)); font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; font-weight:600; }
+.step-label > span { display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:color-mix(in oklab,var(--primary-foreground) 8%,var(--primary)); font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; font-weight:600; }
 .step-label h3 { font-size:17px; font-weight:600; }
 .setup-step > p { max-width:440px; margin-bottom:16px; font-size:15px; line-height:1.7; }
 .setup-step > p code { padding:0; background:none; color:var(--primary-foreground); }
@@ -376,7 +379,7 @@
 .setup-code .sw-button { position:absolute; top:8px; inset-inline-end:8px; color:inherit; }
 .setup-code .sw-button:hover { background:color-mix(in oklab,var(--primary-foreground) 14%,var(--primary)); color:inherit; }
 .start-bottom { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin-top:32px; padding-top:28px; border-top:1px solid color-mix(in oklab,var(--primary-foreground) 20%,var(--primary)); }
-.start-bottom > span { display:flex; align-items:center; gap:8px; color:color-mix(in oklab,var(--primary-foreground) 78%,var(--primary)); font-size:14px; }
+.start-bottom > span { display:flex; align-items:center; gap:8px; color:color-mix(in oklab,var(--primary-foreground) 88%,var(--primary)); font-size:14px; }
 .start-bottom .status-dot { background:currentColor; }
 
 /* ---- Footer ---- */
@@ -440,6 +443,7 @@
   .feature-grid, .catalog-featured, .catalog-list { grid-template-columns:minmax(0,1fr); }
   .skin-gallery { display:flex; gap:12px; overflow-x:auto; margin-inline:-16px; padding:0 16px 10px; scroll-padding-inline:16px; scroll-snap-type:x mandatory; }
   .skin-tile { flex:0 0 84%; scroll-snap-align:start; }
+  .skins-note { flex:0 0 84%; scroll-snap-align:start; padding:16px; }
   .feature-visual { height:168px; }
   .showcase-media { padding-inline-end:36px; }
   .footer-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }

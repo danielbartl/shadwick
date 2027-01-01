@@ -20,6 +20,7 @@
     {skin: 'maia', theme: 'harbor', mode: 'dark'},
     {skin: 'sketch', theme: 'clover', mode: 'light'},
     {skin: 'nova', theme: 'default', mode: 'dark'},
+    {skin: 'siva', theme: 'default', mode: 'light'},
     {skin: 'luma', theme: 'harbor', mode: 'light'},
     {skin: 'mira', theme: 'console', mode: 'light'},
     {skin: 'rhea', theme: 'paper', mode: 'dark'},
@@ -84,7 +85,9 @@
   // A pick keeps the look on show with that part changed. Picking the part already checked keeps a toured look
   // as it is: that fires no change event, so clicks count too (a repeated pick changes nothing).
   async function pick(group, input) {
-    const chosen = Object.assign({}, current(), {[group.dataset.lookPart]: input.value});
+    const part = group.dataset.lookPart;
+    const chosen = part === 'skin' ? site.withSkin(current(), input.value)
+      : Object.assign({}, current(), {[part]: input.value});
     shown = null;
     if (!(await site.set(chosen))) status.textContent = 'That skin could not load. Please try again.';
   }

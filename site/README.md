@@ -106,7 +106,7 @@ Open **http://127.0.0.1:4173/shadwick/**. The preview deliberately uses a projec
 
 If Node isn't on your PATH, use the Node installed by Maven: `./shadwick-core/target/node/node` instead of `node` (Windows: `shadwick-core\target\node\node.exe`).
 
-`build.mjs` writes the ignored `site/dist/`, copying the nine minified standalone skin bundles and core component scripts from `shadwick-core/target/classes`. Never edit these copied assets or commit generated site output. Edit the page in `index.html`, presentation in `assets/site.css` (page) and `assets/preview.css` (component preview), the sample frames' in `assets/sample.css`, and interactions in `assets/site.js`, `hero.js`, `walk.js` and `look.js`. All asset URLs are relative. CSS, scripts and image/icon references receive content hashes in their query strings, including dynamically selected skins and table icons, so a new deployment does not reuse stale assets from a previous version.
+`build.mjs` writes the ignored `site/dist/`, copying the ten minified standalone skin bundles and core component scripts from `shadwick-core/target/classes`. Never edit these copied assets or commit generated site output. Edit the page in `index.html`, presentation in `assets/site.css` (page) and `assets/preview.css` (component preview), the sample frames' in `assets/sample.css`, and interactions in `assets/site.js`, `hero.js`, `walk.js` and `look.js`. All asset URLs are relative. CSS, scripts and image/icon references receive content hashes in their query strings, including dynamically selected skins and table icons, so a new deployment does not reuse stale assets from a previous version.
 
 ## GitHub Pages
 
@@ -180,7 +180,7 @@ The Plans and progress section previews the actual chart CSS/runtime over native
 The adjacent month view uses server-style static HTML for October–December 2026; native fragment links
 switch the visible month without script. Both previews follow the page's look and the navigation layout.
 
-All nine skins can be picked: Vega, Lyra, Nova, Maia, Mira, Luma, Rhea, Sera and Sketch, each its actual standalone
+All ten skins can be picked: Vega, Lyra, Nova, Maia, Mira, Luma, Rhea, Sera, Sketch and Siva, each its actual standalone
 bundle. Extra decorative card shadows in the preview apply only to Vega/Lyra, preserving the other skins' own card
 identities. Sketch's local handwriting fonts and OFL license are copied to `dist/fonts/balsamiq-sans/`; with Sketch
 the whole page is handwritten, as an application in that skin is.

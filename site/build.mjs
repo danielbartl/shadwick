@@ -61,7 +61,7 @@ await cp(path.resolve(css, '../js/mode.js'), path.join(output, 'assets/mode.js')
 await writeFile(path.join(output, 'assets/themes.css'), await previewThemes());
 await cp(path.resolve(root, '../NOTICE'), path.join(output, 'NOTICE.txt'));
 await cp(path.resolve(root, '../LICENSE'), path.join(output, 'LICENSE.txt'));
-await cp(path.resolve(css, '../fonts/balsamiq-sans'), path.join(output, 'fonts/balsamiq-sans'), {recursive: true});
+await cp(path.resolve(css, '../fonts'), path.join(output, 'fonts'), {recursive: true});
 
 // Browsers may retain Pages assets for ten minutes. Content versions keep a new
 // page from using old component CSS/scripts, including when switching skins.
@@ -104,6 +104,7 @@ for (const skin of skins) {
     + `<div class="skin-tile-caption"><p><strong>${escapeHtml(label)}</strong><span>${escapeHtml(description)}</span></p>`
     + `<button type="button" class="sw-button" data-variant="outline" data-size="sm" data-skin-choice="${skin}" aria-pressed="false" hidden>Try ${escapeHtml(label)}</button></div></li>`);
 }
+html = html.replace('__SKIN_COUNT__', String(skins.length));
 html = html.replace('__SKIN_GALLERY__', gallery.join('\n          '));
 // The hero's sample app, in a frame of its own so the tour can show any skin without restyling the page.
 await writeFile(path.join(output, 'hero-sample.html'), await versionPage(await readFile(path.join(root, 'hero-sample.html'), 'utf8')));

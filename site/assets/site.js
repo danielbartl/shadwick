@@ -221,14 +221,15 @@
       tile.toggleAttribute('data-current', current);
       tile.querySelector('[data-skin-choice]').setAttribute('aria-pressed', String(current));
       const frame = tile.querySelector('iframe');
-      try { if (frame.contentWindow.ShadwickSample) frame.contentWindow.ShadwickSample.show(look); } catch { /* not loaded yet */ }
+      try { if (frame.contentWindow.ShadwickSample) frame.contentWindow.ShadwickSample.show(site.withSkin(look, tile.dataset.skin)); } catch { /* not loaded yet */ }
     });
   }
   tiles.forEach(tile => {
     const button = tile.querySelector('[data-skin-choice]');
     button.hidden = false;
     button.addEventListener('click', async () => {
-      if (!(await site.set({skin: button.dataset.skinChoice}))) notify('This skin could not load. Please try again.');
+      const {skin, theme} = site.withSkin(site.get(), button.dataset.skinChoice);
+      if (!(await site.set({skin, theme}))) notify('This skin could not load. Please try again.');
     });
   });
   syncGallery();

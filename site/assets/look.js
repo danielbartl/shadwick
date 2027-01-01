@@ -10,7 +10,9 @@
   if (window.ShadwickSite) return;
   var KEY = 'shadwick-site-look';
   var MODE_KEY = 'shadwick-site-mode';
-  var SKINS = ['vega', 'lyra', 'nova', 'maia', 'mira', 'luma', 'rhea', 'sera', 'sketch'];
+  var SKINS = ['vega', 'lyra', 'nova', 'maia', 'mira', 'luma', 'rhea', 'sera', 'sketch', 'siva'];
+  // Skins with colours of their own, which a theme would replace: they start without one.
+  var COLOURED = ['siva'];
   var THEMES = ['clover', 'default', 'harbor', 'paper', 'console'];
   var MODES = ['light', 'dark', 'system'];
   var DEFAULTS = {skin: 'vega', theme: 'clover', mode: 'system'};
@@ -81,6 +83,11 @@
     defaults: DEFAULTS,
     bundle: function (skin) { return bundles[skin]; },
     applyTheme: theme,
+    // A look with another skin: its theme stays, unless the skin brings colours of its own to show.
+    withSkin: function (look, skin) {
+      var coloured = COLOURED.indexOf(skin) >= 0 && look.skin !== skin;
+      return {skin: skin, theme: coloured ? 'default' : look.theme, mode: look.mode};
+    },
     get: function () { return {skin: current.skin, theme: current.theme, mode: mode()}; },
     picked: function () { return read(KEY) !== null || read(MODE_KEY) !== null; },
     // Applies and keeps any of skin, theme and mode; resolves false if the skin's bundle could not load.

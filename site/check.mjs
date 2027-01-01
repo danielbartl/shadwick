@@ -62,7 +62,7 @@ for(const skin of skins){
   await checkAsset(stylesheet);references++;
 }
 for(const [,reference]of (await contents(path.join(root,'assets/table-demo.js'))).toString('utf8').matchAll(/href="([^"]+)"/g))await checkAsset(reference);
-for(const file of ['LICENSE.txt','NOTICE.txt','assets/fonts/OFL.txt','fonts/balsamiq-sans/OFL.txt'])await access(path.join(root,file));
+for(const file of ['LICENSE.txt','NOTICE.txt','assets/fonts/OFL.txt','fonts/balsamiq-sans/OFL.txt','fonts/bricolage-grotesque/OFL.txt'])await access(path.join(root,file));
 const catalog=JSON.parse(await readFile(path.join(project,'docs/catalog.json'),'utf8'));
 const canonical=new URL(/<link rel="canonical" href="([^"]+)"/.exec(html)?.[1] || '');
 await checkAgentResources({repositoryRoot:project,output:root,siteUrl:canonical});
