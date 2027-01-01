@@ -8,7 +8,7 @@ body {
   color: var(--foreground);
 }
 
-.ex-header a {
+.ex-header a:not(.sw-button) {
   color: inherit;
   text-decoration: none;
 }
