@@ -11,6 +11,8 @@ import org.apache.wicket.model.IModel;
 import org.apache.wicket.model.Model;
 import org.apache.wicket.request.resource.JavaScriptResourceReference;
 
+import java.util.Objects;
+
 /** Searchable single/multiple select enhancement for caller-owned native markup. */
 public class ComboboxBehavior extends StyledBehavior {
     public static final JavaScriptResourceReference COMBOBOX_JS = new JavaScriptResourceReference(Shadwick.class, "js/combobox.js");
@@ -24,7 +26,7 @@ public class ComboboxBehavior extends StyledBehavior {
     public String getPlaceholderText() { return !customPlaceholder ? "Search…" : placeholder == null || placeholder.getObject() == null ? "" : placeholder.getObject(); }
     /** Resolve the default for the rendering component; explicit empty/null placeholders stay empty. */
     public String getPlaceholderText(Component component) {
-        return customPlaceholder ? getPlaceholderText() : LocalizedText.get(component, SwCombobox.class, "SwCombobox.placeholder", "Search…");
+        return customPlaceholder ? Objects.requireNonNullElse(LocalizedText.get(component, placeholder), "") : LocalizedText.get(component, SwCombobox.class, "SwCombobox.placeholder", "Search…");
     }
     public ComboboxBehavior setPlaceholder(String value) { return setPlaceholder(Model.of(value)); }
     public ComboboxBehavior setPlaceholder(IModel<String> value) { placeholder = value; customPlaceholder = true; return this; }
@@ -40,7 +42,7 @@ public class ComboboxBehavior extends StyledBehavior {
     @Override public void onComponentTag(Component component, ComponentTag tag) {
         super.onComponentTag(component, tag);
         tag.put("data-placeholder", getPlaceholderText(component));
-        tag.put("data-empty", empty == null ? LocalizedText.get(component, SwCombobox.class, "SwCombobox.empty", "No items found.") : empty.getObject());
+        tag.put("data-empty", empty == null ? LocalizedText.get(component, SwCombobox.class, "SwCombobox.empty", "No items found.") : LocalizedText.get(component, empty));
         tag.put("data-show-clear", String.valueOf(showClear));
         if (!showTrigger) tag.put("data-show-trigger", "false");
         else tag.remove("data-show-trigger");

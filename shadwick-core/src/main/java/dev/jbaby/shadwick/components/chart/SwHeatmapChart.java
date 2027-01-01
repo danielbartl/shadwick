@@ -106,17 +106,17 @@ public class SwHeatmapChart<T> extends Panel {
     }
     private String header(IModel<String> model, String key) {
         return model == null ? getString("SwHeatmapChart." + key)
-                : required(model.getObject(), "A heatmap needs a " + key + " header");
+                : required(wrap(model).getObject(), "A heatmap needs a " + key + " header");
     }
     private static BigDecimal amount(Number value) { return HeatmapScale.amount(value); }
     private Snapshot snapshot() {
         if (snapshot != null) return snapshot;
-        String name = required(title.getObject(), "A heatmap needs a title");
+        String name = required(wrap(title).getObject(), "A heatmap needs a title");
         String rowName = header(rowHeader, "row"), valueName = header(valueHeader, "value");
         if (columns.isEmpty()) throw new IllegalStateException("A heatmap needs at least one column");
         List<String> labels = new ArrayList<>();
         for (HeatmapColumn<T> column : columns)
-            labels.add(required(column.label.getObject(), "Every heatmap column needs a label"));
+            labels.add(required(wrap(column.label).getObject(), "Every heatmap column needs a label"));
         List<Row> rows = readRows();
         List<BigDecimal> observed = new ArrayList<>();
         for (Row row : rows) for (Cell cell : row.cells) if (cell.value != null) observed.add(cell.value);

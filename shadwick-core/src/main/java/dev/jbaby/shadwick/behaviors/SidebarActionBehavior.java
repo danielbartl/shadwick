@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.behaviors;
 
+import dev.jbaby.shadwick.util.LocalizedText;
 import org.apache.wicket.Component;
 import org.apache.wicket.markup.ComponentTag;
 import org.apache.wicket.model.IModel;
@@ -27,7 +28,7 @@ public class SidebarActionBehavior extends ButtonBehavior {
                 .filter(value -> !value.equals("sw-button")).collect(Collectors.joining(" "));
         tag.put("class", classes);
         tag.append("class", kind == Kind.MENU ? "sw-sidebar-menu-action" : "sw-sidebar-group-action", " ");
-        if (label != null) tag.put("aria-label", label.getObject());
+        if (label != null) tag.put("aria-label", LocalizedText.get(component, label));
         if (showOnHover && kind == Kind.MENU) tag.put("data-show-on-hover", "");
         if (tag.getName().equals("button")) {
             if (tag.getAttribute("type") == null) tag.put("type", "button");

@@ -143,13 +143,13 @@ public class SwDropdownChoice<T> extends BaseSwField<T, DropDownChoice<T>, SwDro
 
         @Override
         protected String getNullValidDisplayValue() {
-            String text = placeholder != null ? placeholder.getObject() : null;
+            String text = placeholder != null ? wrap(placeholder).getObject() : null;
             return text != null ? text : super.getNullValidDisplayValue();
         }
 
         @Override
         protected String getNullKeyDisplayValue() {
-            String text = placeholder != null ? placeholder.getObject() : null;
+            String text = placeholder != null ? wrap(placeholder).getObject() : null;
             return text != null ? text : super.getNullKeyDisplayValue();
         }
     }

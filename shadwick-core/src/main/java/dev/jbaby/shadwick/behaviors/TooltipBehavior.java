@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.behaviors;
 
+import dev.jbaby.shadwick.util.LocalizedText;
 import dev.jbaby.shadwick.Shadwick;
 import org.apache.wicket.Component;
 import org.apache.wicket.behavior.Behavior;
@@ -52,7 +53,7 @@ public class TooltipBehavior extends Behavior {
 
     @Override public void onComponentTag(Component component, ComponentTag tag) {
         super.onComponentTag(component, tag);
-        String text = label.getObject();
+        String text = LocalizedText.get(component, label);
         if (text == null || text.isBlank()) return;
         tag.put("title", text);
         tag.put("data-sw-tooltip", text);

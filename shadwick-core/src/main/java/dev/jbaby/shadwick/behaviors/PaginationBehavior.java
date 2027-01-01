@@ -16,7 +16,8 @@ public class PaginationBehavior extends StyledBehavior {
     @Override public void onComponentTag(Component component, ComponentTag tag) {
         if (!"nav".equals(tag.getName())) throw new IllegalArgumentException("Pagination requires <nav> markup");
         super.onComponentTag(component, tag);
-        if (label != null && label.getObject() != null) tag.put("aria-label", label.getObject());
+        String name = LocalizedText.get(component, label);
+        if (name != null) tag.put("aria-label", name);
         if (tag.getAttribute("aria-label") == null && tag.getAttribute("aria-labelledby") == null)
             tag.put("aria-label", LocalizedText.get(component, SwPagination.class, "SwPagination.label", "Pagination"));
     }

@@ -4,6 +4,19 @@
 
 Development continues on `0.5.0-SNAPSHOT`.
 
+### Added
+
+- `SwCsvExport.download(owner, provider, columns, fileName)`: a CSV download in the component's locale, with headers
+  worded in the properties of its page. The data table's "Export CSV" uses it.
+- `LocalizedText.get(component, model)`: a model's text, looked up for a component, for behaviors of your own.
+
+### Fixed
+
+- A `ResourceModel` now works for every text. Before, most labels, titles, descriptions, placeholders and tooltips,
+  such as those of `MenuItem`, `SwPagingNavigator.setLabel`, `SwSelect.setPlaceholder`, chart titles and a data table's
+  column headers, failed the page with "Unable to find property" when the text was in the page's properties. A
+  `StringResourceModel` with a component, which worked around it, still works.
+
 ## 0.4.0 — 2026-12-14
 
 Published as `dev.jbaby:shadwick:0.4.0`, from tag `v0.4.0`. 0.4.0 closes the gaps the HelpDesk port found. It keeps

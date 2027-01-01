@@ -92,7 +92,7 @@ public class SwModeToggle extends Panel {
     public SwModeToggle setSide(DropdownMenuBehavior.Side side) { appearance.setSide(side); return this; }
     public SwModeToggle setAlign(DropdownMenuBehavior.Align align) { appearance.setAlign(align); return this; }
     public SwModeToggle setLabel(String label) { return setLabel(Model.of(label)); }
-    public SwModeToggle setLabel(IModel<String> label) { this.label = OncePerRequestModel.of(label); return this; }
+    public SwModeToggle setLabel(IModel<String> label) { this.label = OncePerRequestModel.of(wrap(label)); return this; }
     /** Targets an independent preview root; normally omitted for the document. */
     public SwModeToggle setTarget(Component target) { this.target = Objects.requireNonNull(target); target.setOutputMarkupId(true); return this; }
     public WebMarkupContainer getTrigger() { return presentation == Presentation.BUTTON ? button : trigger; }

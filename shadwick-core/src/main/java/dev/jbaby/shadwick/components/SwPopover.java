@@ -90,7 +90,7 @@ public class SwPopover extends Panel {
         header.add(title, description);
         popover.add(header);
         popover.add(AttributeModifier.replace("aria-labelledby", (IModel<String>) () -> hasText(title) ? title.getMarkupId() : null));
-        popover.add(AttributeModifier.replace("aria-label", (IModel<String>) () -> hasText(title) ? null : triggerLabel.getObject()));
+        popover.add(AttributeModifier.replace("aria-label", (IModel<String>) () -> hasText(title) ? null : wrap(triggerLabel).getObject()));
         popover.add(AttributeModifier.replace("aria-describedby", (IModel<String>) () -> hasText(description) ? description.getMarkupId() : null));
         setContent(content.apply(CONTENT_ID));
     }

@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.behaviors;
 
+import dev.jbaby.shadwick.util.LocalizedText;
 import dev.jbaby.shadwick.util.RangeValues;
 import org.apache.wicket.Component;
 import org.apache.wicket.markup.ComponentTag;
@@ -39,7 +40,7 @@ public class ProgressBehavior extends StyledBehavior {
         Variant appearance = variant == null ? null : variant.getObject();
         if (appearance == null || appearance == Variant.DEFAULT) tag.remove("data-variant");
         else tag.put("data-variant", appearance.name().toLowerCase(java.util.Locale.ROOT));
-        if (label != null) { String name = label.getObject(); if (name != null) tag.put("aria-label", name); }
+        if (label != null) { String name = LocalizedText.get(component, label); if (name != null) tag.put("aria-label", name); }
     }
     @Override public void detach(Component component) {
         if (value != null) value.detach(); if (max != null) max.detach();

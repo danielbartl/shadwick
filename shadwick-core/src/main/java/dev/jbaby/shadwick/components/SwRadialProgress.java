@@ -39,7 +39,7 @@ public class SwRadialProgress extends WebComponent {
         Number reading = value == null ? null : value.getObject();
         Double current = reading == null ? null : RangeValues.clamp(RangeValues.finite(reading, "Progress value"), 0, upper);
         double percent = current == null ? 0 : current / upper * 100;
-        String shown = text != null ? text.getObject() : current == null ? null : NumberFormat.getPercentInstance(getLocale()).format(java.math.BigDecimal.valueOf(current)
+        String shown = text != null ? wrap(text).getObject() : current == null ? null : NumberFormat.getPercentInstance(getLocale()).format(java.math.BigDecimal.valueOf(current)
                 .multiply(java.math.BigDecimal.valueOf(100)).divide(java.math.BigDecimal.valueOf(upper), 0, java.math.RoundingMode.DOWN).movePointLeft(2));
         return snapshot = new Snapshot(current, upper, percent, shown);
     }
@@ -54,7 +54,7 @@ public class SwRadialProgress extends WebComponent {
         Variant appearance = variant == null ? null : variant.getObject();
         if (appearance == null || appearance == Variant.DEFAULT) tag.remove("data-variant");
         else tag.put("data-variant", appearance.name().toLowerCase(Locale.ROOT));
-        if (label != null) { String name = label.getObject(); if (name != null) tag.put("aria-label", name); }
+        if (label != null) { String name = wrap(label).getObject(); if (name != null) tag.put("aria-label", name); }
     }
     @Override public void onComponentTagBody(MarkupStream stream, ComponentTag tag) {
         Snapshot state = snapshot();

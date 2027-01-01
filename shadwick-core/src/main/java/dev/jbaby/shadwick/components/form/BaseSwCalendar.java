@@ -46,7 +46,7 @@ public abstract class BaseSwCalendar<T,C extends FormComponent<T>,F extends Base
     public F setFormat(FormatStyle value){format=Objects.requireNonNull(value);return field();}
     @Override public F setPlaceholder(String value){return setPlaceholder(Model.of(value));}
     @Override public F setPlaceholder(IModel<String> value){placeholder=value;return field();}
-    private String placeholder(){return placeholder==null?getString("SwDatePicker.placeholder",null,"Pick a date"):Objects.toString(placeholder.getObject(),"");}
+    private String placeholder(){return placeholder==null?getString("SwDatePicker.placeholder",null,"Pick a date"):Objects.toString(wrap(placeholder).getObject(),"");}
     private String formatted(){
         Object selected=getModelObject();
         if(getInput() instanceof RangeDateInput range)selected=new DateRange(shownDate(range.getFrom()),shownDate(range.getTo()));

@@ -113,14 +113,14 @@ public class SwRadarChart<T> extends Panel {
 
     private Snapshot snapshot() {
         if (snapshot != null) return snapshot;
-        String name = required(title.getObject(), "A radar chart needs a title");
+        String name = required(wrap(title).getObject(), "A radar chart needs a title");
         String header = categoryHeader == null ? getString("SwRadarChart.dimension")
-                : required(categoryHeader.getObject(), "A radar chart needs a dimension header");
+                : required(wrap(categoryHeader).getObject(), "A radar chart needs a dimension header");
         if (series.isEmpty()) throw new IllegalStateException("A radar chart needs at least one series");
         List<Style> styles = new ArrayList<>();
         for (int i = 0; i < series.size(); i++) {
             RadarSeries<T> part = series.get(i);
-            styles.add(new Style(required(part.label.getObject(), "Every radar series needs a label"),
+            styles.add(new Style(required(wrap(part.label).getObject(), "Every radar series needs a label"),
                     part.color == 0 ? i % 5 + 1 : part.color, part.dashed, part.dots, part.opacity, part.strokeWidth));
         }
         List<Row> rows = readRows();

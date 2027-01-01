@@ -152,7 +152,7 @@ public class SwEditableColumn<T, S, V> extends LambdaColumn<T, S> {
                 }
             });
             edit.add(AttributeModifier.replace("aria-label", (IModel<String>) () -> java.text.MessageFormat.format(
-                    text("edit", "Edit {0}: {1}"), getDisplayModel().getObject(), shownText(value.getObject()))));
+                    text("edit", "Edit {0}: {1}"), LocalizedText.get(edit, getDisplayModel()), shownText(value.getObject()))));
             view.add(edit);
             return view;
         }

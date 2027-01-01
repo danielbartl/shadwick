@@ -1,5 +1,6 @@
 package dev.jbaby.shadwick.behaviors;
 
+import dev.jbaby.shadwick.util.LocalizedText;
 import dev.jbaby.shadwick.util.RangeValues;
 import org.apache.wicket.Component;
 import org.apache.wicket.markup.ComponentTag;
@@ -46,7 +47,7 @@ public class MeterBehavior extends StyledBehavior {
                 : best > hi ? current >= hi ? "optimum" : current >= lo ? "suboptimum" : "critical"
                 : current >= lo && current <= hi ? "optimum" : "suboptimum";
         tag.put("data-state", state);
-        if (label != null) { String name = label.getObject(); if (name != null) tag.put("aria-label", name); }
+        if (label != null) { String name = LocalizedText.get(component, label); if (name != null) tag.put("aria-label", name); }
     }
     @Override public void detach(Component component) {
         for (IModel<?> model : new IModel<?>[]{value, min, max, low, high, optimum, label}) if (model != null) model.detach();

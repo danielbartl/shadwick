@@ -57,7 +57,7 @@ public class SwAvatar extends Panel {
     public SwAvatar(String id, IModel<String> imageUrl, IModel<String> initials, Size size) {
         super(id);
         this.imageUrl = OncePerRequestModel.of(imageUrl);
-        this.initials = OncePerRequestModel.of(initials);
+        this.initials = OncePerRequestModel.of(wrap(initials));
 
         WebMarkupContainer container = new WebMarkupContainer("container");
         add(container);
@@ -70,13 +70,13 @@ public class SwAvatar extends Panel {
         img.add(AttributeModifier.replace("src", (IModel<String>) this::getImageUrl));
         // CSS exposes the picture once loaded, and the fallback while loading or failed.
         // Give either representation the same accessible name.
-        img.add(AttributeModifier.replace("alt", (IModel<String>) () -> accessibleLabel != null ? accessibleLabel.getObject() : (hasInitials() ? getInitials() : "")));
+        img.add(AttributeModifier.replace("alt", (IModel<String>) () -> accessibleLabel != null ? wrap(accessibleLabel).getObject() : (hasInitials() ? getInitials() : "")));
         container.add(img);
 
         label = new Label("initials", (IModel<String>) this::getInitials);
         label.add(AttributeModifier.replace("title", (IModel<String>) this::getInitials));
-        label.add(AttributeModifier.replace("aria-label", (IModel<String>) () -> accessibleLabel != null ? accessibleLabel.getObject() : null));
-        label.add(AttributeModifier.replace("role", (IModel<String>) () -> accessibleLabel != null && accessibleLabel.getObject() != null ? "img" : null));
+        label.add(AttributeModifier.replace("aria-label", (IModel<String>) () -> accessibleLabel != null ? wrap(accessibleLabel).getObject() : null));
+        label.add(AttributeModifier.replace("role", (IModel<String>) () -> accessibleLabel != null && wrap(accessibleLabel).getObject() != null ? "img" : null));
         container.add(label);
     }
 

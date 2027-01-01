@@ -409,7 +409,7 @@ public class SwChart<T> extends Panel {
     private Snapshot snapshot() {
         if (snapshot != null)
             return snapshot;
-        if (title.getObject() == null || title.getObject().isBlank())
+        if (wrap(title).getObject() == null || wrap(title).getObject().isBlank())
             throw new IllegalStateException("A chart needs a title for its accessible name");
         if (series.isEmpty())
             throw new IllegalStateException("A chart needs at least one series");
@@ -417,7 +417,7 @@ public class SwChart<T> extends Panel {
             throw new IllegalStateException("Horizontal charts support bar series only");
         validateStackMode();
         var sources = validateJoins();
-        var labels = series.stream().map(s -> Objects.toString(s.label.getObject(), "")).toList();
+        var labels = series.stream().map(s -> Objects.toString(wrap(s.label).getObject(), "")).toList();
         if (labels.stream().anyMatch(String::isBlank))
             throw new IllegalStateException("Every chart series needs a label");
         List<Reference> guides = referenceSnapshot();
@@ -513,7 +513,7 @@ public class SwChart<T> extends Panel {
             BigDecimal from = referenceAmount(lower), to = referenceAmount(upper);
             if (reference.upper != null && from.compareTo(to) >= 0)
                 throw new IllegalArgumentException("A reference band's lower value must be less than its upper value");
-            String label = reference.label.getObject();
+            String label = wrap(reference.label).getObject();
             if (label == null || label.isBlank()) throw new IllegalStateException("A chart reference needs a label");
             String text = referenceValue(lower);
             if (reference.upper != null) text += " – " + referenceValue(upper);
@@ -650,7 +650,7 @@ public class SwChart<T> extends Panel {
     private String renderChart(String id) {
         Snapshot snap = snapshot();
         int count = snap.rows.size();
-        String name = escape(title.getObject());
+        String name = escape(wrap(title).getObject());
         StringBuilder b = new StringBuilder();
         b.append("<figcaption class=\"sw-chart-title\" id=\"")
                 .append(id)
@@ -688,7 +688,7 @@ public class SwChart<T> extends Panel {
                         + "class=\"sw-chart-sr-only\">")
                 .append(name)
                 .append("</caption><thead><tr><th scope=\"col\">")
-                .append(escape(categoryHeader.getObject()))
+                .append(escape(wrap(categoryHeader).getObject()))
                 .append("</th>");
         for (int s = 0; s < series.size(); s++)
             b.append("<th scope=\"col\" data-color=\"")

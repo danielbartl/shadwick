@@ -61,7 +61,7 @@ public class SwUserMenu extends Panel {
 
     public SwUserMenu(String id, IModel<String> name) {
         super(id);
-        this.name = OncePerRequestModel.of(Objects.requireNonNull(name));
+        this.name = OncePerRequestModel.of(wrap(Objects.requireNonNull(name)));
         setOutputMarkupId(true);
         add(AttributeModifier.append("class", "sw-user-menu"));
         add(AttributeModifier.replace("data-placement", (IModel<String>) () -> placement == Placement.HEADER ? "header" : null));
@@ -232,7 +232,7 @@ public class SwUserMenu extends Panel {
     protected void onSignedOut() { setResponsePage(getApplication().getHomePage()); }
 
     public SwUserMenu setDetail(String detail) { return setDetail(Model.of(detail)); }
-    public SwUserMenu setDetail(IModel<String> detail) { this.detail = OncePerRequestModel.of(detail); return this; }
+    public SwUserMenu setDetail(IModel<String> detail) { this.detail = OncePerRequestModel.of(wrap(detail)); return this; }
     public SwUserMenu setPicture(String url) { return setPicture(Model.of(url)); }
     public SwUserMenu setPicture(IModel<String> url) { picture = OncePerRequestModel.of(url); return this; }
     public SwUserMenu setPlacement(Placement placement) { this.placement = Objects.requireNonNull(placement); return this; }

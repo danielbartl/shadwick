@@ -66,7 +66,7 @@ public class SwSteps extends Panel {
                         "aria-label",
                         (IModel<String>)
                                 () -> {
-                                    String value = label == null ? null : label.getObject();
+                                    String value = label == null ? null : wrap(label).getObject();
                                     return value == null || value.isBlank()
                                             ? getString("SwSteps.label")
                                             : value;

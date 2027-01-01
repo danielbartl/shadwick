@@ -176,9 +176,9 @@ public class SwCalendarHeatmap<T> extends Panel {
 
     private Snapshot snapshot() {
         if (snapshot != null) return snapshot;
-        String name = required(title.getObject(), "A calendar heatmap needs a title");
+        String name = required(wrap(title).getObject(), "A calendar heatmap needs a title");
         String valueName = valueHeader == null ? getString("SwCalendarHeatmap.value")
-                : required(valueHeader.getObject(), "A calendar heatmap needs a value header");
+                : required(wrap(valueHeader).getObject(), "A calendar heatmap needs a value header");
         DateTimeFormatter full = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(getLocale());
         Map<LocalDate, Day> days = new HashMap<>();
         List<T> items = data.getObject();

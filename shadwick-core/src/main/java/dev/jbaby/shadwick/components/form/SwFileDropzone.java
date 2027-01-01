@@ -97,7 +97,7 @@ public class SwFileDropzone extends BaseSwFileUpload<SwFileDropzone> {
 
     // A field's own text, or the resource when it has none
     private String textOr(IModel<String> text, String key) {
-        String value = text != null ? text.getObject() : null;
+        String value = text != null ? wrap(text).getObject() : null;
         return value != null ? value : getString(key);
     }
 
