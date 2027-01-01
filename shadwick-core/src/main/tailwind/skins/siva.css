@@ -187,6 +187,11 @@
     @apply hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent;
   }
 
+  /* An attachment's trigger lies over the whole attachment: the yellow would cover it. */
+  .sw-attachment > .sw-attachment-trigger.sw-button {
+    @apply hover:bg-transparent dark:hover:bg-transparent;
+  }
+
   .sw-button:is([data-variant='outline'], [data-variant='ghost'])[aria-haspopup][aria-expanded='true'] {
     @apply bg-accent text-accent-foreground;
   }

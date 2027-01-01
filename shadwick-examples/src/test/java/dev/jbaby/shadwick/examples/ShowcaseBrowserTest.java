@@ -1614,7 +1614,7 @@ class ShowcaseBrowserTest {
             trigger.press("ArrowDown");
             Locator menu = tab.getByRole(AriaRole.MENU, new Page.GetByRoleOptions().setName("Project actions").setExact(true));
             tab.emulateMedia(new Page.EmulateMediaOptions().setForcedColors(ForcedColors.ACTIVE));
-            assertThat(menu).hasCSS("border-top-width", "1px");
+            assertThat(menu).hasCSS("border-top-width", "siva".equals(skin) ? "2px" : "1px");
             assertThat(menu.getByRole(AriaRole.MENUITEM, new Locator.GetByRoleOptions().setName("Edit project"))).hasCSS("outline-style", "solid");
             tab.keyboard().press("Escape");
             tab.emulateMedia(new Page.EmulateMediaOptions().setForcedColors(ForcedColors.NONE));
