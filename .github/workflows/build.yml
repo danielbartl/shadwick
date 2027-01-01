@@ -72,10 +72,16 @@ jobs:
           - {group: showcase-sera, skins: sera}
           - {group: showcase-sketch, skins: sketch}
           - {group: showcase-siva, skins: siva}
+          - {group: parity-0, skins: 'vega,lyra,nova'}
+          - {group: parity-1, skins: 'maia,mira,luma'}
+          - {group: parity-2, skins: 'rhea,sera'}
+          - {group: parity-3, skins: 'sketch,siva'}
           - {group: components-0, shard: 0}
           - {group: components-1, shard: 1}
           - {group: components-2, shard: 2}
           - {group: components-3, shard: 3}
+          - {group: components-4, shard: 4}
+          - {group: components-5, shard: 5}
     steps:
       - uses: actions/checkout@v7
 
@@ -130,6 +136,8 @@ jobs:
           set -euo pipefail
           if [[ "$BROWSER_GROUP" == showcase-* ]]; then
             ./mvnw -B verify -pl shadwick-examples -Pbrowser -Dtest=ShowcaseBrowserTest -Dshadwick.browser.skins="$BROWSER_SKINS"
+          elif [[ "$BROWSER_GROUP" == parity-* ]]; then
+            ./mvnw -B verify -pl shadwick-examples -Pbrowser -Dtest=QuickParityBrowserTest -Dshadwick.browser.skins="$BROWSER_SKINS"
           else
             browser_tests=$(python3 scripts/browser-shard.py --index "$BROWSER_SHARD")
             ./mvnw -B verify -pl shadwick-examples -Pbrowser -Dtest="$browser_tests"

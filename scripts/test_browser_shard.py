@@ -1,6 +1,7 @@
 """Every browser class belongs to exactly one component shard, including newly added classes."""
 import importlib.util
 from pathlib import Path
+import re
 import tempfile
 import unittest
 
@@ -12,12 +13,25 @@ SPEC.loader.exec_module(shards)
 class BrowserShardTest(unittest.TestCase):
     def test_all_component_browser_classes_are_covered_once(self):
         classes = shards.browser_classes(shards.ROOT)
-        selected = [shards.select_shard(classes, index, 4).split(',') for index in range(4)]
+        selected = [shards.select_shard(classes, index, 6).split(',') for index in range(6)]
         flattened = [name for group in selected for name in group]
         self.assertEqual(sorted(flattened), classes)
         self.assertEqual(len(flattened), len(set(flattened)))
-        self.assertNotIn('ShowcaseBrowserTest', flattened)
+        for name in shards.SPLIT_BY_SKIN:
+            self.assertNotIn(name, flattened)
         self.assertIn('ChartFormatBrowserTest', flattened)
+        workflow = (shards.ROOT / '.github/workflows/build.yml').read_text()
+        self.assertEqual(re.findall(r'group: components-(\d), shard: (\d)}', workflow), [(str(i), str(i)) for i in range(6)])
+
+    def test_classes_split_by_skin_run_once_in_every_skin(self):
+        java = (shards.ROOT / 'shadwick-core/src/main/java/dev/jbaby/shadwick/Skin.java').read_text()
+        skins = sorted(name.lower() for name in re.findall(r'^ {4}([A-Z]+)[,;]$', java, re.MULTILINE))
+        workflow = (shards.ROOT / '.github/workflows/build.yml').read_text()
+        for group, name in [('showcase', 'ShowcaseBrowserTest'), ('parity', 'QuickParityBrowserTest')]:
+            with self.subTest(group=group):
+                jobs = re.findall(rf"group: {group}-\w+, skins: '?([a-z,]+)'?}}", workflow)
+                self.assertEqual(sorted(skin for job in jobs for skin in job.split(',')), skins)
+                self.assertIn(f'-Dtest={name} -Dshadwick.browser.skins="$BROWSER_SKINS"', workflow)
 
     def test_new_tagged_browser_class_is_discovered(self):
         with tempfile.TemporaryDirectory() as directory:
