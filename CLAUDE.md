@@ -7,13 +7,15 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
 - Platform: Wicket 11, Java 21 minimum (CI also on 25), Servlet 6.1 (provided). No Spring in the library.
 - Full history of this file is in git (`git log -p CLAUDE.md`); release records are in `docs/guides/releases.md`.
 
-## Current state (2026-12-15)
+## Current state (2027-01-01)
 
 - **0.1.0** (2026-11-09), **0.2.0** (2026-11-17), **0.3.0** (2026-12-07) and **0.4.0** (2026-12-14, on Central
   2026-12-15) are published on Maven Central with immutable annotated tags `v0.1.0` … `v0.4.0` and GitHub releases.
   Never retag, restage or republish them.
-- `main` is **0.4.1-SNAPSHOT** / SCM `HEAD`. 0.4.0 closed the gaps the HelpDesk port found (items B1–D3, `ROADMAP.md`,
-  which keeps its rules for new items).
+- `main` is **0.4.1** / SCM `v0.4.1`, prepared for release on 2027-01-01: the siva skin, saving once, and the
+  `ResourceModel` fix. Release steps in `docs/guides/releases.md`; afterwards: drop ", not yet released", update
+  README/docs index/compatibility/landing to 0.4.1 (with siva on the landing page), move to 0.5.0-SNAPSHOT / SCM HEAD.
+  0.4.0 closed the gaps the HelpDesk port found (items B1–D3, `ROADMAP.md`, which keeps its rules for new items).
 - The HelpDesk port runs on 0.4.0; its Siva look is the `siva` skin, for 0.4.1. `PARITY.md` (Shadleaf 1.2.0, 325
   attributes): edit its rows by hand and recount the summary from the rows (Shadleaf's attribute tables are its
   templates' `<sl:prop>` declarations).
