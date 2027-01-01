@@ -12,10 +12,10 @@ Development continues on `0.5.0-SNAPSHOT`.
 
 ### Fixed
 
-- A `ResourceModel` now works for every text. Before, most labels, titles, descriptions, placeholders and tooltips,
-  such as those of `MenuItem`, `SwPagingNavigator.setLabel`, `SwSelect.setPlaceholder`, chart titles and a data table's
-  column headers, failed the page with "Unable to find property" when the text was in the page's properties. A
-  `StringResourceModel` with a component, which worked around it, still works.
+- A `ResourceModel` whose key is in a page's properties now works for every text. Before, many texts, such as those of
+  `MenuItem`, `SwPagingNavigator.setLabel`, `SwSelect.setPlaceholder`, chart titles and a data table's column headers,
+  failed the page with "Unable to find property", or showed the model's default text if it had one. Keys in the
+  application's properties already worked, and so did a `StringResourceModel` with a component.
 
 ## 0.4.0 — 2026-12-14
 
