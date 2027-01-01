@@ -12,7 +12,7 @@ with the Java API of Wicket Oat. An app adds one Maven dependency and is done: n
 - **0.1.0** (2026-11-09), **0.2.0** (2026-11-17), **0.3.0** (2026-12-07) and **0.4.0** (2026-12-14, on Central
   2026-12-15) are published on Maven Central with immutable annotated tags `v0.1.0` … `v0.4.0` and GitHub releases.
   Never retag, restage or republish them.
-- `main` is **0.5.0-SNAPSHOT** / SCM `HEAD`. 0.4.0 closed the gaps the HelpDesk port found (items B1–D3, `ROADMAP.md`,
+- `main` is **0.4.1-SNAPSHOT** / SCM `HEAD`. 0.4.0 closed the gaps the HelpDesk port found (items B1–D3, `ROADMAP.md`,
   which keeps its rules for new items).
 - Next: the HelpDesk port, against the published 0.4.0. Siva theme belongs to the port; HelpDesk's license to be
   clarified before the port goes public. `PARITY.md` (Shadleaf 1.2.0, 325 attributes): edit its rows by hand and
@@ -159,8 +159,8 @@ attachment. Don't call overridable factories from superclass constructors.
   what to change in the application.
 - Quality bar for UI work: all nine skins, light/dark, RTL, forced colours, reduced motion, 320px, embedded bundle,
   no-script fallback, strict CSP, WCAG 2.2 AA (axe), Chromium + Firefox.
-- Docs: unreleased additions/changes in guides get a callout "**New in 0.5.0, not yet released.**" /
-  "**Changed in 0.5.0, not yet released.**" (compare against v0.4.0's API baseline); drop ", not yet released" at
+- Docs: unreleased additions/changes in guides get a callout "**New in 0.4.1, not yet released.**" /
+  "**Changed in 0.4.1, not yet released.**" (compare against v0.4.0's API baseline); drop ", not yet released" at
   release. Add new public `Sw*` types to `docs/catalog.json` `apis`; add a `CHANGELOG.md` Unreleased entry.
   The landing page names the released version only.
 - Never weaken assertions or add axe exclusions to make tests pass; fix the cause.

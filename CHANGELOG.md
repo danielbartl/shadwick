@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Development continues on `0.5.0-SNAPSHOT`.
+Development continues on `0.4.1-SNAPSHOT`.
 
 ### Added
 
